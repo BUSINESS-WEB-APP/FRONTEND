@@ -1,7 +1,11 @@
 import axios from 'axios';
 
+const rawApiUrl = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+export const API_ORIGIN = rawApiUrl.replace(/\/api$/i, '');
+export const API_BASE_URL = API_ORIGIN ? `${API_ORIGIN}/api` : '/api';
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: API_BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -24,11 +28,22 @@ export const formatINR = (amount) => {
 };
 
 export const resolveImageUrl = (url) => {
-  if (!url) return '/uploads/catalog/tee-black.jpg';
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('/')) {
+  if (!url) {
+    return `${API_ORIGIN}/uploads/catalog/tee-black.jpg`;
+  }
+  if (
+    url.startsWith('http://') ||
+    url.startsWith('https://') ||
+    url.startsWith('data:') ||
+    url.startsWith('blob:')
+  ) {
     return url;
   }
-  return `/${url}`;
+  const normalized = url.startsWith('/') ? url : `/${url}`;
+  if (API_ORIGIN && normalized.startsWith('/uploads/')) {
+    return `${API_ORIGIN}${normalized}`;
+  }
+  return normalized;
 };
 
 const upsertMeta = (attr, key, content) => {
@@ -69,7 +84,11 @@ export const setPageSEO = (
   upsertMeta('property', 'og:url', canonicalUrl);
   upsertMeta('property', 'og:type', type);
   if (image) {
-    const absImg = image.startsWith('http') ? image : `${origin}${resolveImageUrl(image)}`;
+    const resolved = resolveImageUrl(image);
+    const absImg =
+      resolved.startsWith('http://') || resolved.startsWith('https://')
+        ? resolved
+        : `${origin}${resolved}`;
     upsertMeta('property', 'og:image', absImg);
   }
 

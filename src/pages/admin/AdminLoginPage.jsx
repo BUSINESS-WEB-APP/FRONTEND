@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import { setPageSEO } from '../../api/client';
+import { resolveImageUrl, setPageSEO } from '../../api/client';
 
 const LOOKBOOK_PREVIEWS = [
   { src: '/uploads/catalog/shirt-olive.jpg', alt: 'Olive Utility Overshirt' },
@@ -91,7 +91,7 @@ export default function AdminLoginPage() {
           {/* Left Editorial Lookbook Image Column */}
           <aside className="lg:col-span-6 relative min-h-[280px] sm:min-h-[340px] lg:min-h-[560px] bg-[#171717] text-[#F5F5F0] overflow-hidden flex flex-col justify-between p-6 sm:p-9">
             <img
-              src="/uploads/catalog/hero-2.jpg"
+              src={resolveImageUrl('/uploads/catalog/hero-2.jpg')}
               alt="Streetwear collection editorial lookbook"
               className="absolute inset-0 w-full h-full object-cover object-top"
             />
@@ -129,7 +129,7 @@ export default function AdminLoginPage() {
                       className="w-11 h-14 border border-white/25 overflow-hidden bg-[#262626] shrink-0"
                     >
                       <img
-                        src={img.src}
+                        src={resolveImageUrl(img.src)}
                         alt={img.alt}
                         className="w-full h-full object-cover object-top"
                       />

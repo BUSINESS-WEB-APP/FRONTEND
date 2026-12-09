@@ -228,7 +228,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
           {/* Editorial Left Column (Desktop) */}
           <div className="hidden lg:flex lg:col-span-5 bg-[#171717] text-white relative flex-col justify-between p-10">
             <img
-              src="/uploads/catalog/hero-2.jpg"
+              src={resolveImageUrl('/uploads/catalog/hero-2.jpg')}
               alt="RAWFORM Member Archive"
               className="absolute inset-0 w-full h-full object-cover opacity-35"
             />
