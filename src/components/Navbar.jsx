@@ -1,0 +1,571 @@
+import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import {
+  Search,
+  ShoppingBag,
+  Heart,
+  User,
+  Menu,
+  X,
+  PackageSearch,
+  ChevronDown,
+} from 'lucide-react';
+import { useStore } from '../context/StoreContext';
+import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
+import api, { resolveImageUrl, formatINR } from '../api/client';
+
+export default function Navbar() {
+  const { settings, categories } = useStore();
+  const { itemCount, setDrawerOpen } = useCart();
+  const { wishlistItems } = useAuth();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [collectionsOpen, setCollectionsOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [quickResults, setQuickResults] = useState([]);
+  const dropdownRef = useRef(null);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    setMobileOpen(false);
+    setSearchOpen(false);
+    setCollectionsOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    if (mobileOpen) {
+      const prevOverflow = document.body.style.overflow;
+      const prevHtmlOverflow = document.documentElement.style.overflow;
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
+
+      const onKey = (e) => {
+        if (e.key === 'Escape') setMobileOpen(false);
+      };
+      window.addEventListener('keydown', onKey);
+      return () => {
+        document.body.style.overflow = prevOverflow;
+        document.documentElement.style.overflow = prevHtmlOverflow;
+        window.removeEventListener('keydown', onKey);
+      };
+    }
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setCollectionsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  useEffect(() => {
+    if (!searchOpen || searchTerm.trim().length < 2) {
+      setQuickResults([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const { data } = await api.get(`/products?search=${encodeURIComponent(searchTerm)}&limit=5`);
+        setQuickResults(data.products || []);
+      } catch {
+        setQuickResults([]);
+      }
+    }, 220);
+    return () => clearTimeout(timer);
+  }, [searchTerm, searchOpen]);
+
+  const handleSearchSubmit = (e) => {
+    e.preventDefault();
+    if (!searchTerm.trim()) return;
+    navigate(`/shop?search=${encodeURIComponent(searchTerm.trim())}`);
+    setSearchOpen(false);
+  };
+
+  const navCategories = categories.filter((c) => c.isActive && c.status !== 'hidden' && c.showInNavbar);
+  const topCategories = navCategories.filter((c) => !c.parentCategory);
+  const getChildCats = (parentId) =>
+    navCategories.filter(
+      (c) => String(c.parentCategory?._id || c.parentCategory || '') === String(parentId)
+    );
+  const primaryCategories = topCategories.slice(0, 5);
+  const extraCategories = topCategories.slice(5);
+  const rawBrand = (settings?.storeName || 'RAWFORM®').replace(/®/g, '').trim();
+
+  const mobileSidebarPortal =
+    typeof document !== 'undefined'
+      ? createPortal(
+          <div
+            className={`fixed inset-0 z-[100] lg:hidden transition-opacity duration-300 ${
+              mobileOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+            }`}
+            aria-hidden={!mobileOpen}
+          >
+            {/* Dark Backdrop */}
+            <div
+              className="fixed inset-0 bg-black/60 backdrop-blur-[2px]"
+              onClick={() => setMobileOpen(false)}
+            />
+
+            {/* Slide-In Sidebar (Zero Admin links) */}
+            <aside
+              role="dialog"
+              aria-modal="true"
+              aria-label="Mobile Navigation"
+              className={`fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-[#FFFFFF] text-[#333333] border-r border-[#171717]/15 shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${
+                mobileOpen ? 'translate-x-0' : '-translate-x-full'
+              }`}
+            >
+              <div className="p-4 border-b border-black/10 flex items-center justify-between bg-[#171717] text-white shrink-0">
+                <div className="flex items-center gap-2">
+                  <svg viewBox="0 0 40 40" className="w-7 h-7 shrink-0" aria-hidden="true">
+                    <rect width="40" height="40" fill="#FFFFFF" />
+                    <path
+                      d="M10 11h12c4.5 0 7 2.5 7 6.2 0 2.8-1.5 5-4.3 5.9L30 30h-5.6l-4.5-6h-4.4v6H10V11zm5.5 4.8v4h6.3c1.6 0 2.5-.8 2.5-2s-.9-2-2.5-2h-6.3z"
+                      fill="#171717"
+                    />
+                  </svg>
+                  <span className="font-display font-extrabold tracking-tight text-lg uppercase">
+                    {rawBrand}®
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  className="p-2 text-white/80 hover:text-white hover:bg-white/10 transition-colors"
+                  aria-label="Close navigation menu"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <nav className="flex-1 overflow-y-auto p-5 flex flex-col gap-1 text-sm font-semibold uppercase tracking-wide">
+                <Link
+                  to="/shop"
+                  onClick={() => setMobileOpen(false)}
+                  className="py-3 border-b border-black/10 text-[#171717] hover:pl-1.5 transition-all"
+                >
+                  Shop All
+                </Link>
+                <Link
+                  to="/new-arrivals"
+                  onClick={() => setMobileOpen(false)}
+                  className="py-3 border-b border-black/10 text-[#171717] flex items-center gap-2 hover:pl-1.5 transition-all"
+                >
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#C6B69A]" />
+                  New Arrivals
+                </Link>
+                <Link
+                  to="/best-sellers"
+                  onClick={() => setMobileOpen(false)}
+                  className="py-3 border-b border-black/10 text-[#171717] hover:pl-1.5 transition-all"
+                >
+                  Best Sellers
+                </Link>
+
+                <p className="pt-4 pb-1 text-[10px] font-semibold text-[#777777] tracking-widest">
+                  Collections
+                </p>
+                {topCategories.map((cat) => {
+                  const children = getChildCats(cat._id);
+                  return (
+                    <div key={cat._id} className="border-b border-black/10">
+                      <Link
+                        to={`/category/${cat.slug}`}
+                        onClick={() => setMobileOpen(false)}
+                        className="py-2.5 text-xs text-[#171717] flex items-center justify-between hover:pl-1.5 transition-all"
+                      >
+                        <span>{cat.name}</span>
+                        {cat.status === 'coming_soon' && (
+                          <span className="bg-[#171717] text-[#C6B69A] text-[9px] px-1.5 py-0.5 font-bold">
+                            Soon
+                          </span>
+                        )}
+                      </Link>
+                      {children.length > 0 && (
+                        <div className="pl-3 pb-2 space-y-1">
+                          {children.map((sub) => (
+                            <Link
+                              key={sub._id}
+                              to={`/category/${sub.slug}`}
+                              onClick={() => setMobileOpen(false)}
+                              className="block py-1 text-[11px] font-medium text-[#777777] hover:text-[#171717]"
+                            >
+                              — {sub.name}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                <p className="pt-4 pb-1 text-[10px] font-semibold text-[#777777] tracking-widest">
+                  Account &amp; Care
+                </p>
+                <Link
+                  to="/track-order"
+                  onClick={() => setMobileOpen(false)}
+                  className="py-2.5 border-b border-black/10 text-xs text-[#333333]"
+                >
+                  Track Order
+                </Link>
+                <Link
+                  to="/account"
+                  onClick={() => setMobileOpen(false)}
+                  className="py-2.5 border-b border-black/10 text-xs text-[#333333]"
+                >
+                  My Account
+                </Link>
+                <Link
+                  to="/wishlist"
+                  onClick={() => setMobileOpen(false)}
+                  className="py-2.5 border-b border-black/10 text-xs text-[#333333]"
+                >
+                  Wishlist ({wishlistItems.length})
+                </Link>
+                <Link
+                  to="/return-refund-policy"
+                  onClick={() => setMobileOpen(false)}
+                  className="py-2.5 border-b border-black/10 text-xs text-[#333333]"
+                >
+                  Exchange Policy
+                </Link>
+                <Link
+                  to="/about"
+                  onClick={() => setMobileOpen(false)}
+                  className="py-2.5 border-b border-black/10 text-xs text-[#333333]"
+                >
+                  About Us
+                </Link>
+                <Link
+                  to="/contact"
+                  onClick={() => setMobileOpen(false)}
+                  className="py-2.5 border-b border-black/10 text-xs text-[#333333]"
+                >
+                  Contact Us
+                </Link>
+              </nav>
+            </aside>
+          </div>,
+          document.body
+        )
+      : null;
+
+  return (
+    <>
+      <header className="sticky top-0 z-50 w-full bg-[#FFFFFF]/95 backdrop-blur-md border-b border-black/10">
+        {/* Dynamic Announcement Bar */}
+        {settings?.announcementEnabled !== false && (
+          <div className="w-full bg-[#171717] text-[#F5F5F0] text-[10px] sm:text-[11px] font-medium tracking-wider uppercase py-2 px-3 sm:px-6 text-center truncate">
+            {settings?.announcementText ||
+              'FREE EXPRESS SHIPPING ON ORDERS ABOVE ₹1,999 | NO RETURNS – ONLY EXCHANGE'}
+          </div>
+        )}
+
+        <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 sm:gap-6 min-w-0">
+          {/* Left: Hamburger + Brand Mark */}
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="lg:hidden p-2 -ml-1.5 text-[#171717] hover:bg-[#F5F5F0] transition-colors cursor-pointer"
+              aria-label="Open navigation menu"
+              aria-expanded={mobileOpen}
+            >
+              <Menu className="w-5 h-5" />
+            </button>
+
+            <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
+              <svg viewBox="0 0 40 40" className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" aria-hidden="true">
+                <rect width="40" height="40" fill="#171717" />
+                <path
+                  d="M10 11h12c4.5 0 7 2.5 7 6.2 0 2.8-1.5 5-4.3 5.9L30 30h-5.6l-4.5-6h-4.4v6H10V11zm5.5 4.8v4h6.3c1.6 0 2.5-.8 2.5-2s-.9-2-2.5-2h-6.3z"
+                  fill="#F5F5F0"
+                />
+              </svg>
+              <span className="font-display font-extrabold text-base sm:text-lg tracking-tight uppercase leading-none whitespace-nowrap text-[#171717]">
+                {rawBrand}
+                <sup className="text-[9px] font-bold ml-0.5">®</sup>
+              </span>
+            </Link>
+          </div>
+
+          {/* Center: Desktop Nav (spaced cleanly so zero overlap occurs at any width) */}
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden lg:flex flex-1 items-center justify-center gap-5 xl:gap-6 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#333333] min-w-0 px-2"
+          >
+            <Link
+              to="/shop"
+              className={`py-1 border-b-2 transition-colors whitespace-nowrap ${
+                location.pathname === '/shop'
+                  ? 'border-[#171717] text-[#171717]'
+                  : 'border-transparent hover:text-[#171717]'
+              }`}
+            >
+              Shop All
+            </Link>
+            <Link
+              to="/new-arrivals"
+              className={`py-1 border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${
+                location.pathname === '/new-arrivals'
+                  ? 'border-[#171717] text-[#171717]'
+                  : 'border-transparent hover:text-[#171717]'
+              }`}
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C6B69A] shrink-0" />
+              New Arrivals
+            </Link>
+            <Link
+              to="/best-sellers"
+              className={`py-1 border-b-2 transition-colors whitespace-nowrap ${
+                location.pathname === '/best-sellers'
+                  ? 'border-[#171717] text-[#171717]'
+                  : 'border-transparent hover:text-[#171717]'
+              }`}
+            >
+              Best Sellers
+            </Link>
+
+            {/* Collections dropdown on 1024px-1459px */}
+            <div
+              ref={dropdownRef}
+              className="relative min-[1460px]:hidden"
+              onMouseEnter={() => setCollectionsOpen(true)}
+              onMouseLeave={() => setCollectionsOpen(false)}
+            >
+              <button
+                type="button"
+                onClick={() => setCollectionsOpen((o) => !o)}
+                aria-expanded={collectionsOpen}
+                className="py-1 border-b-2 border-transparent flex items-center gap-1 hover:text-[#171717] transition-colors whitespace-nowrap uppercase cursor-pointer"
+              >
+                Collections <ChevronDown className="w-3.5 h-3.5" />
+              </button>
+              {collectionsOpen && (
+                <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-64 z-50">
+                  <div className="bg-white border border-black/15 shadow-xl py-2 max-h-[70vh] overflow-y-auto">
+                    {topCategories.map((cat) => {
+                      const children = getChildCats(cat._id);
+                      return (
+                        <div key={cat._id} className="border-b border-black/5 last:border-0">
+                          <Link
+                            to={`/category/${cat.slug}`}
+                            className="px-4 py-2.5 text-xs font-semibold uppercase hover:bg-[#F5F5F0] text-[#171717] flex items-center justify-between transition-colors"
+                          >
+                            <span>{cat.name}</span>
+                            {cat.status === 'coming_soon' && (
+                              <span className="bg-[#171717] text-[#C6B69A] text-[9px] px-1.5 py-0.5 font-bold">
+                                Soon
+                              </span>
+                            )}
+                          </Link>
+                          {children.length > 0 && (
+                            <div className="bg-[#F5F5F0]/50 pb-1.5">
+                              {children.map((sub) => (
+                                <Link
+                                  key={sub._id}
+                                  to={`/category/${sub.slug}`}
+                                  className="block pl-7 pr-4 py-1.5 text-[11px] font-medium uppercase text-[#555555] hover:text-[#171717] hover:bg-[#F5F5F0]"
+                                >
+                                  — {sub.name}
+                                </Link>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Expanded inline categories on wide desktops (>= 1460px) */}
+            <div className="hidden min-[1460px]:flex items-center gap-5">
+              {primaryCategories.map((cat) => {
+                const children = getChildCats(cat._id);
+                return (
+                  <div key={cat._id} className="relative group">
+                    <Link
+                      to={`/category/${cat.slug}`}
+                      className={`py-1 border-b-2 transition-colors whitespace-nowrap flex items-center gap-1 ${
+                        location.pathname === `/category/${cat.slug}`
+                          ? 'border-[#171717] text-[#171717]'
+                          : 'border-transparent hover:text-[#171717]'
+                      }`}
+                    >
+                      <span>{cat.name}</span>
+                      {cat.status === 'coming_soon' && (
+                        <span className="bg-[#171717] text-[#C6B69A] text-[8px] px-1 py-0.5 font-bold leading-none">
+                          SOON
+                        </span>
+                      )}
+                      {children.length > 0 && <ChevronDown className="w-3 h-3" />}
+                    </Link>
+
+                    {children.length > 0 && (
+                      <div className="hidden group-hover:block absolute left-0 top-full pt-2 w-52 z-50">
+                        <div className="bg-white border border-black/15 shadow-xl py-1.5">
+                          <Link
+                            to={`/category/${cat.slug}`}
+                            className="block px-4 py-2 text-[11px] font-bold uppercase text-[#171717] border-b border-black/10 hover:bg-[#F5F5F0]"
+                          >
+                            All {cat.name}
+                          </Link>
+                          {children.map((sub) => (
+                            <Link
+                              key={sub._id}
+                              to={`/category/${sub.slug}`}
+                              className="block px-4 py-2 text-xs font-medium uppercase text-[#333333] hover:bg-[#F5F5F0] hover:text-[#171717]"
+                            >
+                              {sub.name}
+                            </Link>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+              {extraCategories.length > 0 && (
+                <div className="relative group">
+                  <button
+                    type="button"
+                    className="py-1 flex items-center gap-0.5 hover:text-[#171717] transition-colors whitespace-nowrap uppercase cursor-pointer"
+                  >
+                    More <ChevronDown className="w-3.5 h-3.5" />
+                  </button>
+                  <div className="hidden group-hover:block absolute right-0 top-full pt-2 w-52 z-50">
+                    <div className="bg-white border border-black/15 shadow-xl py-1.5">
+                      {extraCategories.map((cat) => (
+                        <Link
+                          key={cat._id}
+                          to={`/category/${cat.slug}`}
+                          className="block px-4 py-2 text-xs font-semibold uppercase hover:bg-[#F5F5F0]"
+                        >
+                          {cat.name}
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          </nav>
+
+          {/* Right: Customer Actions ONLY (Zero Admin button) */}
+          <div className="flex items-center gap-1 sm:gap-2 shrink-0 text-[#171717]">
+            <button
+              type="button"
+              onClick={() => setSearchOpen((s) => !s)}
+              className="p-2 hover:bg-[#F5F5F0] transition-colors"
+              aria-label="Search products"
+            >
+              <Search className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
+            </button>
+
+            <Link
+              to="/track-order"
+              className="hidden sm:flex p-2 hover:bg-[#F5F5F0] transition-colors"
+              title="Track Order"
+              aria-label="Track Order"
+            >
+              <PackageSearch className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
+            </Link>
+
+            <Link
+              to="/wishlist"
+              className="relative p-2 hover:bg-[#F5F5F0] transition-colors"
+              aria-label="Wishlist"
+            >
+              <Heart className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
+              {wishlistItems.length > 0 && (
+                <span className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-[#171717] text-white text-[10px] font-semibold flex items-center justify-center">
+                  {wishlistItems.length}
+                </span>
+              )}
+            </Link>
+
+            <Link
+              to="/account"
+              className="p-2 hover:bg-[#F5F5F0] transition-colors"
+              aria-label="My Account"
+            >
+              <User className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
+            </Link>
+
+            <button
+              type="button"
+              onClick={() => setDrawerOpen(true)}
+              className="relative flex items-center gap-1.5 bg-[#171717] text-white px-2.5 sm:px-3.5 py-2 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#333333] transition-colors whitespace-nowrap"
+              aria-label="Open Shopping Bag"
+            >
+              <ShoppingBag className="w-4 h-4 shrink-0" />
+              <span className="hidden sm:inline">BAG</span>
+              <span className="font-bold">({itemCount})</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Expandable Search Bar */}
+        {searchOpen && (
+          <div className="border-t border-black/10 bg-white px-4 sm:px-6 lg:px-8 py-4 shadow-lg">
+            <form onSubmit={handleSearchSubmit} className="max-w-3xl mx-auto relative">
+              <div className="flex items-center border border-[#171717]/25 bg-[#F5F5F0]">
+                <Search className="w-4 h-4 ml-3 text-[#777777] shrink-0" />
+                <input
+                  type="text"
+                  autoFocus
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Search tees, hoodies, cargos, SKU..."
+                  className="w-full min-w-0 bg-transparent px-3 py-2.5 text-xs sm:text-sm focus:outline-none text-[#171717]"
+                />
+                <button
+                  type="submit"
+                  className="bg-[#171717] text-white px-4 sm:px-5 py-2.5 text-xs font-semibold uppercase tracking-wider hover:bg-[#333333] shrink-0"
+                >
+                  Search
+                </button>
+              </div>
+
+              {quickResults.length > 0 && (
+                <div className="mt-3 border border-black/10 bg-white divide-y divide-black/10">
+                  {quickResults.map((prod) => (
+                    <Link
+                      key={prod._id}
+                      to={`/product/${prod.slug}`}
+                      className="flex items-center gap-3 p-2.5 hover:bg-[#F5F5F0] transition-colors"
+                    >
+                      <img
+                        src={resolveImageUrl(prod.images?.[0]?.url)}
+                        alt={prod.name}
+                        className="w-11 h-14 object-cover bg-[#F5F5F0] shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs font-bold uppercase truncate text-[#171717]">{prod.name}</p>
+                        <p className="text-[11px] text-[#777777]">{prod.category?.name}</p>
+                      </div>
+                      <span className="text-xs font-semibold shrink-0 text-[#171717]">
+                        {formatINR(prod.discountPrice || prod.price)}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </form>
+          </div>
+        )}
+      </header>
+
+      {mobileSidebarPortal}
+    </>
+  );
+}

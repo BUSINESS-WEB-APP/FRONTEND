@@ -1,0 +1,799 @@
+import { useEffect, useState } from 'react';
+import { Plus, Edit2, Trash2, Upload, X, Search } from 'lucide-react';
+import api, { formatINR, resolveImageUrl, setPageSEO } from '../../api/client';
+import { useToast } from '../../context/ToastContext';
+import ConfirmDialog from '../../components/ConfirmDialog';
+
+const emptyForm = () => ({
+  name: '',
+  sku: '',
+  category: '',
+  price: '',
+  discountPrice: '',
+  shortDescription: '',
+  description: '',
+  fitType: 'Boxy Streetwear Fit',
+  fabricAndCare: '100% Heavyweight Combed Cotton (240 GSM). Cold machine wash.',
+  sizeGuideType: 'tops',
+  tags: '',
+  isNewArrival: true,
+  isBestSeller: false,
+  isFeatured: false,
+  isActive: true,
+  images: [],
+  colors: [{ name: 'Obsidian', hex: '#171717' }],
+  variants: [
+    { size: 'S', color: 'Obsidian', sku: '', stock: 10 },
+    { size: 'M', color: 'Obsidian', sku: '', stock: 15 },
+    { size: 'L', color: 'Obsidian', sku: '', stock: 15 },
+    { size: 'XL', color: 'Obsidian', sku: '', stock: 10 },
+  ],
+});
+
+export default function AdminProductsPage() {
+  const { showToast } = useToast();
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(true);
+
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState(emptyForm());
+  const [imageUrlInput, setImageUrlInput] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const [prodRes, catRes] = await Promise.all([
+        api.get(`/products?includeInactive=true&limit=100&search=${encodeURIComponent(search)}`),
+        api.get('/categories?all=true'),
+      ]);
+      setProducts(prodRes.data.products || []);
+      setCategories(catRes.data.categories || []);
+    } catch {
+      showToast('Failed to load products', 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    setPageSEO('Product Management | RAWFORM® Admin');
+    const t = setTimeout(() => {
+      loadData();
+    }, 120);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+
+  const openCreate = () => {
+    setEditingId(null);
+    const f = emptyForm();
+    f.category = categories[0]?._id || '';
+    setForm(f);
+    setModalOpen(true);
+  };
+
+  const openEdit = (p) => {
+    setEditingId(p._id);
+    setForm({
+      name: p.name,
+      sku: p.sku,
+      category: p.category?._id || p.category || '',
+      price: p.price,
+      discountPrice: p.discountPrice || '',
+      shortDescription: p.shortDescription || '',
+      description: p.description || '',
+      fitType: p.fitType || '',
+      fabricAndCare: p.fabricAndCare || '',
+      sizeGuideType: p.sizeGuideType || 'tops',
+      tags: (p.tags || []).join(', '),
+      isNewArrival: p.isNewArrival,
+      isBestSeller: p.isBestSeller,
+      isFeatured: p.isFeatured,
+      isActive: p.isActive,
+      images: p.images || [],
+      colors: p.colors?.length ? p.colors : [{ name: 'Obsidian', hex: '#171717' }],
+      variants: p.variants?.length ? p.variants : [],
+    });
+    setModalOpen(true);
+  };
+
+  const handleImageUpload = async (e) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+    setUploading(true);
+    const fd = new FormData();
+    for (const file of files) fd.append('images', file);
+
+    try {
+      const { data } = await api.post('/upload?folder=products', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      const uploaded = (data.files || []).map((f) => ({ url: f.url, alt: form.name || 'Product' }));
+      setForm((prev) => ({ ...prev, images: [...prev.images, ...uploaded] }));
+      showToast(`${uploaded.length} image(s) uploaded`);
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Upload failed', 'error');
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    try {
+      const payload = {
+        ...form,
+        price: Number(form.price),
+        discountPrice: form.discountPrice ? Number(form.discountPrice) : null,
+        tags: form.tags
+          .split(',')
+          .map((t) => t.trim())
+          .filter(Boolean),
+        variants: form.variants.map((v, idx) => ({
+          ...v,
+          stock: Number(v.stock) || 0,
+          sku: v.sku || `${form.sku || 'RF'}-${v.color.slice(0, 3).toUpperCase()}-${v.size}-${idx}`,
+        })),
+      };
+
+      if (editingId) {
+        await api.put(`/products/${editingId}`, payload);
+        showToast('Product updated');
+      } else {
+        await api.post('/products', payload);
+        showToast('Product created');
+      }
+      setModalOpen(false);
+      loadData();
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Could not save product', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleToggle = async (id, field) => {
+    try {
+      const { data } = await api.patch(`/products/${id}/toggle`, { field });
+      setProducts((prev) => prev.map((p) => (p._id === id ? { ...p, ...data.product } : p)));
+    } catch {
+      showToast('Toggle failed', 'error');
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await api.delete(`/products/${deleteTarget._id}`);
+      setProducts((prev) => prev.filter((p) => p._id !== deleteTarget._id));
+      setDeleteTarget(null);
+      showToast('Product deleted', 'info');
+    } catch {
+      showToast('Delete failed', 'error');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">Catalog</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
+            Product Management
+          </h1>
+        </div>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+          <div className="flex items-center border border-black/15 bg-white px-3 min-h-[40px] w-full sm:w-52">
+            <Search className="w-4 h-4 text-[#777777] mr-2 shrink-0" />
+            <input
+              placeholder="Search name or SKU..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="text-xs focus:outline-none w-full min-w-0 py-2 text-[#171717]"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={openCreate}
+            className="min-h-[40px] bg-[#171717] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#333333] transition-colors cursor-pointer shrink-0"
+          >
+            <Plus className="w-4 h-4 text-[#C6B69A]" /> Add Product
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Cards (< 768px) */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#777777]">
+            Loading products...
+          </div>
+        ) : products.length === 0 ? (
+          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#777777]">
+            No products found.
+          </div>
+        ) : (
+          products.map((p) => (
+            <div key={p._id} className="bg-white border border-black/10 p-4 space-y-3 text-xs">
+              <div className="flex items-start gap-3">
+                <img
+                  src={resolveImageUrl(p.images?.[0]?.url)}
+                  alt={p.name}
+                  className="w-14 h-16 object-cover bg-[#F5F5F0] shrink-0"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="font-bold uppercase text-[#171717] truncate">{p.name}</p>
+                  <p className="text-[11px] text-[#777777] truncate">
+                    SKU: {p.sku} • {p.category?.name || '-'}
+                  </p>
+                  <div className="flex items-center justify-between gap-2 mt-1.5">
+                    <div>
+                      <span className="font-bold text-[#171717] tabular-nums">
+                        {formatINR(p.discountPrice || p.price)}
+                      </span>
+                      {p.discountPrice && (
+                        <span className="text-[#777777] line-through ml-1.5 text-[11px]">
+                          {formatINR(p.price)}
+                        </span>
+                      )}
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 font-bold text-[10px] tabular-nums ${
+                        p.totalStock <= 10
+                          ? 'bg-red-50 text-red-700'
+                          : 'bg-[#F5F5F0] text-[#171717]'
+                      }`}
+                    >
+                      Stock: {p.totalStock}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-4 pt-2 border-t border-black/10">
+                {[
+                  ['isNewArrival', 'New Drop'],
+                  ['isBestSeller', 'Best Seller'],
+                  ['isActive', 'Active'],
+                ].map(([field, label]) => (
+                  <label key={field} className="flex items-center gap-1.5 cursor-pointer text-[11px] font-medium text-[#333333]">
+                    <input
+                      type="checkbox"
+                      checked={p[field]}
+                      onChange={() => handleToggle(p._id, field)}
+                      className="w-4 h-4 accent-[#171717] cursor-pointer"
+                    />
+                    <span>{label}</span>
+                  </label>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => openEdit(p)}
+                  className="min-h-[38px] border border-black/15 bg-[#F5F5F0] text-[#171717] font-semibold flex items-center justify-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                >
+                  <Edit2 className="w-3.5 h-3.5" /> Edit
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(p)}
+                  className="min-h-[38px] border border-red-200 bg-red-50 text-red-700 font-semibold flex items-center justify-center gap-1.5 hover:bg-red-700 hover:text-white transition-colors cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> Delete
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop & Tablet Table (>= 768px) */}
+      <div className="hidden md:block bg-white border border-black/10 overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead className="bg-[#F5F5F0] text-[#333333] border-b border-black/10 uppercase">
+            <tr>
+              <th className="p-3.5 text-left font-semibold">Product</th>
+              <th className="p-3.5 text-left font-semibold">Category</th>
+              <th className="p-3.5 text-left font-semibold">Price</th>
+              <th className="p-3.5 text-center font-semibold">Stock</th>
+              <th className="p-3.5 text-center font-semibold">New Drop</th>
+              <th className="p-3.5 text-center font-semibold">Best Seller</th>
+              <th className="p-3.5 text-center font-semibold">Active</th>
+              <th className="p-3.5 text-right font-semibold">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-black/10">
+            {loading ? (
+              <tr>
+                <td colSpan={8} className="p-8 text-center text-[#777777]">Loading products...</td>
+              </tr>
+            ) : (
+              products.map((p) => (
+                <tr key={p._id} className="hover:bg-[#F5F5F0]/50 transition-colors">
+                  <td className="p-3.5">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={resolveImageUrl(p.images?.[0]?.url)}
+                        alt={p.name}
+                        className="w-11 h-14 object-cover bg-[#F5F5F0] shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <p className="font-bold uppercase text-[#171717]">{p.name}</p>
+                        <p className="text-[11px] text-[#777777]">SKU: {p.sku}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="p-3.5 whitespace-nowrap">{p.category?.name || '-'}</td>
+                  <td className="p-3.5 whitespace-nowrap tabular-nums">
+                    <span className="font-bold text-[#171717]">{formatINR(p.discountPrice || p.price)}</span>
+                    {p.discountPrice && (
+                      <span className="text-[#777777] line-through ml-1.5">{formatINR(p.price)}</span>
+                    )}
+                  </td>
+                  <td className="p-3.5 text-center">
+                    <span
+                      className={`px-2 py-0.5 font-bold tabular-nums ${
+                        p.totalStock <= 10 ? 'bg-red-50 text-red-700' : 'bg-[#F5F5F0] text-[#171717]'
+                      }`}
+                    >
+                      {p.totalStock}
+                    </span>
+                  </td>
+                  <td className="p-3.5 text-center">
+                    <input
+                      type="checkbox"
+                      checked={p.isNewArrival}
+                      onChange={() => handleToggle(p._id, 'isNewArrival')}
+                      className="w-4 h-4 accent-[#171717] cursor-pointer"
+                    />
+                  </td>
+                  <td className="p-3.5 text-center">
+                    <input
+                      type="checkbox"
+                      checked={p.isBestSeller}
+                      onChange={() => handleToggle(p._id, 'isBestSeller')}
+                      className="w-4 h-4 accent-[#171717] cursor-pointer"
+                    />
+                  </td>
+                  <td className="p-3.5 text-center">
+                    <input
+                      type="checkbox"
+                      checked={p.isActive}
+                      onChange={() => handleToggle(p._id, 'isActive')}
+                      className="w-4 h-4 accent-[#171717] cursor-pointer"
+                    />
+                  </td>
+                  <td className="p-3.5 text-right whitespace-nowrap">
+                    <div className="flex justify-end gap-2">
+                      <button
+                        type="button"
+                        onClick={() => openEdit(p)}
+                        aria-label={`Edit ${p.name}`}
+                        className="p-2 border border-black/15 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setDeleteTarget(p)}
+                        aria-label={`Delete ${p.name}`}
+                        className="p-2 border border-black/15 text-red-700 hover:bg-red-700 hover:text-white transition-colors cursor-pointer"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Add/Edit Product Modal */}
+      {modalOpen && (
+        <div className="fixed inset-0 z-[90] bg-black/65 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+          <div className="bg-white border border-black/15 w-full max-w-4xl max-h-[92dvh] flex flex-col shadow-2xl">
+            <div className="p-4 sm:p-5 bg-[#171717] text-white flex items-center justify-between shrink-0">
+              <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#C6B69A]">
+                {editingId ? 'Edit Product' : 'Add New Product'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                aria-label="Close product modal"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#C6B69A] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form onSubmit={handleSave} className="p-4 sm:p-6 overflow-y-auto space-y-5 text-xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Product Name *</label>
+                  <input
+                    required
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                    className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Category *</label>
+                  <select
+                    required
+                    value={form.category}
+                    onChange={(e) => setForm({ ...form, category: e.target.value })}
+                    className="w-full min-h-[40px] border border-black/20 px-3 py-2 bg-white"
+                  >
+                    <option value="">Select Category</option>
+                    {categories.map((c) => (
+                      <option key={c._id} value={c._id}>
+                        {c.parentCategory?.name ? `${c.parentCategory.name} -> ` : ''}
+                        {c.name}
+                        {c.status === 'coming_soon' ? ' (Coming Soon)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Base SKU *</label>
+                  <input
+                    required
+                    value={form.sku}
+                    onChange={(e) => setForm({ ...form, sku: e.target.value.toUpperCase() })}
+                    placeholder="RF-TS-011"
+                    className="w-full min-h-[40px] border border-black/20 px-3 py-2 uppercase"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block font-semibold uppercase mb-1 text-[#333333]">MRP Price (₹) *</label>
+                    <input
+                      type="number"
+                      required
+                      value={form.price}
+                      onChange={(e) => setForm({ ...form, price: e.target.value })}
+                      className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold uppercase mb-1 text-[#333333]">Sale Price (₹)</label>
+                    <input
+                      type="number"
+                      value={form.discountPrice}
+                      onChange={(e) => setForm({ ...form, discountPrice: e.target.value })}
+                      className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase mb-1 text-[#333333]">Description *</label>
+                <textarea
+                  rows={3}
+                  required
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  className="w-full border border-black/20 px-3 py-2"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Fit Type</label>
+                  <input
+                    value={form.fitType}
+                    onChange={(e) => setForm({ ...form, fitType: e.target.value })}
+                    className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Size Guide Type</label>
+                  <select
+                    value={form.sizeGuideType}
+                    onChange={(e) => setForm({ ...form, sizeGuideType: e.target.value })}
+                    className="w-full min-h-[40px] border border-black/20 px-3 py-2 bg-white"
+                  >
+                    <option value="tops">Tops / Tees / Shirts</option>
+                    <option value="hoodies">Hoodies &amp; Sweatshirts</option>
+                    <option value="bottoms">Bottom Wear / Cargos</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Tags (comma separated)</label>
+                  <input
+                    value={form.tags}
+                    onChange={(e) => setForm({ ...form, tags: e.target.value })}
+                    className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+                  />
+                </div>
+              </div>
+
+              {/* Multi Image Upload */}
+              <div className="border border-black/15 p-3.5 sm:p-4 bg-[#F5F5F0]/70 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold uppercase text-[#171717]">Product Images</span>
+                  <label className="min-h-[38px] bg-[#171717] text-white px-3.5 py-2 cursor-pointer flex items-center gap-1.5 font-semibold uppercase">
+                    <Upload className="w-3.5 h-3.5 text-[#C6B69A]" />
+                    {uploading ? 'Uploading...' : 'Upload Files'}
+                    <input type="file" multiple accept="image/*" onChange={handleImageUpload} className="hidden" />
+                  </label>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    placeholder="Or paste image URL (/uploads/catalog/tee-black.jpg)"
+                    value={imageUrlInput}
+                    onChange={(e) => setImageUrlInput(e.target.value)}
+                    className="flex-1 min-h-[40px] border border-black/20 bg-white px-3 py-2 min-w-0"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!imageUrlInput.trim()) return;
+                      setForm((prev) => ({
+                        ...prev,
+                        images: [...prev.images, { url: imageUrlInput.trim(), alt: prev.name }],
+                      }));
+                      setImageUrlInput('');
+                    }}
+                    className="min-h-[40px] border border-black/20 bg-white px-4 py-2 font-semibold uppercase hover:bg-[#171717] hover:text-white transition-colors cursor-pointer shrink-0"
+                  >
+                    Add URL
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap gap-3">
+                  {form.images.map((img, i) => (
+                    <div key={i} className="relative w-20 h-24 border border-black/20 bg-white">
+                      <img src={resolveImageUrl(img.url)} alt="" className="w-full h-full object-cover" />
+                      <button
+                        type="button"
+                        aria-label="Remove image"
+                        onClick={() =>
+                          setForm((prev) => ({
+                            ...prev,
+                            images: prev.images.filter((_, idx) => idx !== i),
+                          }))
+                        }
+                        className="absolute -top-2 -right-2 bg-red-700 text-white rounded-full p-1 cursor-pointer"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Colors */}
+              <div className="border border-black/15 p-3.5 sm:p-4 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold uppercase text-[#171717]">Colors</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        colors: [...prev.colors, { name: 'Bone', hex: '#EFECE4' }],
+                      }))
+                    }
+                    className="border border-black/20 bg-[#F5F5F0] px-3 py-1.5 uppercase font-semibold hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                  >
+                    + Add Color
+                  </button>
+                </div>
+                {form.colors.map((c, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <input
+                      value={c.name}
+                      onChange={(e) => {
+                        const copy = [...form.colors];
+                        copy[idx].name = e.target.value;
+                        setForm({ ...form, colors: copy });
+                      }}
+                      placeholder="Color name"
+                      className="border border-black/20 px-2.5 py-2 flex-1 min-w-0 min-h-[38px]"
+                    />
+                    <input
+                      type="color"
+                      value={c.hex}
+                      onChange={(e) => {
+                        const copy = [...form.colors];
+                        copy[idx].hex = e.target.value;
+                        setForm({ ...form, colors: copy });
+                      }}
+                      className="w-10 h-9 border border-black/20 cursor-pointer shrink-0"
+                    />
+                    <button
+                      type="button"
+                      aria-label="Remove color"
+                      onClick={() =>
+                        setForm((prev) => ({
+                          ...prev,
+                          colors: prev.colors.filter((_, i) => i !== idx),
+                        }))
+                      }
+                      className="text-red-700 p-2 cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              {/* Variants */}
+              <div className="border border-black/15 p-3.5 sm:p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-bold uppercase text-[#171717]">Size / Color Variants &amp; Stock</span>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        variants: [
+                          ...prev.variants,
+                          {
+                            size: 'M',
+                            color: prev.colors[0]?.name || 'Obsidian',
+                            sku: '',
+                            stock: 10,
+                          },
+                        ],
+                      }))
+                    }
+                    className="border border-black/20 bg-[#F5F5F0] px-3 py-1.5 uppercase font-semibold hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                  >
+                    + Add Variant
+                  </button>
+                </div>
+                <div className="space-y-3 sm:space-y-2">
+                  {form.variants.map((v, idx) => (
+                    <div
+                      key={idx}
+                      className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center border sm:border-0 border-black/10 p-2.5 sm:p-0 bg-[#F5F5F0]/40 sm:bg-transparent"
+                    >
+                      <div className="sm:col-span-2">
+                        <span className="sm:hidden block text-[10px] font-semibold text-[#777777] mb-0.5">Size</span>
+                        <input
+                          placeholder="Size"
+                          value={v.size}
+                          onChange={(e) => {
+                            const copy = [...form.variants];
+                            copy[idx].size = e.target.value.toUpperCase();
+                            setForm({ ...form, variants: copy });
+                          }}
+                          className="w-full min-h-[38px] border border-black/20 bg-white px-2.5 py-1.5"
+                        />
+                      </div>
+                      <div className="sm:col-span-4">
+                        <span className="sm:hidden block text-[10px] font-semibold text-[#777777] mb-0.5">Color</span>
+                        <input
+                          placeholder="Color"
+                          value={v.color}
+                          onChange={(e) => {
+                            const copy = [...form.variants];
+                            copy[idx].color = e.target.value;
+                            setForm({ ...form, variants: copy });
+                          }}
+                          className="w-full min-h-[38px] border border-black/20 bg-white px-2.5 py-1.5"
+                        />
+                      </div>
+                      <div className="sm:col-span-3">
+                        <span className="sm:hidden block text-[10px] font-semibold text-[#777777] mb-0.5">SKU</span>
+                        <input
+                          placeholder="Variant SKU"
+                          value={v.sku}
+                          onChange={(e) => {
+                            const copy = [...form.variants];
+                            copy[idx].sku = e.target.value.toUpperCase();
+                            setForm({ ...form, variants: copy });
+                          }}
+                          className="w-full min-h-[38px] border border-black/20 bg-white px-2.5 py-1.5"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <span className="sm:hidden block text-[10px] font-semibold text-[#777777] mb-0.5">Stock</span>
+                        <input
+                          type="number"
+                          placeholder="Stock"
+                          value={v.stock}
+                          onChange={(e) => {
+                            const copy = [...form.variants];
+                            copy[idx].stock = e.target.value;
+                            setForm({ ...form, variants: copy });
+                          }}
+                          className="w-full min-h-[38px] border border-black/20 bg-white px-2.5 py-1.5"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        aria-label="Remove variant"
+                        onClick={() =>
+                          setForm((prev) => ({
+                            ...prev,
+                            variants: prev.variants.filter((_, i) => i !== idx),
+                          }))
+                        }
+                        className="col-span-2 sm:col-span-1 text-red-700 flex items-center justify-center py-2 border border-red-200 sm:border-0 bg-red-50 sm:bg-transparent cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                        <span className="sm:hidden ml-1.5 font-semibold">Remove</span>
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Flags */}
+              <div className="flex flex-wrap gap-4 sm:gap-6 pt-1">
+                {[
+                  ['isActive', 'Active on Store'],
+                  ['isNewArrival', 'New Arrival'],
+                  ['isBestSeller', 'Best Seller'],
+                  ['isFeatured', 'Featured'],
+                ].map(([key, label]) => (
+                  <label key={key} className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form[key]}
+                      onChange={(e) => setForm({ ...form, [key]: e.target.checked })}
+                      className="w-4 h-4 accent-[#171717]"
+                    />
+                    <span className="uppercase font-semibold text-[#171717]">{label}</span>
+                  </label>
+                ))}
+              </div>
+
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 pt-4 border-t border-black/15">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="min-h-[42px] border border-black/20 px-5 py-2.5 uppercase font-semibold hover:bg-[#F5F5F0] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="min-h-[42px] bg-[#171717] text-white px-7 py-2.5 uppercase font-semibold hover:bg-[#333333] cursor-pointer"
+                >
+                  {saving ? 'Saving...' : editingId ? 'Save Changes' : 'Create Product'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Product"
+        message={
+          deleteTarget
+            ? `Are you sure you want to permanently delete "${deleteTarget.name}" (${deleteTarget.sku})? This action cannot be undone.`
+            : ''
+        }
+        confirmLabel="Delete Product"
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
+    </div>
+  );
+}

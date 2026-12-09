@@ -1,0 +1,721 @@
+import { useEffect, useState } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import {
+  Heart,
+  Ruler,
+  Star,
+  Truck,
+  ShieldCheck,
+  RefreshCw,
+  ZoomIn,
+  X,
+  Plus,
+  Minus,
+  Check,
+  ChevronDown,
+  Ban,
+} from 'lucide-react';
+import api, { formatINR, resolveImageUrl, setPageSEO, setStructuredData } from '../api/client';
+import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
+import { useStore } from '../context/StoreContext';
+import { useToast } from '../context/ToastContext';
+import ProductCard from '../components/ProductCard';
+import ExchangePolicyNotice from '../components/ExchangePolicyNotice';
+
+const SIZE_GUIDES = {
+  tops: {
+    headers: ['Size', 'Chest (in)', 'Length (in)', 'Shoulder (in)'],
+    rows: [
+      ['S', '42"', '27.5"', '20.5"'],
+      ['M', '44"', '28.5"', '21.5"'],
+      ['L', '46"', '29.5"', '22.5"'],
+      ['XL', '48"', '30.5"', '23.5"'],
+      ['XXL', '50"', '31.5"', '24.5"'],
+    ],
+  },
+  hoodies: {
+    headers: ['Size', 'Chest (in)', 'Length (in)', 'Sleeve (in)'],
+    rows: [
+      ['S', '45"', '26.5"', '23.0"'],
+      ['M', '47"', '27.5"', '23.5"'],
+      ['L', '49"', '28.5"', '24.0"'],
+      ['XL', '52"', '29.5"', '24.5"'],
+    ],
+  },
+  bottoms: {
+    headers: ['Size', 'Waist (in)', 'Inseam (in)', 'Leg Opening (in)'],
+    rows: [
+      ['28', '29"', '30.5"', '9.5"'],
+      ['30', '31"', '31.0"', '9.8"'],
+      ['32', '33"', '31.5"', '10.2"'],
+      ['34', '35"', '32.0"', '10.5"'],
+      ['36', '37"', '32.0"', '10.8"'],
+    ],
+  },
+};
+
+export default function ProductDetailPage() {
+  const { slug } = useParams();
+  const navigate = useNavigate();
+  const { addToCart } = useCart();
+  const { user, toggleWishlist, isWishlisted } = useAuth();
+  const { settings } = useStore();
+  const { showToast } = useToast();
+
+  const [product, setProduct] = useState(null);
+  const [related, setRelated] = useState([]);
+  const [reviews, setReviews] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const [activeImg, setActiveImg] = useState(0);
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+
+  const [selectedColor, setSelectedColor] = useState('');
+  const [selectedSize, setSelectedSize] = useState('');
+  const [qty, setQty] = useState(1);
+
+  const [rating, setRating] = useState(5);
+  const [reviewTitle, setReviewTitle] = useState('');
+  const [reviewComment, setReviewComment] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const loadProduct = async () => {
+      // Clear stale product state immediately so old images never flash
+      setProduct(null);
+      setRelated([]);
+      setReviews([]);
+      setActiveImg(0);
+      setQty(1);
+      setLoading(true);
+      try {
+        const { data } = await api.get(`/products/${slug}`);
+        if (!active) return;
+        const p = data.product;
+        setProduct(p);
+        setRelated(data.related || []);
+        setReviews(data.reviews || []);
+
+        const defaultCol = p.colors?.[0]?.name || p.variants?.[0]?.color || '';
+        setSelectedColor(defaultCol);
+        const firstInStock = p.variants?.find(
+          (v) => v.color.toLowerCase() === defaultCol.toLowerCase() && v.stock > 0
+        );
+        setSelectedSize(firstInStock?.size || p.variants?.[0]?.size || '');
+
+        const origin = window.location.origin;
+        const priceVal = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
+
+        setPageSEO(
+          p.seoTitle || `${p.name} | RAWFORM® Men's Streetwear`,
+          p.seoDescription || p.shortDescription || p.description,
+          {
+            canonicalPath: `/product/${p.slug}`,
+            image: p.images?.[0]?.url,
+            type: 'product',
+          }
+        );
+
+        const productSchema = {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: p.name,
+          image: (p.images || []).map((img) => `${origin}${resolveImageUrl(img.url)}`),
+          description: p.description,
+          sku: p.sku,
+          brand: { '@type': 'Brand', name: 'RAWFORM®' },
+          offers: {
+            '@type': 'Offer',
+            url: `${origin}/product/${p.slug}`,
+            priceCurrency: 'INR',
+            price: priceVal,
+            availability:
+              p.totalStock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+          },
+        };
+        if (p.ratingCount > 0) {
+          productSchema.aggregateRating = {
+            '@type': 'AggregateRating',
+            ratingValue: p.ratingAvg,
+            reviewCount: p.ratingCount,
+          };
+        }
+        setStructuredData('product', productSchema);
+
+        setStructuredData('breadcrumb', {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: origin },
+            ...(p.category
+              ? [
+                  {
+                    '@type': 'ListItem',
+                    position: 2,
+                    name: p.category.name,
+                    item: `${origin}/category/${p.category.slug}`,
+                  },
+                ]
+              : []),
+            {
+              '@type': 'ListItem',
+              position: p.category ? 3 : 2,
+              name: p.name,
+              item: `${origin}/product/${p.slug}`,
+            },
+          ],
+        });
+      } catch {
+        if (active) setProduct(null);
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+    loadProduct();
+    window.scrollTo(0, 0);
+
+    return () => {
+      active = false;
+      setStructuredData('product', null);
+      setStructuredData('breadcrumb', null);
+    };
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 lg:grid-cols-2 gap-10">
+        <div className="aspect-[3/4] bg-neutral-200 animate-pulse" />
+        <div className="space-y-4">
+          <div className="h-8 bg-neutral-200 w-3/4 animate-pulse" />
+          <div className="h-6 bg-neutral-200 w-1/3 animate-pulse" />
+          <div className="h-40 bg-neutral-200 animate-pulse" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!product) {
+    return (
+      <div className="max-w-xl mx-auto py-24 text-center px-4">
+        <h1 className="font-display text-3xl font-extrabold uppercase">Product Not Found</h1>
+        <Link to="/shop" className="mt-6 inline-block bg-[#111111] text-white px-6 py-3 text-xs font-mono uppercase">
+          Return to Shop
+        </Link>
+      </div>
+    );
+  }
+
+  const colorVariants = (product.variants || []).filter(
+    (v) => v.color.toLowerCase() === selectedColor.toLowerCase()
+  );
+  const activeVariant =
+    colorVariants.find((v) => v.size === selectedSize) || colorVariants[0] || product.variants?.[0];
+
+  const effectivePrice =
+    activeVariant?.priceOverride && activeVariant.priceOverride > 0
+      ? activeVariant.priceOverride
+      : product.discountPrice && product.discountPrice > 0
+      ? product.discountPrice
+      : product.price;
+
+  const discountPct =
+    product.discountPrice && product.discountPrice < product.price
+      ? Math.round(((product.price - product.discountPrice) / product.price) * 100)
+      : 0;
+
+  const wishlisted = isWishlisted(product._id);
+  const guide = SIZE_GUIDES[product.sizeGuideType || 'tops'] || SIZE_GUIDES.tops;
+  const currentImgUrl = product.images?.[activeImg]?.url || product.images?.[0]?.url;
+  const policy = settings?.exchangePolicy || {};
+
+  const handleAddToCart = (redirectCheckout = false) => {
+    if (!activeVariant || activeVariant.stock <= 0) {
+      showToast('Selected variant is out of stock', 'error');
+      return;
+    }
+    addToCart(product, activeVariant, qty);
+    showToast(`Added ${product.name} (${activeVariant.size}) to bag`);
+    if (redirectCheckout) navigate('/checkout');
+  };
+
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault();
+    if (!user) {
+      showToast('Please sign in to post a review', 'info');
+      navigate('/account');
+      return;
+    }
+    setSubmittingReview(true);
+    try {
+      const { data } = await api.post('/reviews', {
+        productId: product._id,
+        rating,
+        title: reviewTitle,
+        comment: reviewComment,
+      });
+      setReviews((prev) => [data.review, ...prev]);
+      setReviewTitle('');
+      setReviewComment('');
+      showToast('Review posted! Thank you.');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Could not submit review', 'error');
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
+  return (
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 w-full">
+      {/* Breadcrumb */}
+      <nav aria-label="Breadcrumb" className="text-[11px] font-mono uppercase tracking-widest text-black/55 mb-5 sm:mb-6 flex items-center gap-2 overflow-hidden">
+        <Link to="/" className="hover:text-black shrink-0">Home</Link>
+        <span>/</span>
+        {product.category && (
+          <>
+            <Link to={`/category/${product.category.slug}`} className="hover:text-black shrink-0">
+              {product.category.name}
+            </Link>
+            <span>/</span>
+          </>
+        )}
+        <span className="text-black font-semibold truncate">{product.name}</span>
+      </nav>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+        {/* Gallery */}
+        <div className="lg:col-span-7 flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 min-w-0">
+          {product.images?.length > 1 && (
+            <div className="flex sm:flex-col gap-2.5 sm:gap-3 overflow-x-auto sm:w-20 shrink-0">
+              {product.images.map((img, idx) => (
+                <button
+                  key={`${product._id}-thumb-${idx}`}
+                  onClick={() => setActiveImg(idx)}
+                  className={`aspect-[3/4] w-16 sm:w-full border overflow-hidden shrink-0 ${
+                    activeImg === idx ? 'border-black ring-1 ring-black' : 'border-black/15 opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <img
+                    src={resolveImageUrl(img.url)}
+                    alt={img.alt || `${product.name} thumbnail ${idx + 1}`}
+                    className="w-full h-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div
+            onClick={() => setZoomOpen(true)}
+            className="relative flex-1 aspect-[3/4] bg-[#ECEAE4] border border-black/15 overflow-hidden cursor-zoom-in group"
+          >
+            <img
+              key={`${product._id}-main-${currentImgUrl}`}
+              src={resolveImageUrl(currentImgUrl)}
+              alt={product.images?.[activeImg]?.alt || `${product.name} - Men's Streetwear`}
+              fetchPriority="high"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <span className="absolute bottom-3 right-3 bg-white/95 border border-black/25 px-2.5 py-1.5 text-[10px] font-mono uppercase flex items-center gap-1.5">
+              <ZoomIn className="w-3.5 h-3.5" /> Click to Zoom
+            </span>
+          </div>
+        </div>
+
+        {/* Product Info */}
+        <div className="lg:col-span-5 min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-mono uppercase tracking-widest text-black/55">
+              SKU: {activeVariant?.sku || product.sku}
+            </span>
+            {product.ratingCount > 0 && (
+              <div className="flex items-center gap-1 text-xs font-mono">
+                <Star className="w-3.5 h-3.5 fill-black" />
+                <span className="font-bold">{product.ratingAvg}</span>
+                <span className="text-black/50">({product.ratingCount})</span>
+              </div>
+            )}
+          </div>
+
+          <h1 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight mt-2">
+            {product.name}
+          </h1>
+
+          <div className="flex items-baseline gap-3 mt-4 font-mono">
+            <span className="text-2xl font-bold">{formatINR(effectivePrice)}</span>
+            {discountPct > 0 && (
+              <>
+                <span className="text-base text-black/45 line-through">{formatINR(product.price)}</span>
+                <span className="bg-[#991B1B] text-white text-[11px] font-bold px-2 py-0.5 uppercase">
+                  SAVE {discountPct}%
+                </span>
+              </>
+            )}
+          </div>
+          <p className="text-[11px] font-mono text-black/55 mt-1">Inclusive of all taxes</p>
+
+          <p className="text-sm text-black/80 mt-5 leading-relaxed">{product.description}</p>
+
+          {/* Colors */}
+          {product.colors?.length > 0 && (
+            <div className="mt-6">
+              <p className="text-xs font-mono uppercase font-bold mb-2.5">
+                Color: <span className="font-normal text-black/70">{selectedColor}</span>
+              </p>
+              <div className="flex flex-wrap gap-2.5">
+                {product.colors.map((c, cIdx) => (
+                  <button
+                    key={c.name}
+                    onClick={() => {
+                      setSelectedColor(c.name);
+                      const match = product.variants?.find(
+                        (v) => v.color.toLowerCase() === c.name.toLowerCase() && v.stock > 0
+                      );
+                      if (match) setSelectedSize(match.size);
+                      if (product.images?.[cIdx]) setActiveImg(cIdx);
+                    }}
+                    className={`flex items-center gap-2 px-3 py-2 border text-xs font-mono uppercase ${
+                      selectedColor === c.name
+                        ? 'border-[#111111] bg-[#111111] text-white'
+                        : 'border-black/20 bg-white hover:border-black'
+                    }`}
+                  >
+                    <span
+                      className="w-3.5 h-3.5 rounded-full border border-white/40"
+                      style={{ backgroundColor: c.hex }}
+                    />
+                    {c.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Sizes */}
+          <div className="mt-6">
+            <div className="flex items-center justify-between mb-2.5">
+              <p className="text-xs font-mono uppercase font-bold">
+                Size: <span className="font-normal text-black/70">{selectedSize}</span>
+              </p>
+              <button
+                onClick={() => setSizeGuideOpen(true)}
+                className="flex items-center gap-1 text-xs font-mono underline hover:text-black/60"
+              >
+                <Ruler className="w-3.5 h-3.5" /> Size Guide
+              </button>
+            </div>
+
+            <div className="grid grid-cols-5 gap-2">
+              {colorVariants.map((v) => {
+                const out = v.stock <= 0;
+                const active = selectedSize === v.size;
+                return (
+                  <button
+                    key={v._id || v.size}
+                    disabled={out}
+                    onClick={() => {
+                      setSelectedSize(v.size);
+                      setQty(1);
+                    }}
+                    className={`py-2.5 border text-xs font-mono font-bold uppercase transition-colors ${
+                      out
+                        ? 'bg-neutral-100 text-black/30 border-black/10 line-through cursor-not-allowed'
+                        : active
+                        ? 'bg-[#111111] text-white border-[#111111]'
+                        : 'bg-white border-black/25 hover:border-black'
+                    }`}
+                  >
+                    {v.size}
+                  </button>
+                );
+              })}
+            </div>
+
+            <p className="text-[11px] font-mono mt-2">
+              {product.category?.status === 'coming_soon' ? (
+                <span className="inline-block bg-[#171717] text-[#C6B69A] px-2.5 py-1 font-bold uppercase tracking-wider">
+                  COMING SOON — DROP NOT RELEASED FOR PURCHASE YET
+                </span>
+              ) : !activeVariant || activeVariant.stock <= 0 ? (
+                <span className="text-[#991B1B] font-semibold">OUT OF STOCK</span>
+              ) : activeVariant.stock <= 5 ? (
+                <span className="text-[#991B1B] font-semibold">
+                  HURRY! ONLY {activeVariant.stock} LEFT IN STOCK
+                </span>
+              ) : (
+                <span className="text-emerald-700 font-semibold flex items-center gap-1">
+                  <Check className="w-3.5 h-3.5" /> IN STOCK ({activeVariant.stock} AVAILABLE)
+                </span>
+              )}
+            </p>
+          </div>
+
+          {/* Qty & CTA */}
+          <div className="mt-6 space-y-3">
+            <div className="flex gap-2.5 sm:gap-3">
+              <div className="flex items-center border border-black/30 bg-white shrink-0">
+                <button
+                  onClick={() => setQty((q) => Math.max(1, q - 1))}
+                  disabled={product.category?.status === 'coming_soon'}
+                  className="px-3 py-3 hover:bg-[#111111] hover:text-white disabled:opacity-40 transition-colors"
+                  aria-label="Decrease quantity"
+                >
+                  <Minus className="w-3.5 h-3.5" />
+                </button>
+                <span className="px-3.5 text-xs font-mono font-bold">{qty}</span>
+                <button
+                  onClick={() => setQty((q) => Math.min(activeVariant?.stock || 1, q + 1))}
+                  disabled={product.category?.status === 'coming_soon'}
+                  className="px-3 py-3 hover:bg-[#111111] hover:text-white disabled:opacity-40 transition-colors"
+                  aria-label="Increase quantity"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                </button>
+              </div>
+
+              <button
+                onClick={() => handleAddToCart(false)}
+                disabled={
+                  product.category?.status === 'coming_soon' ||
+                  !activeVariant ||
+                  activeVariant.stock <= 0
+                }
+                className="flex-1 bg-[#111111] text-white py-3.5 text-xs font-mono font-bold uppercase tracking-widest hover:bg-black/85 disabled:opacity-50 transition-colors"
+              >
+                {product.category?.status === 'coming_soon' ? 'Coming Soon' : 'Add to Bag'}
+              </button>
+
+              <button
+                onClick={async () => {
+                  const added = await toggleWishlist(product);
+                  showToast(added ? 'Saved to wishlist' : 'Removed from wishlist', 'info');
+                }}
+                className={`px-4 border border-black/30 flex items-center justify-center transition-colors shrink-0 ${
+                  wishlisted ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white hover:bg-black/5'
+                }`}
+                aria-label="Toggle Wishlist"
+              >
+                <Heart className={`w-4 h-4 ${wishlisted ? 'fill-current' : ''}`} />
+              </button>
+            </div>
+
+            <button
+              onClick={() => handleAddToCart(true)}
+              disabled={!activeVariant || activeVariant.stock <= 0}
+              className="w-full bg-[#EFECE6] text-[#111111] border border-black/25 py-3.5 text-xs font-mono font-bold uppercase tracking-widest hover:bg-[#111111] hover:text-white disabled:opacity-40 transition-colors"
+            >
+              Buy Now — Express Checkout
+            </button>
+          </div>
+
+          {/* COD Unavailable & Exchange Policy Notices */}
+          <div className="mt-5 space-y-2.5">
+            <div className="flex items-center gap-2.5 border border-black/15 bg-white px-3.5 py-2.5 text-xs font-mono">
+              <Ban className="w-4 h-4 text-[#991B1B] shrink-0" />
+              <span>
+                <strong>Cash on Delivery Not Available</strong> — Prepaid Online Payments Only
+              </span>
+            </div>
+            <ExchangePolicyNotice />
+          </div>
+
+          {/* Product Information Accordions */}
+          <div className="mt-6 border-t border-black/15 divide-y divide-black/15 text-xs font-mono">
+            <details open className="py-3.5 group">
+              <summary className="flex items-center justify-between font-bold uppercase cursor-pointer list-none">
+                Fabric, Fit &amp; Care <ChevronDown className="w-4 h-4 group-open:rotate-180 transition-transform" />
+              </summary>
+              <div className="mt-2.5 text-black/75 space-y-1 leading-relaxed font-sans">
+                <p><strong>Fit:</strong> {product.fitType || 'Boxy Streetwear Fit'}</p>
+                <p>{product.fabricAndCare}</p>
+              </div>
+            </details>
+            <details open className="py-3.5 group">
+              <summary className="flex items-center justify-between font-bold uppercase cursor-pointer list-none">
+                Shipping, Payment &amp; Exchange Info <ChevronDown className="w-4 h-4 group-open:rotate-180 transition-transform" />
+              </summary>
+              <div className="mt-2.5 text-black/75 space-y-2 leading-relaxed font-sans">
+                <p className="flex items-center gap-2"><Truck className="w-3.5 h-3.5 shrink-0" /> Free Express Delivery on orders ₹1,999+.</p>
+                <p className="flex items-center gap-2"><ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Prepaid Razorpay (UPI / Cards / Netbanking). <strong>Cash on Delivery Not Available.</strong></p>
+                <p className="flex items-start gap-2">
+                  <RefreshCw className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>{policy.headline || 'NO RETURNS – ONLY EXCHANGE'}:</strong>{' '}
+                    {policy.shortNotice ||
+                      'All sales are final. Returns are not accepted. Exchanges are available subject to our exchange policy.'}{' '}
+                    ({policy.eligibilityWindowDays || 7}-day exchange window).
+                  </span>
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      {/* REVIEWS SECTION */}
+      <section className="mt-14 sm:mt-16 pt-10 sm:pt-12 border-t border-black/15">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
+          <div className="lg:col-span-5">
+            <h2 className="font-display text-2xl font-extrabold uppercase">Customer Reviews</h2>
+            <p className="text-xs font-mono text-black/60 mt-1">
+              {reviews.length} Verified &amp; Community Reviews
+            </p>
+
+            <form onSubmit={handleReviewSubmit} className="mt-6 bg-white border border-black/15 p-5 space-y-3">
+              <h3 className="text-xs font-mono font-bold uppercase tracking-wider">Write a Review</h3>
+              <div className="flex items-center gap-1.5">
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    type="button"
+                    key={star}
+                    onClick={() => setRating(star)}
+                    className="p-0.5"
+                    aria-label={`Rate ${star} stars`}
+                  >
+                    <Star className={`w-5 h-5 ${star <= rating ? 'fill-black text-black' : 'text-black/25'}`} />
+                  </button>
+                ))}
+              </div>
+              <input
+                type="text"
+                placeholder="Headline (e.g. Heavyweight perfection)"
+                value={reviewTitle}
+                onChange={(e) => setReviewTitle(e.target.value)}
+                className="w-full border border-black/25 px-3 py-2 text-xs font-mono focus:border-black focus:outline-none"
+              />
+              <textarea
+                rows={3}
+                required
+                placeholder="Share fit, fabric quality, and sizing feedback..."
+                value={reviewComment}
+                onChange={(e) => setReviewComment(e.target.value)}
+                className="w-full border border-black/25 px-3 py-2 text-xs font-mono focus:border-black focus:outline-none"
+              />
+              <button
+                type="submit"
+                disabled={submittingReview}
+                className="bg-[#111111] text-white px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider hover:bg-black/85"
+              >
+                {submittingReview ? 'Submitting...' : 'Post Review'}
+              </button>
+            </form>
+          </div>
+
+          <div className="lg:col-span-7 space-y-4">
+            {reviews.length === 0 ? (
+              <div className="bg-white border border-black/15 p-8 text-center text-xs font-mono text-black/60">
+                No reviews yet. Be the first to review this drop!
+              </div>
+            ) : (
+              reviews.map((rev) => (
+                <div key={rev._id} className="bg-white border border-black/15 p-5">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-bold uppercase">{rev.userName}</span>
+                      {rev.isVerifiedBuyer && (
+                        <span className="bg-[#EFECE6] text-[#111111] border border-black/15 text-[10px] font-mono font-bold px-2 py-0.5 uppercase">
+                          Verified Buyer
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex gap-0.5">
+                      {[...Array(rev.rating)].map((_, i) => (
+                        <Star key={i} className="w-3.5 h-3.5 fill-black" />
+                      ))}
+                    </div>
+                  </div>
+                  {rev.title && <h3 className="text-sm font-bold mt-2">{rev.title}</h3>}
+                  <p className="text-xs sm:text-sm text-black/75 mt-1 leading-relaxed">{rev.comment}</p>
+                  {rev.adminReply && (
+                    <div className="mt-3 bg-[#FAF9F6] border-l-2 border-black p-3 text-xs font-mono">
+                      <span className="font-bold uppercase">RAWFORM® Reply: </span>
+                      {rev.adminReply}
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* RELATED PRODUCTS */}
+      {related.length > 0 && (
+        <section className="mt-14 sm:mt-16 pt-10 sm:pt-12 border-t border-black/15">
+          <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase mb-7">
+            Complete The Fit
+          </h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+            {related.map((p) => (
+              <ProductCard key={p._id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* IMAGE ZOOM MODAL */}
+      {zoomOpen && (
+        <div
+          className="fixed inset-0 z-[90] bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setZoomOpen(false)}
+        >
+          <button
+            onClick={() => setZoomOpen(false)}
+            className="absolute top-5 right-5 text-white bg-black/60 p-2 border border-white/30"
+            aria-label="Close zoom"
+          >
+            <X className="w-6 h-6" />
+          </button>
+          <img
+            src={resolveImageUrl(currentImgUrl)}
+            alt={product.name}
+            className="max-h-[90vh] max-w-full object-contain"
+          />
+        </div>
+      )}
+
+      {/* SIZE GUIDE MODAL */}
+      {sizeGuideOpen && (
+        <div className="fixed inset-0 z-[90] bg-black/60 flex items-center justify-center p-4">
+          <div className="bg-white border border-black max-w-lg w-full p-6">
+            <div className="flex items-center justify-between border-b border-black/15 pb-3 mb-4">
+              <h3 className="font-display font-bold text-lg uppercase">
+                Size Guide ({product.sizeGuideType || 'Tops'})
+              </h3>
+              <button onClick={() => setSizeGuideOpen(false)} aria-label="Close size guide">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-xs font-mono text-black/60 mb-4">
+              Garment measurements in inches. Fits are intentionally boxy/oversized — take your true size.
+            </p>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs font-mono border border-black/15">
+                <thead className="bg-[#111111] text-white">
+                  <tr>
+                    {guide.headers.map((h) => (
+                      <th key={h} className="p-2.5 text-left uppercase">{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-black/10">
+                  {guide.rows.map((row) => (
+                    <tr key={row[0]}>
+                      {row.map((cell, i) => (
+                        <td key={i} className={`p-2.5 ${i === 0 ? 'font-bold' : ''}`}>
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

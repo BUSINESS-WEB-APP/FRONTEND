@@ -1,0 +1,179 @@
+import { Link } from 'react-router-dom';
+import { Heart, ShoppingBag } from 'lucide-react';
+import { formatINR, resolveImageUrl } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
+import { useToast } from '../context/ToastContext';
+
+export default function ProductCard({ product }) {
+  const { toggleWishlist, isWishlisted } = useAuth();
+  const { addToCart } = useCart();
+  const { showToast } = useToast();
+
+  const wishlisted = isWishlisted(product._id);
+  const firstUrl = product.images?.[0]?.url || '';
+  const secondUrl = product.images?.[1]?.url || '';
+  const hasSecondary = Boolean(secondUrl && secondUrl !== firstUrl);
+
+  const primaryImg = resolveImageUrl(firstUrl);
+  const secondaryImg = hasSecondary ? resolveImageUrl(secondUrl) : '';
+
+  const effectivePrice =
+    product.discountPrice && product.discountPrice > 0 ? product.discountPrice : product.price;
+  const discountPct =
+    product.discountPrice && product.discountPrice < product.price
+      ? Math.round(((product.price - product.discountPrice) / product.price) * 100)
+      : 0;
+
+  const availableVariants = (product.variants || []).filter((v) => v.stock > 0);
+  const uniqueSizes = [...new Set(availableVariants.map((v) => v.size))].slice(0, 5);
+
+  const isComingSoon = product.category?.status === 'coming_soon';
+
+  const handleQuickAdd = (size) => {
+    if (isComingSoon) return;
+    const variant = availableVariants.find((v) => v.size === size);
+    if (!variant) return;
+    addToCart(product, variant, 1);
+    showToast(`Added ${product.name} (${size}) to bag`);
+  };
+
+  const handleWishlist = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const added = await toggleWishlist(product);
+    showToast(added ? 'Saved to wishlist' : 'Removed from wishlist', 'info');
+  };
+
+  return (
+    <article className="group flex flex-col bg-white border border-black/10 hover:border-black/40 transition-all duration-300 min-w-0">
+      <div className="relative aspect-[3/4] overflow-hidden bg-[#ECEAE4]">
+        <Link to={`/product/${product.slug}`} className="block w-full h-full">
+          <img
+            key={`primary-${product._id}-${firstUrl}`}
+            src={primaryImg}
+            alt={product.images?.[0]?.alt || `${product.name} - Men's Streetwear`}
+            loading="lazy"
+            decoding="async"
+            className={`w-full h-full object-cover transition-all duration-500 ${
+              hasSecondary ? 'group-hover:opacity-0' : 'group-hover:scale-105'
+            }`}
+          />
+          {hasSecondary && (
+            <img
+              key={`secondary-${product._id}-${secondUrl}`}
+              src={secondaryImg}
+              alt={product.images?.[1]?.alt || `${product.name} alternate view`}
+              loading="lazy"
+              decoding="async"
+              className="w-full h-full object-cover absolute inset-0 opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
+            />
+          )}
+        </Link>
+
+        {/* Badges */}
+        <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 flex flex-col gap-1 pointer-events-none z-10">
+          {isComingSoon ? (
+            <span className="bg-[#171717] text-[#C6B69A] border border-[#C6B69A]/50 text-[9px] sm:text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider">
+              Coming Soon
+            </span>
+          ) : product.totalStock <= 0 ? (
+            <span className="bg-[#111111] text-white text-[10px] font-mono px-2 py-0.5 uppercase tracking-wider">
+              Sold Out
+            </span>
+          ) : (
+            <>
+              {product.isNewArrival && (
+                <span className="bg-[#FAF9F6] text-[#111111] border border-black/20 text-[9px] sm:text-[10px] font-mono font-bold px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
+                  New Drop
+                </span>
+              )}
+              {product.isBestSeller && (
+                <span className="bg-[#111111] text-white text-[9px] sm:text-[10px] font-mono px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
+                  Best Seller
+                </span>
+              )}
+              {discountPct > 0 && (
+                <span className="bg-[#991B1B] text-white text-[9px] sm:text-[10px] font-mono font-bold px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
+                  -{discountPct}%
+                </span>
+              )}
+            </>
+          )}
+        </div>
+
+        {/* Wishlist button */}
+        <button
+          onClick={handleWishlist}
+          aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+          className={`absolute top-2 right-2 sm:top-2.5 sm:right-2.5 p-2 border transition-colors z-10 ${
+            wishlisted
+              ? 'bg-[#111111] text-white border-[#111111]'
+              : 'bg-white/90 text-[#111111] border-black/15 hover:bg-[#111111] hover:text-white'
+          }`}
+        >
+          <Heart className={`w-4 h-4 ${wishlisted ? 'fill-current' : ''}`} />
+        </button>
+
+        {/* Quick Size Add Bar on Desktop Hover (hidden for Coming Soon drops) */}
+        {!isComingSoon && uniqueSizes.length > 0 && (
+          <div className="hidden lg:flex flex-col gap-1.5 absolute inset-x-2.5 bottom-2.5 bg-white/95 backdrop-blur-sm border border-black/25 p-2 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-200 z-10">
+            <span className="text-[10px] font-mono uppercase tracking-widest text-black/60 flex items-center gap-1">
+              <ShoppingBag className="w-3 h-3" /> Quick Add Size
+            </span>
+            <div className="flex flex-wrap gap-1">
+              {uniqueSizes.map((sz) => (
+                <button
+                  key={sz}
+                  onClick={() => handleQuickAdd(sz)}
+                  className="flex-1 min-w-[28px] py-1 text-[11px] font-mono font-semibold border border-black/20 hover:bg-[#111111] hover:text-white transition-colors"
+                >
+                  {sz}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Info */}
+      <div className="p-3 sm:p-3.5 flex-1 flex flex-col justify-between gap-2 min-w-0">
+        <div className="min-w-0">
+          <p className="text-[10px] font-mono uppercase tracking-widest text-black/50 truncate">
+            {product.category?.name || 'Streetwear'}
+          </p>
+          <h3 className="mt-0.5">
+            <Link
+              to={`/product/${product.slug}`}
+              className="text-xs sm:text-[13px] font-bold uppercase tracking-tight leading-snug hover:underline line-clamp-2 block"
+            >
+              {product.name}
+            </Link>
+          </h3>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 pt-1">
+          <div className="flex items-baseline gap-1.5 sm:gap-2 font-mono min-w-0">
+            <span className="text-xs sm:text-sm font-bold">{formatINR(effectivePrice)}</span>
+            {discountPct > 0 && (
+              <span className="text-[11px] text-black/45 line-through">{formatINR(product.price)}</span>
+            )}
+          </div>
+
+          {product.colors?.length > 0 && (
+            <div className="flex items-center gap-1 shrink-0">
+              {product.colors.slice(0, 3).map((c) => (
+                <span
+                  key={c.name}
+                  title={c.name}
+                  className="w-3 h-3 rounded-full border border-black/30"
+                  style={{ backgroundColor: c.hex }}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}

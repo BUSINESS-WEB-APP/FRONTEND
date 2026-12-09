@@ -1,0 +1,368 @@
+import { useEffect, useState } from 'react';
+import { Plus, Edit2, Trash2, Upload, X } from 'lucide-react';
+import api, { resolveImageUrl, setPageSEO } from '../../api/client';
+import { useStore } from '../../context/StoreContext';
+import { useToast } from '../../context/ToastContext';
+import ConfirmDialog from '../../components/ConfirmDialog';
+
+const emptyCat = {
+  name: '',
+  slug: '',
+  description: '',
+  image: '',
+  parentCategory: '',
+  status: 'available',
+  displayOrder: 0,
+  isActive: true,
+  showInNavbar: true,
+  showOnHome: true,
+};
+
+const STATUS_BADGE = {
+  available: { label: 'Available', cls: 'bg-[#C6B69A] text-[#171717]' },
+  coming_soon: { label: 'Coming Soon', cls: 'bg-[#171717] text-[#C6B69A] border border-[#C6B69A]/60' },
+  hidden: { label: 'Hidden', cls: 'bg-[#171717] text-white' },
+};
+
+export default function AdminCategoriesPage() {
+  const { refreshStore } = useStore();
+  const { showToast } = useToast();
+  const [categories, setCategories] = useState([]);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [form, setForm] = useState(emptyCat);
+  const [deleteTarget, setDeleteTarget] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const load = async () => {
+    const { data } = await api.get('/categories?all=true');
+    setCategories(data.categories || []);
+  };
+
+  useEffect(() => {
+    setPageSEO('Category Management | RAWFORM® Admin');
+    load();
+  }, []);
+
+  const topLevelOptions = categories.filter(
+    (c) => !c.parentCategory && c._id !== editingId
+  );
+
+  const openEdit = (c) => {
+    setEditingId(c._id);
+    setForm({
+      name: c.name || '',
+      slug: c.slug || '',
+      description: c.description || '',
+      image: c.image || '',
+      parentCategory: c.parentCategory?._id || c.parentCategory || '',
+      status: c.status || (c.isActive === false ? 'hidden' : 'available'),
+      displayOrder: c.displayOrder ?? 0,
+      isActive: c.isActive !== false,
+      showInNavbar: c.showInNavbar !== false,
+      showOnHome: c.showOnHome !== false,
+    });
+    setModalOpen(true);
+  };
+
+  const handleUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const fd = new FormData();
+    fd.append('images', file);
+    try {
+      const { data } = await api.post('/upload?folder=categories', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      if (data.files?.[0]) {
+        setForm((p) => ({ ...p, image: data.files[0].url }));
+        showToast('Category image uploaded');
+      }
+    } catch {
+      showToast('Upload failed', 'error');
+    }
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    try {
+      const payload = {
+        ...form,
+        parentCategory: form.parentCategory || null,
+        isActive: form.status !== 'hidden',
+      };
+      if (editingId) {
+        await api.put(`/categories/${editingId}`, payload);
+        showToast('Category updated');
+      } else {
+        await api.post('/categories', payload);
+        showToast('Category created');
+      }
+      setModalOpen(false);
+      await load();
+      refreshStore();
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Save failed', 'error');
+    }
+  };
+
+  const toggleQuickStatus = async (c) => {
+    const nextStatus = c.status === 'coming_soon' ? 'available' : 'coming_soon';
+    try {
+      await api.put(`/categories/${c._id}`, {
+        status: nextStatus,
+        isActive: true,
+      });
+      await load();
+      refreshStore();
+      showToast(
+        nextStatus === 'available'
+          ? `${c.name} is now Available for purchase`
+          : `${c.name} set to Coming Soon`
+      );
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Status update failed', 'error');
+    }
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
+    try {
+      await api.delete(`/categories/${deleteTarget._id}`);
+      await load();
+      refreshStore();
+      setDeleteTarget(null);
+      showToast('Category deleted', 'info');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Delete failed', 'error');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">Taxonomy</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
+            Category Management
+          </h1>
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setEditingId(null);
+            setForm(emptyCat);
+            setModalOpen(true);
+          }}
+          className="w-full sm:w-auto min-h-[40px] bg-[#171717] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#333333] transition-colors cursor-pointer shrink-0"
+        >
+          <Plus className="w-4 h-4 text-[#C6B69A]" /> Add Category
+        </button>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        {categories.map((c) => {
+          const effStatus = c.status || (c.isActive === false ? 'hidden' : 'available');
+          const badge = STATUS_BADGE[effStatus] || STATUS_BADGE.available;
+          return (
+            <div key={c._id} className="bg-white border border-black/10 flex flex-col">
+              <div className="aspect-[16/9] bg-[#F5F5F0] overflow-hidden relative">
+                <img src={resolveImageUrl(c.image)} alt={c.name} className="w-full h-full object-cover" />
+                <span
+                  className={`absolute top-2.5 left-2.5 text-[10px] font-bold px-2.5 py-0.5 uppercase ${badge.cls}`}
+                >
+                  {badge.label}
+                </span>
+                {c.parentCategory?.name && (
+                  <span className="absolute top-2.5 right-2.5 bg-white/95 text-[#171717] text-[10px] font-bold px-2 py-0.5 uppercase border border-black/10">
+                    Under {c.parentCategory.name}
+                  </span>
+                )}
+              </div>
+              <div className="p-4 flex-1 flex flex-col justify-between text-xs">
+                <div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h3 className="font-display text-lg font-extrabold uppercase text-[#171717]">{c.name}</h3>
+                    {typeof c.productCount === 'number' && (
+                      <span className="text-[10px] font-mono text-[#777777] shrink-0">
+                        {c.productCount} {c.productCount === 1 ? 'item' : 'items'}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-[#777777]">/{c.slug} • Order: {c.displayOrder}</p>
+                  <p className="text-[#333333] mt-2 line-clamp-2">{c.description}</p>
+                </div>
+                <div className="flex flex-wrap justify-between items-center gap-2 mt-4 pt-3 border-t border-black/10">
+                  <button
+                    type="button"
+                    onClick={() => toggleQuickStatus(c)}
+                    className="min-h-[34px] text-[11px] font-semibold uppercase px-2.5 py-1 border border-black/20 text-[#171717] hover:bg-[#F5F5F0] transition-colors cursor-pointer"
+                  >
+                    {effStatus === 'coming_soon' ? 'Make Available' : 'Set Coming Soon'}
+                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(c)}
+                      className="min-h-[36px] border border-black/20 px-3 py-1.5 font-semibold flex items-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                    >
+                      <Edit2 className="w-3.5 h-3.5" /> Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(c)}
+                      aria-label={`Delete ${c.name}`}
+                      className="min-h-[36px] border border-red-200 bg-red-50 px-3 py-1.5 text-red-700 hover:bg-red-700 hover:text-white transition-colors cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {modalOpen && (
+        <div className="fixed inset-0 z-[90] bg-black/65 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+          <div className="bg-white border border-black/15 max-w-lg w-full max-h-[92dvh] flex flex-col shadow-2xl">
+            <div className="p-4 bg-[#171717] text-white flex justify-between items-center shrink-0">
+              <h3 className="font-display font-bold uppercase text-[#C6B69A]">
+                {editingId ? 'Edit Category' : 'New Category'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                aria-label="Close modal"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#C6B69A] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleSave} className="p-4 sm:p-5 overflow-y-auto space-y-3.5 text-xs">
+              <input
+                required
+                placeholder="Category Name *"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+              />
+              <input
+                placeholder="Slug (auto-generated if blank)"
+                value={form.slug}
+                onChange={(e) => setForm({ ...form, slug: e.target.value })}
+                className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase text-[#777777] mb-1">
+                    Parent Category
+                  </label>
+                  <select
+                    value={form.parentCategory || ''}
+                    onChange={(e) => setForm({ ...form, parentCategory: e.target.value })}
+                    className="w-full min-h-[40px] border border-black/20 px-3 py-2 bg-white"
+                  >
+                    <option value="">None (Top-Level)</option>
+                    {topLevelOptions.map((opt) => (
+                      <option key={opt._id} value={opt._id}>
+                        {opt.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase text-[#777777] mb-1">
+                    Availability Status
+                  </label>
+                  <select
+                    value={form.status || 'available'}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        status: e.target.value,
+                        isActive: e.target.value !== 'hidden',
+                      })
+                    }
+                    className="w-full min-h-[40px] border border-black/20 px-3 py-2 bg-white"
+                  >
+                    <option value="available">Available (Live)</option>
+                    <option value="coming_soon">Coming Soon (Locked)</option>
+                    <option value="hidden">Hidden (Inactive)</option>
+                  </select>
+                </div>
+              </div>
+              <textarea
+                rows={2}
+                placeholder="Description"
+                value={form.description}
+                onChange={(e) => setForm({ ...form, description: e.target.value })}
+                className="w-full border border-black/20 px-3 py-2"
+              />
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  placeholder="Image URL"
+                  value={form.image}
+                  onChange={(e) => setForm({ ...form, image: e.target.value })}
+                  className="flex-1 min-h-[40px] border border-black/20 px-3 py-2 min-w-0"
+                />
+                <label className="min-h-[40px] bg-[#171717] text-white px-4 py-2 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0">
+                  <Upload className="w-3.5 h-3.5 text-[#C6B69A]" /> Upload
+                  <input type="file" accept="image/*" onChange={handleUpload} className="hidden" />
+                </label>
+              </div>
+              <input
+                type="number"
+                placeholder="Display Order"
+                value={form.displayOrder}
+                onChange={(e) => setForm({ ...form, displayOrder: Number(e.target.value) })}
+                className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+              />
+              <div className="flex flex-wrap gap-4 pt-1">
+                {[
+                  ['isActive', 'Active'],
+                  ['showInNavbar', 'Show in Navbar'],
+                  ['showOnHome', 'Show on Home'],
+                ].map(([k, lbl]) => (
+                  <label key={k} className="flex items-center gap-1.5 cursor-pointer font-medium">
+                    <input
+                      type="checkbox"
+                      checked={form[k]}
+                      onChange={(e) => setForm({ ...form, [k]: e.target.checked })}
+                      className="w-4 h-4 accent-[#171717]"
+                    />
+                    <span>{lbl}</span>
+                  </label>
+                ))}
+              </div>
+              <button
+                type="submit"
+                className="w-full min-h-[44px] bg-[#171717] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] cursor-pointer"
+              >
+                Save Category
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Category"
+        message={
+          deleteTarget
+            ? `Are you sure you want to delete "${deleteTarget.name}"? Products under this category will remain without this category assignment.`
+            : ''
+        }
+        confirmLabel="Delete Category"
+        loading={deleting}
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={confirmDelete}
+      />
+    </div>
+  );
+}

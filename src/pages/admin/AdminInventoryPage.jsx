@@ -1,0 +1,163 @@
+import { useEffect, useState } from 'react';
+import { Save, AlertTriangle } from 'lucide-react';
+import api, { setPageSEO } from '../../api/client';
+import { useToast } from '../../context/ToastContext';
+
+export default function AdminInventoryPage() {
+  const { showToast } = useToast();
+  const [products, setProducts] = useState([]);
+  const [stockMap, setStockMap] = useState({});
+  const [lowOnly, setLowOnly] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const load = async () => {
+    const { data } = await api.get('/products?includeInactive=true&limit=100');
+    const prods = data.products || [];
+    setProducts(prods);
+    const map = {};
+    prods.forEach((p) => {
+      (p.variants || []).forEach((v) => {
+        map[`${p._id}::${v._id}`] = v.stock;
+      });
+    });
+    setStockMap(map);
+  };
+
+  useEffect(() => {
+    setPageSEO('Inventory Management | RAWFORM® Admin');
+    load();
+  }, []);
+
+  const rows = [];
+  products.forEach((p) => {
+    (p.variants || []).forEach((v) => {
+      const current = stockMap[`${p._id}::${v._id}`] ?? v.stock;
+      if (!lowOnly || current <= 5) {
+        rows.push({ product: p, variant: v, current });
+      }
+    });
+  });
+
+  const handleBulkSave = async () => {
+    setSaving(true);
+    try {
+      const updates = Object.entries(stockMap).map(([key, stock]) => {
+        const [productId, variantId] = key.split('::');
+        return { productId, variantId, stock: Number(stock) };
+      });
+      await api.patch('/products/inventory/bulk', { updates });
+      showToast('All variant stock quantities updated');
+      await load();
+    } catch {
+      showToast('Failed to update inventory', 'error');
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">Warehouse</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
+            Inventory Management
+          </h1>
+        </div>
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+          <label className="min-h-[40px] flex items-center justify-center sm:justify-start gap-2 text-xs border border-black/15 bg-white px-3.5 py-2 cursor-pointer font-medium">
+            <input
+              type="checkbox"
+              checked={lowOnly}
+              onChange={(e) => setLowOnly(e.target.checked)}
+              className="w-4 h-4 accent-[#171717]"
+            />
+            <AlertTriangle className="w-3.5 h-3.5 text-red-700 shrink-0" />
+            <span>Low Stock Only (≤5)</span>
+          </label>
+          <button
+            type="button"
+            onClick={handleBulkSave}
+            disabled={saving}
+            className="min-h-[40px] bg-[#171717] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors cursor-pointer"
+          >
+            <Save className="w-4 h-4 text-[#C6B69A]" /> {saving ? 'Saving...' : 'Save Stock Changes'}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Cards (< 768px) */}
+      <div className="md:hidden space-y-2.5">
+        {rows.length === 0 ? (
+          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#777777]">
+            No variants matching filter.
+          </div>
+        ) : (
+          rows.map(({ product, variant, current }) => {
+            const key = `${product._id}::${variant._id}`;
+            return (
+              <div key={key} className="bg-white border border-black/10 p-4 flex items-center justify-between gap-3 text-xs">
+                <div className="min-w-0">
+                  <p className="font-bold uppercase text-[#171717] truncate">{product.name}</p>
+                  <p className="text-[11px] text-[#777777] truncate">{variant.sku}</p>
+                  <p className="text-[11px] text-[#333333] mt-0.5">
+                    {variant.color} • <span className="font-bold">{variant.size}</span>
+                  </p>
+                </div>
+                <input
+                  type="number"
+                  min={0}
+                  aria-label={`Stock for ${product.name} ${variant.size}`}
+                  value={current}
+                  onChange={(e) => setStockMap({ ...stockMap, [key]: e.target.value })}
+                  className={`w-20 min-h-[40px] border px-2.5 py-1.5 text-right font-bold shrink-0 tabular-nums ${
+                    Number(current) <= 5 ? 'border-red-500 text-red-700 bg-red-50/40' : 'border-black/20'
+                  }`}
+                />
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop & Tablet Table (>= 768px) */}
+      <div className="hidden md:block bg-white border border-black/10 overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead className="bg-[#F5F5F0] text-[#333333] border-b border-black/10 uppercase">
+            <tr>
+              <th className="p-3.5 text-left font-semibold">Product</th>
+              <th className="p-3.5 text-left font-semibold">Variant SKU</th>
+              <th className="p-3.5 text-left font-semibold">Color / Size</th>
+              <th className="p-3.5 text-right font-semibold">Stock Qty</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-black/10">
+            {rows.map(({ product, variant, current }) => {
+              const key = `${product._id}::${variant._id}`;
+              return (
+                <tr key={key} className="hover:bg-[#F5F5F0]/50 transition-colors">
+                  <td className="p-3.5 font-bold uppercase text-[#171717]">{product.name}</td>
+                  <td className="p-3.5 text-[#777777] whitespace-nowrap">{variant.sku}</td>
+                  <td className="p-3.5 whitespace-nowrap">
+                    {variant.color} • <span className="font-bold text-[#171717]">{variant.size}</span>
+                  </td>
+                  <td className="p-3.5 text-right">
+                    <input
+                      type="number"
+                      min={0}
+                      value={current}
+                      onChange={(e) => setStockMap({ ...stockMap, [key]: e.target.value })}
+                      className={`w-24 border px-2.5 py-1.5 text-right font-bold tabular-nums ${
+                        Number(current) <= 5 ? 'border-red-500 text-red-700' : 'border-black/20'
+                      }`}
+                    />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

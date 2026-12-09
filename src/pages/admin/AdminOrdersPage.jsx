@@ -1,0 +1,440 @@
+import { useEffect, useState } from 'react';
+import { Eye, X, Search, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
+import api, { formatINR, resolveImageUrl, setPageSEO } from '../../api/client';
+import { useToast } from '../../context/ToastContext';
+
+const ORDER_STATUSES = [
+  'placed',
+  'confirmed',
+  'packed',
+  'shipped',
+  'out_for_delivery',
+  'delivered',
+  'cancelled',
+  'exchange_requested',
+  'exchanged',
+  'return_requested',
+  'returned',
+];
+
+export default function AdminOrdersPage() {
+  const { showToast } = useToast();
+  const [orders, setOrders] = useState([]);
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [totalCount, setTotalCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [selectedOrder, setSelectedOrder] = useState(null);
+
+  const [updateForm, setUpdateForm] = useState({
+    orderStatus: '',
+    paymentStatus: '',
+    carrier: '',
+    trackingNumber: '',
+    trackingUrl: '',
+    statusNote: '',
+    adminNote: '',
+  });
+
+  const loadOrders = async (targetPage = page) => {
+    setLoading(true);
+    setErrorMsg('');
+    try {
+      const { data } = await api.get(
+        `/orders?status=${encodeURIComponent(statusFilter)}&search=${encodeURIComponent(search)}&page=${targetPage}&limit=25`
+      );
+      setOrders(data.orders || []);
+      setTotalPages(Math.max(1, data.pages || 1));
+      setTotalCount(data.total ?? (data.orders || []).length);
+    } catch (err) {
+      const msg = err.response?.data?.message || 'Failed to load orders';
+      setErrorMsg(msg);
+      showToast(msg, 'error');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    setPage(1);
+  }, [statusFilter, search]);
+
+  useEffect(() => {
+    setPageSEO('Order Management | RAWFORM® Admin');
+    const t = setTimeout(() => {
+      loadOrders(page);
+    }, 150);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statusFilter, search, page]);
+
+  const openOrder = (ord) => {
+    setSelectedOrder(ord);
+    setUpdateForm({
+      orderStatus: ord.orderStatus || 'placed',
+      paymentStatus: ord.paymentStatus || 'pending',
+      carrier: ord.trackingDetails?.carrier || '',
+      trackingNumber: ord.trackingDetails?.trackingNumber || '',
+      trackingUrl: ord.trackingDetails?.trackingUrl || '',
+      statusNote: '',
+      adminNote: ord.adminNote || '',
+    });
+  };
+
+  const handleUpdateOrder = async (e) => {
+    e.preventDefault();
+    try {
+      const { data } = await api.put(`/orders/${selectedOrder._id}/status`, {
+        orderStatus: updateForm.orderStatus,
+        paymentStatus: updateForm.paymentStatus,
+        statusNote: updateForm.statusNote,
+        adminNote: updateForm.adminNote,
+        trackingDetails: {
+          carrier: updateForm.carrier,
+          trackingNumber: updateForm.trackingNumber,
+          trackingUrl: updateForm.trackingUrl,
+        },
+      });
+      setOrders((prev) => prev.map((o) => (o._id === data.order._id ? data.order : o)));
+      setSelectedOrder(data.order);
+      showToast('Order updated & customer notified');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Update failed', 'error');
+    }
+  };
+
+  return (
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">
+            Fulfillment
+          </p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
+            Order Management
+          </h1>
+        </div>
+        <div className="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto">
+          <div className="flex items-center border border-black/15 bg-white px-3 min-h-[40px] w-full sm:w-56">
+            <Search className="w-4 h-4 text-[#777777] mr-2 shrink-0" />
+            <input
+              placeholder="Order #, Name, Email, Phone..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="text-xs focus:outline-none w-full min-w-0 text-[#171717] py-2"
+            />
+          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="border border-black/15 bg-white px-3 min-h-[40px] text-xs uppercase text-[#171717] focus:outline-none w-full sm:w-44"
+          >
+            <option value="all">All Statuses</option>
+            {ORDER_STATUSES.map((s) => (
+              <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {errorMsg && (
+        <div className="bg-red-50 border border-red-200 p-4 flex flex-wrap items-center justify-between gap-3 text-xs text-red-800">
+          <span>{errorMsg}</span>
+          <button
+            type="button"
+            onClick={() => loadOrders(page)}
+            className="inline-flex items-center gap-1.5 bg-[#171717] text-white px-3.5 py-2 font-semibold cursor-pointer"
+          >
+            <RefreshCw className="w-3.5 h-3.5" /> Retry
+          </button>
+        </div>
+      )}
+
+      {/* Mobile Card List (< 768px) */}
+      <div className="md:hidden space-y-3">
+        {loading ? (
+          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#777777]">
+            Loading orders...
+          </div>
+        ) : orders.length === 0 ? (
+          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#777777]">
+            No orders matching filter.
+          </div>
+        ) : (
+          orders.map((ord) => (
+            <div key={ord._id} className="bg-white border border-black/10 p-4 space-y-3 text-xs">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-bold text-sm text-[#171717]">{ord.orderNumber}</p>
+                  <p className="text-[11px] text-[#777777]">
+                    {new Date(ord.createdAt).toLocaleDateString('en-IN')}
+                  </p>
+                </div>
+                <span className="font-bold text-sm text-[#171717] tabular-nums shrink-0">
+                  {formatINR(ord.totalAmount)}
+                </span>
+              </div>
+
+              <div className="border-t border-black/10 pt-2.5 space-y-1">
+                <p className="font-semibold text-[#171717] truncate">{ord.customerName}</p>
+                <p className="text-[11px] text-[#777777] truncate">{ord.customerEmail}</p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                <span className="bg-[#F5F5F0] border border-[#C6B69A] text-[#171717] px-2.5 py-1 text-[10px] font-semibold uppercase">
+                  {(ord.orderStatus || 'placed').replace(/_/g, ' ')}
+                </span>
+                <span className="uppercase text-[11px] text-[#777777]">
+                  {ord.paymentMethod || 'razorpay'} •{' '}
+                  <strong className={ord.paymentStatus === 'paid' ? 'text-emerald-700' : 'text-[#333333]'}>
+                    {ord.paymentStatus}
+                  </strong>
+                </span>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => openOrder(ord)}
+                className="w-full min-h-[40px] flex items-center justify-center gap-1.5 border border-black/20 bg-[#F5F5F0] text-[#171717] font-semibold hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+              >
+                <Eye className="w-4 h-4" /> Inspect &amp; Manage Order
+              </button>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop & Tablet Table (>= 768px) */}
+      <div className="hidden md:block bg-white border border-black/10 overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead className="bg-[#F5F5F0] text-[#333333] border-b border-black/10 uppercase">
+            <tr>
+              <th className="p-3.5 text-left font-semibold">Order #</th>
+              <th className="p-3.5 text-left font-semibold">Date</th>
+              <th className="p-3.5 text-left font-semibold">Customer</th>
+              <th className="p-3.5 text-left font-semibold">Payment</th>
+              <th className="p-3.5 text-left font-semibold">Order Status</th>
+              <th className="p-3.5 text-right font-semibold">Total</th>
+              <th className="p-3.5 text-right font-semibold">Manage</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-black/10">
+            {loading ? (
+              <tr><td colSpan={7} className="p-8 text-center text-[#777777]">Loading orders...</td></tr>
+            ) : orders.length === 0 ? (
+              <tr><td colSpan={7} className="p-8 text-center text-[#777777]">No orders matching filter.</td></tr>
+            ) : (
+              orders.map((ord) => (
+                <tr key={ord._id} className="hover:bg-[#F5F5F0]/50 transition-colors">
+                  <td className="p-3.5 font-bold text-[#171717] whitespace-nowrap">{ord.orderNumber}</td>
+                  <td className="p-3.5 text-[#777777] whitespace-nowrap">
+                    {new Date(ord.createdAt).toLocaleDateString('en-IN')}
+                  </td>
+                  <td className="p-3.5">
+                    <p className="font-semibold text-[#171717]">{ord.customerName}</p>
+                    <p className="text-[11px] text-[#777777]">{ord.customerEmail}</p>
+                  </td>
+                  <td className="p-3.5 uppercase text-[11px] text-[#333333] whitespace-nowrap">
+                    <span>{ord.paymentMethod || 'razorpay'}</span> •{' '}
+                    <span className={ord.paymentStatus === 'paid' ? 'text-emerald-700 font-semibold' : ''}>
+                      {ord.paymentStatus}
+                    </span>
+                  </td>
+                  <td className="p-3.5 uppercase whitespace-nowrap">
+                    <span className="bg-[#F5F5F0] border border-[#C6B69A] text-[#171717] px-2.5 py-0.5 text-[10px] font-semibold">
+                      {(ord.orderStatus || 'placed').replace(/_/g, ' ')}
+                    </span>
+                  </td>
+                  <td className="p-3.5 text-right font-bold text-[#171717] tabular-nums whitespace-nowrap">
+                    {formatINR(ord.totalAmount)}
+                  </td>
+                  <td className="p-3.5 text-right whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => openOrder(ord)}
+                      className="inline-flex items-center gap-1 border border-black/20 px-3 py-1.5 text-[#171717] font-semibold hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" /> Inspect
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+
+      {/* Responsive Pagination Bar */}
+      {totalPages > 1 && (
+        <div className="bg-white border border-black/10 p-3 sm:px-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span className="text-[#777777]">
+            Page <strong className="text-[#171717]">{page}</strong> of{' '}
+            <strong className="text-[#171717]">{totalPages}</strong> ({totalCount} orders)
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              className="min-h-[36px] px-3 border border-black/15 bg-white text-[#171717] font-semibold inline-flex items-center gap-1 disabled:opacity-40 hover:bg-[#F5F5F0] cursor-pointer"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" /> Prev
+            </button>
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              className="min-h-[36px] px-3 border border-black/15 bg-white text-[#171717] font-semibold inline-flex items-center gap-1 disabled:opacity-40 hover:bg-[#F5F5F0] cursor-pointer"
+            >
+              Next <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Order Detail & Update Modal */}
+      {selectedOrder && (
+        <div className="fixed inset-0 z-[90] bg-black/60 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+          <div className="bg-white border border-black/15 w-full max-w-4xl max-h-[92dvh] flex flex-col shadow-2xl">
+            <div className="p-4 sm:p-5 bg-[#171717] text-white flex items-center justify-between shrink-0">
+              <div className="min-w-0">
+                <p className="text-[10px] uppercase tracking-widest text-[#C6B69A]">Order Details</p>
+                <h2 className="font-display text-base sm:text-lg font-extrabold truncate">
+                  {selectedOrder.orderNumber}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedOrder(null)}
+                aria-label="Close modal"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center text-white hover:text-[#C6B69A] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 text-xs">
+              {/* Left info */}
+              <div className="lg:col-span-7 space-y-4 min-w-0">
+                <div className="border border-black/10 p-4 bg-[#F5F5F0] space-y-1 break-words">
+                  <p className="font-bold uppercase text-[#171717]">Customer &amp; Delivery Address</p>
+                  <p className="text-[#333333]">
+                    {selectedOrder.shippingAddress?.fullName} • {selectedOrder.customerPhone}
+                  </p>
+                  <p className="text-[#333333] break-all">{selectedOrder.customerEmail}</p>
+                  <p className="text-[#777777]">
+                    {selectedOrder.shippingAddress?.line1}, {selectedOrder.shippingAddress?.city},{' '}
+                    {selectedOrder.shippingAddress?.state} - {selectedOrder.shippingAddress?.pincode}
+                  </p>
+                  {selectedOrder.cancellationReason && (
+                    <p className="text-[#991B1B] pt-1 font-bold">
+                      Cancel Reason: {selectedOrder.cancellationReason}
+                    </p>
+                  )}
+                  {(selectedOrder.exchangeReason || selectedOrder.returnReason) && (
+                    <p className="text-[#991B1B] pt-1 font-bold">
+                      Exchange / Return Reason: {selectedOrder.exchangeReason || selectedOrder.returnReason}
+                    </p>
+                  )}
+                </div>
+
+                <div className="border border-black/10 divide-y divide-black/10">
+                  {(selectedOrder.items || []).map((it, idx) => (
+                    <div key={idx} className="p-3 flex items-center gap-3">
+                      <img
+                        src={resolveImageUrl(it.image)}
+                        alt={it.name}
+                        className="w-12 h-14 object-cover bg-[#F5F5F0] shrink-0"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="font-bold uppercase text-[#171717] truncate">{it.name}</p>
+                        <p className="text-[11px] text-[#777777] break-words">
+                          {it.size} / {it.color} • SKU: {it.sku} × {it.quantity}
+                        </p>
+                      </div>
+                      <span className="font-bold text-[#171717] shrink-0 tabular-nums">
+                        {formatINR(it.price * it.quantity)}
+                      </span>
+                    </div>
+                  ))}
+                  <div className="p-3 bg-[#F5F5F0] flex justify-between gap-2 font-bold text-sm text-[#171717]">
+                    <span>TOTAL ({(selectedOrder.paymentMethod || 'razorpay').toUpperCase()})</span>
+                    <span className="tabular-nums shrink-0">{formatINR(selectedOrder.totalAmount)}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right update form */}
+              <form
+                onSubmit={handleUpdateOrder}
+                className="lg:col-span-5 border border-black/15 p-4 space-y-3 h-fit"
+              >
+                <h3 className="font-bold uppercase border-b border-black/10 pb-2 text-[#171717]">
+                  Update Status &amp; Tracking
+                </h3>
+                <div>
+                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Order Status</label>
+                  <select
+                    value={updateForm.orderStatus}
+                    onChange={(e) => setUpdateForm({ ...updateForm, orderStatus: e.target.value })}
+                    className="w-full min-h-[40px] border border-black/20 px-2.5 py-2 bg-white uppercase"
+                  >
+                    {ORDER_STATUSES.map((s) => (
+                      <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Payment Status</label>
+                  <select
+                    value={updateForm.paymentStatus}
+                    onChange={(e) => setUpdateForm({ ...updateForm, paymentStatus: e.target.value })}
+                    className="w-full min-h-[40px] border border-black/20 px-2.5 py-2 bg-white uppercase"
+                  >
+                    {['pending', 'paid', 'failed', 'refunded'].map((s) => (
+                      <option key={s} value={s}>{s}</option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Courier / Carrier</label>
+                  <input
+                    value={updateForm.carrier}
+                    onChange={(e) => setUpdateForm({ ...updateForm, carrier: e.target.value })}
+                    className="w-full min-h-[40px] border border-black/20 px-2.5 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Tracking / AWB Number</label>
+                  <input
+                    value={updateForm.trackingNumber}
+                    onChange={(e) => setUpdateForm({ ...updateForm, trackingNumber: e.target.value })}
+                    className="w-full min-h-[40px] border border-black/20 px-2.5 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Timeline Update Note</label>
+                  <input
+                    placeholder="e.g. Dispatched via BlueDart Air"
+                    value={updateForm.statusNote}
+                    onChange={(e) => setUpdateForm({ ...updateForm, statusNote: e.target.value })}
+                    className="w-full min-h-[40px] border border-black/20 px-2.5 py-2"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="w-full min-h-[44px] bg-[#171717] text-white py-3 font-bold uppercase tracking-wider hover:bg-[#333333] cursor-pointer"
+                >
+                  Save Order Update
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

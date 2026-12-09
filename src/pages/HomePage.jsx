@@ -1,0 +1,543 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, ChevronLeft, ChevronRight, Zap, ShieldCheck, Truck, RefreshCw } from 'lucide-react';
+import api, { resolveImageUrl, setPageSEO, setStructuredData } from '../api/client';
+import { useStore } from '../context/StoreContext';
+import ProductCard from '../components/ProductCard';
+import ExchangePolicyNotice from '../components/ExchangePolicyNotice';
+import { useToast } from '../context/ToastContext';
+
+export default function HomePage() {
+  const { settings, categories, banners, offers } = useStore();
+  const { showToast } = useToast();
+  const [heroIdx, setHeroIdx] = useState(0);
+  const [newArrivals, setNewArrivals] = useState([]);
+  const [bestSellers, setBestSellers] = useState([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
+
+  const heroBanners = banners.filter((b) => b.placement === 'hero' && b.isActive);
+  const midBanners = banners.filter((b) => b.placement === 'mid_banner' && b.isActive);
+  const homeCategories = categories.filter(
+    (c) => c.isActive && c.status !== 'hidden' && c.showOnHome
+  );
+  const topHomeCategories = homeCategories.filter((c) => !c.parentCategory);
+  const subCategories = homeCategories.filter((c) => Boolean(c.parentCategory));
+  const sections = settings?.homepageSections || {};
+
+  useEffect(() => {
+    setPageSEO(
+      settings?.seoDefaults?.title || "RAWFORM® | Men's Streetwear, Oversized Tees & Utility Apparel",
+      settings?.seoDefaults?.description,
+      { canonicalPath: '/', image: '/uploads/catalog/hero-2.jpg' }
+    );
+
+    const origin = window.location.origin;
+    setStructuredData('organization', {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: settings?.storeName || 'RAWFORM®',
+      url: origin,
+      logo: `${origin}/favicon.svg`,
+      sameAs: [
+        settings?.contactInfo?.instagram,
+        settings?.contactInfo?.facebook,
+        settings?.contactInfo?.youtube,
+        settings?.contactInfo?.whatsapp,
+      ].filter(Boolean),
+    });
+
+    setStructuredData('website', {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: settings?.storeName || 'RAWFORM®',
+      url: origin,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${origin}/shop?search={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    });
+
+    return () => {
+      setStructuredData('organization', null);
+      setStructuredData('website', null);
+    };
+  }, [settings]);
+
+  useEffect(() => {
+    if (heroBanners.length <= 1) return;
+    const t = setInterval(() => {
+      setHeroIdx((i) => (i + 1) % heroBanners.length);
+    }, 6000);
+    return () => clearInterval(t);
+  }, [heroBanners.length]);
+
+  useEffect(() => {
+    const fetchHomeProducts = async () => {
+      try {
+        const [newRes, bestRes] = await Promise.all([
+          api.get('/products?isNewArrival=true&limit=8'),
+          api.get('/products?isBestSeller=true&limit=8'),
+        ]);
+        setNewArrivals(newRes.data.products || []);
+        setBestSellers(bestRes.data.products || []);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoadingProducts(false);
+      }
+    };
+    fetchHomeProducts();
+  }, []);
+
+  const currentHero = heroBanners[heroIdx] || heroBanners[0];
+  const marqueeList = settings?.marqueeItems?.length
+    ? settings.marqueeItems
+    : ['DROP 04 // HEAVYWEIGHT 240GSM TEES', 'ENGINEERED IN INDIA', 'NO RETURNS – ONLY EXCHANGE'];
+
+  return (
+    <div className="min-h-screen w-full">
+      {/* 1. HERO SECTION */}
+      {sections.showHero !== false && currentHero ? (
+        <section className="relative w-full h-[68vh] sm:h-[74vh] lg:h-[78vh] min-h-[460px] max-h-[800px] bg-[#111111] overflow-hidden border-b border-black/15">
+          <picture className="block w-full h-full">
+            <source
+              media="(min-width: 768px)"
+              srcSet={resolveImageUrl(currentHero.imageDesktop)}
+            />
+            <img
+              src={resolveImageUrl(currentHero.imageMobile || currentHero.imageDesktop)}
+              alt={`${currentHero.title} - RAWFORM Men's Streetwear`}
+              fetchPriority="high"
+              decoding="async"
+              className="w-full h-full object-cover object-top md:object-center opacity-85 transition-all duration-700"
+            />
+          </picture>
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+
+          <div className="absolute inset-0 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-end pb-10 sm:pb-14 lg:pb-16">
+            {currentHero.badgeText && (
+              <span className="inline-block w-fit bg-[#FAF9F6] text-[#111111] font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest px-3 py-1 mb-3 sm:mb-4">
+                {currentHero.badgeText}
+              </span>
+            )}
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-black text-white uppercase tracking-tight leading-[0.95] max-w-4xl">
+              {currentHero.title}
+            </h1>
+            {currentHero.subtitle && (
+              <p className="text-xs sm:text-sm lg:text-base text-white/85 max-w-xl mt-3 sm:mt-4 leading-relaxed">
+                {currentHero.subtitle}
+              </p>
+            )}
+            <div className="mt-5 sm:mt-7 flex flex-wrap gap-3">
+              <Link
+                to={currentHero.ctaLink || '/shop'}
+                className="inline-flex items-center gap-2 bg-[#FAF9F6] text-[#111111] px-5 sm:px-7 py-3 sm:py-3.5 text-xs font-mono font-bold uppercase tracking-widest hover:bg-white/90 transition-colors"
+              >
+                {currentHero.ctaText || 'SHOP NOW'} <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/shop"
+                className="inline-flex items-center gap-2 border border-white/60 text-white px-5 sm:px-7 py-3 sm:py-3.5 text-xs font-mono font-semibold uppercase tracking-widest hover:bg-white hover:text-[#111111] transition-colors"
+              >
+                VIEW ALL DROPS
+              </Link>
+            </div>
+          </div>
+
+          {heroBanners.length > 1 && (
+            <>
+              <button
+                onClick={() => setHeroIdx((i) => (i - 1 + heroBanners.length) % heroBanners.length)}
+                className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 bg-black/60 text-white p-2.5 border border-white/25 hover:bg-white hover:text-[#111111] transition-colors"
+                aria-label="Previous hero slide"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button
+                onClick={() => setHeroIdx((i) => (i + 1) % heroBanners.length)}
+                className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 bg-black/60 text-white p-2.5 border border-white/25 hover:bg-white hover:text-[#111111] transition-colors"
+                aria-label="Next hero slide"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+              <div className="absolute bottom-4 right-4 sm:bottom-5 sm:right-6 flex gap-2">
+                {heroBanners.map((b, i) => (
+                  <button
+                    key={b._id}
+                    onClick={() => setHeroIdx(i)}
+                    className={`h-1.5 transition-all ${
+                      i === heroIdx ? 'w-8 bg-white' : 'w-3 bg-white/40'
+                    }`}
+                    aria-label={`Slide ${i + 1}`}
+                  />
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+      ) : (
+        <h1 className="sr-only">RAWFORM® Men's Streetwear &amp; Utility Apparel</h1>
+      )}
+
+      {/* 2. MINIMAL MARQUEE TICKER */}
+      <div className="w-full bg-[#EFECE6] text-[#111111] border-b border-black/10 py-2.5 overflow-hidden">
+        <div className="animate-marquee flex items-center gap-10 text-[11px] font-mono font-semibold uppercase tracking-widest">
+          {[...marqueeList, ...marqueeList, ...marqueeList, ...marqueeList].map((item, idx) => (
+            <span key={idx} className="flex items-center gap-3 whitespace-nowrap">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#111111] shrink-0" />
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* 3. CATEGORIES GRID */}
+      {sections.showCategories !== false && topHomeCategories.length > 0 && (
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+          <div>
+            <div className="flex items-end justify-between gap-4 mb-6 sm:mb-7">
+              <div>
+                <p className="text-[11px] font-mono uppercase tracking-widest text-black/50">
+                  CURATED SILHOUETTES
+                </p>
+                <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight">
+                  Shop By Category
+                </h2>
+              </div>
+              <Link
+                to="/shop"
+                className="text-xs font-mono font-semibold uppercase tracking-wider flex items-center gap-1 hover:underline shrink-0"
+              >
+                All Collections <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+              {topHomeCategories.map((cat) => {
+                const isSoon = cat.status === 'coming_soon';
+                return (
+                  <Link
+                    key={cat._id}
+                    to={`/category/${cat.slug}`}
+                    className="group relative aspect-[3/4] overflow-hidden border border-black/15 bg-neutral-200"
+                  >
+                    <img
+                      src={resolveImageUrl(cat.image)}
+                      alt={`${cat.name} Men's Streetwear Collection`}
+                      loading="lazy"
+                      decoding="async"
+                      className={`w-full h-full object-cover transition-transform duration-500 ${
+                        isSoon ? 'grayscale-[25%] group-hover:scale-105' : 'group-hover:scale-105'
+                      }`}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+
+                    {isSoon && (
+                      <span className="absolute top-2.5 left-2.5 bg-[#171717] text-[#C6B69A] border border-[#C6B69A]/60 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 shadow-md">
+                        Coming Soon
+                      </span>
+                    )}
+
+                    <div className="absolute bottom-0 inset-x-0 p-3 sm:p-4 flex items-end justify-between gap-2 text-white">
+                      <div className="min-w-0">
+                        <h3 className="font-display font-bold text-xs sm:text-sm lg:text-base uppercase tracking-tight truncate">
+                          {cat.name}
+                        </h3>
+                        {isSoon && (
+                          <p className="text-[10px] text-[#C6B69A] font-medium uppercase tracking-wider mt-0.5">
+                            Upcoming Drop
+                          </p>
+                        )}
+                      </div>
+                      <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform shrink-0" />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Dynamic Sub-Collections (e.g. Track Pants, Cargo Pants, Baggy Jeans, etc.) */}
+          {subCategories.length > 0 && (
+            <div className="pt-2 border-t border-black/10">
+              <div className="flex items-end justify-between gap-4 mb-4 sm:mb-5">
+                <div>
+                  <p className="text-[10px] font-mono uppercase tracking-widest text-black/50">
+                    FIT &amp; SILHOUETTE EDIT
+                  </p>
+                  <h3 className="font-display text-lg sm:text-xl font-extrabold uppercase tracking-tight">
+                    Specialized Fits &amp; Styles
+                  </h3>
+                </div>
+              </div>
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
+                {subCategories.map((sub) => {
+                  const isSoon = sub.status === 'coming_soon';
+                  return (
+                    <Link
+                      key={sub._id}
+                      to={`/category/${sub.slug}`}
+                      className="group bg-white border border-black/10 hover:border-[#171717] p-2.5 flex items-center gap-3 transition-all"
+                    >
+                      <div className="w-12 h-14 bg-[#F5F5F0] overflow-hidden shrink-0">
+                        <img
+                          src={resolveImageUrl(sub.image)}
+                          alt={sub.name}
+                          loading="lazy"
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[9px] uppercase tracking-wider text-[#777777] truncate">
+                          {sub.parentCategory?.name || 'Collection'}
+                        </p>
+                        <p className="font-display font-bold text-xs uppercase text-[#171717] truncate">
+                          {sub.name}
+                        </p>
+                        {isSoon ? (
+                          <span className="inline-block mt-0.5 text-[9px] font-bold uppercase text-[#991B1B]">
+                            Coming Soon
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] text-[#777777] group-hover:text-[#171717]">
+                            Explore <ArrowRight className="w-3 h-3" />
+                          </span>
+                        )}
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* 4. NEW ARRIVALS */}
+      {sections.showNewArrivals !== false && (
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+          <div className="flex items-end justify-between gap-4 mb-6 sm:mb-7 border-b border-black/15 pb-4">
+            <div>
+              <span className="inline-block bg-[#111111] text-white text-[10px] font-mono px-2.5 py-0.5 uppercase tracking-widest mb-1.5">
+                JUST DROPPED
+              </span>
+              <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase tracking-tight">
+                New Arrivals
+              </h2>
+            </div>
+            <Link
+              to="/new-arrivals"
+              className="border border-black/25 bg-white px-3.5 sm:px-4 py-2 text-xs font-mono font-semibold uppercase tracking-wider hover:bg-[#111111] hover:text-white transition-colors shrink-0"
+            >
+              View All
+            </Link>
+          </div>
+
+          {loadingProducts ? (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+              {[...Array(4)].map((_, i) => (
+                <div key={i} className="aspect-[3/4] bg-neutral-200 animate-pulse" />
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+              {newArrivals.map((p) => (
+                <ProductCard key={p._id} product={p} />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* 5. ACTIVE OFFERS */}
+      {sections.showOffers !== false && offers.length > 0 && (
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+            {offers.slice(0, 2).map((off) => (
+              <div
+                key={off._id}
+                className="relative overflow-hidden border border-black/20 bg-[#111111] text-white p-6 sm:p-9 flex flex-col justify-between min-h-[240px]"
+              >
+                {off.bannerImage && (
+                  <img
+                    src={resolveImageUrl(off.bannerImage)}
+                    alt={off.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="absolute inset-0 w-full h-full object-cover opacity-30"
+                  />
+                )}
+                <div className="relative z-10">
+                  <div className="flex flex-wrap items-center gap-2 mb-3">
+                    <span className="bg-[#FAF9F6] text-[#111111] text-[10px] font-mono font-bold px-2.5 py-0.5 uppercase">
+                      {off.badge || 'OFFER'}
+                    </span>
+                    {off.discountLabel && (
+                      <span className="border border-white/50 text-white text-[10px] font-mono px-2.5 py-0.5 uppercase">
+                        {off.discountLabel}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold uppercase">
+                    {off.title}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/85 mt-2 max-w-md leading-relaxed">
+                    {off.subtitle}
+                  </p>
+                </div>
+
+                <div className="relative z-10 mt-6 flex flex-wrap items-center gap-3">
+                  <Link
+                    to={off.linkUrl || '/shop'}
+                    className="bg-white text-[#111111] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider hover:bg-[#EFECE6] transition-colors"
+                  >
+                    Shop Offer
+                  </Link>
+                  {off.couponCode && (
+                    <button
+                      onClick={() => {
+                        navigator.clipboard?.writeText(off.couponCode);
+                        showToast(`Coupon ${off.couponCode} copied!`);
+                      }}
+                      className="border border-dashed border-white/60 text-white px-4 py-2 text-xs font-mono uppercase hover:bg-white/10"
+                    >
+                      Code: {off.couponCode} (Copy)
+                    </button>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 6. BEST SELLERS */}
+      {sections.showBestSellers !== false && (
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
+          <div className="flex items-end justify-between gap-4 mb-6 sm:mb-7 border-b border-black/15 pb-4">
+            <div>
+              <p className="text-[11px] font-mono uppercase tracking-widest text-black/50">
+                COMMUNITY FAVORITES
+              </p>
+              <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase tracking-tight">
+                Best Sellers
+              </h2>
+            </div>
+            <Link
+              to="/best-sellers"
+              className="border border-black/25 bg-white px-3.5 sm:px-4 py-2 text-xs font-mono font-semibold uppercase tracking-wider hover:bg-[#111111] hover:text-white transition-colors shrink-0"
+            >
+              View All
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+            {bestSellers.map((p) => (
+              <ProductCard key={p._id} product={p} />
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* 7. MID PROMO BANNER */}
+      {midBanners[0] && (
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="relative min-h-[280px] sm:h-96 bg-[#111111] border border-black/15 overflow-hidden flex items-center">
+            <img
+              src={resolveImageUrl(midBanners[0].imageDesktop)}
+              alt={midBanners[0].title}
+              loading="lazy"
+              decoding="async"
+              className="absolute inset-0 w-full h-full object-cover opacity-55"
+            />
+            <div className="relative z-10 p-6 sm:p-12 lg:p-14 max-w-2xl text-white">
+              {midBanners[0].badgeText && (
+                <span className="bg-white text-[#111111] text-[10px] font-mono font-bold px-2.5 py-1 uppercase tracking-widest">
+                  {midBanners[0].badgeText}
+                </span>
+              )}
+              <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold uppercase mt-3 leading-none">
+                {midBanners[0].title}
+              </h2>
+              <p className="text-xs sm:text-sm text-white/85 mt-3 leading-relaxed">
+                {midBanners[0].subtitle}
+              </p>
+              <Link
+                to={midBanners[0].ctaLink || '/shop'}
+                className="mt-5 sm:mt-6 inline-flex items-center gap-2 bg-[#FAF9F6] text-[#111111] px-6 py-3 text-xs font-mono font-bold uppercase tracking-widest hover:bg-white transition-colors"
+              >
+                {midBanners[0].ctaText || 'SHOP NOW'} <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 8. EDITORIAL SECTION */}
+      {sections.showEditorial !== false && (
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+          <div className="grid grid-cols-1 lg:grid-cols-2 border border-black/15 bg-white">
+            <div className="aspect-[16/10] lg:aspect-auto bg-neutral-200 overflow-hidden">
+              <img
+                src={resolveImageUrl(sections.editorialImage || '/uploads/catalog/hero-2.jpg')}
+                alt={sections.editorialTitle || 'RAWFORM Editorial Lookbook'}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div className="p-6 sm:p-12 lg:p-14 flex flex-col justify-center">
+              <span className="text-[11px] font-mono uppercase tracking-widest text-black/50 mb-2">
+                RAWFORM® MANIFESTO
+              </span>
+              <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase leading-tight">
+                {sections.editorialTitle || 'BUILT FOR THE CONCRETE ARCHIVE'}
+              </h2>
+              <p className="text-sm text-black/75 mt-4 leading-relaxed">
+                {sections.editorialSubtitle ||
+                  'Cut from custom-milled 240–420 GSM organic cottons, garment-washed for lived-in structure and architectural drape.'}
+              </p>
+              <div className="mt-6 sm:mt-7 flex flex-wrap gap-3">
+                <Link
+                  to={sections.editorialCtaLink || '/shop'}
+                  className="bg-[#111111] text-white px-6 py-3.5 text-xs font-mono font-bold uppercase tracking-widest hover:bg-black/85"
+                >
+                  {sections.editorialCtaText || 'EXPLORE THE ARCHIVE'}
+                </Link>
+                <Link
+                  to="/about"
+                  className="border border-black/25 px-6 py-3.5 text-xs font-mono font-semibold uppercase tracking-widest hover:bg-black/5"
+                >
+                  Our Story
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 9. TRUST PILLARS & EXCHANGE POLICY */}
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-6 space-y-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-black/15 bg-white divide-y sm:divide-y-0 sm:divide-x divide-black/10">
+          {[
+            { icon: Truck, title: '24-HR DISPATCH', desc: 'Free express shipping ₹1,999+' },
+            { icon: ShieldCheck, title: 'PREPAID RAZORPAY', desc: 'Encrypted UPI, Cards & Netbanking (No COD)' },
+            { icon: RefreshCw, title: 'EXCHANGE ONLY', desc: 'No returns — size exchanges available' },
+            { icon: Zap, title: '240–420 GSM', desc: 'Heavyweight custom-milled cotton' },
+          ].map((item) => (
+            <div key={item.title} className="p-5 sm:p-6 flex items-start gap-3.5">
+              <item.icon className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 mt-0.5 text-[#111111]" />
+              <div>
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider">{item.title}</h3>
+                <p className="text-xs text-black/65 mt-1">{item.desc}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <ExchangePolicyNotice variant="banner" />
+      </section>
+    </div>
+  );
+}

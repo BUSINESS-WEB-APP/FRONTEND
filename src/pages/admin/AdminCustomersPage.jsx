@@ -1,0 +1,231 @@
+import { useEffect, useState } from 'react';
+import { Search, Eye, X, UserCheck, UserX } from 'lucide-react';
+import api, { formatINR, setPageSEO } from '../../api/client';
+import { useToast } from '../../context/ToastContext';
+
+export default function AdminCustomersPage() {
+  const { showToast } = useToast();
+  const [customers, setCustomers] = useState([]);
+  const [search, setSearch] = useState('');
+  const [detail, setDetail] = useState(null);
+
+  const loadCustomers = async () => {
+    try {
+      const { data } = await api.get(`/admin/customers?search=${encodeURIComponent(search)}`);
+      setCustomers(data.customers || []);
+    } catch {
+      showToast('Failed to load customers', 'error');
+    }
+  };
+
+  useEffect(() => {
+    setPageSEO('Customer Management | RAWFORM® Admin');
+    const t = setTimeout(() => {
+      loadCustomers();
+    }, 120);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [search]);
+
+  const toggleStatus = async (id) => {
+    try {
+      const { data } = await api.patch(`/admin/customers/${id}/toggle`);
+      setCustomers((prev) =>
+        prev.map((c) => (c._id === id ? { ...c, isActive: data.customer.isActive } : c))
+      );
+      showToast(`Customer ${data.customer.isActive ? 'activated' : 'disabled'}`);
+    } catch {
+      showToast('Failed to update customer', 'error');
+    }
+  };
+
+  const inspectCustomer = async (id) => {
+    try {
+      const { data } = await api.get(`/admin/customers/${id}`);
+      setDetail(data);
+    } catch {
+      showToast('Could not load customer history', 'error');
+    }
+  };
+
+  return (
+    <div className="space-y-5 sm:space-y-6">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">CRM</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
+            Customer Management
+          </h1>
+        </div>
+        <div className="flex items-center border border-black/15 bg-white px-3 min-h-[40px] w-full sm:w-64">
+          <Search className="w-4 h-4 text-[#777777] mr-2 shrink-0" />
+          <input
+            placeholder="Search name, email, phone..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="text-xs focus:outline-none w-full min-w-0 py-2 text-[#171717]"
+          />
+        </div>
+      </div>
+
+      {/* Mobile Cards (< 768px) */}
+      <div className="md:hidden space-y-3">
+        {customers.length === 0 ? (
+          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#777777]">
+            No customers matching search.
+          </div>
+        ) : (
+          customers.map((c) => (
+            <div key={c._id} className="bg-white border border-black/10 p-4 space-y-3 text-xs">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="font-bold uppercase text-[#171717] truncate">{c.name}</p>
+                  <p className="text-[11px] text-[#777777] truncate">{c.email}</p>
+                  <p className="text-[11px] text-[#333333] mt-0.5">{c.phone || 'No phone'}</p>
+                </div>
+                <span
+                  className={`px-2 py-0.5 text-[10px] font-bold uppercase shrink-0 ${
+                    c.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
+                  }`}
+                >
+                  {c.isActive ? 'Active' : 'Blocked'}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between border-t border-black/10 pt-2.5">
+                <span className="text-[#777777]">
+                  Orders: <strong className="text-[#171717]">{c.orderCount}</strong>
+                </span>
+                <span className="font-bold text-[#171717] tabular-nums">
+                  {formatINR(c.totalSpent)}
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => inspectCustomer(c._id)}
+                  className="min-h-[38px] border border-black/20 bg-[#F5F5F0] text-[#171717] font-semibold flex items-center justify-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5" /> History
+                </button>
+                <button
+                  type="button"
+                  onClick={() => toggleStatus(c._id)}
+                  className="min-h-[38px] border border-black/20 bg-white text-[#171717] font-semibold flex items-center justify-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                >
+                  {c.isActive ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
+                  {c.isActive ? 'Block' : 'Activate'}
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* Desktop & Tablet Table (>= 768px) */}
+      <div className="hidden md:block bg-white border border-black/10 overflow-x-auto">
+        <table className="w-full text-xs">
+          <thead className="bg-[#F5F5F0] text-[#333333] border-b border-black/10 uppercase">
+            <tr>
+              <th className="p-3.5 text-left font-semibold">Customer</th>
+              <th className="p-3.5 text-left font-semibold">Phone</th>
+              <th className="p-3.5 text-center font-semibold">Orders</th>
+              <th className="p-3.5 text-right font-semibold">Total Spent</th>
+              <th className="p-3.5 text-center font-semibold">Status</th>
+              <th className="p-3.5 text-right font-semibold">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-black/10">
+            {customers.map((c) => (
+              <tr key={c._id} className="hover:bg-[#F5F5F0]/50 transition-colors">
+                <td className="p-3.5">
+                  <p className="font-bold uppercase text-[#171717]">{c.name}</p>
+                  <p className="text-[11px] text-[#777777]">{c.email}</p>
+                </td>
+                <td className="p-3.5 whitespace-nowrap">{c.phone || '-'}</td>
+                <td className="p-3.5 text-center font-bold tabular-nums">{c.orderCount}</td>
+                <td className="p-3.5 text-right font-bold tabular-nums whitespace-nowrap">
+                  {formatINR(c.totalSpent)}
+                </td>
+                <td className="p-3.5 text-center whitespace-nowrap">
+                  <span
+                    className={`px-2 py-0.5 text-[10px] font-bold uppercase ${
+                      c.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
+                    }`}
+                  >
+                    {c.isActive ? 'Active' : 'Blocked'}
+                  </span>
+                </td>
+                <td className="p-3.5 text-right whitespace-nowrap">
+                  <div className="inline-flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => inspectCustomer(c._id)}
+                      className="inline-flex items-center gap-1 border border-black/20 px-3 py-1.5 font-semibold hover:bg-[#171717] hover:text-[#C6B69A] transition-colors cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" /> History
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleStatus(c._id)}
+                      className="inline-flex items-center gap-1 border border-black/20 px-3 py-1.5 font-semibold hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                    >
+                      {c.isActive ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
+                      {c.isActive ? 'Block' : 'Activate'}
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {detail && (
+        <div className="fixed inset-0 z-[90] bg-black/65 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+          <div className="bg-white border border-black/15 max-w-2xl w-full max-h-[88dvh] flex flex-col shadow-2xl">
+            <div className="p-4 bg-[#171717] text-white flex justify-between items-center shrink-0">
+              <h3 className="font-display text-sm sm:text-base font-bold uppercase text-[#C6B69A] truncate pr-2">
+                {detail.customer.name} — Order History
+              </h3>
+              <button
+                type="button"
+                onClick={() => setDetail(null)}
+                aria-label="Close history modal"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#C6B69A] cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <div className="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs">
+              {detail.orders.length === 0 ? (
+                <p className="text-[#777777]">No orders placed by this customer yet.</p>
+              ) : (
+                detail.orders.map((o) => (
+                  <div
+                    key={o._id}
+                    className="border border-black/15 p-3.5 flex flex-wrap justify-between items-center gap-2"
+                  >
+                    <div>
+                      <p className="font-bold text-[#171717]">{o.orderNumber}</p>
+                      <p className="text-[11px] text-[#777777]">
+                        {new Date(o.createdAt).toLocaleDateString('en-IN')} • {o.items.length} item(s)
+                      </p>
+                    </div>
+                    <div className="text-right">
+                      <p className="font-bold text-[#171717] tabular-nums">{formatINR(o.totalAmount)}</p>
+                      <span className="inline-block bg-[#F5F5F0] border border-[#C6B69A] px-2 py-0.5 text-[10px] uppercase font-bold mt-0.5">
+                        {o.orderStatus}
+                      </span>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
