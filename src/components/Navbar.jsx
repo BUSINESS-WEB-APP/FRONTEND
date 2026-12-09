@@ -268,30 +268,30 @@ export default function Navbar() {
           </div>
         )}
 
-        <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 sm:gap-6 min-w-0">
+        <div className="w-full max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-6 min-w-0">
           {/* Left: Hamburger + Brand Mark */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-3 shrink-0 min-w-0">
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 -ml-1.5 text-[#171717] hover:bg-[#F5F5F0] transition-colors cursor-pointer"
+              className="lg:hidden p-1.5 -ml-1 text-[#171717] hover:bg-[#F5F5F0] transition-colors cursor-pointer shrink-0"
               aria-label="Open navigation menu"
               aria-expanded={mobileOpen}
             >
               <Menu className="w-5 h-5" />
             </button>
 
-            <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
-              <svg viewBox="0 0 40 40" className="w-7 h-7 sm:w-8 sm:h-8 shrink-0" aria-hidden="true">
+            <Link to="/" className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 group">
+              <svg viewBox="0 0 40 40" className="w-6 h-6 sm:w-8 sm:h-8 shrink-0" aria-hidden="true">
                 <rect width="40" height="40" fill="#171717" />
                 <path
                   d="M10 11h12c4.5 0 7 2.5 7 6.2 0 2.8-1.5 5-4.3 5.9L30 30h-5.6l-4.5-6h-4.4v6H10V11zm5.5 4.8v4h6.3c1.6 0 2.5-.8 2.5-2s-.9-2-2.5-2h-6.3z"
                   fill="#F5F5F0"
                 />
               </svg>
-              <span className="font-display font-extrabold text-base sm:text-lg tracking-tight uppercase leading-none whitespace-nowrap text-[#171717]">
+              <span className="font-display font-extrabold text-sm sm:text-lg tracking-tight uppercase leading-none whitespace-nowrap text-[#171717]">
                 {rawBrand}
-                <sup className="text-[9px] font-bold ml-0.5">®</sup>
+                <sup className="text-[8px] sm:text-[9px] font-bold ml-0.5">®</sup>
               </span>
             </Link>
           </div>
@@ -461,11 +461,11 @@ export default function Navbar() {
           </nav>
 
           {/* Right: Customer Actions ONLY (Zero Admin button) */}
-          <div className="flex items-center gap-1 sm:gap-2 shrink-0 text-[#171717]">
+          <div className="flex items-center gap-0.5 sm:gap-2 shrink-0 text-[#171717]">
             <button
               type="button"
               onClick={() => setSearchOpen((s) => !s)}
-              className="p-2 hover:bg-[#F5F5F0] transition-colors"
+              className="p-1.5 sm:p-2 hover:bg-[#F5F5F0] transition-colors cursor-pointer"
               aria-label="Search products"
             >
               <Search className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
@@ -482,12 +482,12 @@ export default function Navbar() {
 
             <Link
               to="/wishlist"
-              className="relative p-2 hover:bg-[#F5F5F0] transition-colors"
+              className="relative p-1.5 sm:p-2 hover:bg-[#F5F5F0] transition-colors"
               aria-label="Wishlist"
             >
               <Heart className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
               {wishlistItems.length > 0 && (
-                <span className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-[#171717] text-white text-[10px] font-semibold flex items-center justify-center">
+                <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#171717] text-white text-[9px] sm:text-[10px] font-semibold flex items-center justify-center">
                   {wishlistItems.length}
                 </span>
               )}
@@ -495,7 +495,7 @@ export default function Navbar() {
 
             <Link
               to="/account"
-              className="p-2 hover:bg-[#F5F5F0] transition-colors"
+              className="p-1.5 sm:p-2 hover:bg-[#F5F5F0] transition-colors"
               aria-label="My Account"
             >
               <User className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
@@ -504,10 +504,10 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="relative flex items-center gap-1.5 bg-[#171717] text-white px-2.5 sm:px-3.5 py-2 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#333333] transition-colors whitespace-nowrap"
+              className="relative ml-0.5 flex items-center justify-center gap-1 sm:gap-1.5 bg-[#171717] text-white px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] font-semibold uppercase tracking-wider leading-none hover:bg-[#333333] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               aria-label="Open Shopping Bag"
             >
-              <ShoppingBag className="w-4 h-4 shrink-0" />
+              <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
               <span className="hidden sm:inline">BAG</span>
               <span className="font-bold">({itemCount})</span>
             </button>
