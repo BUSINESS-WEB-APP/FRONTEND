@@ -1,0 +1,652 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  MessageSquare,
+  X,
+  Send,
+  RotateCcw,
+  ArrowRight,
+  Copy,
+  PackageSearch,
+  Headphones,
+  CheckCircle2,
+  Bot,
+} from 'lucide-react';
+import api, { formatINR, resolveImageUrl } from '../api/client';
+import { useAuth } from '../context/AuthContext';
+import { useStore } from '../context/StoreContext';
+import { useToast } from '../context/ToastContext';
+
+const DEFAULT_WELCOME =
+  'Welcome to RAWFORM®. Ask me about heavyweight drops, sizing, order tracking, active coupons, or store policies.';
+
+const DEFAULT_PROMPTS = [
+  'Best Sellers',
+  'New Drops',
+  'Track My Order',
+  'Exchange Policy',
+  'Size Guide',
+  'Active Coupons',
+  'Talk to Support',
+];
+
+function renderFormattedText(text) {
+  const lines = String(text || '').split('\n');
+  return lines.map((line, lineIdx) => {
+    const segments = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+    return (
+      <span key={lineIdx} className={lineIdx > 0 ? 'block mt-1.5' : 'block'}>
+        {segments.map((seg, segIdx) => {
+          if (seg.startsWith('**') && seg.endsWith('**')) {
+            return (
+              <strong key={segIdx} className="font-bold text-[#171717]">
+                {seg.slice(2, -2)}
+              </strong>
+            );
+          }
+          if (seg.startsWith('`') && seg.endsWith('`')) {
+            return (
+              <code
+                key={segIdx}
+                className="bg-black/10 px-1 py-0.5 text-[11px] font-mono uppercase"
+              >
+                {seg.slice(1, -1)}
+              </code>
+            );
+          }
+          return <span key={segIdx}>{seg}</span>;
+        })}
+      </span>
+    );
+  });
+}
+
+function InlineOrderLookup({ pendingOrderNumber = '', onLookup, disabled }) {
+  const [orderNumber, setOrderNumber] = useState(pendingOrderNumber);
+  const [email, setEmail] = useState('');
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!orderNumber.trim() || !email.trim()) return;
+    onLookup({ orderNumber: orderNumber.trim().toUpperCase(), email: email.trim() });
+  };
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="mt-2.5 bg-[#F5F5F0] border border-black/20 p-2.5 space-y-2"
+    >
+      <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#171717]">
+        <PackageSearch className="w-3.5 h-3.5" />
+        {pendingOrderNumber ? `Verify Email for ${pendingOrderNumber}` : 'Order Lookup'}
+      </div>
+      {!pendingOrderNumber && (
+        <input
+          type="text"
+          required
+          placeholder="Order No. (e.g. RF-261205-2088)"
+          value={orderNumber}
+          onChange={(e) => setOrderNumber(e.target.value.toUpperCase())}
+          className="w-full bg-white border border-black/20 px-2.5 py-1.5 text-[11px] uppercase focus:border-black focus:outline-none"
+        />
+      )}
+      <input
+        type="email"
+        required
+        placeholder="Checkout Email Address"
+        value={email}
+        onChange={(e) => setEmail(e.target.value)}
+        className="w-full bg-white border border-black/20 px-2.5 py-1.5 text-[11px] focus:border-black focus:outline-none"
+      />
+      <button
+        type="submit"
+        disabled={disabled}
+        className="w-full bg-[#171717] text-white py-1.5 text-[10px] font-bold uppercase tracking-wider hover:bg-[#333333] transition-colors cursor-pointer disabled:opacity-50"
+      >
+        Check Order Status
+      </button>
+    </form>
+  );
+}
+
+function InlineSupportForm({ user, onSubmitted }) {
+  const { showToast } = useToast();
+  const [form, setForm] = useState({
+    name: user?.name || '',
+    email: user?.email || '',
+    phone: user?.phone || '',
+    subject: 'Storefront Support Enquiry',
+    message: '',
+  });
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.name.trim() || !form.email.trim() || !form.message.trim()) return;
+    setSubmitting(true);
+    try {
+      const { data } = await api.post('/chat/escalate', form);
+      setSubmitted(true);
+      showToast('Support ticket submitted');
+      onSubmitted?.(data.message || 'Your ticket has been sent to our support team.');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to submit ticket', 'error');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (submitted) {
+    return (
+      <div className="mt-2.5 bg-[#F5F5F0] border border-[#171717] p-3 flex items-center gap-2 text-[11px] text-[#171717]">
+        <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-700" />
+        <span>Ticket received! Our team will respond via email shortly.</span>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="mt-2.5 bg-[#F5F5F0] border border-black/20 p-2.5 space-y-2"
+    >
+      <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#171717]">
+        <Headphones className="w-3.5 h-3.5" /> Raise Support Ticket
+      </div>
+      <input
+        type="text"
+        required
+        placeholder="Your Name *"
+        value={form.name}
+        onChange={(e) => setForm({ ...form, name: e.target.value })}
+        className="w-full bg-white border border-black/20 px-2.5 py-1.5 text-[11px] focus:border-black focus:outline-none"
+      />
+      <input
+        type="email"
+        required
+        placeholder="Email Address *"
+        value={form.email}
+        onChange={(e) => setForm({ ...form, email: e.target.value })}
+        className="w-full bg-white border border-black/20 px-2.5 py-1.5 text-[11px] focus:border-black focus:outline-none"
+      />
+      <input
+        type="text"
+        required
+        placeholder="Subject *"
+        value={form.subject}
+        onChange={(e) => setForm({ ...form, subject: e.target.value })}
+        className="w-full bg-white border border-black/20 px-2.5 py-1.5 text-[11px] focus:border-black focus:outline-none"
+      />
+      <textarea
+        rows={2}
+        required
+        placeholder="Describe how we can help..."
+        value={form.message}
+        onChange={(e) => setForm({ ...form, message: e.target.value })}
+        className="w-full bg-white border border-black/20 px-2.5 py-1.5 text-[11px] focus:border-black focus:outline-none resize-none"
+      />
+      <button
+        type="submit"
+        disabled={submitting}
+        className="w-full bg-[#171717] text-white py-1.5 text-[10px] font-bold uppercase tracking-wider hover:bg-[#333333] transition-colors cursor-pointer disabled:opacity-50"
+      >
+        {submitting ? 'Sending...' : 'Submit Ticket'}
+      </button>
+    </form>
+  );
+}
+
+export default function ChatWidget() {
+  const { user } = useAuth();
+  const { settings } = useStore();
+
+  const botConfig = settings?.chatbotConfig;
+  if (botConfig?.enabled === false) return null;
+
+  const storageKey = `rawform_chat_history_${user?._id || 'guest'}`;
+  const botName = botConfig?.botName || 'RAWFORM CONCIERGE';
+  const welcomeMessage = botConfig?.welcomeMessage || DEFAULT_WELCOME;
+  const quickPrompts =
+    Array.isArray(botConfig?.quickPrompts) && botConfig.quickPrompts.length > 0
+      ? botConfig.quickPrompts
+      : DEFAULT_PROMPTS;
+
+  return (
+    <ChatWidgetInner
+      key={storageKey}
+      user={user}
+      storageKey={storageKey}
+      botName={botName}
+      welcomeMessage={welcomeMessage}
+      quickPrompts={quickPrompts}
+    />
+  );
+}
+
+function ChatWidgetInner({ user, storageKey, botName, welcomeMessage, quickPrompts }) {
+  const { showToast } = useToast();
+  const promptList = useMemo(() => quickPrompts, [quickPrompts]);
+
+  const createWelcomeMsg = () => ({
+    id: `welcome-${Date.now()}`,
+    sender: 'bot',
+    text: welcomeMessage,
+    quickReplies: promptList,
+    timestamp: Date.now(),
+  });
+
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState('');
+  const [sending, setSending] = useState(false);
+  const [messages, setMessages] = useState(() => {
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore invalid storage
+    }
+    return [createWelcomeMsg()];
+  });
+
+  const scrollRef = useRef(null);
+  const inputRef = useRef(null);
+
+  // Persist messages
+  useEffect(() => {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(messages.slice(-40)));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [messages, storageKey]);
+
+  // Auto-scroll to bottom
+  useEffect(() => {
+    if (open && scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages, open, sending]);
+
+  // Escape key closes drawer
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open]);
+
+  const sendMessage = async (textToSend, extraPayload = {}) => {
+    const clean = String(textToSend || '').trim();
+    if (!clean && !extraPayload.orderNumber) return;
+    if (sending) return;
+
+    const userMsg = {
+      id: `u-${Date.now()}`,
+      sender: 'user',
+      text: clean || `Track order ${extraPayload.orderNumber}`,
+      timestamp: Date.now(),
+    };
+    setMessages((prev) => [...prev, userMsg]);
+    setInput('');
+    setSending(true);
+
+    try {
+      const { data } = await api.post('/chat/message', {
+        message: clean,
+        ...extraPayload,
+      });
+
+      const botMsg = {
+        id: `b-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        sender: 'bot',
+        text: data.reply,
+        quickReplies: data.quickReplies || [],
+        products: data.products || [],
+        orders: data.orders || [],
+        coupons: data.coupons || [],
+        action: data.action || null,
+        timestamp: Date.now(),
+      };
+      setMessages((prev) => [...prev, botMsg]);
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: `err-${Date.now()}`,
+          sender: 'bot',
+          text: 'Connection issue reaching RAWFORM® assistant. Please try again in a moment.',
+          quickReplies: quickPrompts.slice(0, 4),
+          timestamp: Date.now(),
+        },
+      ]);
+    } finally {
+      setSending(false);
+      setTimeout(() => inputRef.current?.focus(), 50);
+    }
+  };
+
+  const handleReset = () => {
+    const fresh = [createWelcomeMsg()];
+    setMessages(fresh);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(fresh));
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleCopyCoupon = (code) => {
+    navigator.clipboard?.writeText(code);
+    showToast(`Copied code ${code}`);
+  };
+
+  const lastBotMsgIndex = [...messages].reverse().findIndex((m) => m.sender === 'bot');
+  const activeBotIdx = lastBotMsgIndex >= 0 ? messages.length - 1 - lastBotMsgIndex : -1;
+
+  return (
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
+      {open ? (
+        <section
+          aria-label={botName}
+          className="w-[calc(100vw-2rem)] sm:w-[390px] h-[540px] max-h-[82vh] bg-[#F5F5F0] border border-[#171717] shadow-2xl flex flex-col overflow-hidden"
+        >
+          {/* Header */}
+          <header className="bg-[#171717] text-white px-4 py-3 flex items-center justify-between border-b border-black/20 shrink-0">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-7 h-7 bg-[#C6B69A] text-[#171717] flex items-center justify-center shrink-0">
+                <Bot className="w-4 h-4" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-display text-xs font-extrabold uppercase tracking-wider truncate">
+                    {botName}
+                  </span>
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
+                </div>
+                <p className="text-[10px] text-white/60 uppercase tracking-widest">
+                  Instant Store Assistant
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={handleReset}
+                title="Reset conversation"
+                aria-label="Reset conversation"
+                className="p-1.5 text-white/70 hover:text-white transition-colors cursor-pointer"
+              >
+                <RotateCcw className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                title="Close chat"
+                aria-label="Close chat"
+                className="p-1.5 text-white/70 hover:text-white transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </header>
+
+          {/* Messages */}
+          <div ref={scrollRef} className="flex-1 overflow-y-auto p-3.5 space-y-3.5">
+            {messages.map((msg, idx) => {
+              const isUser = msg.sender === 'user';
+              return (
+                <div
+                  key={msg.id}
+                  className={`flex flex-col ${isUser ? 'items-end' : 'items-start'}`}
+                >
+                  <div
+                    className={`max-w-[88%] px-3 py-2.5 text-xs leading-relaxed ${
+                      isUser
+                        ? 'bg-[#171717] text-white border border-[#171717]'
+                        : 'bg-white text-[#333333] border border-black/15'
+                    }`}
+                  >
+                    <div>{isUser ? msg.text : renderFormattedText(msg.text)}</div>
+
+                    {/* Product Cards */}
+                    {Array.isArray(msg.products) && msg.products.length > 0 && (
+                      <div className="mt-2.5 space-y-2">
+                        {msg.products.map((prod) => {
+                          const price =
+                            prod.discountPrice && prod.discountPrice > 0
+                              ? prod.discountPrice
+                              : prod.price;
+                          return (
+                            <Link
+                              key={prod._id}
+                              to={`/product/${prod.slug}`}
+                              onClick={() => setOpen(false)}
+                              className="flex items-center gap-2.5 bg-[#F5F5F0] border border-black/15 hover:border-black p-2 transition-colors group"
+                            >
+                              <img
+                                src={resolveImageUrl(prod.image)}
+                                alt={prod.name}
+                                className="w-12 h-14 object-cover bg-[#ECEAE4] shrink-0"
+                              />
+                              <div className="min-w-0 flex-1">
+                                {prod.categoryName && (
+                                  <p className="text-[9px] uppercase tracking-wider text-[#777777] truncate">
+                                    {prod.categoryName}
+                                  </p>
+                                )}
+                                <p className="font-bold text-[11px] uppercase text-[#171717] truncate group-hover:underline">
+                                  {prod.name}
+                                </p>
+                                <div className="flex items-center gap-2 mt-0.5">
+                                  <span className="font-mono font-bold text-[11px] text-[#171717]">
+                                    {formatINR(price)}
+                                  </span>
+                                  {prod.isComingSoon ? (
+                                    <span className="text-[9px] font-bold uppercase px-1 bg-[#171717] text-[#C6B69A]">
+                                      Coming Soon
+                                    </span>
+                                  ) : prod.totalStock <= 0 ? (
+                                    <span className="text-[9px] font-bold uppercase px-1 bg-black/10 text-black/60">
+                                      Sold Out
+                                    </span>
+                                  ) : null}
+                                </div>
+                              </div>
+                              <ArrowRight className="w-3.5 h-3.5 text-black/40 group-hover:text-black shrink-0" />
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+
+                    {/* Order Cards */}
+                    {Array.isArray(msg.orders) && msg.orders.length > 0 && (
+                      <div className="mt-2.5 space-y-2">
+                        {msg.orders.map((ord) => (
+                          <div
+                            key={ord.orderNumber}
+                            className="bg-[#F5F5F0] border border-black/20 p-2.5 text-[11px] space-y-1"
+                          >
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="font-mono font-bold text-[#171717]">
+                                #{ord.orderNumber}
+                              </span>
+                              <span className="bg-[#171717] text-[#C6B69A] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
+                                {ord.orderStatus.replace(/_/g, ' ')}
+                              </span>
+                            </div>
+                            <p className="text-[#555555]">
+                              {ord.itemsCount} item{ord.itemsCount === 1 ? '' : 's'} •{' '}
+                              <span className="font-semibold text-[#171717]">
+                                {formatINR(ord.totalAmount)}
+                              </span>
+                            </p>
+                            <p className="text-[10px] text-[#777777]">
+                              {ord.carrier} • AWB: <span className="font-mono">{ord.trackingNumber}</span>
+                            </p>
+                            {ord.latestNote && (
+                              <p className="text-[10px] text-[#333333] italic">“{ord.latestNote}”</p>
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Coupon Cards */}
+                    {Array.isArray(msg.coupons) && msg.coupons.length > 0 && (
+                      <div className="mt-2.5 space-y-1.5">
+                        {msg.coupons.map((c) => (
+                          <div
+                            key={c.code}
+                            className="flex items-center justify-between gap-2 bg-[#F5F5F0] border border-dashed border-[#171717] px-2.5 py-2"
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="font-mono font-extrabold text-[11px] text-[#171717]">
+                                  {c.code}
+                                </span>
+                                <span className="bg-[#C6B69A] text-[#171717] px-1.5 py-0.5 text-[9px] font-bold uppercase">
+                                  {c.discountLabel}
+                                </span>
+                              </div>
+                              <p className="text-[10px] text-[#666666] truncate mt-0.5">
+                                {c.description}
+                                {c.minOrderAmount > 0
+                                  ? ` • Min ${formatINR(c.minOrderAmount)}`
+                                  : ''}
+                              </p>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyCoupon(c.code)}
+                              aria-label={`Copy coupon ${c.code}`}
+                              className="p-1.5 bg-white border border-black/20 hover:border-black cursor-pointer shrink-0"
+                            >
+                              <Copy className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Inline Action Widgets */}
+                    {(msg.action?.type === 'order_lookup' ||
+                      msg.action?.type === 'order_email_verify') && (
+                      <InlineOrderLookup
+                        pendingOrderNumber={msg.action.pendingOrderNumber || ''}
+                        disabled={sending}
+                        onLookup={({ orderNumber, email }) =>
+                          sendMessage(`Track order ${orderNumber}`, { orderNumber, email })
+                        }
+                      />
+                    )}
+
+                    {msg.action?.type === 'support_form' && (
+                      <InlineSupportForm
+                        user={user}
+                        onSubmitted={(replyText) =>
+                          setMessages((prev) => [
+                            ...prev,
+                            {
+                              id: `b-sup-${Date.now()}`,
+                              sender: 'bot',
+                              text: replyText,
+                              quickReplies: ['Best Sellers', 'Track My Order'],
+                              timestamp: Date.now(),
+                            },
+                          ])
+                        }
+                      />
+                    )}
+
+                    {msg.action?.type === 'link' && msg.action.to && (
+                      <Link
+                        to={msg.action.to}
+                        onClick={() => setOpen(false)}
+                        className="mt-2.5 inline-flex items-center gap-1.5 bg-[#171717] text-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider hover:bg-[#333333] transition-colors"
+                      >
+                        {msg.action.label || 'Open Page'} <ArrowRight className="w-3 h-3" />
+                      </Link>
+                    )}
+                  </div>
+
+                  {/* Quick-Reply Chips for the latest bot message */}
+                  {!isUser &&
+                    idx === activeBotIdx &&
+                    Array.isArray(msg.quickReplies) &&
+                    msg.quickReplies.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 mt-2 max-w-[95%]">
+                        {msg.quickReplies.map((chip) => (
+                          <button
+                            key={chip}
+                            type="button"
+                            disabled={sending}
+                            onClick={() => sendMessage(chip)}
+                            className="bg-white border border-[#171717]/30 hover:border-[#171717] hover:bg-[#171717] hover:text-white text-[#171717] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
+                          >
+                            {chip}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                </div>
+              );
+            })}
+
+            {sending && (
+              <div className="flex items-start">
+                <div className="bg-white border border-black/15 px-3 py-2 text-[11px] text-[#777777] uppercase tracking-wider">
+                  Typing...
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Input Bar */}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendMessage(input);
+            }}
+            className="p-2.5 bg-white border-t border-black/15 flex items-center gap-2 shrink-0"
+          >
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask about tees, sizing, orders, coupons..."
+              className="flex-1 min-w-0 bg-[#F5F5F0] border border-black/20 px-3 py-2 text-xs text-[#171717] placeholder:text-[#777777] focus:border-[#171717] focus:outline-none"
+            />
+            <button
+              type="submit"
+              disabled={sending || !input.trim()}
+              aria-label="Send message"
+              className="bg-[#171717] text-white p-2.5 hover:bg-[#333333] transition-colors cursor-pointer disabled:opacity-40 shrink-0"
+            >
+              <Send className="w-4 h-4 text-[#C6B69A]" />
+            </button>
+          </form>
+        </section>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Open RAWFORM Chatbot"
+          className="group flex items-center gap-2.5 bg-[#171717] text-white border border-[#C6B69A]/50 px-4 py-3 shadow-2xl hover:bg-[#262626] transition-all cursor-pointer"
+        >
+          <MessageSquare className="w-4 h-4 text-[#C6B69A]" />
+          <span className="hidden sm:inline font-display text-xs font-extrabold uppercase tracking-wider">
+            Need Help?
+          </span>
+        </button>
+      )}
+    </div>
+  );
+}

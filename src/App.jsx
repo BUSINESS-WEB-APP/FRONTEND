@@ -8,6 +8,7 @@ import { StoreProvider } from './context/StoreContext';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
+import ChatWidget from './components/ChatWidget';
 
 import HomePage from './pages/HomePage';
 
@@ -37,6 +38,7 @@ const AdminOffersPage = lazy(() => import('./pages/admin/AdminOffersPage'));
 const AdminHomepagePage = lazy(() => import('./pages/admin/AdminHomepagePage'));
 const AdminReviewsPage = lazy(() => import('./pages/admin/AdminReviewsPage'));
 const AdminEnquiriesPage = lazy(() => import('./pages/admin/AdminEnquiriesPage'));
+const AdminChatbotPage = lazy(() => import('./pages/admin/AdminChatbotPage'));
 const AdminReportsPage = lazy(() => import('./pages/admin/AdminReportsPage'));
 const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'));
 
@@ -57,6 +59,7 @@ function StorefrontLayout() {
         <Outlet />
       </main>
       <Footer />
+      <ChatWidget />
     </div>
   );
 }
@@ -109,6 +112,7 @@ export default function App() {
                     <Route path="homepage" element={<AdminHomepagePage />} />
                     <Route path="reviews" element={<AdminReviewsPage />} />
                     <Route path="enquiries" element={<AdminEnquiriesPage />} />
+                    <Route path="chatbot" element={<AdminChatbotPage />} />
                     <Route path="reports" element={<AdminReportsPage />} />
                     <Route path="settings" element={<AdminSettingsPage />} />
                   </Route>

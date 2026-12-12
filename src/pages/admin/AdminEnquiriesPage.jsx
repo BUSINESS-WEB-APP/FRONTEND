@@ -62,7 +62,14 @@ export default function AdminEnquiriesPage() {
           <div key={enq._id} className="bg-white border border-black/10 p-4 sm:p-5 text-xs space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/10 pb-3">
               <div className="min-w-0">
-                <span className="font-bold text-sm uppercase text-[#171717] block">{enq.subject}</span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="font-bold text-sm uppercase text-[#171717]">{enq.subject}</span>
+                  {enq.source === 'chatbot' && (
+                    <span className="bg-[#171717] text-[#C6B69A] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                      Chatbot
+                    </span>
+                  )}
+                </div>
                 <p className="text-[#777777] break-words mt-0.5">
                   From: {enq.name} ({enq.email}) {enq.phone && `• ${enq.phone}`}
                 </p>

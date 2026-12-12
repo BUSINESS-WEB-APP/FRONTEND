@@ -24,6 +24,7 @@ import {
   Plus,
   PanelLeftClose,
   PanelLeftOpen,
+  Bot,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -40,6 +41,7 @@ const NAV_ITEMS = [
   { to: '/admin/homepage', label: 'Homepage CMS', icon: LayoutTemplate },
   { to: '/admin/reviews', label: 'Reviews', icon: MessageSquareQuote },
   { to: '/admin/enquiries', label: 'Enquiries', icon: Mail },
+  { to: '/admin/chatbot', label: 'Chatbot', icon: Bot },
   { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
   { to: '/admin/settings', label: 'Settings & Profile', icon: Settings },
 ];
