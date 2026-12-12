@@ -1,14 +1,17 @@
+import { memo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Heart, ShoppingBag } from 'lucide-react';
 import { formatINR, resolveImageUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
+import { prefetchProduct } from '../utils/prefetch';
 
-export default function ProductCard({ product }) {
+const ProductCard = memo(function ProductCard({ product }) {
   const { toggleWishlist, isWishlisted } = useAuth();
   const { addToCart } = useCart();
   const { showToast } = useToast();
+  const [hovered, setHovered] = useState(false);
 
   const wishlisted = isWishlisted(product._id);
   const firstUrl = product.images?.[0]?.url || '';
@@ -16,7 +19,7 @@ export default function ProductCard({ product }) {
   const hasSecondary = Boolean(secondUrl && secondUrl !== firstUrl);
 
   const primaryImg = resolveImageUrl(firstUrl);
-  const secondaryImg = hasSecondary ? resolveImageUrl(secondUrl) : '';
+  const secondaryImg = hasSecondary && hovered ? resolveImageUrl(secondUrl) : '';
 
   const effectivePrice =
     product.discountPrice && product.discountPrice > 0 ? product.discountPrice : product.price;
@@ -45,8 +48,17 @@ export default function ProductCard({ product }) {
     showToast(added ? 'Saved to wishlist' : 'Removed from wishlist', 'info');
   };
 
+  const handlePrefetch = () => {
+    if (!hovered) setHovered(true);
+    prefetchProduct(product.slug);
+  };
+
   return (
-    <article className="group flex flex-col bg-white border border-black/10 hover:border-black/40 transition-all duration-300 min-w-0">
+    <article
+      onMouseEnter={handlePrefetch}
+      onFocus={handlePrefetch}
+      className="group flex flex-col bg-white border border-black/10 hover:border-black/40 transition-all duration-300 min-w-0"
+    >
       <div className="relative aspect-[3/4] overflow-hidden bg-[#ECEAE4]">
         <Link to={`/product/${product.slug}`} className="block w-full h-full">
           <img
@@ -59,12 +71,11 @@ export default function ProductCard({ product }) {
               hasSecondary ? 'group-hover:opacity-0' : 'group-hover:scale-105'
             }`}
           />
-          {hasSecondary && (
+          {hasSecondary && hovered && (
             <img
               key={`secondary-${product._id}-${secondUrl}`}
               src={secondaryImg}
               alt={product.images?.[1]?.alt || `${product.name} alternate view`}
-              loading="lazy"
               decoding="async"
               className="w-full h-full object-cover absolute inset-0 opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
             />
@@ -176,4 +187,6 @@ export default function ProductCard({ product }) {
       </div>
     </article>
   );
-}
+});
+
+export default ProductCard;

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import api from '../api/client';
 
 const AuthContext = createContext(null);
@@ -36,69 +36,80 @@ export const AuthProvider = ({ children }) => {
     refreshUser();
   }, [refreshUser]);
 
-  const login = async (email, password, isAdmin = false) => {
+  const login = useCallback(async (email, password, isAdmin = false) => {
     const endpoint = isAdmin ? '/auth/admin-login' : '/auth/login';
     const { data } = await api.post(endpoint, { email, password });
     localStorage.setItem('rawform_token', data.token);
-    await refreshUser();
+    setUser(data.user);
+    setLoading(false);
     return data.user;
-  };
+  }, []);
 
-  const register = async (payload) => {
+  const register = useCallback(async (payload) => {
     const { data } = await api.post('/auth/register', payload);
     localStorage.setItem('rawform_token', data.token);
-    await refreshUser();
+    setUser(data.user);
+    setLoading(false);
     return data.user;
-  };
+  }, []);
 
-  const logout = () => {
+  const logout = useCallback(() => {
     localStorage.removeItem('rawform_token');
     setUser(null);
-  };
+  }, []);
 
-  const toggleWishlist = async (product) => {
-    const productId = product._id || product;
-    if (user) {
-      const { data } = await api.post(`/auth/wishlist/${productId}`);
-      setUser((prev) => (prev ? { ...prev, wishlist: data.wishlist } : prev));
-      return data.added;
-    } else {
-      const exists = guestWishlist.some((p) => p._id === productId);
-      const updated = exists
-        ? guestWishlist.filter((p) => p._id !== productId)
-        : [...guestWishlist, product];
-      setGuestWishlist(updated);
-      localStorage.setItem('rawform_guest_wishlist', JSON.stringify(updated));
-      return !exists;
-    }
-  };
-
-  const isWishlisted = (productId) => {
-    if (user) {
-      return (user.wishlist || []).some((p) => (p._id || p) === productId);
-    }
-    return guestWishlist.some((p) => p._id === productId);
-  };
-
-  const wishlistItems = user ? user.wishlist || [] : guestWishlist;
-
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        loading,
-        login,
-        register,
-        logout,
-        refreshUser,
-        toggleWishlist,
-        isWishlisted,
-        wishlistItems,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+  const toggleWishlist = useCallback(
+    async (product) => {
+      const productId = product._id || product;
+      if (user) {
+        const { data } = await api.post(`/auth/wishlist/${productId}`);
+        setUser((prev) => (prev ? { ...prev, wishlist: data.wishlist } : prev));
+        return data.added;
+      }
+      let added = false;
+      setGuestWishlist((prev) => {
+        const exists = prev.some((p) => p._id === productId);
+        added = !exists;
+        const updated = exists ? prev.filter((p) => p._id !== productId) : [...prev, product];
+        localStorage.setItem('rawform_guest_wishlist', JSON.stringify(updated));
+        return updated;
+      });
+      return added;
+    },
+    [user]
   );
+
+  const isWishlisted = useCallback(
+    (productId) => {
+      if (user) {
+        return (user.wishlist || []).some((p) => (p._id || p) === productId);
+      }
+      return guestWishlist.some((p) => p._id === productId);
+    },
+    [user, guestWishlist]
+  );
+
+  const wishlistItems = useMemo(
+    () => (user ? user.wishlist || [] : guestWishlist),
+    [user, guestWishlist]
+  );
+
+  const value = useMemo(
+    () => ({
+      user,
+      loading,
+      login,
+      register,
+      logout,
+      refreshUser,
+      toggleWishlist,
+      isWishlisted,
+      wishlistItems,
+    }),
+    [user, loading, login, register, logout, refreshUser, toggleWishlist, isWishlisted, wishlistItems]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = () => useContext(AuthContext);

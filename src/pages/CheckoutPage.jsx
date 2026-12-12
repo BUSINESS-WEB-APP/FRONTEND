@@ -1,12 +1,26 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ShieldCheck, CreditCard, Lock, Tag, CheckCircle2, X, Ban } from 'lucide-react';
-import api, { formatINR, resolveImageUrl, setPageSEO } from '../api/client';
+import api, { formatINR, invalidateApiCache, resolveImageUrl, setPageSEO } from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { useToast } from '../context/ToastContext';
 import ExchangePolicyNotice from '../components/ExchangePolicyNotice';
+
+function loadRazorpayScript() {
+  if (typeof window === 'undefined' || window.Razorpay) return Promise.resolve(true);
+  const existing = document.querySelector('script[src="https://checkout.razorpay.com/v1/checkout.js"]');
+  if (existing) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const script = document.createElement('script');
+    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    script.async = true;
+    script.onload = () => resolve(true);
+    script.onerror = () => resolve(false);
+    document.head.appendChild(script);
+  });
+}
 
 export default function CheckoutPage() {
   const { items, coupon, setCoupon, clearCart } = useCart();
@@ -38,6 +52,7 @@ export default function CheckoutPage() {
     setPageSEO('Checkout | RAWFORM®', 'Complete your RAWFORM order securely via Razorpay.', {
       noIndex: true,
     });
+    loadRazorpayScript();
   }, []);
 
   useEffect(() => {
@@ -123,6 +138,7 @@ export default function CheckoutPage() {
   const finalizeVerifiedOrder = async (payload) => {
     try {
       const { data } = await api.post('/orders/razorpay/verify', payload);
+      invalidateApiCache('/products');
       clearCart();
       if (user) refreshUser();
       showToast('Order placed successfully!');

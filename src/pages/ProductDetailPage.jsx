@@ -15,7 +15,15 @@ import {
   ChevronDown,
   Ban,
 } from 'lucide-react';
-import api, { formatINR, resolveImageUrl, setPageSEO, setStructuredData } from '../api/client';
+import api, {
+  cachedGet,
+  formatINR,
+  getCachedSnapshot,
+  invalidateApiCache,
+  resolveImageUrl,
+  setPageSEO,
+  setStructuredData,
+} from '../api/client';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
@@ -63,10 +71,13 @@ export default function ProductDetailPage() {
   const { settings } = useStore();
   const { showToast } = useToast();
 
-  const [product, setProduct] = useState(null);
-  const [related, setRelated] = useState([]);
-  const [reviews, setReviews] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const productUrl = `/products/${encodeURIComponent(slug || '')}`;
+  const initialSnap = getCachedSnapshot(productUrl);
+
+  const [product, setProduct] = useState(initialSnap?.product || null);
+  const [related, setRelated] = useState(initialSnap?.related || []);
+  const [reviews, setReviews] = useState(initialSnap?.reviews || []);
+  const [loading, setLoading] = useState(!initialSnap?.product);
 
   const [activeImg, setActiveImg] = useState(0);
   const [zoomOpen, setZoomOpen] = useState(false);
@@ -83,106 +94,115 @@ export default function ProductDetailPage() {
 
   useEffect(() => {
     let active = true;
-    const loadProduct = async () => {
-      // Clear stale product state immediately so old images never flash
+    const snap = getCachedSnapshot(productUrl);
+    const applyProductData = (data) => {
+      const p = data.product;
+      setProduct(p);
+      setRelated(data.related || []);
+      setReviews(data.reviews || []);
+
+      const defaultCol = p.colors?.[0]?.name || p.variants?.[0]?.color || '';
+      setSelectedColor(defaultCol);
+      const firstInStock = p.variants?.find(
+        (v) => v.color.toLowerCase() === defaultCol.toLowerCase() && v.stock > 0
+      );
+      setSelectedSize(firstInStock?.size || p.variants?.[0]?.size || '');
+
+      const origin = window.location.origin;
+      const priceVal = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
+
+      setPageSEO(
+        p.seoTitle || `${p.name} | RAWFORM® Men's Streetwear`,
+        p.seoDescription || p.shortDescription || p.description,
+        {
+          canonicalPath: `/product/${p.slug}`,
+          image: p.images?.[0]?.url,
+          type: 'product',
+        }
+      );
+
+      const productSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: p.name,
+        image: (p.images || []).map((img) => `${origin}${resolveImageUrl(img.url)}`),
+        description: p.description,
+        sku: p.sku,
+        brand: { '@type': 'Brand', name: 'RAWFORM®' },
+        offers: {
+          '@type': 'Offer',
+          url: `${origin}/product/${p.slug}`,
+          priceCurrency: 'INR',
+          price: priceVal,
+          availability:
+            p.totalStock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+        },
+      };
+      if (p.ratingCount > 0) {
+        productSchema.aggregateRating = {
+          '@type': 'AggregateRating',
+          ratingValue: p.ratingAvg,
+          reviewCount: p.ratingCount,
+        };
+      }
+      setStructuredData('product', productSchema);
+
+      setStructuredData('breadcrumb', {
+        '@context': 'https://schema.org',
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: origin },
+          ...(p.category
+            ? [
+                {
+                  '@type': 'ListItem',
+                  position: 2,
+                  name: p.category.name,
+                  item: `${origin}/category/${p.category.slug}`,
+                },
+              ]
+            : []),
+          {
+            '@type': 'ListItem',
+            position: p.category ? 3 : 2,
+            name: p.name,
+            item: `${origin}/product/${p.slug}`,
+          },
+        ],
+      });
+    };
+
+    setActiveImg(0);
+    setQty(1);
+    if (snap?.product) {
+      applyProductData(snap);
+      setLoading(false);
+    } else {
       setProduct(null);
       setRelated([]);
       setReviews([]);
-      setActiveImg(0);
-      setQty(1);
       setLoading(true);
+    }
+
+    const loadProduct = async () => {
       try {
-        const { data } = await api.get(`/products/${slug}`);
+        const data = await cachedGet(productUrl, { ttlMs: 45000 });
         if (!active) return;
-        const p = data.product;
-        setProduct(p);
-        setRelated(data.related || []);
-        setReviews(data.reviews || []);
-
-        const defaultCol = p.colors?.[0]?.name || p.variants?.[0]?.color || '';
-        setSelectedColor(defaultCol);
-        const firstInStock = p.variants?.find(
-          (v) => v.color.toLowerCase() === defaultCol.toLowerCase() && v.stock > 0
-        );
-        setSelectedSize(firstInStock?.size || p.variants?.[0]?.size || '');
-
-        const origin = window.location.origin;
-        const priceVal = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
-
-        setPageSEO(
-          p.seoTitle || `${p.name} | RAWFORM® Men's Streetwear`,
-          p.seoDescription || p.shortDescription || p.description,
-          {
-            canonicalPath: `/product/${p.slug}`,
-            image: p.images?.[0]?.url,
-            type: 'product',
-          }
-        );
-
-        const productSchema = {
-          '@context': 'https://schema.org',
-          '@type': 'Product',
-          name: p.name,
-          image: (p.images || []).map((img) => `${origin}${resolveImageUrl(img.url)}`),
-          description: p.description,
-          sku: p.sku,
-          brand: { '@type': 'Brand', name: 'RAWFORM®' },
-          offers: {
-            '@type': 'Offer',
-            url: `${origin}/product/${p.slug}`,
-            priceCurrency: 'INR',
-            price: priceVal,
-            availability:
-              p.totalStock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-          },
-        };
-        if (p.ratingCount > 0) {
-          productSchema.aggregateRating = {
-            '@type': 'AggregateRating',
-            ratingValue: p.ratingAvg,
-            reviewCount: p.ratingCount,
-          };
-        }
-        setStructuredData('product', productSchema);
-
-        setStructuredData('breadcrumb', {
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            { '@type': 'ListItem', position: 1, name: 'Home', item: origin },
-            ...(p.category
-              ? [
-                  {
-                    '@type': 'ListItem',
-                    position: 2,
-                    name: p.category.name,
-                    item: `${origin}/category/${p.category.slug}`,
-                  },
-                ]
-              : []),
-            {
-              '@type': 'ListItem',
-              position: p.category ? 3 : 2,
-              name: p.name,
-              item: `${origin}/product/${p.slug}`,
-            },
-          ],
-        });
+        applyProductData(data);
       } catch {
-        if (active) setProduct(null);
+        if (active && !snap?.product) setProduct(null);
       } finally {
         if (active) setLoading(false);
       }
     };
     loadProduct();
-    window.scrollTo(0, 0);
 
     return () => {
       active = false;
       setStructuredData('product', null);
       setStructuredData('breadcrumb', null);
     };
-  }, [slug]);
+  }, [slug, productUrl]);
 
   if (loading) {
     return (
@@ -257,6 +277,7 @@ export default function ProductDetailPage() {
         comment: reviewComment,
       });
       setReviews((prev) => [data.review, ...prev]);
+      invalidateApiCache(productUrl);
       setReviewTitle('');
       setReviewComment('');
       showToast('Review posted! Thank you.');

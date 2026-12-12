@@ -1,27 +1,49 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Zap, ShieldCheck, Truck, RefreshCw } from 'lucide-react';
-import api, { resolveImageUrl, setPageSEO, setStructuredData } from '../api/client';
+import { cachedGet, getCachedSnapshot, resolveImageUrl, setPageSEO, setStructuredData } from '../api/client';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
 import ExchangePolicyNotice from '../components/ExchangePolicyNotice';
 import { useToast } from '../context/ToastContext';
 
+const NEW_ARRIVALS_URL = '/products?isNewArrival=true&limit=8';
+const BEST_SELLERS_URL = '/products?isBestSeller=true&limit=8';
+
 export default function HomePage() {
   const { settings, categories, banners, offers } = useStore();
   const { showToast } = useToast();
   const [heroIdx, setHeroIdx] = useState(0);
-  const [newArrivals, setNewArrivals] = useState([]);
-  const [bestSellers, setBestSellers] = useState([]);
-  const [loadingProducts, setLoadingProducts] = useState(true);
-
-  const heroBanners = banners.filter((b) => b.placement === 'hero' && b.isActive);
-  const midBanners = banners.filter((b) => b.placement === 'mid_banner' && b.isActive);
-  const homeCategories = categories.filter(
-    (c) => c.isActive && c.status !== 'hidden' && c.showOnHome
+  const [newArrivals, setNewArrivals] = useState(
+    () => getCachedSnapshot(NEW_ARRIVALS_URL)?.products || []
   );
-  const topHomeCategories = homeCategories.filter((c) => !c.parentCategory);
-  const subCategories = homeCategories.filter((c) => Boolean(c.parentCategory));
+  const [bestSellers, setBestSellers] = useState(
+    () => getCachedSnapshot(BEST_SELLERS_URL)?.products || []
+  );
+  const [loadingProducts, setLoadingProducts] = useState(
+    () => !getCachedSnapshot(NEW_ARRIVALS_URL) && !getCachedSnapshot(BEST_SELLERS_URL)
+  );
+
+  const heroBanners = useMemo(
+    () => banners.filter((b) => b.placement === 'hero' && b.isActive),
+    [banners]
+  );
+  const midBanners = useMemo(
+    () => banners.filter((b) => b.placement === 'mid_banner' && b.isActive),
+    [banners]
+  );
+  const homeCategories = useMemo(
+    () => categories.filter((c) => c.isActive && c.status !== 'hidden' && c.showOnHome),
+    [categories]
+  );
+  const topHomeCategories = useMemo(
+    () => homeCategories.filter((c) => !c.parentCategory),
+    [homeCategories]
+  );
+  const subCategories = useMemo(
+    () => homeCategories.filter((c) => Boolean(c.parentCategory)),
+    [homeCategories]
+  );
   const sections = settings?.homepageSections || {};
 
   useEffect(() => {
@@ -73,27 +95,36 @@ export default function HomePage() {
   }, [heroBanners.length]);
 
   useEffect(() => {
+    let active = true;
     const fetchHomeProducts = async () => {
       try {
         const [newRes, bestRes] = await Promise.all([
-          api.get('/products?isNewArrival=true&limit=8'),
-          api.get('/products?isBestSeller=true&limit=8'),
+          cachedGet(NEW_ARRIVALS_URL, { ttlMs: 45000 }),
+          cachedGet(BEST_SELLERS_URL, { ttlMs: 45000 }),
         ]);
-        setNewArrivals(newRes.data.products || []);
-        setBestSellers(bestRes.data.products || []);
+        if (!active) return;
+        setNewArrivals(newRes.products || []);
+        setBestSellers(bestRes.products || []);
       } catch (err) {
         console.error(err);
       } finally {
-        setLoadingProducts(false);
+        if (active) setLoadingProducts(false);
       }
     };
     fetchHomeProducts();
+    return () => {
+      active = false;
+    };
   }, []);
 
   const currentHero = heroBanners[heroIdx] || heroBanners[0];
-  const marqueeList = settings?.marqueeItems?.length
-    ? settings.marqueeItems
-    : ['DROP 04 // HEAVYWEIGHT 240GSM TEES', 'ENGINEERED IN INDIA', 'NO RETURNS – ONLY EXCHANGE'];
+  const marqueeList = useMemo(
+    () =>
+      settings?.marqueeItems?.length
+        ? settings.marqueeItems
+        : ['DROP 04 // HEAVYWEIGHT 240GSM TEES', 'ENGINEERED IN INDIA', 'NO RETURNS – ONLY EXCHANGE'],
+    [settings]
+  );
 
   return (
     <div className="min-h-screen w-full">

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  MessageSquare,
+  MessageCircle,
   X,
   Send,
   RotateCcw,
@@ -390,16 +390,16 @@ function ChatWidgetInner({
   const activeBotIdx = lastBotMsgIndex >= 0 ? messages.length - 1 - lastBotMsgIndex : -1;
 
   return (
-    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40">
+    <div className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-[60]">
       {open ? (
         <section
           aria-label={botName}
-          className="w-[calc(100vw-2rem)] sm:w-[390px] h-[540px] max-h-[82vh] bg-[#F5F5F0] border border-[#171717] shadow-2xl flex flex-col overflow-hidden"
+          className="w-[calc(100vw-1.5rem)] sm:w-[390px] h-[min(480px,calc(100dvh-7.5rem))] sm:h-[min(540px,calc(100dvh-8rem))] bg-[#F5F5F0] border border-[#171717] rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.28)] flex flex-col overflow-hidden"
         >
           {/* Header */}
           <header className="bg-[#171717] text-white px-4 py-3 flex items-center justify-between border-b border-black/20 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 bg-[#C6B69A] text-[#171717] flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-[#C6B69A] text-[#171717] flex items-center justify-center shrink-0">
                 <Bot className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -420,7 +420,7 @@ function ChatWidgetInner({
                 onClick={handleReset}
                 title="Reset conversation"
                 aria-label="Reset conversation"
-                className="p-1.5 text-white/70 hover:text-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-md text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
               </button>
@@ -429,7 +429,7 @@ function ChatWidgetInner({
                 onClick={() => setOpen(false)}
                 title="Close chat"
                 aria-label="Close chat"
-                className="p-1.5 text-white/70 hover:text-white transition-colors cursor-pointer"
+                className="p-1.5 rounded-md text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -662,13 +662,13 @@ function ChatWidgetInner({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about tees, sizing, orders, coupons..."
-              className="flex-1 min-w-0 bg-[#F5F5F0] border border-black/20 px-3 py-2 text-xs text-[#171717] placeholder:text-[#777777] focus:border-[#171717] focus:outline-none"
+              className="flex-1 min-w-0 bg-[#F5F5F0] border border-black/20 rounded-lg px-3 py-2 text-base sm:text-xs text-[#171717] placeholder:text-[#777777] focus:border-[#171717] focus:outline-none"
             />
             <button
               type="submit"
               disabled={sending || !input.trim()}
               aria-label="Send message"
-              className="bg-[#171717] text-white p-2.5 hover:bg-[#333333] transition-colors cursor-pointer disabled:opacity-40 shrink-0"
+              className="bg-[#171717] text-white p-2.5 rounded-lg hover:bg-[#333333] transition-colors cursor-pointer disabled:opacity-40 shrink-0"
             >
               <Send className="w-4 h-4 text-[#C6B69A]" />
             </button>
@@ -679,9 +679,12 @@ function ChatWidgetInner({
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open RAWFORM Chatbot"
-          className="group flex items-center gap-2.5 bg-[#171717] text-white border border-[#C6B69A]/50 px-4 py-3 shadow-2xl hover:bg-[#262626] transition-all cursor-pointer"
+          className="group relative flex items-center justify-center gap-2.5 w-12 h-12 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full bg-[#171717] text-white border border-[#C6B69A]/70 shadow-[0_10px_28px_rgba(0,0,0,0.3)] hover:bg-[#262626] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
         >
-          <MessageSquare className="w-4 h-4 text-[#C6B69A]" />
+          <span className="relative flex items-center justify-center">
+            <MessageCircle className="w-5 h-5 sm:w-4 sm:h-4 text-[#C6B69A]" strokeWidth={2.2} />
+            <span className="sm:hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#171717]" />
+          </span>
           <span className="hidden sm:inline font-display text-xs font-extrabold uppercase tracking-wider">
             Need Help?
           </span>

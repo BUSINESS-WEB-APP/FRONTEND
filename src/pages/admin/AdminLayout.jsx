@@ -58,6 +58,140 @@ function SidebarBrandLogo() {
   );
 }
 
+function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onCloseMobile }) {
+  return (
+    <div className="flex flex-col h-full overflow-hidden bg-white text-[#333333] border-r border-black/10">
+      {/* Aligned Brand Header matching Topbar h-14 */}
+      <div
+        className={`h-14 border-b border-black/10 flex items-center shrink-0 ${
+          compact ? 'justify-center px-2' : 'justify-between px-4'
+        }`}
+      >
+        <Link
+          to="/admin"
+          onClick={() => isMobileDrawer && onCloseMobile?.()}
+          className="flex items-center gap-2.5 min-w-0"
+          title="RAWFORM Admin Console"
+        >
+          <SidebarBrandLogo />
+          {!compact && (
+            <div className="min-w-0">
+              <span className="font-display font-extrabold text-sm tracking-tight uppercase text-[#171717] block leading-none truncate">
+                RAWFORM®
+              </span>
+              <span className="text-[10px] font-medium text-[#777777] tracking-wider uppercase block">
+                Admin Console
+              </span>
+            </div>
+          )}
+        </Link>
+
+        {isMobileDrawer && (
+          <button
+            type="button"
+            onClick={() => onCloseMobile?.()}
+            className="text-[#777777] hover:text-[#171717] p-2 -mr-1 min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
+            aria-label="Close sidebar"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        )}
+      </div>
+
+      {/* Viewport-Adaptive Navigation (Scrolls cleanly inside middle area on mobile/short screens) */}
+      <nav
+        aria-label="Admin Navigation"
+        className={`flex-1 flex flex-col min-h-0 ${
+          compact ? 'px-1.5 py-2' : 'px-3 py-2'
+        }`}
+      >
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col md:justify-evenly gap-0.5 pr-0.5">
+          {NAV_ITEMS.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.end}
+              title={compact ? item.label : undefined}
+              onClick={() => isMobileDrawer && onCloseMobile?.()}
+              className={({ isActive }) =>
+                `shrink-0 py-2.5 md:py-0 md:flex-1 md:min-h-[32px] max-h-11 flex items-center rounded-none transition-colors ${
+                  compact ? 'justify-center px-0' : 'gap-3 px-3.5'
+                } text-[13px] font-medium ${
+                  isActive
+                    ? 'bg-[#171717] text-white font-semibold'
+                    : 'text-[#333333] hover:bg-[#F5F5F0] hover:text-[#171717]'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <item.icon
+                    className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#C6B69A]' : 'text-[#777777]'}`}
+                  />
+                  {!compact && <span className="truncate">{item.label}</span>}
+                </>
+              )}
+            </NavLink>
+          ))}
+        </div>
+
+        {/* Bottom Storefront & Session Footer */}
+        <div className="pt-2.5 mt-2 border-t border-black/10 shrink-0 space-y-2 bg-white">
+          {!compact && (
+            <div className="px-2.5 py-1.5 bg-[#F5F5F0]/80 border border-black/5 flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-[#171717] truncate">{user.name}</p>
+                <p className="text-[10px] text-[#777777] truncate">{user.email}</p>
+              </div>
+              <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 bg-[#171717] text-[#C6B69A] shrink-0">
+                Admin
+              </span>
+            </div>
+          )}
+
+          {compact ? (
+            <div className="flex flex-col gap-1.5">
+              <Link
+                to="/"
+                title="View Storefront"
+                aria-label="View Storefront"
+                className="flex items-center justify-center border border-black/15 bg-white py-2 text-[#171717] hover:bg-[#171717] hover:text-white transition-colors"
+              >
+                <ExternalLink className="w-4 h-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={logout}
+                title="Logout"
+                aria-label="Logout"
+                className="flex items-center justify-center border border-red-200 bg-red-50 py-2 text-red-700 hover:bg-red-700 hover:text-white transition-colors cursor-pointer"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-1.5">
+              <Link
+                to="/"
+                className="flex items-center justify-center gap-1.5 border border-black/15 bg-white py-2 px-2 text-xs font-semibold text-[#171717] hover:bg-[#171717] hover:text-white transition-colors"
+              >
+                Store <ExternalLink className="w-3.5 h-3.5" />
+              </Link>
+              <button
+                type="button"
+                onClick={logout}
+                className="flex items-center justify-center gap-1.5 border border-red-200 bg-red-50 py-2 px-2 text-xs font-semibold text-red-700 hover:bg-red-700 hover:text-white transition-colors cursor-pointer"
+              >
+                <LogOut className="w-3.5 h-3.5" /> Logout
+              </button>
+            </div>
+          )}
+        </div>
+      </nav>
+    </div>
+  );
+}
+
 export default function AdminLayout() {
   const { user, loading, logout } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -146,138 +280,6 @@ export default function AdminLayout() {
     return <Navigate to="/admin/login" replace />;
   }
 
-  const SidebarNav = ({ compact = false, isMobileDrawer = false }) => (
-    <div className="flex flex-col h-full bg-white text-[#333333] border-r border-black/10">
-      {/* Aligned Brand Header matching Topbar h-14 */}
-      <div
-        className={`h-14 border-b border-black/10 flex items-center shrink-0 ${
-          compact ? 'justify-center px-2' : 'justify-between px-4'
-        }`}
-      >
-        <Link
-          to="/admin"
-          onClick={() => isMobileDrawer && setSidebarOpen(false)}
-          className="flex items-center gap-2.5 min-w-0"
-          title="RAWFORM Admin Console"
-        >
-          <SidebarBrandLogo />
-          {!compact && (
-            <div className="min-w-0">
-              <span className="font-display font-extrabold text-sm tracking-tight uppercase text-[#171717] block leading-none truncate">
-                RAWFORM®
-              </span>
-              <span className="text-[10px] font-medium text-[#777777] tracking-wider uppercase block">
-                Admin Console
-              </span>
-            </div>
-          )}
-        </Link>
-
-        {isMobileDrawer && (
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(false)}
-            className="text-[#777777] hover:text-[#171717] p-2 -mr-1 min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
-            aria-label="Close sidebar"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        )}
-      </div>
-
-      {/* Spacious Viewport-Adaptive Navigation (No Scrolling on Desktop/Tablet) */}
-      <nav
-        aria-label="Admin Navigation"
-        className={`flex-1 flex flex-col justify-between min-h-0 ${
-          compact ? 'px-1.5 py-2' : 'px-3 py-2'
-        }`}
-      >
-        <div className="flex-1 flex flex-col justify-evenly min-h-0 gap-0.5">
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              title={compact ? item.label : undefined}
-              onClick={() => isMobileDrawer && setSidebarOpen(false)}
-              className={({ isActive }) =>
-                `flex-1 min-h-[36px] md:min-h-0 max-h-11 flex items-center rounded-none transition-colors ${
-                  compact ? 'justify-center px-0' : 'gap-3 px-3.5'
-                } text-[13px] font-medium ${
-                  isActive
-                    ? 'bg-[#171717] text-white font-semibold'
-                    : 'text-[#333333] hover:bg-[#F5F5F0] hover:text-[#171717]'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <item.icon
-                    className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#C6B69A]' : 'text-[#777777]'}`}
-                  />
-                  {!compact && <span className="truncate">{item.label}</span>}
-                </>
-              )}
-            </NavLink>
-          ))}
-        </div>
-
-        {/* Bottom Storefront & Session Footer */}
-        <div className="pt-2.5 mt-2 border-t border-black/10 shrink-0 space-y-2">
-          {!compact && (
-            <div className="px-2.5 py-1.5 bg-[#F5F5F0]/80 border border-black/5 flex items-center justify-between gap-2">
-              <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-[#171717] truncate">{user.name}</p>
-                <p className="text-[10px] text-[#777777] truncate">{user.email}</p>
-              </div>
-              <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 bg-[#171717] text-[#C6B69A] shrink-0">
-                Admin
-              </span>
-            </div>
-          )}
-
-          {compact ? (
-            <div className="flex flex-col gap-1.5">
-              <Link
-                to="/"
-                title="View Storefront"
-                aria-label="View Storefront"
-                className="flex items-center justify-center border border-black/15 bg-white py-2 text-[#171717] hover:bg-[#171717] hover:text-white transition-colors"
-              >
-                <ExternalLink className="w-4 h-4" />
-              </Link>
-              <button
-                type="button"
-                onClick={logout}
-                title="Logout"
-                aria-label="Logout"
-                className="flex items-center justify-center border border-red-200 bg-red-50 py-2 text-red-700 hover:bg-red-700 hover:text-white transition-colors cursor-pointer"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 gap-1.5">
-              <Link
-                to="/"
-                className="flex items-center justify-center gap-1.5 border border-black/15 bg-white py-2 px-2 text-xs font-semibold text-[#171717] hover:bg-[#171717] hover:text-white transition-colors"
-              >
-                Store <ExternalLink className="w-3.5 h-3.5" />
-              </Link>
-              <button
-                type="button"
-                onClick={logout}
-                className="flex items-center justify-center gap-1.5 border border-red-200 bg-red-50 py-2 px-2 text-xs font-semibold text-red-700 hover:bg-red-700 hover:text-white transition-colors cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" /> Logout
-              </button>
-            </div>
-          )}
-        </div>
-      </nav>
-    </div>
-  );
-
   return (
     <div className="min-h-screen bg-[#F5F5F0] text-[#333333] flex">
       {/* Tablet & Desktop Collapsible Sidebar (>= 768px) */}
@@ -286,7 +288,7 @@ export default function AdminLayout() {
           sidebarCollapsed ? 'w-16' : 'w-64'
         }`}
       >
-        <SidebarNav compact={sidebarCollapsed} />
+        <SidebarNav compact={sidebarCollapsed} user={user} logout={logout} />
       </aside>
 
       {/* Mobile Hamburger Slide-Out Drawer (< 768px) */}
@@ -301,8 +303,13 @@ export default function AdminLayout() {
             className="fixed inset-0 bg-black/55 backdrop-blur-[1px]"
             onClick={() => setSidebarOpen(false)}
           />
-          <aside className="relative z-10 w-[min(82vw,18rem)] h-full overflow-y-auto shadow-2xl">
-            <SidebarNav isMobileDrawer />
+          <aside className="relative z-10 w-[min(82vw,18rem)] h-full overflow-hidden shadow-2xl">
+            <SidebarNav
+              isMobileDrawer
+              user={user}
+              logout={logout}
+              onCloseMobile={() => setSidebarOpen(false)}
+            />
           </aside>
         </div>
       )}

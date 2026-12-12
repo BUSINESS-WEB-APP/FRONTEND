@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, X, Search, Lock } from 'lucide-react';
-import api, { resolveImageUrl, setPageSEO, setStructuredData } from '../api/client';
+import { cachedGet, getCachedSnapshot, resolveImageUrl, setPageSEO, setStructuredData } from '../api/client';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
 
@@ -17,19 +17,164 @@ const COLORS = [
   'Ash Black',
 ];
 
+const FilterPanel = memo(function FilterPanel({
+  slug,
+  topCategories,
+  getChildren,
+  selectedCategory,
+  onSelectCategory,
+  selectedSizes,
+  onToggleSize,
+  selectedColors,
+  onToggleColor,
+  minPrice,
+  onMinPriceChange,
+  maxPrice,
+  onMaxPriceChange,
+  inStockOnly,
+  onInStockChange,
+  onReset,
+}) {
+  return (
+    <div className="space-y-6 text-xs font-mono">
+      {!slug && (
+        <div>
+          <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Category</h2>
+          <div className="space-y-1">
+            <button
+              onClick={() => onSelectCategory('all')}
+              className={`block w-full text-left px-2.5 py-2 uppercase transition-colors ${
+                selectedCategory === 'all' ? 'bg-[#111111] text-white font-bold' : 'hover:bg-black/5'
+              }`}
+            >
+              All Collections
+            </button>
+            {topCategories.map((cat) => {
+              const subs = getChildren(cat._id);
+              return (
+                <div key={cat._id} className="space-y-0.5">
+                  <button
+                    onClick={() => onSelectCategory(cat.slug)}
+                    className={`w-full text-left px-2.5 py-2 uppercase transition-colors flex items-center justify-between gap-2 ${
+                      selectedCategory === cat.slug ? 'bg-[#111111] text-white font-bold' : 'hover:bg-black/5'
+                    }`}
+                  >
+                    <span className="truncate">{cat.name}</span>
+                    {cat.status === 'coming_soon' && (
+                      <span className="bg-[#C6B69A] text-[#171717] text-[9px] px-1.5 py-0.5 font-bold shrink-0">
+                        Soon
+                      </span>
+                    )}
+                  </button>
+                  {subs.map((sub) => (
+                    <button
+                      key={sub._id}
+                      onClick={() => onSelectCategory(sub.slug)}
+                      className={`block w-full text-left pl-5 pr-2.5 py-1.5 text-[11px] uppercase transition-colors ${
+                        selectedCategory === sub.slug
+                          ? 'bg-[#111111] text-white font-bold'
+                          : 'text-black/70 hover:bg-black/5'
+                      }`}
+                    >
+                      — {sub.name}
+                    </button>
+                  ))}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      <div>
+        <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Size</h2>
+        <div className="grid grid-cols-4 gap-1.5">
+          {SIZES.map((sz) => (
+            <button
+              key={sz}
+              onClick={() => onToggleSize(sz)}
+              className={`py-2 border text-center uppercase transition-colors ${
+                selectedSizes.includes(sz)
+                  ? 'bg-[#111111] text-white border-black font-bold'
+                  : 'border-black/20 bg-white hover:border-black'
+              }`}
+            >
+              {sz}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Color</h2>
+        <div className="flex flex-wrap gap-1.5">
+          {COLORS.map((col) => (
+            <button
+              key={col}
+              onClick={() => onToggleColor(col)}
+              className={`px-2.5 py-1.5 border text-[11px] uppercase transition-colors ${
+                selectedColors.includes(col)
+                  ? 'bg-[#111111] text-white border-black font-bold'
+                  : 'border-black/20 bg-white hover:border-black'
+              }`}
+            >
+              {col}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Price (₹)</h2>
+        <div className="grid grid-cols-2 gap-2">
+          <input
+            type="number"
+            placeholder="MIN ₹"
+            value={minPrice}
+            onChange={(e) => onMinPriceChange(e.target.value)}
+            className="w-full min-w-0 border border-black/25 bg-white px-2.5 py-2 focus:border-black focus:outline-none"
+          />
+          <input
+            type="number"
+            placeholder="MAX ₹"
+            value={maxPrice}
+            onChange={(e) => onMaxPriceChange(e.target.value)}
+            className="w-full min-w-0 border border-black/25 bg-white px-2.5 py-2 focus:border-black focus:outline-none"
+          />
+        </div>
+      </div>
+
+      <label className="flex items-center gap-2.5 cursor-pointer select-none pt-1">
+        <input
+          type="checkbox"
+          checked={inStockOnly}
+          onChange={(e) => onInStockChange(e.target.checked)}
+          className="w-4 h-4 accent-black"
+        />
+        <span className="uppercase font-semibold">In Stock Only</span>
+      </label>
+
+      <button
+        onClick={onReset}
+        className="w-full border border-black py-2.5 uppercase font-semibold hover:bg-black hover:text-white transition-colors"
+      >
+        Reset All Filters
+      </button>
+    </div>
+  );
+});
+
 export default function CatalogPage({ mode = 'all' }) {
   const { slug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const { categories } = useStore();
 
-  const [products, setProducts] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [pages, setPages] = useState(1);
-  const [loading, setLoading] = useState(true);
-  const [mobileFilters, setMobileFilters] = useState(false);
+  const initialCat = slug || searchParams.get('category') || 'all';
+  const initialSearch = searchParams.get('search') || '';
 
-  const [search, setSearch] = useState(searchParams.get('search') || '');
-  const [selectedCategory, setSelectedCategory] = useState(slug || searchParams.get('category') || 'all');
+  const [search, setSearch] = useState(initialSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
+  const [selectedCategory, setSelectedCategory] = useState(initialCat);
   const [selectedSizes, setSelectedSizes] = useState([]);
   const [selectedColors, setSelectedColors] = useState([]);
   const [minPrice, setMinPrice] = useState('');
@@ -38,33 +183,59 @@ export default function CatalogPage({ mode = 'all' }) {
   const [sort, setSort] = useState('newest');
   const [page, setPage] = useState(1);
 
+  const [products, setProducts] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [pages, setPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+  const [mobileFilters, setMobileFilters] = useState(false);
+
   useEffect(() => {
+    const qSearch = searchParams.get('search') || '';
     setSelectedCategory(slug || searchParams.get('category') || 'all');
-    setSearch(searchParams.get('search') || '');
+    setSearch(qSearch);
+    setDebouncedSearch(qSearch);
     setPage(1);
   }, [slug, mode, searchParams]);
 
-  const activeCategoryDoc = categories.find((c) => c.slug === selectedCategory);
-  const childCategories = activeCategoryDoc
-    ? categories.filter(
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setDebouncedSearch(search);
+    }, 240);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  const activeCategoryDoc = useMemo(
+    () => categories.find((c) => c.slug === selectedCategory),
+    [categories, selectedCategory]
+  );
+  const childCategories = useMemo(
+    () =>
+      activeCategoryDoc
+        ? categories.filter(
+            (c) =>
+              c.isActive &&
+              c.status !== 'hidden' &&
+              String(c.parentCategory?._id || c.parentCategory || '') === String(activeCategoryDoc._id)
+          )
+        : [],
+    [categories, activeCategoryDoc]
+  );
+  const isComingSoonCategory = activeCategoryDoc?.status === 'coming_soon';
+
+  const topCategories = useMemo(
+    () => categories.filter((c) => c.isActive && c.status !== 'hidden' && !c.parentCategory),
+    [categories]
+  );
+  const getChildren = useCallback(
+    (parentId) =>
+      categories.filter(
         (c) =>
           c.isActive &&
           c.status !== 'hidden' &&
-          String(c.parentCategory?._id || c.parentCategory || '') === String(activeCategoryDoc._id)
-      )
-    : [];
-  const isComingSoonCategory = activeCategoryDoc?.status === 'coming_soon';
-
-  const topCategories = categories.filter(
-    (c) => c.isActive && c.status !== 'hidden' && !c.parentCategory
+          String(c.parentCategory?._id || c.parentCategory || '') === String(parentId)
+      ),
+    [categories]
   );
-  const getChildren = (parentId) =>
-    categories.filter(
-      (c) =>
-        c.isActive &&
-        c.status !== 'hidden' &&
-        String(c.parentCategory?._id || c.parentCategory || '') === String(parentId)
-    );
 
   const pageTitle =
     mode === 'new'
@@ -105,44 +276,92 @@ export default function CatalogPage({ mode = 'all' }) {
     return () => setStructuredData('breadcrumb', null);
   }, [pageTitle, activeCategoryDoc]);
 
-  useEffect(() => {
-    const fetchProducts = async () => {
-      setLoading(true);
-      try {
-        const params = new URLSearchParams();
-        if (search.trim()) params.set('search', search.trim());
-        if (selectedCategory && selectedCategory !== 'all') params.set('category', selectedCategory);
-        if (mode === 'new') params.set('isNewArrival', 'true');
-        if (mode === 'bestsellers') params.set('isBestSeller', 'true');
-        if (selectedSizes.length) params.set('size', selectedSizes.join(','));
-        if (selectedColors.length) params.set('color', selectedColors.join(','));
-        if (minPrice) params.set('minPrice', minPrice);
-        if (maxPrice) params.set('maxPrice', maxPrice);
-        if (inStockOnly) params.set('inStock', 'true');
-        params.set('sort', sort);
-        params.set('page', String(page));
-        params.set('limit', '12');
+  const queryUrl = useMemo(() => {
+    const params = new URLSearchParams();
+    if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
+    if (selectedCategory && selectedCategory !== 'all') params.set('category', selectedCategory);
+    if (mode === 'new') params.set('isNewArrival', 'true');
+    if (mode === 'bestsellers') params.set('isBestSeller', 'true');
+    if (selectedSizes.length) params.set('size', selectedSizes.join(','));
+    if (selectedColors.length) params.set('color', selectedColors.join(','));
+    if (minPrice) params.set('minPrice', minPrice);
+    if (maxPrice) params.set('maxPrice', maxPrice);
+    if (inStockOnly) params.set('inStock', 'true');
+    params.set('sort', sort);
+    params.set('page', String(page));
+    params.set('limit', '12');
+    return `/products?${params.toString()}`;
+  }, [
+    debouncedSearch,
+    selectedCategory,
+    mode,
+    selectedSizes,
+    selectedColors,
+    minPrice,
+    maxPrice,
+    inStockOnly,
+    sort,
+    page,
+  ]);
 
-        const { data } = await api.get(`/products?${params.toString()}`);
+  useEffect(() => {
+    let active = true;
+    const snap = getCachedSnapshot(queryUrl);
+    if (snap) {
+      setProducts(snap.products || []);
+      setTotal(snap.total || 0);
+      setPages(snap.pages || 1);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+
+    cachedGet(queryUrl, { ttlMs: 30000 })
+      .then((data) => {
+        if (!active) return;
         setProducts(data.products || []);
         setTotal(data.total || 0);
         setPages(data.pages || 1);
-      } catch (err) {
+      })
+      .catch((err) => {
         console.error(err);
-      } finally {
-        setLoading(false);
-      }
-    };
-    fetchProducts();
-  }, [search, selectedCategory, mode, selectedSizes, selectedColors, minPrice, maxPrice, inStockOnly, sort, page]);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
 
-  const toggleArr = (val, setter) => {
+    return () => {
+      active = false;
+    };
+  }, [queryUrl]);
+
+  const toggleArr = useCallback((val, setter) => {
     setPage(1);
     setter((prev) => (prev.includes(val) ? prev.filter((x) => x !== val) : [...prev, val]));
-  };
+  }, []);
 
-  const resetFilters = () => {
+  const handleToggleSize = useCallback((sz) => toggleArr(sz, setSelectedSizes), [toggleArr]);
+  const handleToggleColor = useCallback((col) => toggleArr(col, setSelectedColors), [toggleArr]);
+  const handleSelectCategory = useCallback((cat) => {
+    setSelectedCategory(cat);
+    setPage(1);
+  }, []);
+  const handleMinPrice = useCallback((val) => {
+    setMinPrice(val);
+    setPage(1);
+  }, []);
+  const handleMaxPrice = useCallback((val) => {
+    setMaxPrice(val);
+    setPage(1);
+  }, []);
+  const handleInStock = useCallback((val) => {
+    setInStockOnly(val);
+    setPage(1);
+  }, []);
+
+  const resetFilters = useCallback(() => {
     setSearch('');
+    setDebouncedSearch('');
     if (!slug) setSelectedCategory('all');
     setSelectedSizes([]);
     setSelectedColors([]);
@@ -152,153 +371,26 @@ export default function CatalogPage({ mode = 'all' }) {
     setSort('newest');
     setPage(1);
     setSearchParams({});
+  }, [slug, setSearchParams]);
+
+  const filterPanelProps = {
+    slug,
+    topCategories,
+    getChildren,
+    selectedCategory,
+    onSelectCategory: handleSelectCategory,
+    selectedSizes,
+    onToggleSize: handleToggleSize,
+    selectedColors,
+    onToggleColor: handleToggleColor,
+    minPrice,
+    onMinPriceChange: handleMinPrice,
+    maxPrice,
+    onMaxPriceChange: handleMaxPrice,
+    inStockOnly,
+    onInStockChange: handleInStock,
+    onReset: resetFilters,
   };
-
-  const FilterPanel = () => (
-    <div className="space-y-6 text-xs font-mono">
-      {!slug && (
-        <div>
-          <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Category</h2>
-          <div className="space-y-1">
-            <button
-              onClick={() => {
-                setSelectedCategory('all');
-                setPage(1);
-              }}
-              className={`block w-full text-left px-2.5 py-2 uppercase transition-colors ${
-                selectedCategory === 'all' ? 'bg-[#111111] text-white font-bold' : 'hover:bg-black/5'
-              }`}
-            >
-              All Collections
-            </button>
-            {topCategories.map((cat) => {
-              const subs = getChildren(cat._id);
-              return (
-                <div key={cat._id} className="space-y-0.5">
-                  <button
-                    onClick={() => {
-                      setSelectedCategory(cat.slug);
-                      setPage(1);
-                    }}
-                    className={`w-full text-left px-2.5 py-2 uppercase transition-colors flex items-center justify-between gap-2 ${
-                      selectedCategory === cat.slug ? 'bg-[#111111] text-white font-bold' : 'hover:bg-black/5'
-                    }`}
-                  >
-                    <span className="truncate">{cat.name}</span>
-                    {cat.status === 'coming_soon' && (
-                      <span className="bg-[#C6B69A] text-[#171717] text-[9px] px-1.5 py-0.5 font-bold shrink-0">
-                        Soon
-                      </span>
-                    )}
-                  </button>
-                  {subs.map((sub) => (
-                    <button
-                      key={sub._id}
-                      onClick={() => {
-                        setSelectedCategory(sub.slug);
-                        setPage(1);
-                      }}
-                      className={`block w-full text-left pl-5 pr-2.5 py-1.5 text-[11px] uppercase transition-colors ${
-                        selectedCategory === sub.slug
-                          ? 'bg-[#111111] text-white font-bold'
-                          : 'text-black/70 hover:bg-black/5'
-                      }`}
-                    >
-                      — {sub.name}
-                    </button>
-                  ))}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      <div>
-        <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Size</h2>
-        <div className="grid grid-cols-4 gap-1.5">
-          {SIZES.map((sz) => (
-            <button
-              key={sz}
-              onClick={() => toggleArr(sz, setSelectedSizes)}
-              className={`py-2 border text-center uppercase transition-colors ${
-                selectedSizes.includes(sz)
-                  ? 'bg-[#111111] text-white border-black font-bold'
-                  : 'border-black/20 bg-white hover:border-black'
-              }`}
-            >
-              {sz}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Color</h2>
-        <div className="flex flex-wrap gap-1.5">
-          {COLORS.map((col) => (
-            <button
-              key={col}
-              onClick={() => toggleArr(col, setSelectedColors)}
-              className={`px-2.5 py-1.5 border text-[11px] uppercase transition-colors ${
-                selectedColors.includes(col)
-                  ? 'bg-[#111111] text-white border-black font-bold'
-                  : 'border-black/20 bg-white hover:border-black'
-              }`}
-            >
-              {col}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Price (₹)</h2>
-        <div className="grid grid-cols-2 gap-2">
-          <input
-            type="number"
-            placeholder="MIN ₹"
-            value={minPrice}
-            onChange={(e) => {
-              setMinPrice(e.target.value);
-              setPage(1);
-            }}
-            className="w-full min-w-0 border border-black/25 bg-white px-2.5 py-2 focus:border-black focus:outline-none"
-          />
-          <input
-            type="number"
-            placeholder="MAX ₹"
-            value={maxPrice}
-            onChange={(e) => {
-              setMaxPrice(e.target.value);
-              setPage(1);
-            }}
-            className="w-full min-w-0 border border-black/25 bg-white px-2.5 py-2 focus:border-black focus:outline-none"
-          />
-        </div>
-      </div>
-
-      <label className="flex items-center gap-2.5 cursor-pointer select-none pt-1">
-        <input
-          type="checkbox"
-          checked={inStockOnly}
-          onChange={(e) => {
-            setInStockOnly(e.target.checked);
-            setPage(1);
-          }}
-          className="w-4 h-4 accent-black"
-        />
-        <span className="uppercase font-semibold">In Stock Only</span>
-      </label>
-
-      <button
-        onClick={resetFilters}
-        className="w-full border border-black py-2.5 uppercase font-semibold hover:bg-black hover:text-white transition-colors"
-      >
-        Reset All Filters
-      </button>
-    </div>
-  );
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 w-full">
@@ -473,7 +565,7 @@ export default function CatalogPage({ mode = 'all' }) {
         {/* Desktop Sidebar */}
         <aside className="hidden lg:block w-60 xl:w-64 shrink-0">
           <div className="sticky top-28 border border-black/15 bg-white p-5">
-            <FilterPanel />
+            <FilterPanel {...filterPanelProps} />
           </div>
         </aside>
 
@@ -540,7 +632,7 @@ export default function CatalogPage({ mode = 'all' }) {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <FilterPanel />
+            <FilterPanel {...filterPanelProps} />
           </div>
         </div>
       )}

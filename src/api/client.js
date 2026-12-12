@@ -19,6 +19,59 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+const MAX_CLIENT_CACHE = 120;
+const responseCache = new Map();
+const inflightRequests = new Map();
+
+export function getCachedSnapshot(url) {
+  const entry = responseCache.get(url);
+  if (!entry) return null;
+  if (Date.now() > entry.expiresAt) {
+    responseCache.delete(url);
+    return null;
+  }
+  return entry.data;
+}
+
+export async function cachedGet(url, { ttlMs = 45000, force = false } = {}) {
+  if (!force) {
+    const cached = getCachedSnapshot(url);
+    if (cached) return cached;
+  }
+
+  const inflight = inflightRequests.get(url);
+  if (inflight) return inflight;
+
+  const reqPromise = api
+    .get(url)
+    .then((res) => {
+      if (responseCache.size >= MAX_CLIENT_CACHE && !responseCache.has(url)) {
+        const oldest = responseCache.keys().next().value;
+        if (oldest !== undefined) responseCache.delete(oldest);
+      }
+      responseCache.set(url, { data: res.data, expiresAt: Date.now() + ttlMs });
+      return res.data;
+    })
+    .finally(() => {
+      inflightRequests.delete(url);
+    });
+
+  inflightRequests.set(url, reqPromise);
+  return reqPromise;
+}
+
+export function invalidateApiCache(prefix = '') {
+  if (!prefix) {
+    responseCache.clear();
+    return;
+  }
+  for (const key of responseCache.keys()) {
+    if (key.startsWith(prefix)) {
+      responseCache.delete(key);
+    }
+  }
+}
+
 export const formatINR = (amount) => {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 const CartContext = createContext(null);
 
@@ -28,7 +28,7 @@ export const CartProvider = ({ children }) => {
     else localStorage.removeItem('rawform_coupon');
   }, [coupon]);
 
-  const addToCart = (product, variant, quantity = 1) => {
+  const addToCart = useCallback((product, variant, quantity = 1) => {
     const unitPrice =
       variant.priceOverride && variant.priceOverride > 0
         ? variant.priceOverride
@@ -64,55 +64,63 @@ export const CartProvider = ({ children }) => {
       ];
     });
     setDrawerOpen(true);
-  };
+  }, []);
 
-  const updateQuantity = (productId, size, color, qty) => {
-    if (qty <= 0) {
-      removeItem(productId, size, color);
-      return;
-    }
-    setItems((prev) =>
-      prev.map((i) =>
-        i.productId === productId && i.size === size && i.color === color
-          ? { ...i, quantity: Math.min(i.maxStock || 99, qty) }
-          : i
-      )
-    );
-  };
-
-  const removeItem = (productId, size, color) => {
+  const removeItem = useCallback((productId, size, color) => {
     setItems((prev) =>
       prev.filter((i) => !(i.productId === productId && i.size === size && i.color === color))
     );
-  };
+  }, []);
 
-  const clearCart = () => {
+  const updateQuantity = useCallback(
+    (productId, size, color, qty) => {
+      if (qty <= 0) {
+        removeItem(productId, size, color);
+        return;
+      }
+      setItems((prev) =>
+        prev.map((i) =>
+          i.productId === productId && i.size === size && i.color === color
+            ? { ...i, quantity: Math.min(i.maxStock || 99, qty) }
+            : i
+        )
+      );
+    },
+    [removeItem]
+  );
+
+  const clearCart = useCallback(() => {
     setItems([]);
     setCoupon(null);
-  };
+  }, []);
 
-  const subtotal = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
-  const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
-
-  return (
-    <CartContext.Provider
-      value={{
-        items,
-        itemCount,
-        subtotal,
-        drawerOpen,
-        setDrawerOpen,
-        coupon,
-        setCoupon,
-        addToCart,
-        updateQuantity,
-        removeItem,
-        clearCart,
-      }}
-    >
-      {children}
-    </CartContext.Provider>
+  const subtotal = useMemo(
+    () => items.reduce((sum, i) => sum + i.price * i.quantity, 0),
+    [items]
   );
+  const itemCount = useMemo(
+    () => items.reduce((sum, i) => sum + i.quantity, 0),
+    [items]
+  );
+
+  const value = useMemo(
+    () => ({
+      items,
+      itemCount,
+      subtotal,
+      drawerOpen,
+      setDrawerOpen,
+      coupon,
+      setCoupon,
+      addToCart,
+      updateQuantity,
+      removeItem,
+      clearCart,
+    }),
+    [items, itemCount, subtotal, drawerOpen, coupon, addToCart, updateQuantity, removeItem, clearCart]
+  );
+
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 };
 
 export const useCart = () => useContext(CartContext);

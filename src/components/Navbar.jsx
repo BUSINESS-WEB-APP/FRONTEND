@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import {
@@ -15,6 +15,9 @@ import { useStore } from '../context/StoreContext';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import api, { resolveImageUrl, formatINR } from '../api/client';
+import { prefetchCatalog, prefetchProduct, prefetchRouteForPath } from '../utils/prefetch';
+
+const TEE_CHILD_SLUGS = new Set(['oversized-t-shirts', 'full-sleeve-t-shirts']);
 
 export default function Navbar() {
   const { settings, categories } = useStore();
@@ -88,29 +91,62 @@ export default function Navbar() {
     setSearchOpen(false);
   };
 
-  const TEE_CHILD_SLUGS = new Set(['oversized-t-shirts', 'full-sleeve-t-shirts']);
-  const navCategories = categories.filter((c) => c.isActive && c.status !== 'hidden' && c.showInNavbar);
-  const hasTShirtsParent = navCategories.some((c) => c.slug === 't-shirts' && !c.parentCategory);
-  const topCategories = navCategories.filter(
-    (c) => !c.parentCategory && !(hasTShirtsParent && TEE_CHILD_SLUGS.has(c.slug))
+  const navCategories = useMemo(
+    () => categories.filter((c) => c.isActive && c.status !== 'hidden' && c.showInNavbar),
+    [categories]
   );
-  const getChildCats = (parentCat) => {
-    const direct = navCategories.filter(
-      (c) => String(c.parentCategory?._id || c.parentCategory || '') === String(parentCat._id)
-    );
-    if (parentCat.slug === 't-shirts') {
-      const teeChildren = navCategories.filter(
-        (c) =>
-          TEE_CHILD_SLUGS.has(c.slug) &&
-          !direct.some((d) => String(d._id) === String(c._id))
+  const hasTShirtsParent = useMemo(
+    () => navCategories.some((c) => c.slug === 't-shirts' && !c.parentCategory),
+    [navCategories]
+  );
+  const topCategories = useMemo(
+    () =>
+      navCategories.filter(
+        (c) => !c.parentCategory && !(hasTShirtsParent && TEE_CHILD_SLUGS.has(c.slug))
+      ),
+    [navCategories, hasTShirtsParent]
+  );
+  const getChildCats = useCallback(
+    (parentCat) => {
+      const direct = navCategories.filter(
+        (c) => String(c.parentCategory?._id || c.parentCategory || '') === String(parentCat._id)
       );
-      return [...direct, ...teeChildren];
-    }
-    return direct;
-  };
-  const primaryCategories = topCategories.slice(0, 5);
-  const extraCategories = topCategories.slice(5);
+      if (parentCat.slug === 't-shirts') {
+        const teeChildren = navCategories.filter(
+          (c) =>
+            TEE_CHILD_SLUGS.has(c.slug) &&
+            !direct.some((d) => String(d._id) === String(c._id))
+        );
+        return [...direct, ...teeChildren];
+      }
+      return direct;
+    },
+    [navCategories]
+  );
+  const primaryCategories = useMemo(() => topCategories.slice(0, 5), [topCategories]);
+  const extraCategories = useMemo(() => topCategories.slice(5), [topCategories]);
   const rawBrand = (settings?.storeName || 'RAWFORM®').replace(/®/g, '').trim();
+
+  const handleNavPrefetch = useCallback((e) => {
+    const anchor = e.target?.closest?.('a[href]');
+    if (!anchor) return;
+    const href = anchor.getAttribute('href') || '';
+    if (!href.startsWith('/')) return;
+    prefetchRouteForPath(href);
+    if (href === '/shop') {
+      prefetchCatalog('sort=newest&page=1&limit=12');
+    } else if (href === '/new-arrivals') {
+      prefetchCatalog('isNewArrival=true&sort=newest&page=1&limit=12');
+    } else if (href === '/best-sellers') {
+      prefetchCatalog('isBestSeller=true&sort=newest&page=1&limit=12');
+    } else if (href.startsWith('/category/')) {
+      const catSlug = href.replace('/category/', '').split('?')[0];
+      if (catSlug) prefetchCatalog(`category=${encodeURIComponent(catSlug)}&sort=newest&page=1&limit=12`);
+    } else if (href.startsWith('/product/')) {
+      const prodSlug = href.replace('/product/', '').split('?')[0];
+      if (prodSlug) prefetchProduct(prodSlug);
+    }
+  }, []);
 
   const mobileSidebarPortal =
     typeof document !== 'undefined'
@@ -279,7 +315,11 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-50 w-full bg-[#FFFFFF]/95 backdrop-blur-md border-b border-black/10">
+      <header
+        onMouseOver={handleNavPrefetch}
+        onFocus={handleNavPrefetch}
+        className="sticky top-0 z-50 w-full bg-[#FFFFFF]/95 backdrop-blur-md border-b border-black/10"
+      >
         {/* Dynamic Announcement Bar */}
         {settings?.announcementEnabled !== false && (
           <div className="w-full bg-[#171717] text-[#F5F5F0] text-[10px] sm:text-[11px] font-medium tracking-wider uppercase py-2 px-3 sm:px-6 text-center truncate">
