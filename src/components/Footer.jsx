@@ -7,8 +7,22 @@ export default function Footer() {
   const contact = settings?.contactInfo || {};
   const policy = settings?.exchangePolicy || {};
 
+  const handleFooterClick = (e) => {
+    const anchor = e.target.closest('a[href]');
+    if (!anchor) return;
+    const href = anchor.getAttribute('href') || '';
+    if (href.startsWith('/') && href === `${window.location.pathname}${window.location.search}`) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    }
+  };
+
   return (
-    <footer className="bg-[#171717] text-white border-t border-black mt-20">
+    <footer
+      onClick={handleFooterClick}
+      className="bg-[#171717] text-white border-t border-black mt-20"
+    >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
         {/* Brand + Colorful Social Media */}
         <div>

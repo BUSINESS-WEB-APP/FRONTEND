@@ -16,6 +16,7 @@ import api, { formatINR, resolveImageUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { useToast } from '../context/ToastContext';
+import { runLocalStorefrontFallback } from '../utils/chatFallback';
 
 const DEFAULT_WELCOME =
   'Welcome to RAWFORM®. Ask me about heavyweight drops, sizing, order tracking, active coupons, or store policies.';
@@ -126,10 +127,23 @@ function InlineSupportForm({ user, onSubmitted }) {
     if (!form.name.trim() || !form.email.trim() || !form.message.trim()) return;
     setSubmitting(true);
     try {
-      const { data } = await api.post('/chat/escalate', form);
+      let replyMsg = 'Your ticket has been sent to our support team.';
+      try {
+        const { data } = await api.post('/chat/escalate', form);
+        if (data?.message) replyMsg = data.message;
+      } catch (primaryErr) {
+        if (primaryErr?.response?.status && primaryErr.response.status !== 404) {
+          throw primaryErr;
+        }
+        const subject = form.subject.startsWith('[Chatbot]')
+          ? form.subject
+          : `[Chatbot] ${form.subject}`;
+        const { data } = await api.post('/enquiries', { ...form, subject });
+        if (data?.message) replyMsg = data.message;
+      }
       setSubmitted(true);
       showToast('Support ticket submitted');
-      onSubmitted?.(data.message || 'Your ticket has been sent to our support team.');
+      onSubmitted?.(replyMsg);
     } catch (err) {
       showToast(err.response?.data?.message || 'Failed to submit ticket', 'error');
     } finally {
@@ -199,7 +213,7 @@ function InlineSupportForm({ user, onSubmitted }) {
 
 export default function ChatWidget() {
   const { user } = useAuth();
-  const { settings } = useStore();
+  const { settings, categories, offers } = useStore();
 
   const botConfig = settings?.chatbotConfig;
   if (botConfig?.enabled === false) return null;
@@ -216,6 +230,9 @@ export default function ChatWidget() {
     <ChatWidgetInner
       key={storageKey}
       user={user}
+      settings={settings}
+      categories={categories}
+      offers={offers}
       storageKey={storageKey}
       botName={botName}
       welcomeMessage={welcomeMessage}
@@ -224,7 +241,16 @@ export default function ChatWidget() {
   );
 }
 
-function ChatWidgetInner({ user, storageKey, botName, welcomeMessage, quickPrompts }) {
+function ChatWidgetInner({
+  user,
+  settings,
+  categories,
+  offers,
+  storageKey,
+  botName,
+  welcomeMessage,
+  quickPrompts,
+}) {
   const { showToast } = useToast();
   const promptList = useMemo(() => quickPrompts, [quickPrompts]);
 
@@ -297,10 +323,24 @@ function ChatWidgetInner({ user, storageKey, botName, welcomeMessage, quickPromp
     setSending(true);
 
     try {
-      const { data } = await api.post('/chat/message', {
-        message: clean,
-        ...extraPayload,
-      });
+      let data;
+      try {
+        const res = await api.post('/chat/message', {
+          message: clean,
+          ...extraPayload,
+        });
+        data = res.data;
+      } catch {
+        data = await runLocalStorefrontFallback({
+          message: clean,
+          orderNumber: extraPayload.orderNumber,
+          email: extraPayload.email,
+          user,
+          settings,
+          categories,
+          offers,
+        });
+      }
 
       const botMsg = {
         id: `b-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,

@@ -26,6 +26,7 @@ export default function Navbar() {
   const [searchTerm, setSearchTerm] = useState('');
   const [quickResults, setQuickResults] = useState([]);
   const dropdownRef = useRef(null);
+  const hoverOpenedAtRef = useRef(0);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -87,12 +88,26 @@ export default function Navbar() {
     setSearchOpen(false);
   };
 
+  const TEE_CHILD_SLUGS = new Set(['oversized-t-shirts', 'full-sleeve-t-shirts']);
   const navCategories = categories.filter((c) => c.isActive && c.status !== 'hidden' && c.showInNavbar);
-  const topCategories = navCategories.filter((c) => !c.parentCategory);
-  const getChildCats = (parentId) =>
-    navCategories.filter(
-      (c) => String(c.parentCategory?._id || c.parentCategory || '') === String(parentId)
+  const hasTShirtsParent = navCategories.some((c) => c.slug === 't-shirts' && !c.parentCategory);
+  const topCategories = navCategories.filter(
+    (c) => !c.parentCategory && !(hasTShirtsParent && TEE_CHILD_SLUGS.has(c.slug))
+  );
+  const getChildCats = (parentCat) => {
+    const direct = navCategories.filter(
+      (c) => String(c.parentCategory?._id || c.parentCategory || '') === String(parentCat._id)
     );
+    if (parentCat.slug === 't-shirts') {
+      const teeChildren = navCategories.filter(
+        (c) =>
+          TEE_CHILD_SLUGS.has(c.slug) &&
+          !direct.some((d) => String(d._id) === String(c._id))
+      );
+      return [...direct, ...teeChildren];
+    }
+    return direct;
+  };
   const primaryCategories = topCategories.slice(0, 5);
   const extraCategories = topCategories.slice(5);
   const rawBrand = (settings?.storeName || 'RAWFORM®').replace(/®/g, '').trim();
@@ -172,7 +187,7 @@ export default function Navbar() {
                   Collections
                 </p>
                 {topCategories.map((cat) => {
-                  const children = getChildCats(cat._id);
+                  const children = getChildCats(cat);
                   return (
                     <div key={cat._id} className="border-b border-black/10">
                       <Link
@@ -194,9 +209,14 @@ export default function Navbar() {
                               key={sub._id}
                               to={`/category/${sub.slug}`}
                               onClick={() => setMobileOpen(false)}
-                              className="block py-1 text-[11px] font-medium text-[#777777] hover:text-[#171717]"
+                              className="flex items-center justify-between py-1 text-[11px] font-medium text-[#777777] hover:text-[#171717]"
                             >
-                              — {sub.name}
+                              <span>— {sub.name}</span>
+                              {sub.status === 'coming_soon' && (
+                                <span className="bg-[#171717] text-[#C6B69A] text-[8px] px-1 py-0.5 font-bold uppercase">
+                                  Soon
+                                </span>
+                              )}
                             </Link>
                           ))}
                         </div>
@@ -337,12 +357,23 @@ export default function Navbar() {
             <div
               ref={dropdownRef}
               className="relative min-[1460px]:hidden"
-              onMouseEnter={() => setCollectionsOpen(true)}
+              onMouseEnter={() => {
+                if (!collectionsOpen) {
+                  hoverOpenedAtRef.current = Date.now();
+                  setCollectionsOpen(true);
+                }
+              }}
               onMouseLeave={() => setCollectionsOpen(false)}
             >
               <button
                 type="button"
-                onClick={() => setCollectionsOpen((o) => !o)}
+                onClick={() => {
+                  if (Date.now() - hoverOpenedAtRef.current < 400) {
+                    setCollectionsOpen(true);
+                  } else {
+                    setCollectionsOpen((o) => !o);
+                  }
+                }}
                 aria-expanded={collectionsOpen}
                 className="py-1 border-b-2 border-transparent flex items-center gap-1 hover:text-[#171717] transition-colors whitespace-nowrap uppercase cursor-pointer"
               >
@@ -352,7 +383,7 @@ export default function Navbar() {
                 <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-64 z-50">
                   <div className="bg-white border border-black/15 shadow-xl py-2 max-h-[70vh] overflow-y-auto">
                     {topCategories.map((cat) => {
-                      const children = getChildCats(cat._id);
+                      const children = getChildCats(cat);
                       return (
                         <div key={cat._id} className="border-b border-black/5 last:border-0">
                           <Link
@@ -372,9 +403,14 @@ export default function Navbar() {
                                 <Link
                                   key={sub._id}
                                   to={`/category/${sub.slug}`}
-                                  className="block pl-7 pr-4 py-1.5 text-[11px] font-medium uppercase text-[#555555] hover:text-[#171717] hover:bg-[#F5F5F0]"
+                                  className="flex items-center justify-between pl-7 pr-4 py-1.5 text-[11px] font-medium uppercase text-[#555555] hover:text-[#171717] hover:bg-[#F5F5F0]"
                                 >
-                                  — {sub.name}
+                                  <span>— {sub.name}</span>
+                                  {sub.status === 'coming_soon' && (
+                                    <span className="bg-[#171717] text-[#C6B69A] text-[8px] px-1 py-0.5 font-bold leading-none">
+                                      SOON
+                                    </span>
+                                  )}
                                 </Link>
                               ))}
                             </div>
@@ -390,7 +426,7 @@ export default function Navbar() {
             {/* Expanded inline categories on wide desktops (>= 1460px) */}
             <div className="hidden min-[1460px]:flex items-center gap-5">
               {primaryCategories.map((cat) => {
-                const children = getChildCats(cat._id);
+                const children = getChildCats(cat);
                 return (
                   <div key={cat._id} className="relative group">
                     <Link
@@ -411,7 +447,7 @@ export default function Navbar() {
                     </Link>
 
                     {children.length > 0 && (
-                      <div className="hidden group-hover:block absolute left-0 top-full pt-2 w-52 z-50">
+                      <div className="hidden group-hover:block absolute left-0 top-full pt-2 w-56 z-50">
                         <div className="bg-white border border-black/15 shadow-xl py-1.5">
                           <Link
                             to={`/category/${cat.slug}`}
@@ -423,9 +459,14 @@ export default function Navbar() {
                             <Link
                               key={sub._id}
                               to={`/category/${sub.slug}`}
-                              className="block px-4 py-2 text-xs font-medium uppercase text-[#333333] hover:bg-[#F5F5F0] hover:text-[#171717]"
+                              className="flex items-center justify-between gap-2 px-4 py-2 text-xs font-medium uppercase text-[#333333] hover:bg-[#F5F5F0] hover:text-[#171717]"
                             >
-                              {sub.name}
+                              <span>{sub.name}</span>
+                              {sub.status === 'coming_soon' && (
+                                <span className="bg-[#171717] text-[#C6B69A] text-[8px] px-1 py-0.5 font-bold leading-none shrink-0">
+                                  SOON
+                                </span>
+                              )}
                             </Link>
                           ))}
                         </div>
