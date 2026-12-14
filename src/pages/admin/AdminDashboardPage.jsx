@@ -14,30 +14,49 @@ import {
   Plus,
   BarChart3,
   Boxes,
+  RefreshCw,
 } from 'lucide-react';
-import { cachedGet, formatINR, getCachedSnapshot, resolveImageUrl, setPageSEO } from '../../api/client';
+import {
+  cachedGet,
+  formatINR,
+  getCachedSnapshot,
+  invalidateApiCache,
+  resolveImageUrl,
+  setPageSEO,
+} from '../../api/client';
 
 const DASHBOARD_URL = '/admin/dashboard';
 
 export default function AdminDashboardPage() {
   const [data, setData] = useState(() => getCachedSnapshot(DASHBOARD_URL));
   const [loading, setLoading] = useState(() => !getCachedSnapshot(DASHBOARD_URL));
+  const [refreshing, setRefreshing] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
   const [salesRange, setSalesRange] = useState('daily'); // 'daily' | 'weekly' | 'monthly'
+  const [activeBarKey, setActiveBarKey] = useState(null);
+  const [activeCustKey, setActiveCustKey] = useState(null);
+
+  const loadDashboard = async (force = false) => {
+    if (force) {
+      setRefreshing(true);
+      invalidateApiCache('/admin/dashboard');
+    }
+    setErrorMsg('');
+    try {
+      const resData = await cachedGet(DASHBOARD_URL, { ttlMs: 30000, force });
+      setData(resData);
+    } catch (err) {
+      setErrorMsg(err.response?.data?.message || 'Failed to load dashboard analytics');
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
+  };
 
   useEffect(() => {
     setPageSEO('Admin Dashboard | RAWFORM®');
-    let active = true;
-    cachedGet(DASHBOARD_URL, { ttlMs: 30000 })
-      .then((resData) => {
-        if (active) setData(resData);
-      })
-      .catch(console.error)
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
+    loadDashboard(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (loading && !data) {
@@ -67,22 +86,66 @@ export default function AdminDashboardPage() {
     );
   }
 
+  if (errorMsg && !data) {
+    return (
+      <div className="bg-red-50 border border-red-200 p-6 flex flex-wrap items-center justify-between gap-4 text-xs text-red-900">
+        <div>
+          <p className="font-bold uppercase">Could not load dashboard metrics</p>
+          <p className="mt-1 text-red-800">{errorMsg}</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => loadDashboard(true)}
+          className="inline-flex items-center gap-1.5 bg-[#171717] text-white px-4 py-2 font-semibold uppercase cursor-pointer"
+        >
+          <RefreshCw className="w-3.5 h-3.5" /> Retry
+        </button>
+      </div>
+    );
+  }
+
   const kpis = data?.kpis || {};
   const series = data?.salesAnalytics?.[salesRange] || data?.revenueSeries || [];
-  const maxRev = Math.max(1000, ...series.map((s) => s.revenue));
+  const maxRev = Math.max(1000, ...series.map((s) => Number(s.revenue) || 0));
+  const periodRevenue = series.reduce((sum, s) => sum + (Number(s.revenue) || 0), 0);
+  const periodOrders = series.reduce((sum, s) => sum + (Number(s.orders) || 0), 0);
+  const activePoint =
+    series.find((s) => s.key === activeBarKey) ||
+    [...series].reverse().find((s) => Number(s.revenue) > 0) ||
+    series[series.length - 1] ||
+    null;
+
   const statusBreakdown = data?.statusBreakdown || [];
   const topCategories = data?.topCategories || [];
   const customerGrowth = data?.customerGrowth || [];
-  const maxCust = Math.max(1, ...customerGrowth.map((c) => c.customers));
+  const maxCust = Math.max(1, ...customerGrowth.map((c) => Number(c.customers) || 0));
+  const activeCustPoint =
+    customerGrowth.find((c) => c.key === activeCustKey) ||
+    [...customerGrowth].reverse().find((c) => Number(c.customers) > 0) ||
+    customerGrowth[customerGrowth.length - 1] ||
+    null;
   const notifications = data?.notifications || [];
 
   const totalCategoryRev = Math.max(
     1,
-    topCategories.reduce((sum, c) => sum + (c.revenue || 0), 0)
+    topCategories.reduce((sum, c) => sum + (Number(c.revenue) || 0), 0)
   );
 
   return (
     <div className="space-y-5 sm:space-y-8">
+      {errorMsg && (
+        <div className="bg-red-50 border border-red-200 px-4 py-3 flex items-center justify-between gap-3 text-xs text-red-900">
+          <span>{errorMsg}</span>
+          <button
+            type="button"
+            onClick={() => loadDashboard(true)}
+            className="font-bold underline cursor-pointer shrink-0"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
       {/* Header + Quick Actions */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0">
@@ -95,6 +158,15 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => loadDashboard(true)}
+            disabled={refreshing}
+            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#171717] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#F5F5F0] transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${refreshing ? 'animate-spin' : ''}`} />
+            <span>{refreshing ? 'Syncing...' : 'Refresh'}</span>
+          </button>
           <Link
             to="/admin/products"
             className="inline-flex items-center justify-center gap-1.5 bg-[#171717] text-white px-3.5 py-2.5 text-xs font-semibold hover:bg-[#333333] transition-colors"
@@ -209,7 +281,7 @@ export default function AdminDashboardPage() {
       {/* Revenue Analytics (Daily / Weekly / Monthly) + Notifications Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
         <div className="lg:col-span-8 bg-white border border-black/10 p-4 sm:p-6 min-w-0">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div className="min-w-0">
               <h2 className="font-display text-base sm:text-lg font-bold text-[#171717] flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-[#171717] shrink-0" /> Revenue &amp; Sales Analytics
@@ -229,7 +301,10 @@ export default function AdminDashboardPage() {
                 <button
                   key={tab.id}
                   type="button"
-                  onClick={() => setSalesRange(tab.id)}
+                  onClick={() => {
+                    setSalesRange(tab.id);
+                    setActiveBarKey(null);
+                  }}
                   className={`flex-1 sm:flex-initial px-3 py-1.5 transition-colors cursor-pointer ${
                     salesRange === tab.id
                       ? 'bg-[#171717] text-white'
@@ -242,37 +317,80 @@ export default function AdminDashboardPage() {
             </div>
           </div>
 
+          {series.length > 0 && (
+            <div className="mb-4 px-3 py-2 bg-[#F5F5F0] border border-black/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="text-[#555555]">
+                Period Total:{' '}
+                <strong className="text-[#171717] tabular-nums">{formatINR(periodRevenue)}</strong>{' '}
+                ({periodOrders} {periodOrders === 1 ? 'order' : 'orders'})
+              </span>
+              {activePoint && (
+                <span className="font-semibold text-[#171717] tabular-nums">
+                  {activePoint.label}: {formatINR(activePoint.revenue)} • {activePoint.orders}{' '}
+                  {activePoint.orders === 1 ? 'ord' : 'ords'}
+                </span>
+              )}
+            </div>
+          )}
+
           {series.length === 0 ? (
             <div className="h-52 flex items-center justify-center text-xs text-[#777777]">
               No sales data recorded for this period yet.
             </div>
           ) : (
             <div className="overflow-x-auto pb-1">
-              <div className="min-w-[420px] sm:min-w-0 h-56 sm:h-60 flex items-end gap-2 sm:gap-3 pt-8 border-b border-black/10">
-                {series.map((pt) => {
-                  const pct = Math.max(4, Math.round((pt.revenue / maxRev) * 100));
-                  return (
-                    <div
-                      key={pt.key}
-                      className="flex-1 flex flex-col items-center group relative h-full justify-end min-w-0"
-                    >
-                      <div className="opacity-0 group-hover:opacity-100 absolute -top-8 bg-[#171717] text-white text-[10px] px-2 py-1 whitespace-nowrap z-10 pointer-events-none shadow-md">
-                        {pt.label}: {formatINR(pt.revenue)} ({pt.orders} ord)
-                      </div>
-                      <div
-                        className={`w-full transition-all duration-300 ${
-                          pt.revenue > 0
-                            ? 'bg-[#171717] group-hover:bg-[#C6B69A]'
-                            : 'bg-[#F5F5F0]'
+              <div className="min-w-[440px] sm:min-w-0">
+                {/* Bounded Bar Track */}
+                <div className="h-44 sm:h-48 flex items-end gap-1.5 sm:gap-2.5 border-b border-black/15 pt-4">
+                  {series.map((pt) => {
+                    const rev = Number(pt.revenue) || 0;
+                    const pct = rev > 0 ? Math.max(8, Math.round((rev / maxRev) * 100)) : 4;
+                    const isActive = activePoint?.key === pt.key;
+                    return (
+                      <button
+                        key={pt.key}
+                        type="button"
+                        onMouseEnter={() => setActiveBarKey(pt.key)}
+                        onFocus={() => setActiveBarKey(pt.key)}
+                        onClick={() => setActiveBarKey(pt.key)}
+                        aria-label={`${pt.label}: ${formatINR(rev)}, ${pt.orders} orders`}
+                        className="flex-1 h-full flex flex-col items-center justify-end group cursor-pointer focus:outline-none min-w-0"
+                      >
+                        <span className="text-[9px] font-bold text-[#171717] mb-1 tabular-nums truncate max-w-full">
+                          {rev > 0 ? formatINR(rev) : ''}
+                        </span>
+                        <div
+                          className={`w-full transition-colors duration-200 ${
+                            rev > 0
+                              ? isActive
+                                ? 'bg-[#C6B69A] border border-[#171717]'
+                                : 'bg-[#171717] group-hover:bg-[#C6B69A]'
+                              : isActive
+                              ? 'bg-[#C6B69A]/40'
+                              : 'bg-[#F5F5F0]'
+                          }`}
+                          style={{ height: `${pct}%` }}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+                {/* X-Axis Labels cleanly below baseline */}
+                <div className="flex gap-1.5 sm:gap-2.5 pt-2">
+                  {series.map((pt) => {
+                    const isActive = activePoint?.key === pt.key;
+                    return (
+                      <span
+                        key={pt.key}
+                        className={`flex-1 text-center text-[10px] truncate ${
+                          isActive ? 'font-bold text-[#171717]' : 'text-[#777777]'
                         }`}
-                        style={{ height: `${pt.revenue > 0 ? pct : 3}%` }}
-                      />
-                      <span className="text-[10px] text-[#777777] mt-2 truncate max-w-full">
+                      >
                         {pt.label}
                       </span>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
               </div>
             </div>
           )}
@@ -349,48 +467,90 @@ export default function AdminDashboardPage() {
           <h2 className="font-display text-base font-bold text-[#171717] mb-4">
             Order Statistics
           </h2>
-          <div className="divide-y divide-black/10 text-xs">
-            {statusBreakdown.map((st) => (
-              <div key={st._id} className="py-2.5 flex items-center justify-between gap-2">
-                <span className="uppercase font-medium text-[#333333] truncate">
-                  {st._id.replace(/_/g, ' ')}
-                </span>
-                <div className="flex items-center gap-2 sm:gap-3 tabular-nums shrink-0">
-                  <span className="bg-[#F5F5F0] px-2 py-0.5 font-semibold text-[#171717]">
-                    {st.count}
+          {statusBreakdown.length === 0 ? (
+            <p className="text-xs text-[#777777]">No orders recorded yet.</p>
+          ) : (
+            <div className="divide-y divide-black/10 text-xs">
+              {statusBreakdown.map((st) => (
+                <div key={st._id} className="py-2.5 flex items-center justify-between gap-2">
+                  <span className="uppercase font-medium text-[#333333] truncate">
+                    {st._id.replace(/_/g, ' ')}
                   </span>
-                  <span className="text-[#777777] text-right whitespace-nowrap">
-                    {formatINR(st.amount)}
-                  </span>
+                  <div className="flex items-center gap-2 sm:gap-3 tabular-nums shrink-0">
+                    <span className="bg-[#F5F5F0] px-2 py-0.5 font-semibold text-[#171717]">
+                      {st.count}
+                    </span>
+                    <span className="text-[#777777] text-right whitespace-nowrap">
+                      {formatINR(st.amount)}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Customer Growth Analytics */}
         <div className="bg-white border border-black/10 p-4 sm:p-6 flex flex-col md:col-span-2 lg:col-span-1 min-w-0">
-          <h2 className="font-display text-base font-bold text-[#171717] mb-1">
-            Customer Growth (6 Months)
-          </h2>
-          <p className="text-xs text-[#777777] mb-4">New registered customers per month</p>
+          <div className="flex items-start justify-between gap-2 mb-4">
+            <div>
+              <h2 className="font-display text-base font-bold text-[#171717]">
+                Customer Growth (6 Months)
+              </h2>
+              <p className="text-xs text-[#777777] mt-0.5">New registered customers per month</p>
+            </div>
+            {activeCustPoint && (
+              <span className="text-[11px] font-semibold bg-[#F5F5F0] px-2 py-0.5 text-[#171717] shrink-0 tabular-nums">
+                {activeCustPoint.label}: {activeCustPoint.customers}
+              </span>
+            )}
+          </div>
           <div className="overflow-x-auto pb-1 flex-1 flex flex-col justify-end">
-            <div className="min-w-[260px] h-40 flex items-end gap-2.5 pt-6 border-b border-black/10">
-              {customerGrowth.map((m) => {
-                const pct = Math.max(6, Math.round((m.customers / maxCust) * 100));
-                return (
-                  <div key={m.key} className="flex-1 flex flex-col items-center justify-end h-full group relative min-w-0">
-                    <span className="text-[10px] font-bold text-[#171717] mb-1">{m.customers}</span>
-                    <div
-                      className="w-full bg-[#C6B69A] group-hover:bg-[#171717] transition-colors"
-                      style={{ height: `${m.customers > 0 ? pct : 5}%` }}
-                    />
-                    <span className="text-[10px] text-[#777777] mt-1.5 truncate max-w-full">
-                      {m.label}
-                    </span>
-                  </div>
-                );
-              })}
+            <div className="min-w-[260px]">
+              <div className="h-32 flex items-end gap-2.5 border-b border-black/15 pt-4">
+                {customerGrowth.map((m) => {
+                  const cust = Number(m.customers) || 0;
+                  const pct = cust > 0 ? Math.max(10, Math.round((cust / maxCust) * 100)) : 5;
+                  const isActive = activeCustPoint?.key === m.key;
+                  return (
+                    <button
+                      key={m.key}
+                      type="button"
+                      onMouseEnter={() => setActiveCustKey(m.key)}
+                      onFocus={() => setActiveCustKey(m.key)}
+                      onClick={() => setActiveCustKey(m.key)}
+                      aria-label={`${m.label}: ${cust} new customers`}
+                      className="flex-1 h-full flex flex-col items-center justify-end group cursor-pointer focus:outline-none min-w-0"
+                    >
+                      <span className="text-[10px] font-bold text-[#171717] mb-1 tabular-nums">
+                        {cust}
+                      </span>
+                      <div
+                        className={`w-full transition-colors ${
+                          cust > 0
+                            ? isActive
+                              ? 'bg-[#171717]'
+                              : 'bg-[#C6B69A] group-hover:bg-[#171717]'
+                            : 'bg-[#F5F5F0]'
+                        }`}
+                        style={{ height: `${pct}%` }}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex gap-2.5 pt-2">
+                {customerGrowth.map((m) => (
+                  <span
+                    key={m.key}
+                    className={`flex-1 text-center text-[10px] truncate ${
+                      activeCustPoint?.key === m.key ? 'font-bold text-[#171717]' : 'text-[#777777]'
+                    }`}
+                  >
+                    {m.label}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -408,70 +568,76 @@ export default function AdminDashboardPage() {
             </Link>
           </div>
 
-          {/* Mobile Card List (< 640px) */}
-          <div className="sm:hidden divide-y divide-black/10 text-xs">
-            {(data?.recentOrders || []).map((o) => (
-              <div key={o._id} className="py-3 space-y-1.5">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-[#171717]">{o.orderNumber}</span>
-                  <span className="font-bold text-[#171717] tabular-nums">
-                    {formatINR(o.totalAmount)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between gap-2 text-[11px] text-[#777777]">
-                  <span className="truncate">{o.customerName}</span>
-                  <span className="uppercase shrink-0">
-                    {o.paymentMethod} •{' '}
-                    <span className={o.paymentStatus === 'paid' ? 'text-emerald-700 font-semibold' : ''}>
-                      {o.paymentStatus}
-                    </span>
-                  </span>
-                </div>
-                <div>
-                  <span className="inline-block bg-[#F5F5F0] border border-[#C6B69A] text-[#171717] px-2 py-0.5 text-[10px] font-semibold uppercase">
-                    {o.orderStatus.replace(/_/g, ' ')}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Tablet/Desktop Table (>= 640px) */}
-          <div className="hidden sm:block overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead className="bg-[#F5F5F0] border-y border-black/10 text-[#777777] uppercase">
-                <tr>
-                  <th className="p-2.5 text-left font-semibold">Order #</th>
-                  <th className="p-2.5 text-left font-semibold">Customer</th>
-                  <th className="p-2.5 text-left font-semibold">Payment</th>
-                  <th className="p-2.5 text-left font-semibold">Status</th>
-                  <th className="p-2.5 text-right font-semibold">Amount</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-black/10">
-                {(data?.recentOrders || []).map((o) => (
-                  <tr key={o._id} className="hover:bg-[#F5F5F0]/50">
-                    <td className="p-2.5 font-bold text-[#171717] whitespace-nowrap">{o.orderNumber}</td>
-                    <td className="p-2.5 text-[#333333]">{o.customerName}</td>
-                    <td className="p-2.5 uppercase text-[11px] text-[#777777] whitespace-nowrap">
-                      {o.paymentMethod} •{' '}
-                      <span className={o.paymentStatus === 'paid' ? 'text-emerald-700 font-semibold' : ''}>
-                        {o.paymentStatus}
+          {(data?.recentOrders || []).length === 0 ? (
+            <p className="text-xs text-[#777777] py-4">No orders placed yet.</p>
+          ) : (
+            <>
+              {/* Mobile Card List (< 640px) */}
+              <div className="sm:hidden divide-y divide-black/10 text-xs">
+                {data.recentOrders.map((o) => (
+                  <div key={o._id} className="py-3 space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#171717]">{o.orderNumber}</span>
+                      <span className="font-bold text-[#171717] tabular-nums">
+                        {formatINR(o.totalAmount)}
                       </span>
-                    </td>
-                    <td className="p-2.5 uppercase whitespace-nowrap">
-                      <span className="bg-[#F5F5F0] border border-[#C6B69A] text-[#171717] px-2 py-0.5 text-[10px] font-semibold">
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-[#777777]">
+                      <span className="truncate">{o.customerName}</span>
+                      <span className="uppercase shrink-0">
+                        {o.paymentMethod} •{' '}
+                        <span className={o.paymentStatus === 'paid' ? 'text-emerald-700 font-semibold' : ''}>
+                          {o.paymentStatus}
+                        </span>
+                      </span>
+                    </div>
+                    <div>
+                      <span className="inline-block bg-[#F5F5F0] border border-[#C6B69A] text-[#171717] px-2 py-0.5 text-[10px] font-semibold uppercase">
                         {o.orderStatus.replace(/_/g, ' ')}
                       </span>
-                    </td>
-                    <td className="p-2.5 text-right font-bold text-[#171717] tabular-nums whitespace-nowrap">
-                      {formatINR(o.totalAmount)}
-                    </td>
-                  </tr>
+                    </div>
+                  </div>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </div>
+
+              {/* Tablet/Desktop Table (>= 640px) */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-xs">
+                  <thead className="bg-[#F5F5F0] border-y border-black/10 text-[#777777] uppercase">
+                    <tr>
+                      <th className="p-2.5 text-left font-semibold">Order #</th>
+                      <th className="p-2.5 text-left font-semibold">Customer</th>
+                      <th className="p-2.5 text-left font-semibold">Payment</th>
+                      <th className="p-2.5 text-left font-semibold">Status</th>
+                      <th className="p-2.5 text-right font-semibold">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-black/10">
+                    {data.recentOrders.map((o) => (
+                      <tr key={o._id} className="hover:bg-[#F5F5F0]/50">
+                        <td className="p-2.5 font-bold text-[#171717] whitespace-nowrap">{o.orderNumber}</td>
+                        <td className="p-2.5 text-[#333333]">{o.customerName}</td>
+                        <td className="p-2.5 uppercase text-[11px] text-[#777777] whitespace-nowrap">
+                          {o.paymentMethod} •{' '}
+                          <span className={o.paymentStatus === 'paid' ? 'text-emerald-700 font-semibold' : ''}>
+                            {o.paymentStatus}
+                          </span>
+                        </td>
+                        <td className="p-2.5 uppercase whitespace-nowrap">
+                          <span className="bg-[#F5F5F0] border border-[#C6B69A] text-[#171717] px-2 py-0.5 text-[10px] font-semibold">
+                            {o.orderStatus.replace(/_/g, ' ')}
+                          </span>
+                        </td>
+                        <td className="p-2.5 text-right font-bold text-[#171717] tabular-nums whitespace-nowrap">
+                          {formatINR(o.totalAmount)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </div>
 
         <div className="lg:col-span-5 space-y-5 sm:space-y-6 min-w-0">
@@ -485,26 +651,30 @@ export default function AdminDashboardPage() {
                 Catalog
               </Link>
             </div>
-            <div className="divide-y divide-black/10">
-              {(data?.bestSellingProducts || []).slice(0, 5).map((p) => (
-                <div key={p._id} className="py-2.5 flex items-center gap-3">
-                  <img
-                    src={resolveImageUrl(p.images?.[0]?.url)}
-                    alt={p.name}
-                    className="w-10 h-12 object-cover bg-[#F5F5F0] shrink-0"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <p className="text-xs font-semibold text-[#171717] truncate">{p.name}</p>
-                    <p className="text-[11px] text-[#777777] truncate">
-                      {formatINR(p.discountPrice || p.price)} • Stock: {p.totalStock}
-                    </p>
+            {(data?.bestSellingProducts || []).length === 0 ? (
+              <p className="text-xs text-[#777777] py-2">No products recorded yet.</p>
+            ) : (
+              <div className="divide-y divide-black/10">
+                {data.bestSellingProducts.slice(0, 5).map((p) => (
+                  <div key={p._id} className="py-2.5 flex items-center gap-3">
+                    <img
+                      src={resolveImageUrl(p.images?.[0]?.url)}
+                      alt={p.name}
+                      className="w-10 h-12 object-cover bg-[#F5F5F0] shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs font-semibold text-[#171717] truncate">{p.name}</p>
+                      <p className="text-[11px] text-[#777777] truncate">
+                        {formatINR(p.discountPrice || p.price)} • Stock: {p.totalStock}
+                      </p>
+                    </div>
+                    <span className="text-xs font-bold text-[#171717] tabular-nums shrink-0">
+                      {p.soldCount} sold
+                    </span>
                   </div>
-                  <span className="text-xs font-bold text-[#171717] tabular-nums shrink-0">
-                    {p.soldCount} sold
-                  </span>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Low Stock Products */}
