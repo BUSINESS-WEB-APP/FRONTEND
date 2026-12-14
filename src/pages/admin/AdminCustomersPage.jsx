@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Search, Eye, X, UserCheck, UserX } from 'lucide-react';
+import { Search, Eye, X, UserCheck, UserX, Download } from 'lucide-react';
 import api, { formatINR, setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
+import { exportToExcel } from '../../utils/excelExport';
 
 export default function AdminCustomersPage() {
   const { showToast } = useToast();
   const [customers, setCustomers] = useState([]);
   const [search, setSearch] = useState('');
   const [detail, setDetail] = useState(null);
+  const [exporting, setExporting] = useState(false);
 
   const loadCustomers = async () => {
     try {
@@ -48,6 +50,41 @@ export default function AdminCustomersPage() {
     }
   };
 
+  const handleExportExcel = async () => {
+    if (!customers.length) {
+      showToast('No customers to export', 'info');
+      return;
+    }
+    setExporting(true);
+    try {
+      const rows = customers.map((c) => {
+        const defAddr = c.addresses?.find((a) => a.isDefault) || c.addresses?.[0];
+        return {
+          Name: c.name || '',
+          Email: c.email || '',
+          Phone: c.phone || '',
+          Orders: c.orderCount || 0,
+          'Total Spent (INR)': Number(c.totalSpent || 0),
+          Status: c.isActive ? 'Active' : 'Blocked',
+          'Default Address': defAddr
+            ? `${defAddr.line1}${defAddr.line2 ? `, ${defAddr.line2}` : ''}, ${defAddr.city}, ${defAddr.state} - ${defAddr.pincode}`
+            : '',
+          'Joined Date': c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-IN') : '',
+        };
+      });
+      await exportToExcel({
+        rows,
+        sheetName: 'Customers',
+        filename: `rawform-customers-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      });
+      showToast(`Exported ${rows.length} customer(s) to Excel`);
+    } catch {
+      showToast('Failed to export customers', 'error');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -57,14 +94,24 @@ export default function AdminCustomersPage() {
             Customer Management
           </h1>
         </div>
-        <div className="flex items-center border border-black/15 bg-white px-3 min-h-[40px] w-full sm:w-64">
-          <Search className="w-4 h-4 text-[#777777] mr-2 shrink-0" />
-          <input
-            placeholder="Search name, email, phone..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="text-xs focus:outline-none w-full min-w-0 py-2 text-[#171717]"
-          />
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+          <div className="flex items-center border border-black/15 bg-white px-3 min-h-[40px] w-full sm:w-64">
+            <Search className="w-4 h-4 text-[#777777] mr-2 shrink-0" />
+            <input
+              placeholder="Search name, email, phone..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="text-xs focus:outline-none w-full min-w-0 py-2 text-[#171717]"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            disabled={exporting}
+            className="min-h-[40px] border border-[#171717] bg-white text-[#171717] px-4 py-2 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+          >
+            <Download className="w-4 h-4" /> {exporting ? 'Exporting...' : 'Export Excel'}
+          </button>
         </div>
       </div>
 

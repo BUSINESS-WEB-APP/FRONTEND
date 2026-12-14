@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Save, AlertTriangle } from 'lucide-react';
+import { Save, AlertTriangle, Download } from 'lucide-react';
 import api, { setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
+import { exportToExcel } from '../../utils/excelExport';
 
 export default function AdminInventoryPage() {
   const { showToast } = useToast();
@@ -9,9 +10,10 @@ export default function AdminInventoryPage() {
   const [stockMap, setStockMap] = useState({});
   const [lowOnly, setLowOnly] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [exporting, setExporting] = useState(false);
 
   const load = async () => {
-    const { data } = await api.get('/products?includeInactive=true&limit=100');
+    const { data } = await api.get('/products?includeInactive=true&limit=500');
     const prods = data.products || [];
     setProducts(prods);
     const map = {};
@@ -55,6 +57,36 @@ export default function AdminInventoryPage() {
     }
   };
 
+  const handleExportExcel = async () => {
+    if (!rows.length) {
+      showToast('No inventory rows to export', 'info');
+      return;
+    }
+    setExporting(true);
+    try {
+      const exportRows = rows.map(({ product, variant, current }) => ({
+        'Product Name': product.name || '',
+        'Product SKU': product.sku || '',
+        Category: product.category?.name || '',
+        'Variant SKU': variant.sku || '',
+        Color: variant.color || '',
+        Size: variant.size || '',
+        'Stock Qty': Number(current || 0),
+        Status: Number(current || 0) <= 5 ? 'Low Stock' : 'In Stock',
+      }));
+      await exportToExcel({
+        rows: exportRows,
+        sheetName: 'Inventory',
+        filename: `rawform-inventory-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      });
+      showToast(`Exported ${exportRows.length} inventory variant(s) to Excel`);
+    } catch {
+      showToast('Failed to export inventory', 'error');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -64,7 +96,7 @@ export default function AdminInventoryPage() {
             Inventory Management
           </h1>
         </div>
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
           <label className="min-h-[40px] flex items-center justify-center sm:justify-start gap-2 text-xs border border-black/15 bg-white px-3.5 py-2 cursor-pointer font-medium">
             <input
               type="checkbox"
@@ -75,6 +107,14 @@ export default function AdminInventoryPage() {
             <AlertTriangle className="w-3.5 h-3.5 text-red-700 shrink-0" />
             <span>Low Stock Only (≤5)</span>
           </label>
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            disabled={exporting}
+            className="min-h-[40px] border border-[#171717] bg-white text-[#171717] px-4 py-2 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <Download className="w-4 h-4" /> {exporting ? 'Exporting...' : 'Export Excel'}
+          </button>
           <button
             type="button"
             onClick={handleBulkSave}

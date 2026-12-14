@@ -23,7 +23,7 @@ const DEFAULT_CHATBOT_CONFIG = {
 };
 
 export default function AdminChatbotPage() {
-  const { refreshStore } = useStore();
+  const { settings, refreshStore } = useStore();
   const { showToast } = useToast();
 
   const [config, setConfig] = useState(DEFAULT_CHATBOT_CONFIG);
@@ -32,8 +32,10 @@ export default function AdminChatbotPage() {
   const [stats, setStats] = useState({ count: 0, recent: [] });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [backendFallbackNotice, setBackendFallbackNotice] = useState('');
 
   const loadChatbotAdmin = async () => {
+    setBackendFallbackNotice('');
     try {
       const { data } = await api.get('/chat/admin');
       if (data.chatbotConfig) {
@@ -49,7 +51,44 @@ export default function AdminChatbotPage() {
         recent: data.recentChatbotEnquiries || [],
       });
     } catch {
-      showToast('Failed to load chatbot settings', 'error');
+      // Fallback for older backend deployments where /api/chat/admin isn't deployed yet
+      try {
+        const [settingsRes, enquiriesRes] = await Promise.allSettled([
+          settings ? Promise.resolve({ data: { settings } }) : api.get('/settings'),
+          api.get('/enquiries'),
+        ]);
+
+        const fetchedSettings =
+          settingsRes.status === 'fulfilled' ? settingsRes.value?.data?.settings : settings;
+        const allEnquiries =
+          enquiriesRes.status === 'fulfilled' ? enquiriesRes.value?.data?.enquiries || [] : [];
+        const chatbotEnquiries = allEnquiries.filter(
+          (e) => e.source === 'chatbot' || String(e.subject || '').startsWith('[Chatbot]')
+        );
+
+        if (fetchedSettings?.chatbotConfig) {
+          setConfig({
+            ...DEFAULT_CHATBOT_CONFIG,
+            ...fetchedSettings.chatbotConfig,
+            quickPrompts:
+              fetchedSettings.chatbotConfig.quickPrompts || DEFAULT_CHATBOT_CONFIG.quickPrompts,
+            customFaqs: fetchedSettings.chatbotConfig.customFaqs || [],
+          });
+        } else {
+          setConfig(DEFAULT_CHATBOT_CONFIG);
+          setBackendFallbackNotice(
+            'Loaded default chatbot configuration. Note: Redeploy the latest Backend to persist custom chatbot rules if /api/chat/admin is missing on the server.'
+          );
+        }
+
+        setStats({
+          count: chatbotEnquiries.length,
+          recent: chatbotEnquiries.slice(0, 10),
+        });
+      } catch {
+        setConfig(DEFAULT_CHATBOT_CONFIG);
+        showToast('Failed to load chatbot settings', 'error');
+      }
     } finally {
       setLoading(false);
     }
@@ -64,9 +103,16 @@ export default function AdminChatbotPage() {
   const saveConfig = async (nextConfig = config) => {
     setSaving(true);
     try {
-      await api.put('/settings', { chatbotConfig: nextConfig });
+      const { data } = await api.put('/settings', { chatbotConfig: nextConfig });
       await refreshStore();
-      showToast('Chatbot settings saved & synced to storefront');
+      if (data?.settings && !data.settings.chatbotConfig) {
+        showToast(
+          'Settings updated, but the backend server does not have chatbotConfig schema deployed yet.',
+          'info'
+        );
+      } else {
+        showToast('Chatbot settings saved & synced to storefront');
+      }
     } catch {
       showToast('Failed to save chatbot settings', 'error');
     } finally {
@@ -157,6 +203,12 @@ export default function AdminChatbotPage() {
           {saving ? 'Saving...' : 'Save All Changes'}
         </button>
       </div>
+
+      {backendFallbackNotice && (
+        <div className="bg-amber-50 border border-amber-300 text-amber-900 px-4 py-3 text-xs leading-relaxed">
+          {backendFallbackNotice}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* General Bot Settings */}

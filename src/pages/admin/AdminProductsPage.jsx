@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Plus, Edit2, Trash2, Upload, X, Search } from 'lucide-react';
+import { Plus, Edit2, Trash2, Upload, X, Search, Download } from 'lucide-react';
 import api, { formatINR, resolveImageUrl, setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import { exportToExcel } from '../../utils/excelExport';
 
 const emptyForm = () => ({
   name: '',
@@ -43,6 +44,7 @@ export default function AdminProductsPage() {
   const [imageUrlInput, setImageUrlInput] = useState('');
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [exporting, setExporting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -50,7 +52,7 @@ export default function AdminProductsPage() {
     setLoading(true);
     try {
       const [prodRes, catRes] = await Promise.all([
-        api.get(`/products?includeInactive=true&limit=100&search=${encodeURIComponent(search)}`),
+        api.get(`/products?includeInactive=true&limit=500&search=${encodeURIComponent(search)}`),
         api.get('/categories?all=true'),
       ]);
       setProducts(prodRes.data.products || []);
@@ -184,6 +186,44 @@ export default function AdminProductsPage() {
     }
   };
 
+  const handleExportExcel = async () => {
+    if (!products.length) {
+      showToast('No products to export', 'info');
+      return;
+    }
+    setExporting(true);
+    try {
+      const rows = products.map((p) => ({
+        'Product Name': p.name || '',
+        'Product SKU': p.sku || '',
+        Category: p.category?.name || '',
+        'MRP (INR)': Number(p.price || 0),
+        'Discount Price (INR)': p.discountPrice ? Number(p.discountPrice) : '',
+        'Total Stock': Number(p.totalStock || 0),
+        'Units Sold': Number(p.soldCount || 0),
+        Variants: (p.variants || [])
+          .map((v) => `${v.color}/${v.size} [${v.sku}]: ${v.stock}`)
+          .join(' | '),
+        'New Drop': p.isNewArrival ? 'Yes' : 'No',
+        'Best Seller': p.isBestSeller ? 'Yes' : 'No',
+        Featured: p.isFeatured ? 'Yes' : 'No',
+        Active: p.isActive ? 'Active' : 'Hidden',
+        'Fit Type': p.fitType || '',
+        Tags: (p.tags || []).join(', '),
+      }));
+      await exportToExcel({
+        rows,
+        sheetName: 'Products',
+        filename: `rawform-products-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      });
+      showToast(`Exported ${rows.length} product(s) to Excel`);
+    } catch {
+      showToast('Failed to export products', 'error');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -193,7 +233,7 @@ export default function AdminProductsPage() {
             Product Management
           </h1>
         </div>
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
           <div className="flex items-center border border-black/15 bg-white px-3 min-h-[40px] w-full sm:w-52">
             <Search className="w-4 h-4 text-[#777777] mr-2 shrink-0" />
             <input
@@ -203,6 +243,14 @@ export default function AdminProductsPage() {
               className="text-xs focus:outline-none w-full min-w-0 py-2 text-[#171717]"
             />
           </div>
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            disabled={exporting}
+            className="min-h-[40px] border border-[#171717] bg-white text-[#171717] px-4 py-2 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+          >
+            <Download className="w-4 h-4" /> {exporting ? 'Exporting...' : 'Export Excel'}
+          </button>
           <button
             type="button"
             onClick={openCreate}

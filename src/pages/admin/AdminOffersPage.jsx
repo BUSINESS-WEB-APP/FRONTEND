@@ -1,27 +1,32 @@
 import { useEffect, useState } from 'react';
-import { Plus, Trash2, X } from 'lucide-react';
+import { Plus, Edit2, Trash2, Upload, X } from 'lucide-react';
 import api, { setPageSEO } from '../../api/client';
 import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
+
+const emptyOfferForm = () => ({
+  title: '',
+  subtitle: '',
+  badge: 'LIMITED OFFER',
+  discountLabel: 'FLAT 15% OFF',
+  couponCode: '',
+  bannerImage: '/uploads/catalog/hero-2.jpg',
+  linkUrl: '/shop',
+  isActive: true,
+});
 
 export default function AdminOffersPage() {
   const { refreshStore } = useStore();
   const { showToast } = useToast();
   const [offers, setOffers] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
-  const [form, setForm] = useState({
-    title: '',
-    subtitle: '',
-    badge: 'LIMITED OFFER',
-    discountLabel: 'FLAT 15% OFF',
-    couponCode: '',
-    bannerImage: '/uploads/catalog/hero-2.jpg',
-    linkUrl: '/shop',
-    isActive: true,
-  });
+  const [form, setForm] = useState(emptyOfferForm());
 
   const load = async () => {
     const { data } = await api.get('/offers?all=true');
@@ -33,16 +38,67 @@ export default function AdminOffersPage() {
     load();
   }, []);
 
+  const openCreate = () => {
+    setEditingId(null);
+    setForm(emptyOfferForm());
+    setModalOpen(true);
+  };
+
+  const openEdit = (offer) => {
+    setEditingId(offer._id);
+    setForm({
+      title: offer.title || '',
+      subtitle: offer.subtitle || '',
+      badge: offer.badge || 'LIMITED OFFER',
+      discountLabel: offer.discountLabel || '',
+      couponCode: offer.couponCode || '',
+      bannerImage: offer.bannerImage || '/uploads/catalog/hero-2.jpg',
+      linkUrl: offer.linkUrl || '/shop',
+      isActive: offer.isActive !== false,
+    });
+    setModalOpen(true);
+  };
+
+  const handleBannerUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    const fd = new FormData();
+    fd.append('images', file);
+    try {
+      const { data } = await api.post('/upload?folder=offers', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      if (data.files?.[0]) {
+        setForm((prev) => ({ ...prev, bannerImage: data.files[0].url }));
+        showToast('Offer image uploaded');
+      }
+    } catch {
+      showToast('Image upload failed', 'error');
+    } finally {
+      setUploading(false);
+    }
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
+    setSaving(true);
     try {
-      await api.post('/offers', form);
+      if (editingId) {
+        await api.put(`/offers/${editingId}`, form);
+        showToast('Offer updated & synced to storefront');
+      } else {
+        await api.post('/offers', form);
+        showToast('Offer published to storefront');
+      }
       setModalOpen(false);
+      setEditingId(null);
       await load();
       refreshStore();
-      showToast('Offer published to storefront');
     } catch (err) {
       showToast(err.response?.data?.message || 'Save failed', 'error');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -79,7 +135,7 @@ export default function AdminOffersPage() {
         </div>
         <button
           type="button"
-          onClick={() => setModalOpen(true)}
+          onClick={openCreate}
           className="w-full sm:w-auto min-h-[40px] bg-[#171717] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#333333] transition-colors cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4 text-[#C6B69A]" /> New Offer
@@ -110,7 +166,14 @@ export default function AdminOffersPage() {
                 Label: {o.discountLabel} {o.couponCode && `• Code: ${o.couponCode}`}
               </p>
             </div>
-            <div className="flex justify-end mt-4 pt-3 border-t border-black/10">
+            <div className="flex items-center justify-end gap-4 mt-4 pt-3 border-t border-black/10">
+              <button
+                type="button"
+                onClick={() => openEdit(o)}
+                className="min-h-[34px] text-[#171717] flex items-center gap-1 font-semibold hover:underline cursor-pointer"
+              >
+                <Edit2 className="w-3.5 h-3.5" /> Edit
+              </button>
               <button
                 type="button"
                 onClick={() => setDeleteTarget(o)}
@@ -127,10 +190,15 @@ export default function AdminOffersPage() {
         <div className="fixed inset-0 z-[90] bg-black/65 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
           <div className="bg-white border border-black/15 max-w-md w-full max-h-[90dvh] flex flex-col shadow-2xl">
             <div className="p-4 bg-[#171717] text-white flex justify-between items-center shrink-0">
-              <h3 className="font-display font-bold uppercase text-[#C6B69A]">Create Offer</h3>
+              <h3 className="font-display font-bold uppercase text-[#C6B69A]">
+                {editingId ? 'Edit Offer' : 'Create Offer'}
+              </h3>
               <button
                 type="button"
-                onClick={() => setModalOpen(false)}
+                onClick={() => {
+                  setModalOpen(false);
+                  setEditingId(null);
+                }}
                 aria-label="Close modal"
                 className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#C6B69A] cursor-pointer"
               >
@@ -138,52 +206,95 @@ export default function AdminOffersPage() {
               </button>
             </div>
             <form onSubmit={handleSave} className="p-4 sm:p-5 overflow-y-auto space-y-3.5 text-xs">
-              <input
-                required
-                placeholder="Offer Title *"
-                value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="w-full min-h-[40px] border border-black/20 px-3 py-2"
-              />
-              <input
-                placeholder="Subtitle"
-                value={form.subtitle}
-                onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
-                className="w-full min-h-[40px] border border-black/20 px-3 py-2"
-              />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label className="block font-semibold uppercase mb-1 text-[#333333]">Offer Title *</label>
                 <input
-                  placeholder="Badge (SITEWIDE)"
-                  value={form.badge}
-                  onChange={(e) => setForm({ ...form, badge: e.target.value })}
-                  className="min-h-[40px] border border-black/20 px-3 py-2"
+                  required
+                  placeholder="Offer Title *"
+                  value={form.title}
+                  onChange={(e) => setForm({ ...form, title: e.target.value })}
+                  className="w-full min-h-[40px] border border-black/20 px-3 py-2"
                 />
+              </div>
+              <div>
+                <label className="block font-semibold uppercase mb-1 text-[#333333]">Subtitle</label>
                 <input
-                  placeholder="Discount Label"
-                  value={form.discountLabel}
-                  onChange={(e) => setForm({ ...form, discountLabel: e.target.value })}
-                  className="min-h-[40px] border border-black/20 px-3 py-2"
+                  placeholder="Subtitle"
+                  value={form.subtitle}
+                  onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
+                  className="w-full min-h-[40px] border border-black/20 px-3 py-2"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <input
-                  placeholder="Coupon Code"
-                  value={form.couponCode}
-                  onChange={(e) => setForm({ ...form, couponCode: e.target.value.toUpperCase() })}
-                  className="min-h-[40px] border border-black/20 px-3 py-2 uppercase"
-                />
-                <input
-                  placeholder="Link URL (/shop)"
-                  value={form.linkUrl}
-                  onChange={(e) => setForm({ ...form, linkUrl: e.target.value })}
-                  className="min-h-[40px] border border-black/20 px-3 py-2"
-                />
+                <div>
+                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Badge</label>
+                  <input
+                    placeholder="Badge (SITEWIDE)"
+                    value={form.badge}
+                    onChange={(e) => setForm({ ...form, badge: e.target.value })}
+                    className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Discount Label</label>
+                  <input
+                    placeholder="Discount Label"
+                    value={form.discountLabel}
+                    onChange={(e) => setForm({ ...form, discountLabel: e.target.value })}
+                    className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+                  />
+                </div>
               </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Coupon Code</label>
+                  <input
+                    placeholder="Coupon Code"
+                    value={form.couponCode}
+                    onChange={(e) => setForm({ ...form, couponCode: e.target.value.toUpperCase() })}
+                    className="w-full min-h-[40px] border border-black/20 px-3 py-2 uppercase"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Link URL</label>
+                  <input
+                    placeholder="Link URL (/shop)"
+                    value={form.linkUrl}
+                    onChange={(e) => setForm({ ...form, linkUrl: e.target.value })}
+                    className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-semibold uppercase mb-1 text-[#333333]">Background Image URL</label>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    placeholder="Image URL"
+                    value={form.bannerImage}
+                    onChange={(e) => setForm({ ...form, bannerImage: e.target.value })}
+                    className="flex-1 min-h-[40px] border border-black/20 px-3 py-2 min-w-0"
+                  />
+                  <label className="min-h-[40px] bg-[#171717] text-white px-4 py-2 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0">
+                    <Upload className="w-3.5 h-3.5 text-[#C6B69A]" /> {uploading ? 'Uploading...' : 'Upload'}
+                    <input type="file" accept="image/*" onChange={handleBannerUpload} className="hidden" />
+                  </label>
+                </div>
+              </div>
+              <label className="flex items-center gap-2 cursor-pointer pt-1">
+                <input
+                  type="checkbox"
+                  checked={form.isActive}
+                  onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
+                  className="w-4 h-4 accent-[#171717]"
+                />
+                <span className="font-semibold uppercase text-[#171717]">Active on Storefront</span>
+              </label>
               <button
                 type="submit"
-                className="w-full min-h-[44px] bg-[#171717] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] cursor-pointer"
+                disabled={saving}
+                className="w-full min-h-[44px] bg-[#171717] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] cursor-pointer disabled:opacity-50"
               >
-                Publish Offer
+                {saving ? 'Saving...' : editingId ? 'Save Offer Changes' : 'Publish Offer'}
               </button>
             </form>
           </div>

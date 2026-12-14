@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Eye, X, Search, RefreshCw, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Eye, X, Search, RefreshCw, ChevronLeft, ChevronRight, Download } from 'lucide-react';
 import api, { formatINR, resolveImageUrl, setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
+import { exportToExcel } from '../../utils/excelExport';
 
 const ORDER_STATUSES = [
   'placed',
@@ -26,6 +27,7 @@ export default function AdminOrdersPage() {
   const [totalPages, setTotalPages] = useState(1);
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
 
@@ -106,6 +108,60 @@ export default function AdminOrdersPage() {
     }
   };
 
+  const handleExportExcel = async () => {
+    setExporting(true);
+    try {
+      const { data } = await api.get(
+        `/orders?status=${encodeURIComponent(statusFilter)}&search=${encodeURIComponent(search)}&page=1&limit=1000`
+      );
+      const allMatching = data.orders || orders;
+      if (!allMatching.length) {
+        showToast('No orders matching filter to export', 'info');
+        return;
+      }
+
+      const rows = allMatching.map((o) => ({
+        'Order #': o.orderNumber || '',
+        Date: o.createdAt ? new Date(o.createdAt).toLocaleString('en-IN') : '',
+        'Customer Name': o.shippingAddress?.fullName || o.customerName || '',
+        Email: o.customerEmail || '',
+        Phone: o.customerPhone || o.shippingAddress?.phone || '',
+        'Checkout Type': o.isGuest ? 'Guest' : 'Registered Account',
+        'Address Line 1': o.shippingAddress?.line1 || '',
+        'Address Line 2': o.shippingAddress?.line2 || '',
+        City: o.shippingAddress?.city || '',
+        State: o.shippingAddress?.state || '',
+        Pincode: o.shippingAddress?.pincode || '',
+        Country: o.shippingAddress?.country || 'India',
+        Items: (o.items || [])
+          .map((it) => `${it.name} (${it.color}/${it.size}, SKU:${it.sku}) x${it.quantity}`)
+          .join(' | '),
+        'Subtotal (INR)': Number(o.subtotal || 0),
+        'Discount (INR)': Number(o.discountAmount || 0),
+        'Coupon Code': o.couponCode || '',
+        'Shipping Fee (INR)': Number(o.shippingFee || 0),
+        'Total Amount (INR)': Number(o.totalAmount || 0),
+        'Payment Method': (o.paymentMethod || '').toUpperCase(),
+        'Payment Status': (o.paymentStatus || '').toUpperCase(),
+        'Razorpay Payment ID': o.razorpayPaymentId || '',
+        'Order Status': (o.orderStatus || '').replace(/_/g, ' ').toUpperCase(),
+        Carrier: o.trackingDetails?.carrier || '',
+        'Tracking Number': o.trackingDetails?.trackingNumber || '',
+      }));
+
+      await exportToExcel({
+        rows,
+        sheetName: 'Orders',
+        filename: `rawform-orders-${new Date().toISOString().slice(0, 10)}.xlsx`,
+      });
+      showToast(`Exported ${rows.length} order(s) to Excel`);
+    } catch {
+      showToast('Failed to export orders', 'error');
+    } finally {
+      setExporting(false);
+    }
+  };
+
   return (
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -117,7 +173,7 @@ export default function AdminOrdersPage() {
             Order Management
           </h1>
         </div>
-        <div className="flex flex-col sm:flex-row gap-2.5 w-full lg:w-auto">
+        <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 w-full lg:w-auto">
           <div className="flex items-center border border-black/15 bg-white px-3 min-h-[40px] w-full sm:w-56">
             <Search className="w-4 h-4 text-[#777777] mr-2 shrink-0" />
             <input
@@ -137,6 +193,14 @@ export default function AdminOrdersPage() {
               <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>
             ))}
           </select>
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            disabled={exporting}
+            className="min-h-[40px] border border-[#171717] bg-white text-[#171717] px-4 py-2 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+          >
+            <Download className="w-4 h-4" /> {exporting ? 'Exporting...' : 'Export Excel'}
+          </button>
         </div>
       </div>
 
@@ -319,15 +383,37 @@ export default function AdminOrdersPage() {
             <div className="p-4 sm:p-6 overflow-y-auto grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 text-xs">
               {/* Left info */}
               <div className="lg:col-span-7 space-y-4 min-w-0">
-                <div className="border border-black/10 p-4 bg-[#F5F5F0] space-y-1 break-words">
-                  <p className="font-bold uppercase text-[#171717]">Customer &amp; Delivery Address</p>
-                  <p className="text-[#333333]">
-                    {selectedOrder.shippingAddress?.fullName} • {selectedOrder.customerPhone}
+                <div className="border border-black/10 p-4 bg-[#F5F5F0] space-y-1.5 break-words">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-black/10">
+                    <p className="font-bold uppercase text-[#171717]">Customer &amp; Delivery Address</p>
+                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 bg-white border border-black/15 text-[#333333]">
+                      {selectedOrder.isGuest ? 'Guest Checkout' : 'Registered Account'}
+                    </span>
+                  </div>
+                  <p className="text-[#171717] font-semibold">
+                    {selectedOrder.shippingAddress?.fullName || selectedOrder.customerName}
                   </p>
-                  <p className="text-[#333333] break-all">{selectedOrder.customerEmail}</p>
-                  <p className="text-[#777777]">
-                    {selectedOrder.shippingAddress?.line1}, {selectedOrder.shippingAddress?.city},{' '}
-                    {selectedOrder.shippingAddress?.state} - {selectedOrder.shippingAddress?.pincode}
+                  <p className="text-[#333333]">
+                    Phone: {selectedOrder.customerPhone}
+                    {selectedOrder.shippingAddress?.phone &&
+                    selectedOrder.shippingAddress.phone !== selectedOrder.customerPhone
+                      ? ` / Delivery: ${selectedOrder.shippingAddress.phone}`
+                      : ''}
+                  </p>
+                  <p className="text-[#333333] break-all">Email: {selectedOrder.customerEmail}</p>
+                  <p className="text-[#555555]">
+                    Address: {selectedOrder.shippingAddress?.line1}
+                    {selectedOrder.shippingAddress?.line2 ? `, ${selectedOrder.shippingAddress.line2}` : ''}
+                    {`, ${selectedOrder.shippingAddress?.city}, ${selectedOrder.shippingAddress?.state} - ${selectedOrder.shippingAddress?.pincode}`}
+                    {selectedOrder.shippingAddress?.country
+                      ? `, ${selectedOrder.shippingAddress.country}`
+                      : ''}
+                  </p>
+                  <p className="text-[11px] text-[#777777] pt-0.5">
+                    Placed: {new Date(selectedOrder.createdAt).toLocaleString('en-IN')}
+                    {selectedOrder.razorpayPaymentId
+                      ? ` • Razorpay ID: ${selectedOrder.razorpayPaymentId}`
+                      : ''}
                   </p>
                   {selectedOrder.cancellationReason && (
                     <p className="text-[#991B1B] pt-1 font-bold">
@@ -360,6 +446,24 @@ export default function AdminOrdersPage() {
                       </span>
                     </div>
                   ))}
+                  <div className="p-3 bg-white space-y-1 text-[11px] text-[#555555]">
+                    <div className="flex justify-between">
+                      <span>Subtotal</span>
+                      <span className="tabular-nums">{formatINR(selectedOrder.subtotal)}</span>
+                    </div>
+                    {Number(selectedOrder.discountAmount) > 0 && (
+                      <div className="flex justify-between text-emerald-700 font-semibold">
+                        <span>Discount {selectedOrder.couponCode ? `(${selectedOrder.couponCode})` : ''}</span>
+                        <span className="tabular-nums">-{formatINR(selectedOrder.discountAmount)}</span>
+                      </div>
+                    )}
+                    <div className="flex justify-between">
+                      <span>Shipping Fee</span>
+                      <span className="tabular-nums">
+                        {Number(selectedOrder.shippingFee) === 0 ? 'FREE' : formatINR(selectedOrder.shippingFee)}
+                      </span>
+                    </div>
+                  </div>
                   <div className="p-3 bg-[#F5F5F0] flex justify-between gap-2 font-bold text-sm text-[#171717]">
                     <span>TOTAL ({(selectedOrder.paymentMethod || 'razorpay').toUpperCase()})</span>
                     <span className="tabular-nums shrink-0">{formatINR(selectedOrder.totalAmount)}</span>
