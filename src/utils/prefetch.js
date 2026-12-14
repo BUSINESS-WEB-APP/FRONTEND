@@ -137,4 +137,5 @@ export function prefetchProduct(slug) {
 export function prefetchCatalog(queryString = 'sort=newest&page=1&limit=12') {
   routeLoaders.catalog().catch(() => {});
   cachedGet(`/products?${queryString}`, { ttlMs: 30000 }).catch(() => {});
+  cachedGet('/products/filters', { ttlMs: 30000 }).catch(() => {});
 }

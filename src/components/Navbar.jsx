@@ -647,8 +647,8 @@ export default function Navbar() {
                   autoFocus
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search product name, category (tees, track pants), keyword, SKU..."
-                  aria-label="Search products by name, category, keyword, or SKU"
+                  placeholder="Search Black T-shirts, Track Pants, size, SKU..."
+                  aria-label="Search products by name, category, colour, size, or SKU"
                   className="w-full min-w-0 bg-transparent px-3 py-2.5 text-xs sm:text-sm focus:outline-none text-[#171717]"
                 />
                 {searchTerm && (
