@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Eye, X, Search, RefreshCw, ChevronLeft, ChevronRight, Download } from 'lucide-react';
-import api, { formatINR, resolveImageUrl, setPageSEO } from '../../api/client';
+import api, { cachedGet, formatINR, getCachedSnapshot, invalidateApiCache, resolveImageUrl, setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import { exportToExcel } from '../../utils/excelExport';
+
+const DEFAULT_ORDERS_URL = '/orders?status=all&search=&page=1&limit=25';
 
 const ORDER_STATUSES = [
   'placed',
@@ -20,13 +22,14 @@ const ORDER_STATUSES = [
 
 export default function AdminOrdersPage() {
   const { showToast } = useToast();
-  const [orders, setOrders] = useState([]);
+  const initialSnap = getCachedSnapshot(DEFAULT_ORDERS_URL);
+  const [orders, setOrders] = useState(() => initialSnap?.orders || []);
   const [statusFilter, setStatusFilter] = useState('all');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const [totalPages, setTotalPages] = useState(1);
-  const [totalCount, setTotalCount] = useState(0);
-  const [loading, setLoading] = useState(true);
+  const [totalPages, setTotalPages] = useState(() => Math.max(1, initialSnap?.pages || 1));
+  const [totalCount, setTotalCount] = useState(() => initialSnap?.total ?? (initialSnap?.orders || []).length);
+  const [loading, setLoading] = useState(() => !initialSnap);
   const [exporting, setExporting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
@@ -41,13 +44,13 @@ export default function AdminOrdersPage() {
     adminNote: '',
   });
 
-  const loadOrders = async (targetPage = page) => {
-    setLoading(true);
+  const loadOrders = async (targetPage = page, force = false) => {
+    const url = `/orders?status=${encodeURIComponent(statusFilter)}&search=${encodeURIComponent(search)}&page=${targetPage}&limit=25`;
+    const snap = !force ? getCachedSnapshot(url) : null;
+    if (!snap) setLoading(true);
     setErrorMsg('');
     try {
-      const { data } = await api.get(
-        `/orders?status=${encodeURIComponent(statusFilter)}&search=${encodeURIComponent(search)}&page=${targetPage}&limit=25`
-      );
+      const data = await cachedGet(url, { ttlMs: 25000, force });
       setOrders(data.orders || []);
       setTotalPages(Math.max(1, data.pages || 1));
       setTotalCount(data.total ?? (data.orders || []).length);
@@ -66,8 +69,12 @@ export default function AdminOrdersPage() {
 
   useEffect(() => {
     setPageSEO('Order Management | RAWFORM® Admin');
+    if (!search.trim()) {
+      loadOrders(page, false);
+      return;
+    }
     const t = setTimeout(() => {
-      loadOrders(page);
+      loadOrders(page, false);
     }, 150);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -102,6 +109,9 @@ export default function AdminOrdersPage() {
       });
       setOrders((prev) => prev.map((o) => (o._id === data.order._id ? data.order : o)));
       setSelectedOrder(data.order);
+      invalidateApiCache('/orders');
+      invalidateApiCache('/admin/dashboard');
+      invalidateApiCache('/admin/reports');
       showToast('Order updated & customer notified');
     } catch (err) {
       showToast(err.response?.data?.message || 'Update failed', 'error');

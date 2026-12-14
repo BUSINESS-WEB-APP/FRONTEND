@@ -139,15 +139,15 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
                 {
-                  stat: '01 — FORM & FUNCTION',
+                  stat: 'FORM & FUNCTION',
                   label: 'DESIGNED WITH INTENTION. WORN WITHOUT LIMITS.',
                 },
                 {
-                  stat: '02 — THE ART OF LESS',
+                  stat: 'THE ART OF LESS',
                   label: 'FEWER PIECES. STRONGER IDENTITY.',
                 },
                 {
-                  stat: '03 — MADE TO BE DIFFERENT',
+                  stat: 'MADE TO BE DIFFERENT',
                   label: 'BEYOND TRENDS. BEYOND EXPECTATIONS.',
                 },
               ].map((item) => (

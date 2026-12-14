@@ -1,15 +1,22 @@
 import { useEffect, useState } from 'react';
-import { Plus, Trash2, X } from 'lucide-react';
-import api, { formatINR, setPageSEO } from '../../api/client';
+import { Plus, Trash2, X, Eye, Tag } from 'lucide-react';
+import api, { cachedGet, formatINR, getCachedSnapshot, invalidateApiCache, setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import WebsitePreviewModal from '../../components/WebsitePreviewModal';
+
+const COUPONS_URL = '/coupons';
 
 export default function AdminCouponsPage() {
   const { showToast } = useToast();
-  const [coupons, setCoupons] = useState([]);
+  const [coupons, setCoupons] = useState(
+    () => getCachedSnapshot(COUPONS_URL)?.coupons || []
+  );
+  const [loading, setLoading] = useState(() => !getCachedSnapshot(COUPONS_URL));
   const [modalOpen, setModalOpen] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [previewCoupon, setPreviewCoupon] = useState(null);
   const [form, setForm] = useState({
     code: '',
     description: '',
@@ -22,14 +29,21 @@ export default function AdminCouponsPage() {
     isActive: true,
   });
 
-  const load = async () => {
-    const { data } = await api.get('/coupons');
-    setCoupons(data.coupons || []);
+  const load = async (force = false) => {
+    try {
+      const data = await cachedGet(COUPONS_URL, { ttlMs: 30000, force });
+      setCoupons(data.coupons || []);
+    } catch {
+      showToast('Failed to load coupons', 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     setPageSEO('Coupon Management | RAWFORM® Admin');
-    load();
+    load(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleSave = async (e) => {
@@ -41,8 +55,9 @@ export default function AdminCouponsPage() {
         usageLimit: form.usageLimit ? Number(form.usageLimit) : null,
         expiresAt: form.expiresAt || null,
       });
+      invalidateApiCache('/coupons');
       setModalOpen(false);
-      await load();
+      await load(true);
       showToast('Coupon created');
     } catch (err) {
       showToast(err.response?.data?.message || 'Failed to create coupon', 'error');
@@ -51,7 +66,8 @@ export default function AdminCouponsPage() {
 
   const toggleActive = async (c) => {
     await api.put(`/coupons/${c._id}`, { isActive: !c.isActive });
-    await load();
+    invalidateApiCache('/coupons');
+    await load(true);
   };
 
   const confirmDelete = async () => {
@@ -59,7 +75,8 @@ export default function AdminCouponsPage() {
     setDeleting(true);
     try {
       await api.delete(`/coupons/${deleteTarget._id}`);
-      await load();
+      invalidateApiCache('/coupons');
+      await load(true);
       setDeleteTarget(null);
       showToast('Coupon deleted', 'info');
     } catch {
@@ -86,6 +103,14 @@ export default function AdminCouponsPage() {
           <Plus className="w-4 h-4 text-[#C6B69A]" /> Create Coupon
         </button>
       </div>
+
+      {loading && coupons.length === 0 && (
+        <div className="bg-white border border-black/10 p-6 space-y-3 animate-pulse">
+          <div className="h-4 w-48 bg-black/10 rounded" />
+          <div className="h-4 w-full bg-black/5 rounded" />
+          <div className="h-4 w-full bg-black/5 rounded" />
+        </div>
+      )}
 
       {/* Mobile Cards (< 768px) */}
       <div className="md:hidden space-y-3">
@@ -118,13 +143,22 @@ export default function AdminCouponsPage() {
                 />
                 <span>{c.isActive ? 'Active' : 'Inactive'}</span>
               </label>
-              <button
-                type="button"
-                onClick={() => setDeleteTarget(c)}
-                className="min-h-[36px] px-3 border border-red-200 bg-red-50 text-red-700 font-semibold flex items-center gap-1 cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" /> Delete
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setPreviewCoupon(c)}
+                  className="min-h-[36px] px-3 border border-black/20 bg-white text-[#171717] font-semibold flex items-center gap-1 cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5" /> Preview
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setDeleteTarget(c)}
+                  className="min-h-[36px] px-3 border border-red-200 bg-red-50 text-red-700 font-semibold flex items-center gap-1 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" /> Delete
+                </button>
+              </div>
             </div>
           </div>
         ))}
@@ -165,7 +199,16 @@ export default function AdminCouponsPage() {
                     className="w-4 h-4 accent-[#171717] cursor-pointer"
                   />
                 </td>
-                <td className="p-3.5 text-right">
+                <td className="p-3.5 text-right whitespace-nowrap">
+                  <button
+                    type="button"
+                    onClick={() => setPreviewCoupon(c)}
+                    aria-label={`Preview coupon ${c.code}`}
+                    title="Checkout Preview"
+                    className="text-[#171717] hover:bg-[#171717] hover:text-white border border-black/15 p-1.5 mr-1.5 transition-colors cursor-pointer"
+                  >
+                    <Eye className="w-3.5 h-3.5 inline" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => setDeleteTarget(c)}
@@ -243,16 +286,93 @@ export default function AdminCouponsPage() {
                   className="min-h-[40px] border border-black/20 px-3 py-2"
                 />
               </div>
-              <button
-                type="submit"
-                className="w-full min-h-[44px] bg-[#171717] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] cursor-pointer"
-              >
-                Save Coupon
-              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPreviewCoupon(form)}
+                  className="min-h-[44px] border border-[#171717] bg-white text-[#171717] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#F5F5F0] cursor-pointer"
+                >
+                  <Eye className="w-4 h-4" /> Website Preview
+                </button>
+                <button
+                  type="submit"
+                  className="min-h-[44px] bg-[#171717] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] cursor-pointer"
+                >
+                  Save Coupon
+                </button>
+              </div>
             </form>
           </div>
         </div>
       )}
+
+      {previewCoupon && (() => {
+        const sampleSubtotal = Math.max(2499, Number(previewCoupon.minOrderAmount || 0) || 1999);
+        const rawDiscount =
+          previewCoupon.discountType === 'percentage'
+            ? Math.round((sampleSubtotal * (Number(previewCoupon.discountValue) || 0)) / 100)
+            : Number(previewCoupon.discountValue) || 0;
+        const maxCap = Number(previewCoupon.maxDiscountAmount || 0);
+        const appliedDiscount =
+          maxCap > 0 && previewCoupon.discountType === 'percentage'
+            ? Math.min(rawDiscount, maxCap)
+            : rawDiscount;
+        const finalTotal = Math.max(0, sampleSubtotal - appliedDiscount);
+
+        return (
+          <WebsitePreviewModal
+            open={Boolean(previewCoupon)}
+            onClose={() => setPreviewCoupon(null)}
+            title={`Checkout Coupon Preview — ${previewCoupon.code || 'NEWCODE'}`}
+            subtitle="How this promo code appears to customers in Checkout & Active Coupons"
+            urlPath="/checkout"
+          >
+            <div className="p-6 sm:p-10 max-w-md mx-auto space-y-5">
+              {previewCoupon.isActive === false && (
+                <div className="bg-amber-50 border border-amber-300 text-amber-900 px-4 py-2 text-xs font-semibold">
+                  Note: This coupon is currently Inactive.
+                </div>
+              )}
+              <div className="bg-white border border-black/20 p-6 space-y-4">
+                <h4 className="font-display text-lg font-extrabold uppercase text-[#111111]">
+                  Checkout Promo Applied
+                </h4>
+                <div className="flex items-center justify-between border border-dashed border-black/30 bg-[#FAF9F6] px-3.5 py-2.5 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-mono font-bold uppercase text-[#111111]">
+                    <Tag className="w-3.5 h-3.5" /> {previewCoupon.code || 'COUPON'}
+                  </span>
+                  <span className="text-[11px] font-semibold text-emerald-700">
+                    {previewCoupon.discountType === 'percentage'
+                      ? `${previewCoupon.discountValue}% OFF`
+                      : `${formatINR(previewCoupon.discountValue)} OFF`}
+                  </span>
+                </div>
+                {previewCoupon.description && (
+                  <p className="text-xs text-neutral-600">{previewCoupon.description}</p>
+                )}
+                <div className="border-t border-black/10 pt-3 space-y-1.5 text-xs font-mono">
+                  <div className="flex justify-between text-neutral-600">
+                    <span>Sample Bag Subtotal</span>
+                    <span>{formatINR(sampleSubtotal)}</span>
+                  </div>
+                  <div className="flex justify-between text-emerald-700 font-bold">
+                    <span>Coupon Savings</span>
+                    <span>-{formatINR(appliedDiscount)}</span>
+                  </div>
+                  <div className="flex justify-between text-sm font-extrabold text-[#111111] border-t border-black/10 pt-2">
+                    <span>Total Payable</span>
+                    <span>{formatINR(finalTotal)}</span>
+                  </div>
+                </div>
+                <p className="text-[11px] text-neutral-500">
+                  Min Order: {formatINR(previewCoupon.minOrderAmount || 0)}
+                  {maxCap > 0 ? ` • Max Discount: ${formatINR(maxCap)}` : ''}
+                </p>
+              </div>
+            </div>
+          </WebsitePreviewModal>
+        );
+      })()}
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

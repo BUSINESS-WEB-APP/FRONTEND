@@ -1,6 +1,7 @@
 import { cachedGet } from '../api/client';
 
 let corePreloaded = false;
+let adminPreloaded = false;
 
 export const routeLoaders = {
   catalog: () => import('../pages/CatalogPage'),
@@ -11,6 +12,39 @@ export const routeLoaders = {
   track: () => import('../pages/TrackOrderPage'),
   account: () => import('../pages/AccountPage'),
   info: () => import('../pages/InfoPages'),
+};
+
+export const adminRouteLoaders = {
+  '/admin': () => import('../pages/admin/AdminDashboardPage'),
+  '/admin/products': () => import('../pages/admin/AdminProductsPage'),
+  '/admin/orders': () => import('../pages/admin/AdminOrdersPage'),
+  '/admin/customers': () => import('../pages/admin/AdminCustomersPage'),
+  '/admin/categories': () => import('../pages/admin/AdminCategoriesPage'),
+  '/admin/inventory': () => import('../pages/admin/AdminInventoryPage'),
+  '/admin/banners': () => import('../pages/admin/AdminBannersPage'),
+  '/admin/coupons': () => import('../pages/admin/AdminCouponsPage'),
+  '/admin/offers': () => import('../pages/admin/AdminOffersPage'),
+  '/admin/homepage': () => import('../pages/admin/AdminHomepagePage'),
+  '/admin/reviews': () => import('../pages/admin/AdminReviewsPage'),
+  '/admin/enquiries': () => import('../pages/admin/AdminEnquiriesPage'),
+  '/admin/chatbot': () => import('../pages/admin/AdminChatbotPage'),
+  '/admin/reports': () => import('../pages/admin/AdminReportsPage'),
+  '/admin/settings': () => import('../pages/admin/AdminSettingsPage'),
+};
+
+const ADMIN_API_WARMERS = {
+  '/admin': ['/admin/dashboard'],
+  '/admin/products': ['/products?includeInactive=true&limit=500&search=', '/categories?all=true'],
+  '/admin/orders': ['/orders?status=all&search=&page=1&limit=25'],
+  '/admin/customers': ['/admin/customers?search='],
+  '/admin/categories': ['/categories?all=true'],
+  '/admin/inventory': ['/products?includeInactive=true&limit=500&search='],
+  '/admin/banners': ['/banners?all=true'],
+  '/admin/coupons': ['/coupons'],
+  '/admin/offers': ['/offers?all=true'],
+  '/admin/reviews': ['/reviews'],
+  '/admin/enquiries': ['/enquiries'],
+  '/admin/reports': ['/admin/reports'],
 };
 
 export function prefetchCoreRoutes() {
@@ -33,7 +67,41 @@ export function prefetchCoreRoutes() {
   }
 }
 
+export function prefetchAdminRoutes() {
+  if (adminPreloaded || typeof window === 'undefined') return;
+  adminPreloaded = true;
+
+  const run = () => {
+    Object.values(adminRouteLoaders).forEach((load) => {
+      load().catch(() => {});
+    });
+  };
+
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(run, { timeout: 1200 });
+  } else {
+    setTimeout(run, 300);
+  }
+}
+
+export function prefetchAdminRouteForPath(path = '') {
+  const loader = adminRouteLoaders[path];
+  if (loader) {
+    loader().catch(() => {});
+  }
+  const endpoints = ADMIN_API_WARMERS[path];
+  if (endpoints) {
+    endpoints.forEach((url) => {
+      cachedGet(url, { ttlMs: 30000 }).catch(() => {});
+    });
+  }
+}
+
 export function prefetchRouteForPath(path = '') {
+  if (path.startsWith('/admin')) {
+    prefetchAdminRouteForPath(path);
+    return;
+  }
   if (path.startsWith('/shop') || path.startsWith('/new-arrivals') || path.startsWith('/best-sellers') || path.startsWith('/category/')) {
     routeLoaders.catalog().catch(() => {});
   } else if (path.startsWith('/product/')) {

@@ -1,13 +1,23 @@
 import { useEffect, useState } from 'react';
 import { Download } from 'lucide-react';
-import api, { formatINR, setPageSEO } from '../../api/client';
+import { cachedGet, formatINR, getCachedSnapshot, setPageSEO } from '../../api/client';
+
+const REPORTS_URL = '/admin/reports';
 
 export default function AdminReportsPage() {
-  const [report, setReport] = useState(null);
+  const [report, setReport] = useState(() => getCachedSnapshot(REPORTS_URL));
 
   useEffect(() => {
     setPageSEO('Reports & Analytics | RAWFORM® Admin');
-    api.get('/admin/reports').then((r) => setReport(r.data)).catch(console.error);
+    let active = true;
+    cachedGet(REPORTS_URL, { ttlMs: 30000 })
+      .then((data) => {
+        if (active) setReport(data);
+      })
+      .catch(console.error);
+    return () => {
+      active = false;
+    };
   }, []);
 
   const exportCSV = () => {
@@ -35,7 +45,24 @@ export default function AdminReportsPage() {
     URL.revokeObjectURL(url);
   };
 
-  if (!report) return <div className="py-12 text-xs text-[#777777]">Loading analytics...</div>;
+  if (!report) {
+    return (
+      <div className="space-y-5 animate-pulse" aria-busy="true">
+        <div className="flex justify-between items-center">
+          <div className="space-y-2">
+            <div className="h-3 w-24 bg-black/10 rounded" />
+            <div className="h-8 w-56 bg-black/10 rounded" />
+          </div>
+          <div className="h-10 w-40 bg-black/10" />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {[...Array(4)].map((_, i) => (
+            <div key={i} className="h-56 bg-white border border-black/10 p-6" />
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5 sm:space-y-6">

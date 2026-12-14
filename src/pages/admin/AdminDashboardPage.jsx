@@ -15,26 +15,54 @@ import {
   BarChart3,
   Boxes,
 } from 'lucide-react';
-import api, { formatINR, resolveImageUrl, setPageSEO } from '../../api/client';
+import { cachedGet, formatINR, getCachedSnapshot, resolveImageUrl, setPageSEO } from '../../api/client';
+
+const DASHBOARD_URL = '/admin/dashboard';
 
 export default function AdminDashboardPage() {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState(() => getCachedSnapshot(DASHBOARD_URL));
+  const [loading, setLoading] = useState(() => !getCachedSnapshot(DASHBOARD_URL));
   const [salesRange, setSalesRange] = useState('daily'); // 'daily' | 'weekly' | 'monthly'
 
   useEffect(() => {
     setPageSEO('Admin Dashboard | RAWFORM®');
-    api
-      .get('/admin/dashboard')
-      .then((res) => setData(res.data))
+    let active = true;
+    cachedGet(DASHBOARD_URL, { ttlMs: 30000 })
+      .then((resData) => {
+        if (active) setData(resData);
+      })
       .catch(console.error)
-      .finally(() => setLoading(false));
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, []);
 
-  if (loading) {
+  if (loading && !data) {
     return (
-      <div className="py-20 text-center text-xs uppercase tracking-widest text-[#777777]">
-        Loading real-time store analytics...
+      <div className="space-y-5 sm:space-y-8 animate-pulse" aria-busy="true">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-2">
+            <div className="h-3 w-32 bg-black/10 rounded" />
+            <div className="h-8 w-64 bg-black/10 rounded" />
+          </div>
+          <div className="flex gap-2">
+            <div className="h-10 w-28 bg-black/10" />
+            <div className="h-10 w-28 bg-black/10" />
+            <div className="h-10 w-24 bg-black/10" />
+          </div>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+          {[...Array(8)].map((_, i) => (
+            <div key={i} className="h-28 bg-white border border-black/10 p-5 space-y-3">
+              <div className="h-3 w-24 bg-black/10 rounded" />
+              <div className="h-7 w-28 bg-black/10 rounded" />
+            </div>
+          ))}
+        </div>
+        <div className="h-64 bg-white border border-black/10" />
       </div>
     );
   }

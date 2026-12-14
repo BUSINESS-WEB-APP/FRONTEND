@@ -1,9 +1,13 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bot, Plus, Save, Trash2, Mail, ArrowRight } from 'lucide-react';
-import api, { setPageSEO } from '../../api/client';
+import { Bot, Plus, Save, Trash2, Mail, ArrowRight, Eye, Send, MessageCircle } from 'lucide-react';
+import api, { cachedGet, getCachedSnapshot, invalidateApiCache, setPageSEO } from '../../api/client';
 import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
+import WebsitePreviewModal from '../../components/WebsitePreviewModal';
+
+const CHAT_ADMIN_URL = '/chat/admin';
+let chatAdminEndpointMissing = false;
 
 const DEFAULT_CHATBOT_CONFIG = {
   enabled: true,
@@ -22,73 +26,92 @@ const DEFAULT_CHATBOT_CONFIG = {
   customFaqs: [],
 };
 
+function mergeConfig(incoming) {
+  if (!incoming) return DEFAULT_CHATBOT_CONFIG;
+  return {
+    ...DEFAULT_CHATBOT_CONFIG,
+    ...incoming,
+    quickPrompts: incoming.quickPrompts || DEFAULT_CHATBOT_CONFIG.quickPrompts,
+    customFaqs: incoming.customFaqs || [],
+  };
+}
+
 export default function AdminChatbotPage() {
   const { settings, refreshStore } = useStore();
   const { showToast } = useToast();
 
-  const [config, setConfig] = useState(DEFAULT_CHATBOT_CONFIG);
+  const cachedAdmin = getCachedSnapshot(CHAT_ADMIN_URL);
+  const cachedEnq = getCachedSnapshot('/enquiries');
+  const initialChatbotEnq = (cachedEnq?.enquiries || []).filter(
+    (e) => e.source === 'chatbot' || String(e.subject || '').startsWith('[Chatbot]')
+  );
+
+  const [config, setConfig] = useState(() =>
+    mergeConfig(cachedAdmin?.chatbotConfig || settings?.chatbotConfig)
+  );
   const [newPrompt, setNewPrompt] = useState('');
   const [newFaq, setNewFaq] = useState({ question: '', keywordsText: '', answer: '' });
-  const [stats, setStats] = useState({ count: 0, recent: [] });
-  const [loading, setLoading] = useState(true);
+  const [stats, setStats] = useState(() => ({
+    count: cachedAdmin?.chatbotEnquiriesCount ?? initialChatbotEnq.length ?? 0,
+    recent: cachedAdmin?.recentChatbotEnquiries ?? initialChatbotEnq.slice(0, 10) ?? [],
+  }));
+  const [loading, setLoading] = useState(
+    () => !cachedAdmin && !settings && !cachedEnq
+  );
   const [saving, setSaving] = useState(false);
   const [backendFallbackNotice, setBackendFallbackNotice] = useState('');
+  const [previewOpen, setPreviewOpen] = useState(false);
 
-  const loadChatbotAdmin = async () => {
+  const loadChatbotAdmin = async (force = false) => {
     setBackendFallbackNotice('');
-    try {
-      const { data } = await api.get('/chat/admin');
-      if (data.chatbotConfig) {
-        setConfig({
-          ...DEFAULT_CHATBOT_CONFIG,
-          ...data.chatbotConfig,
-          quickPrompts: data.chatbotConfig.quickPrompts || DEFAULT_CHATBOT_CONFIG.quickPrompts,
-          customFaqs: data.chatbotConfig.customFaqs || [],
+    if (!chatAdminEndpointMissing) {
+      try {
+        const data = await cachedGet(CHAT_ADMIN_URL, { ttlMs: 30000, force });
+        if (data.chatbotConfig) {
+          setConfig(mergeConfig(data.chatbotConfig));
+        }
+        setStats({
+          count: data.chatbotEnquiriesCount || 0,
+          recent: data.recentChatbotEnquiries || [],
         });
+        setLoading(false);
+        return;
+      } catch (err) {
+        if (err?.response?.status === 404) {
+          chatAdminEndpointMissing = true;
+        }
       }
+    }
+
+    // Fast fallback for older backend deployments without /api/chat/admin
+    try {
+      const [settingsRes, enquiriesRes] = await Promise.allSettled([
+        settings ? Promise.resolve({ settings }) : cachedGet('/settings', { ttlMs: 45000 }),
+        cachedGet('/enquiries', { ttlMs: 30000, force }),
+      ]);
+
+      const fetchedSettings =
+        settingsRes.status === 'fulfilled' ? settingsRes.value?.settings : settings;
+      const allEnquiries =
+        enquiriesRes.status === 'fulfilled' ? enquiriesRes.value?.enquiries || [] : [];
+      const chatbotEnquiries = allEnquiries.filter(
+        (e) => e.source === 'chatbot' || String(e.subject || '').startsWith('[Chatbot]')
+      );
+
+      if (fetchedSettings?.chatbotConfig) {
+        setConfig(mergeConfig(fetchedSettings.chatbotConfig));
+      } else {
+        setBackendFallbackNotice(
+          'Loaded default chatbot configuration. Note: Redeploy the latest Backend to persist custom chatbot rules if /api/chat/admin is missing on the server.'
+        );
+      }
+
       setStats({
-        count: data.chatbotEnquiriesCount || 0,
-        recent: data.recentChatbotEnquiries || [],
+        count: chatbotEnquiries.length,
+        recent: chatbotEnquiries.slice(0, 10),
       });
     } catch {
-      // Fallback for older backend deployments where /api/chat/admin isn't deployed yet
-      try {
-        const [settingsRes, enquiriesRes] = await Promise.allSettled([
-          settings ? Promise.resolve({ data: { settings } }) : api.get('/settings'),
-          api.get('/enquiries'),
-        ]);
-
-        const fetchedSettings =
-          settingsRes.status === 'fulfilled' ? settingsRes.value?.data?.settings : settings;
-        const allEnquiries =
-          enquiriesRes.status === 'fulfilled' ? enquiriesRes.value?.data?.enquiries || [] : [];
-        const chatbotEnquiries = allEnquiries.filter(
-          (e) => e.source === 'chatbot' || String(e.subject || '').startsWith('[Chatbot]')
-        );
-
-        if (fetchedSettings?.chatbotConfig) {
-          setConfig({
-            ...DEFAULT_CHATBOT_CONFIG,
-            ...fetchedSettings.chatbotConfig,
-            quickPrompts:
-              fetchedSettings.chatbotConfig.quickPrompts || DEFAULT_CHATBOT_CONFIG.quickPrompts,
-            customFaqs: fetchedSettings.chatbotConfig.customFaqs || [],
-          });
-        } else {
-          setConfig(DEFAULT_CHATBOT_CONFIG);
-          setBackendFallbackNotice(
-            'Loaded default chatbot configuration. Note: Redeploy the latest Backend to persist custom chatbot rules if /api/chat/admin is missing on the server.'
-          );
-        }
-
-        setStats({
-          count: chatbotEnquiries.length,
-          recent: chatbotEnquiries.slice(0, 10),
-        });
-      } catch {
-        setConfig(DEFAULT_CHATBOT_CONFIG);
-        showToast('Failed to load chatbot settings', 'error');
-      }
+      showToast('Failed to load chatbot settings', 'error');
     } finally {
       setLoading(false);
     }
@@ -96,7 +119,7 @@ export default function AdminChatbotPage() {
 
   useEffect(() => {
     setPageSEO('Chatbot Manager | RAWFORM® Admin');
-    loadChatbotAdmin();
+    loadChatbotAdmin(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -104,6 +127,8 @@ export default function AdminChatbotPage() {
     setSaving(true);
     try {
       const { data } = await api.put('/settings', { chatbotConfig: nextConfig });
+      invalidateApiCache('/chat/admin');
+      invalidateApiCache('/settings');
       await refreshStore();
       if (data?.settings && !data.settings.chatbotConfig) {
         showToast(
@@ -193,15 +218,24 @@ export default function AdminChatbotPage() {
             Chatbot Manager
           </h1>
         </div>
-        <button
-          type="button"
-          disabled={saving}
-          onClick={() => saveConfig(config)}
-          className="min-h-[42px] bg-[#171717] text-white px-5 py-2.5 font-semibold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors cursor-pointer disabled:opacity-50"
-        >
-          <Save className="w-4 h-4 text-[#C6B69A]" />
-          {saving ? 'Saving...' : 'Save All Changes'}
-        </button>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(true)}
+            className="min-h-[42px] border border-[#171717] bg-white text-[#171717] px-4 py-2.5 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+          >
+            <Eye className="w-4 h-4" /> Website Preview
+          </button>
+          <button
+            type="button"
+            disabled={saving}
+            onClick={() => saveConfig(config)}
+            className="min-h-[42px] bg-[#171717] text-white px-5 py-2.5 font-semibold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <Save className="w-4 h-4 text-[#C6B69A]" />
+            {saving ? 'Saving...' : 'Save All Changes'}
+          </button>
+        </div>
       </div>
 
       {backendFallbackNotice && (
@@ -447,6 +481,79 @@ export default function AdminChatbotPage() {
           </div>
         </form>
       </div>
+
+      {previewOpen && (
+        <WebsitePreviewModal
+          open={previewOpen}
+          onClose={() => setPreviewOpen(false)}
+          title={`Chatbot Website Preview — ${config.botName || 'RAWFORM CONCIERGE'}`}
+          subtitle="How your Concierge Widget and quick replies appear to storefront visitors"
+          urlPath="/"
+        >
+          <div className="p-5 sm:p-10 space-y-6">
+            {config.enabled === false && (
+              <div className="bg-amber-50 border border-amber-300 text-amber-900 px-4 py-2 text-xs font-semibold max-w-md mx-auto">
+                Note: Widget visibility is set to Hidden — shoppers will not see the chatbot until enabled.
+              </div>
+            )}
+
+            <div className="max-w-sm mx-auto bg-white border border-black/20 shadow-2xl overflow-hidden flex flex-col">
+              <div className="bg-[#171717] text-white px-4 py-3 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-7 h-7 bg-[#C6B69A] text-[#171717] flex items-center justify-center">
+                    <Bot className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <p className="font-display text-xs font-extrabold uppercase tracking-wider text-white">
+                      {config.botName || 'RAWFORM CONCIERGE'}
+                    </p>
+                    <p className="text-[10px] text-[#C6B69A]">Online • Store Assistant</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 bg-[#F5F5F0] space-y-3 text-xs">
+                <div className="bg-white border border-black/10 p-3 text-[#171717] leading-relaxed">
+                  {config.welcomeMessage || DEFAULT_CHATBOT_CONFIG.welcomeMessage}
+                </div>
+
+                {(config.quickPrompts || []).length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {config.quickPrompts.map((chip) => (
+                      <span
+                        key={chip}
+                        className="bg-white border border-black/20 px-2.5 py-1 text-[10px] font-semibold uppercase text-[#171717]"
+                      >
+                        {chip}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <p className="text-[10px] text-neutral-500 pt-1">
+                  Active Custom FAQ Rules: {(config.customFaqs || []).filter((f) => f.isActive !== false).length}
+                </p>
+              </div>
+
+              <div className="p-3 bg-white border-t border-black/10 flex items-center gap-2">
+                <div className="flex-1 border border-black/15 px-3 py-2 text-[11px] text-neutral-400">
+                  Ask about drops, sizing, orders...
+                </div>
+                <span className="bg-[#171717] text-white p-2">
+                  <Send className="w-3.5 h-3.5" />
+                </span>
+              </div>
+            </div>
+
+            <div className="flex justify-center">
+              <span className="inline-flex items-center gap-2 bg-[#171717] text-white border border-[#C6B69A]/40 px-4 py-2.5 text-xs font-bold uppercase tracking-wider shadow-lg">
+                <MessageCircle className="w-4 h-4 text-[#C6B69A]" />
+                Need Help?
+              </span>
+            </div>
+          </div>
+        </WebsitePreviewModal>
+      )}
     </div>
   );
 }

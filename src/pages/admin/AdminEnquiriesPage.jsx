@@ -1,35 +1,55 @@
 import { useEffect, useState } from 'react';
 import { Trash2 } from 'lucide-react';
-import api, { setPageSEO } from '../../api/client';
+import api, { cachedGet, getCachedSnapshot, invalidateApiCache, setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
 
+const ENQUIRIES_URL = '/enquiries';
+
+function buildNotesMap(list) {
+  const map = {};
+  (list || []).forEach((e) => {
+    map[e._id] = e.adminNotes || '';
+  });
+  return map;
+}
+
 export default function AdminEnquiriesPage() {
   const { showToast } = useToast();
-  const [enquiries, setEnquiries] = useState([]);
-  const [notesMap, setNotesMap] = useState({});
+  const [enquiries, setEnquiries] = useState(
+    () => getCachedSnapshot(ENQUIRIES_URL)?.enquiries || []
+  );
+  const [notesMap, setNotesMap] = useState(() =>
+    buildNotesMap(getCachedSnapshot(ENQUIRIES_URL)?.enquiries)
+  );
+  const [loading, setLoading] = useState(() => !getCachedSnapshot(ENQUIRIES_URL));
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  const load = async () => {
-    const { data } = await api.get('/enquiries');
-    const list = data.enquiries || [];
-    setEnquiries(list);
-    const map = {};
-    list.forEach((e) => {
-      map[e._id] = e.adminNotes || '';
-    });
-    setNotesMap(map);
+  const load = async (force = false) => {
+    try {
+      const data = await cachedGet(ENQUIRIES_URL, { ttlMs: 30000, force });
+      const list = data.enquiries || [];
+      setEnquiries(list);
+      setNotesMap(buildNotesMap(list));
+    } catch {
+      showToast('Failed to load enquiries', 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     setPageSEO('Contact Enquiries | RAWFORM® Admin');
-    load();
+    load(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const updateEnquiry = async (id, patch) => {
     await api.put(`/enquiries/${id}`, patch);
-    await load();
+    invalidateApiCache('/enquiries');
+    invalidateApiCache('/admin/dashboard');
+    await load(true);
     showToast('Enquiry updated');
   };
 
@@ -38,7 +58,9 @@ export default function AdminEnquiriesPage() {
     setDeleting(true);
     try {
       await api.delete(`/enquiries/${deleteTarget._id}`);
-      await load();
+      invalidateApiCache('/enquiries');
+      invalidateApiCache('/admin/dashboard');
+      await load(true);
       setDeleteTarget(null);
       showToast('Enquiry deleted', 'info');
     } catch {
@@ -58,7 +80,20 @@ export default function AdminEnquiriesPage() {
       </div>
 
       <div className="space-y-4">
-        {enquiries.map((enq) => (
+        {loading && enquiries.length === 0 ? (
+          [...Array(3)].map((_, i) => (
+            <div key={i} className="bg-white border border-black/10 p-5 space-y-3 animate-pulse">
+              <div className="h-4 w-48 bg-black/10 rounded" />
+              <div className="h-3 w-72 bg-black/10 rounded" />
+              <div className="h-12 w-full bg-black/5 rounded" />
+            </div>
+          ))
+        ) : enquiries.length === 0 ? (
+          <div className="bg-white border border-black/10 p-8 text-center text-xs text-[#777777]">
+            No enquiries received yet.
+          </div>
+        ) : (
+          enquiries.map((enq) => (
           <div key={enq._id} className="bg-white border border-black/10 p-4 sm:p-5 text-xs space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/10 pb-3">
               <div className="min-w-0">
@@ -117,7 +152,8 @@ export default function AdminEnquiriesPage() {
               </button>
             </div>
           </div>
-        ))}
+        ))
+        )}
       </div>
 
       <ConfirmDialog

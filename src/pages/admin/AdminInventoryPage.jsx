@@ -1,33 +1,51 @@
 import { useEffect, useState } from 'react';
 import { Save, AlertTriangle, Download } from 'lucide-react';
-import api, { setPageSEO } from '../../api/client';
+import api, { cachedGet, getCachedSnapshot, invalidateApiCache, setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import { exportToExcel } from '../../utils/excelExport';
 
+const INVENTORY_PRODUCTS_URL = '/products?includeInactive=true&limit=500&search=';
+
+function buildStockMap(prods) {
+  const map = {};
+  (prods || []).forEach((p) => {
+    (p.variants || []).forEach((v) => {
+      map[`${p._id}::${v._id}`] = v.stock;
+    });
+  });
+  return map;
+}
+
 export default function AdminInventoryPage() {
   const { showToast } = useToast();
-  const [products, setProducts] = useState([]);
-  const [stockMap, setStockMap] = useState({});
+  const [products, setProducts] = useState(
+    () => getCachedSnapshot(INVENTORY_PRODUCTS_URL)?.products || []
+  );
+  const [stockMap, setStockMap] = useState(() =>
+    buildStockMap(getCachedSnapshot(INVENTORY_PRODUCTS_URL)?.products)
+  );
+  const [loading, setLoading] = useState(() => !getCachedSnapshot(INVENTORY_PRODUCTS_URL));
   const [lowOnly, setLowOnly] = useState(false);
   const [saving, setSaving] = useState(false);
   const [exporting, setExporting] = useState(false);
 
-  const load = async () => {
-    const { data } = await api.get('/products?includeInactive=true&limit=500');
-    const prods = data.products || [];
-    setProducts(prods);
-    const map = {};
-    prods.forEach((p) => {
-      (p.variants || []).forEach((v) => {
-        map[`${p._id}::${v._id}`] = v.stock;
-      });
-    });
-    setStockMap(map);
+  const load = async (force = false) => {
+    try {
+      const data = await cachedGet(INVENTORY_PRODUCTS_URL, { ttlMs: 30000, force });
+      const prods = data.products || [];
+      setProducts(prods);
+      setStockMap(buildStockMap(prods));
+    } catch {
+      showToast('Failed to load inventory', 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     setPageSEO('Inventory Management | RAWFORM® Admin');
-    load();
+    load(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const rows = [];
@@ -48,8 +66,10 @@ export default function AdminInventoryPage() {
         return { productId, variantId, stock: Number(stock) };
       });
       await api.patch('/products/inventory/bulk', { updates });
+      invalidateApiCache('/products');
+      invalidateApiCache('/admin/dashboard');
       showToast('All variant stock quantities updated');
-      await load();
+      await load(true);
     } catch {
       showToast('Failed to update inventory', 'error');
     } finally {
@@ -125,6 +145,14 @@ export default function AdminInventoryPage() {
           </button>
         </div>
       </div>
+
+      {loading && products.length === 0 && (
+        <div className="bg-white border border-black/10 p-6 space-y-3 animate-pulse">
+          <div className="h-4 w-48 bg-black/10 rounded" />
+          <div className="h-10 w-full bg-black/5 rounded" />
+          <div className="h-10 w-full bg-black/5 rounded" />
+        </div>
+      )}
 
       {/* Mobile Cards (< 768px) */}
       <div className="md:hidden space-y-2.5">

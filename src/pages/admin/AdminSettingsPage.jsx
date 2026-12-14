@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Save } from 'lucide-react';
-import api, { setPageSEO } from '../../api/client';
+import { Save, Eye, Mail, MapPin, ShieldCheck, Truck } from 'lucide-react';
+import api, { formatINR, setPageSEO } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
+import WebsitePreviewModal from '../../components/WebsitePreviewModal';
 
 export default function AdminSettingsPage() {
   const { user, refreshUser } = useAuth();
@@ -17,6 +18,7 @@ export default function AdminSettingsPage() {
     newPassword: '',
   });
   const [storeForm, setStoreForm] = useState(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
     setPageSEO('Admin Settings | RAWFORM® Admin');
@@ -56,11 +58,22 @@ export default function AdminSettingsPage() {
 
   return (
     <div className="space-y-6 sm:space-y-8 text-xs">
-      <div>
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">Configuration</p>
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
-          Admin Profile &amp; Store Settings
-        </h1>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">Configuration</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
+            Admin Profile &amp; Store Settings
+          </h1>
+        </div>
+        {storeForm && (
+          <button
+            type="button"
+            onClick={() => setPreviewOpen(true)}
+            className="w-full sm:w-auto min-h-[40px] border border-[#171717] bg-white text-[#171717] px-4 py-2 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer shrink-0"
+          >
+            <Eye className="w-4 h-4" /> Website Preview
+          </button>
+        )}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
@@ -242,6 +255,74 @@ export default function AdminSettingsPage() {
           </form>
         )}
       </div>
+
+      {previewOpen && storeForm && (
+        <WebsitePreviewModal
+          open={previewOpen}
+          onClose={() => setPreviewOpen(false)}
+          title={`Storefront Settings Preview — ${storeForm.storeName || 'RAWFORM®'}`}
+          subtitle="How store name, shipping rules, payment policy, and studio contacts appear live"
+          urlPath="/contact"
+        >
+          <div className="p-5 sm:p-10 max-w-3xl mx-auto space-y-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="bg-white border border-black/15 p-5 flex items-start gap-3">
+                <Truck className="w-5 h-5 text-[#111111] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs font-bold uppercase text-[#111111]">Shipping Rule Preview</p>
+                  <p className="text-xs text-neutral-600 mt-1">
+                    Free shipping on orders above{' '}
+                    <strong>{formatINR(storeForm.shippingConfig?.freeShippingThreshold ?? 1999)}</strong>.
+                    Standard shipping fee:{' '}
+                    <strong>{formatINR(storeForm.shippingConfig?.standardShippingFee ?? 99)}</strong>.
+                  </p>
+                </div>
+              </div>
+              <div className="bg-white border border-black/15 p-5 flex items-start gap-3">
+                <ShieldCheck className="w-5 h-5 text-[#111111] shrink-0 mt-0.5" />
+                <div>
+                  <p className="text-xs font-bold uppercase text-[#111111]">Payment Checkout Preview</p>
+                  <p className="text-xs text-neutral-600 mt-1">
+                    Razorpay Prepaid Online:{' '}
+                    <strong>
+                      {storeForm.paymentConfig?.razorpayEnabled !== false ? 'Enabled' : 'Disabled'}
+                    </strong>{' '}
+                    • COD: Disabled
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-[#111111] text-white p-6 sm:p-8 space-y-4">
+              <p className="font-display text-xl font-extrabold uppercase">
+                {storeForm.storeName || 'RAWFORM®'} — Footer &amp; Studio Desk
+              </p>
+              <div className="space-y-2 text-xs text-white/80">
+                <p className="flex items-start gap-2.5">
+                  <MapPin className="w-4 h-4 text-[#C6B69A] shrink-0 mt-0.5" />
+                  <span>{storeForm.contactInfo?.address || 'Studio address not set'}</span>
+                </p>
+                <p className="flex items-center gap-2.5">
+                  <Mail className="w-4 h-4 text-[#C6B69A] shrink-0" />
+                  <span>{storeForm.contactInfo?.email || 'support@rawform.in'}</span>
+                </p>
+              </div>
+              <div className="pt-3 border-t border-white/15 flex flex-wrap gap-2 text-[11px] uppercase font-semibold">
+                {['instagram', 'facebook', 'youtube', 'whatsapp']
+                  .filter((net) => storeForm.contactInfo?.[net])
+                  .map((net) => (
+                    <span
+                      key={net}
+                      className="border border-white/25 px-3 py-1 text-white/90"
+                    >
+                      {net}
+                    </span>
+                  ))}
+              </div>
+            </div>
+          </div>
+        </WebsitePreviewModal>
+      )}
     </div>
   );
 }

@@ -1,30 +1,44 @@
 import { useEffect, useState } from 'react';
 import { Search, Eye, X, UserCheck, UserX, Download } from 'lucide-react';
-import api, { formatINR, setPageSEO } from '../../api/client';
+import api, { cachedGet, formatINR, getCachedSnapshot, invalidateApiCache, setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import { exportToExcel } from '../../utils/excelExport';
 
+const DEFAULT_CUSTOMERS_URL = '/admin/customers?search=';
+
 export default function AdminCustomersPage() {
   const { showToast } = useToast();
-  const [customers, setCustomers] = useState([]);
+  const [customers, setCustomers] = useState(
+    () => getCachedSnapshot(DEFAULT_CUSTOMERS_URL)?.customers || []
+  );
+  const [loading, setLoading] = useState(() => !getCachedSnapshot(DEFAULT_CUSTOMERS_URL));
   const [search, setSearch] = useState('');
   const [detail, setDetail] = useState(null);
   const [exporting, setExporting] = useState(false);
 
-  const loadCustomers = async () => {
+  const loadCustomers = async (force = false) => {
+    const url = `/admin/customers?search=${encodeURIComponent(search)}`;
+    const snap = !force ? getCachedSnapshot(url) : null;
+    if (!snap) setLoading(true);
     try {
-      const { data } = await api.get(`/admin/customers?search=${encodeURIComponent(search)}`);
+      const data = await cachedGet(url, { ttlMs: 30000, force });
       setCustomers(data.customers || []);
     } catch {
       showToast('Failed to load customers', 'error');
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
     setPageSEO('Customer Management | RAWFORM® Admin');
+    if (!search.trim()) {
+      loadCustomers(false);
+      return;
+    }
     const t = setTimeout(() => {
-      loadCustomers();
-    }, 120);
+      loadCustomers(false);
+    }, 150);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [search]);
@@ -35,6 +49,7 @@ export default function AdminCustomersPage() {
       setCustomers((prev) =>
         prev.map((c) => (c._id === id ? { ...c, isActive: data.customer.isActive } : c))
       );
+      invalidateApiCache('/admin/customers');
       showToast(`Customer ${data.customer.isActive ? 'activated' : 'disabled'}`);
     } catch {
       showToast('Failed to update customer', 'error');
@@ -114,6 +129,14 @@ export default function AdminCustomersPage() {
           </button>
         </div>
       </div>
+
+      {loading && customers.length === 0 && (
+        <div className="bg-white border border-black/10 p-6 space-y-3 animate-pulse">
+          <div className="h-4 w-56 bg-black/10 rounded" />
+          <div className="h-10 w-full bg-black/5 rounded" />
+          <div className="h-10 w-full bg-black/5 rounded" />
+        </div>
+      )}
 
       {/* Mobile Cards (< 768px) */}
       <div className="md:hidden space-y-3">

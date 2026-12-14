@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Plus, Edit2, Trash2, Upload, X } from 'lucide-react';
-import api, { resolveImageUrl, setPageSEO } from '../../api/client';
+import { Plus, Edit2, Trash2, Upload, X, Eye, ArrowRight } from 'lucide-react';
+import api, { cachedGet, getCachedSnapshot, invalidateApiCache, resolveImageUrl, setPageSEO } from '../../api/client';
 import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import WebsitePreviewModal from '../../components/WebsitePreviewModal';
+
+const BANNERS_URL = '/banners?all=true';
 
 const emptyBanner = {
   title: '',
@@ -20,21 +23,32 @@ const emptyBanner = {
 export default function AdminBannersPage() {
   const { refreshStore } = useStore();
   const { showToast } = useToast();
-  const [banners, setBanners] = useState([]);
+  const [banners, setBanners] = useState(
+    () => getCachedSnapshot(BANNERS_URL)?.banners || []
+  );
+  const [loading, setLoading] = useState(() => !getCachedSnapshot(BANNERS_URL));
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyBanner);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [previewBanner, setPreviewBanner] = useState(null);
 
-  const load = async () => {
-    const { data } = await api.get('/banners?all=true');
-    setBanners(data.banners || []);
+  const load = async (force = false) => {
+    try {
+      const data = await cachedGet(BANNERS_URL, { ttlMs: 30000, force });
+      setBanners(data.banners || []);
+    } catch {
+      showToast('Failed to load banners', 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     setPageSEO('Banner Management | RAWFORM® Admin');
-    load();
+    load(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const handleUpload = async (e) => {
@@ -60,8 +74,10 @@ export default function AdminBannersPage() {
     try {
       if (editingId) await api.put(`/banners/${editingId}`, form);
       else await api.post('/banners', form);
+      invalidateApiCache('/banners');
+      invalidateApiCache('/storefront/bootstrap');
       setModalOpen(false);
-      await load();
+      await load(true);
       refreshStore();
       showToast('Banner saved');
     } catch (err) {
@@ -74,7 +90,9 @@ export default function AdminBannersPage() {
     setDeleting(true);
     try {
       await api.delete(`/banners/${deleteTarget._id}`);
-      await load();
+      invalidateApiCache('/banners');
+      invalidateApiCache('/storefront/bootstrap');
+      await load(true);
       refreshStore();
       setDeleteTarget(null);
       showToast('Banner deleted', 'info');
@@ -107,6 +125,13 @@ export default function AdminBannersPage() {
         </button>
       </div>
 
+      {loading && banners.length === 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 animate-pulse">
+          <div className="h-64 bg-white border border-black/10" />
+          <div className="h-64 bg-white border border-black/10" />
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         {banners.map((b) => (
           <div key={b._id} className="bg-white border border-black/10 overflow-hidden">
@@ -123,6 +148,15 @@ export default function AdminBannersPage() {
                 <p className="text-[11px] text-[#777777] mt-1">CTA: {b.ctaText} → {b.ctaLink}</p>
               </div>
               <div className="flex gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setPreviewBanner(b)}
+                  aria-label={`Preview ${b.title}`}
+                  title="Preview on website"
+                  className="min-h-[36px] min-w-[36px] border border-black/20 p-2 flex items-center justify-center hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -240,15 +274,110 @@ export default function AdminBannersPage() {
                   className="w-24 min-h-[38px] border border-black/20 px-2.5 py-1.5"
                 />
               </div>
-              <button
-                type="submit"
-                className="w-full min-h-[44px] bg-[#171717] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] cursor-pointer"
-              >
-                Save Banner
-              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPreviewBanner(form)}
+                  className="min-h-[44px] border border-[#171717] bg-white text-[#171717] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#F5F5F0] cursor-pointer"
+                >
+                  <Eye className="w-4 h-4" /> Website Preview
+                </button>
+                <button
+                  type="submit"
+                  className="min-h-[44px] bg-[#171717] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] cursor-pointer"
+                >
+                  Save Banner
+                </button>
+              </div>
             </form>
           </div>
         </div>
+      )}
+
+      {previewBanner && (
+        <WebsitePreviewModal
+          open={Boolean(previewBanner)}
+          onClose={() => setPreviewBanner(null)}
+          title={`Banner Preview — ${previewBanner.title || 'Untitled Banner'}`}
+          subtitle={
+            previewBanner.placement === 'mid_banner'
+              ? 'How this Mid Promo Banner appears on the RAWFORM® Homepage'
+              : 'How this Hero Slide appears at the top of the RAWFORM® Homepage'
+          }
+          urlPath="/"
+        >
+          <div className="p-4 sm:p-8 space-y-4">
+            {previewBanner.isActive === false && (
+              <div className="bg-amber-50 border border-amber-300 text-amber-900 px-4 py-2 text-xs font-semibold">
+                Note: This banner is Inactive and won&apos;t appear on the live storefront.
+              </div>
+            )}
+
+            {previewBanner.placement === 'mid_banner' ? (
+              <div className="relative min-h-[280px] sm:h-96 bg-[#111111] border border-black/15 overflow-hidden flex items-center">
+                {previewBanner.imageDesktop && (
+                  <img
+                    src={resolveImageUrl(previewBanner.imageDesktop)}
+                    alt={previewBanner.title}
+                    className="absolute inset-0 w-full h-full object-cover opacity-55"
+                  />
+                )}
+                <div className="relative z-10 p-6 sm:p-12 max-w-2xl text-white">
+                  {previewBanner.badgeText && (
+                    <span className="bg-white text-[#111111] text-[10px] font-mono font-bold px-2.5 py-1 uppercase tracking-widest">
+                      {previewBanner.badgeText}
+                    </span>
+                  )}
+                  <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold uppercase mt-3 leading-none">
+                    {previewBanner.title || 'MID PROMO TITLE'}
+                  </h2>
+                  {previewBanner.subtitle && (
+                    <p className="text-xs sm:text-sm text-white/85 mt-3 leading-relaxed">
+                      {previewBanner.subtitle}
+                    </p>
+                  )}
+                  <span className="mt-5 inline-flex items-center gap-2 bg-[#FAF9F6] text-[#111111] px-6 py-3 text-xs font-mono font-bold uppercase tracking-widest">
+                    {previewBanner.ctaText || 'SHOP NOW'} <ArrowRight className="w-4 h-4" />
+                  </span>
+                </div>
+              </div>
+            ) : (
+              <div className="relative w-full h-[460px] sm:h-[540px] bg-[#111111] overflow-hidden border border-black/15">
+                {previewBanner.imageDesktop && (
+                  <img
+                    src={resolveImageUrl(previewBanner.imageDesktop)}
+                    alt={previewBanner.title}
+                    className="w-full h-full object-cover opacity-85"
+                  />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+                <div className="absolute inset-0 px-6 sm:px-10 flex flex-col justify-end pb-10 sm:pb-14">
+                  {previewBanner.badgeText && (
+                    <span className="inline-block w-fit bg-[#FAF9F6] text-[#111111] font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest px-3 py-1 mb-3">
+                      {previewBanner.badgeText}
+                    </span>
+                  )}
+                  <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-black text-white uppercase tracking-tight leading-[0.95] max-w-3xl">
+                    {previewBanner.title || 'HERO BANNER TITLE'}
+                  </h1>
+                  {previewBanner.subtitle && (
+                    <p className="text-xs sm:text-sm text-white/85 max-w-xl mt-3 leading-relaxed">
+                      {previewBanner.subtitle}
+                    </p>
+                  )}
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <span className="inline-flex items-center gap-2 bg-[#FAF9F6] text-[#111111] px-6 py-3 text-xs font-mono font-bold uppercase tracking-widest">
+                      {previewBanner.ctaText || 'SHOP NOW'} <ArrowRight className="w-4 h-4" />
+                    </span>
+                    <span className="inline-flex items-center gap-2 border border-white/60 text-white px-6 py-3 text-xs font-mono font-semibold uppercase tracking-widest">
+                      VIEW ALL DROPS
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </WebsitePreviewModal>
       )}
 
       <ConfirmDialog

@@ -1,30 +1,45 @@
 import { useEffect, useState } from 'react';
-import { Star, Trash2, MessageSquare } from 'lucide-react';
-import api, { setPageSEO } from '../../api/client';
+import { Star, Trash2, MessageSquare, Eye } from 'lucide-react';
+import api, { cachedGet, getCachedSnapshot, invalidateApiCache, setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import WebsitePreviewModal from '../../components/WebsitePreviewModal';
+
+const REVIEWS_URL = '/reviews';
 
 export default function AdminReviewsPage() {
   const { showToast } = useToast();
-  const [reviews, setReviews] = useState([]);
+  const [reviews, setReviews] = useState(
+    () => getCachedSnapshot(REVIEWS_URL)?.reviews || []
+  );
+  const [loading, setLoading] = useState(() => !getCachedSnapshot(REVIEWS_URL));
   const [replyingId, setReplyingId] = useState(null);
   const [replyDraft, setReplyDraft] = useState('');
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [previewReview, setPreviewReview] = useState(null);
 
-  const load = async () => {
-    const { data } = await api.get('/reviews');
-    setReviews(data.reviews || []);
+  const load = async (force = false) => {
+    try {
+      const data = await cachedGet(REVIEWS_URL, { ttlMs: 30000, force });
+      setReviews(data.reviews || []);
+    } catch {
+      showToast('Failed to load reviews', 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     setPageSEO('Reviews Management | RAWFORM® Admin');
-    load();
+    load(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const toggleApprove = async (rev) => {
     await api.put(`/reviews/${rev._id}`, { isApproved: !rev.isApproved });
-    await load();
+    invalidateApiCache('/reviews');
+    await load(true);
     showToast('Review visibility updated');
   };
 
@@ -37,7 +52,8 @@ export default function AdminReviewsPage() {
     e.preventDefault();
     await api.put(`/reviews/${revId}`, { adminReply: replyDraft });
     setReplyingId(null);
-    await load();
+    invalidateApiCache('/reviews');
+    await load(true);
     showToast('Reply saved');
   };
 
@@ -46,7 +62,8 @@ export default function AdminReviewsPage() {
     setDeleting(true);
     try {
       await api.delete(`/reviews/${deleteTarget._id}`);
-      await load();
+      invalidateApiCache('/reviews');
+      await load(true);
       setDeleteTarget(null);
       showToast('Review deleted', 'info');
     } catch {
@@ -66,7 +83,19 @@ export default function AdminReviewsPage() {
       </div>
 
       <div className="space-y-3">
-        {reviews.map((r) => (
+        {loading && reviews.length === 0 ? (
+          [...Array(3)].map((_, i) => (
+            <div key={i} className="bg-white border border-black/10 p-5 space-y-3 animate-pulse">
+              <div className="h-4 w-52 bg-black/10 rounded" />
+              <div className="h-10 w-full bg-black/5 rounded" />
+            </div>
+          ))
+        ) : reviews.length === 0 ? (
+          <div className="bg-white border border-black/10 p-8 text-center text-xs text-[#777777]">
+            No customer reviews submitted yet.
+          </div>
+        ) : (
+          reviews.map((r) => (
           <div key={r._id} className="bg-white border border-black/10 p-4 sm:p-5 text-xs space-y-2.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="min-w-0">
@@ -126,6 +155,13 @@ export default function AdminReviewsPage() {
             <div className="flex justify-end gap-2.5 pt-1">
               <button
                 type="button"
+                onClick={() => setPreviewReview(r)}
+                className="min-h-[36px] border border-black/20 px-3 py-1.5 font-semibold flex items-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5" /> Preview
+              </button>
+              <button
+                type="button"
                 onClick={() => openReply(r)}
                 className="min-h-[36px] border border-black/20 px-3 py-1.5 font-semibold flex items-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
               >
@@ -141,8 +177,69 @@ export default function AdminReviewsPage() {
               </button>
             </div>
           </div>
-        ))}
+        ))
+        )}
       </div>
+
+      {previewReview && (
+        <WebsitePreviewModal
+          open={Boolean(previewReview)}
+          onClose={() => setPreviewReview(null)}
+          title={`Product Review Preview — ${previewReview.product?.name || 'Product'}`}
+          subtitle="How this customer review & official reply appear on the storefront product page"
+          urlPath={
+            previewReview.product?.slug ? `/product/${previewReview.product.slug}` : '/shop'
+          }
+        >
+          <div className="p-6 sm:p-10 max-w-2xl mx-auto space-y-4">
+            {!previewReview.isApproved && (
+              <div className="bg-amber-50 border border-amber-300 text-amber-900 px-4 py-2 text-xs font-semibold">
+                Note: This review is not Approved yet and is hidden on the storefront.
+              </div>
+            )}
+            <div className="bg-white border border-black/15 p-6 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p className="text-xs font-bold uppercase text-[#111111]">
+                    {previewReview.userName}
+                  </p>
+                  <p className="text-[10px] uppercase tracking-wider text-neutral-500">
+                    Verified Buyer
+                  </p>
+                </div>
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <Star
+                      key={n}
+                      className={`w-4 h-4 ${
+                        n <= previewReview.rating
+                          ? 'fill-[#111111] text-[#111111]'
+                          : 'text-neutral-300'
+                      }`}
+                    />
+                  ))}
+                </div>
+              </div>
+              {previewReview.title && (
+                <h4 className="font-display font-bold text-sm uppercase text-[#111111]">
+                  {previewReview.title}
+                </h4>
+              )}
+              <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed">
+                {previewReview.comment}
+              </p>
+              {previewReview.adminReply && (
+                <div className="bg-[#F5F5F0] border-l-2 border-[#171717] p-3.5 text-xs text-neutral-800">
+                  <p className="font-bold uppercase text-[10px] tracking-wider text-[#111111] mb-1">
+                    RAWFORM® Official Response
+                  </p>
+                  <p>{previewReview.adminReply}</p>
+                </div>
+              )}
+            </div>
+          </div>
+        </WebsitePreviewModal>
+      )}
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

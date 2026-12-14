@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Plus, Edit2, Trash2, Upload, X } from 'lucide-react';
-import api, { resolveImageUrl, setPageSEO } from '../../api/client';
+import { Plus, Edit2, Trash2, Upload, X, Eye, ArrowRight } from 'lucide-react';
+import api, { cachedGet, getCachedSnapshot, invalidateApiCache, resolveImageUrl, setPageSEO } from '../../api/client';
 import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import WebsitePreviewModal from '../../components/WebsitePreviewModal';
+
+const CATEGORIES_URL = '/categories?all=true';
 
 const emptyCat = {
   name: '',
@@ -27,21 +30,32 @@ const STATUS_BADGE = {
 export default function AdminCategoriesPage() {
   const { refreshStore } = useStore();
   const { showToast } = useToast();
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState(
+    () => getCachedSnapshot(CATEGORIES_URL)?.categories || []
+  );
+  const [loading, setLoading] = useState(() => !getCachedSnapshot(CATEGORIES_URL));
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(emptyCat);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [previewCategory, setPreviewCategory] = useState(null);
 
-  const load = async () => {
-    const { data } = await api.get('/categories?all=true');
-    setCategories(data.categories || []);
+  const load = async (force = false) => {
+    try {
+      const data = await cachedGet(CATEGORIES_URL, { ttlMs: 30000, force });
+      setCategories(data.categories || []);
+    } catch {
+      showToast('Failed to load categories', 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     setPageSEO('Category Management | RAWFORM® Admin');
-    load();
+    load(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const topLevelOptions = categories.filter(
@@ -98,8 +112,10 @@ export default function AdminCategoriesPage() {
         await api.post('/categories', payload);
         showToast('Category created');
       }
+      invalidateApiCache('/categories');
+      invalidateApiCache('/storefront/bootstrap');
       setModalOpen(false);
-      await load();
+      await load(true);
       refreshStore();
     } catch (err) {
       showToast(err.response?.data?.message || 'Save failed', 'error');
@@ -113,7 +129,9 @@ export default function AdminCategoriesPage() {
         status: nextStatus,
         isActive: true,
       });
-      await load();
+      invalidateApiCache('/categories');
+      invalidateApiCache('/storefront/bootstrap');
+      await load(true);
       refreshStore();
       showToast(
         nextStatus === 'available'
@@ -130,7 +148,9 @@ export default function AdminCategoriesPage() {
     setDeleting(true);
     try {
       await api.delete(`/categories/${deleteTarget._id}`);
-      await load();
+      invalidateApiCache('/categories');
+      invalidateApiCache('/storefront/bootstrap');
+      await load(true);
       refreshStore();
       setDeleteTarget(null);
       showToast('Category deleted', 'info');
@@ -162,6 +182,14 @@ export default function AdminCategoriesPage() {
           <Plus className="w-4 h-4 text-[#C6B69A]" /> Add Category
         </button>
       </div>
+
+      {loading && categories.length === 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 animate-pulse">
+          <div className="h-64 bg-white border border-black/10" />
+          <div className="h-64 bg-white border border-black/10" />
+          <div className="h-64 bg-white border border-black/10" />
+        </div>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         {categories.map((c) => {
@@ -204,6 +232,15 @@ export default function AdminCategoriesPage() {
                     {effStatus === 'coming_soon' ? 'Make Available' : 'Set Coming Soon'}
                   </button>
                   <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewCategory(c)}
+                      aria-label={`Preview ${c.name}`}
+                      title="Preview on website"
+                      className="min-h-[36px] border border-black/20 px-2.5 py-1.5 font-semibold flex items-center gap-1 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5" /> Preview
+                    </button>
                     <button
                       type="button"
                       onClick={() => openEdit(c)}
@@ -339,15 +376,108 @@ export default function AdminCategoriesPage() {
                   </label>
                 ))}
               </div>
-              <button
-                type="submit"
-                className="w-full min-h-[44px] bg-[#171717] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] cursor-pointer"
-              >
-                Save Category
-              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPreviewCategory(form)}
+                  className="min-h-[44px] border border-[#171717] bg-white text-[#171717] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#F5F5F0] cursor-pointer"
+                >
+                  <Eye className="w-4 h-4" /> Website Preview
+                </button>
+                <button
+                  type="submit"
+                  className="min-h-[44px] bg-[#171717] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] cursor-pointer"
+                >
+                  Save Category
+                </button>
+              </div>
             </form>
           </div>
         </div>
+      )}
+
+      {previewCategory && (
+        <WebsitePreviewModal
+          open={Boolean(previewCategory)}
+          onClose={() => setPreviewCategory(null)}
+          title={`Category Preview — ${previewCategory.name || 'Untitled Category'}`}
+          subtitle="How this collection tile appears on the RAWFORM® Homepage"
+          urlPath={previewCategory.slug ? `/category/${previewCategory.slug}` : '/shop'}
+        >
+          <div className="p-6 sm:p-10 max-w-md mx-auto space-y-4">
+            {(previewCategory.status === 'hidden' || previewCategory.isActive === false) && (
+              <div className="bg-amber-50 border border-amber-300 text-amber-900 px-4 py-2 text-xs font-semibold">
+                Note: This category is set to Hidden and won&apos;t appear on the storefront.
+              </div>
+            )}
+            <div className="flex flex-wrap gap-2 text-[11px] font-medium text-neutral-600">
+              <span className="bg-white border border-black/10 px-2.5 py-1">
+                Navbar: {previewCategory.showInNavbar !== false ? 'Visible' : 'Hidden'}
+              </span>
+              <span className="bg-white border border-black/10 px-2.5 py-1">
+                Homepage: {previewCategory.showOnHome !== false ? 'Visible' : 'Hidden'}
+              </span>
+            </div>
+
+            {previewCategory.parentCategory ? (
+              <div className="bg-white border border-black/15 p-3 flex items-center gap-3.5 max-w-xs mx-auto shadow-xs">
+                <div className="w-16 h-20 bg-[#F5F5F0] overflow-hidden shrink-0">
+                  <img
+                    src={resolveImageUrl(previewCategory.image)}
+                    alt={previewCategory.name}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10px] uppercase tracking-wider text-[#777777] truncate">
+                    Sub-Collection
+                  </p>
+                  <p className="font-display font-bold text-sm uppercase text-[#171717] truncate">
+                    {previewCategory.name || 'CATEGORY NAME'}
+                  </p>
+                  {previewCategory.status === 'coming_soon' ? (
+                    <span className="inline-block mt-1 text-[10px] font-bold uppercase text-[#991B1B]">
+                      Coming Soon
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 mt-1 text-[11px] text-[#777777]">
+                      Explore <ArrowRight className="w-3 h-3" />
+                    </span>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="group relative aspect-[3/4] max-w-[260px] mx-auto overflow-hidden border border-black/15 bg-neutral-200 shadow-md">
+                <img
+                  src={resolveImageUrl(previewCategory.image)}
+                  alt={previewCategory.name}
+                  className={`w-full h-full object-cover ${
+                    previewCategory.status === 'coming_soon' ? 'grayscale-[25%]' : ''
+                  }`}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                {previewCategory.status === 'coming_soon' && (
+                  <span className="absolute top-2.5 left-2.5 bg-[#171717] text-[#C6B69A] border border-[#C6B69A]/60 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 shadow-md">
+                    Coming Soon
+                  </span>
+                )}
+                <div className="absolute bottom-0 inset-x-0 p-4 flex items-end justify-between gap-2 text-white">
+                  <div className="min-w-0">
+                    <h3 className="font-display font-bold text-base uppercase tracking-tight truncate">
+                      {previewCategory.name || 'CATEGORY NAME'}
+                    </h3>
+                    {previewCategory.status === 'coming_soon' && (
+                      <p className="text-[10px] text-[#C6B69A] font-medium uppercase tracking-wider mt-0.5">
+                        Upcoming Drop
+                      </p>
+                    )}
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-white shrink-0" />
+                </div>
+              </div>
+            )}
+          </div>
+        </WebsitePreviewModal>
       )}
 
       <ConfirmDialog

@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Plus, Edit2, Trash2, Upload, X } from 'lucide-react';
-import api, { setPageSEO } from '../../api/client';
+import { Plus, Edit2, Trash2, Upload, X, Eye } from 'lucide-react';
+import api, { cachedGet, getCachedSnapshot, invalidateApiCache, resolveImageUrl, setPageSEO } from '../../api/client';
 import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import WebsitePreviewModal from '../../components/WebsitePreviewModal';
+
+const OFFERS_URL = '/offers?all=true';
 
 const emptyOfferForm = () => ({
   title: '',
@@ -19,23 +22,34 @@ const emptyOfferForm = () => ({
 export default function AdminOffersPage() {
   const { refreshStore } = useStore();
   const { showToast } = useToast();
-  const [offers, setOffers] = useState([]);
+  const [offers, setOffers] = useState(
+    () => getCachedSnapshot(OFFERS_URL)?.offers || []
+  );
+  const [loading, setLoading] = useState(() => !getCachedSnapshot(OFFERS_URL));
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [previewOffer, setPreviewOffer] = useState(null);
   const [form, setForm] = useState(emptyOfferForm());
 
-  const load = async () => {
-    const { data } = await api.get('/offers?all=true');
-    setOffers(data.offers || []);
+  const load = async (force = false) => {
+    try {
+      const data = await cachedGet(OFFERS_URL, { ttlMs: 30000, force });
+      setOffers(data.offers || []);
+    } catch {
+      showToast('Failed to load offers', 'error');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
     setPageSEO('Offer Management | RAWFORM® Admin');
-    load();
+    load(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const openCreate = () => {
@@ -91,9 +105,11 @@ export default function AdminOffersPage() {
         await api.post('/offers', form);
         showToast('Offer published to storefront');
       }
+      invalidateApiCache('/offers');
+      invalidateApiCache('/storefront/bootstrap');
       setModalOpen(false);
       setEditingId(null);
-      await load();
+      await load(true);
       refreshStore();
     } catch (err) {
       showToast(err.response?.data?.message || 'Save failed', 'error');
@@ -104,7 +120,9 @@ export default function AdminOffersPage() {
 
   const toggleActive = async (o) => {
     await api.put(`/offers/${o._id}`, { isActive: !o.isActive });
-    await load();
+    invalidateApiCache('/offers');
+    invalidateApiCache('/storefront/bootstrap');
+    await load(true);
     refreshStore();
   };
 
@@ -113,7 +131,9 @@ export default function AdminOffersPage() {
     setDeleting(true);
     try {
       await api.delete(`/offers/${deleteTarget._id}`);
-      await load();
+      invalidateApiCache('/offers');
+      invalidateApiCache('/storefront/bootstrap');
+      await load(true);
       refreshStore();
       setDeleteTarget(null);
       showToast('Offer deleted', 'info');
@@ -142,6 +162,13 @@ export default function AdminOffersPage() {
         </button>
       </div>
 
+      {loading && offers.length === 0 && (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 animate-pulse">
+          <div className="h-44 bg-white border border-black/10" />
+          <div className="h-44 bg-white border border-black/10" />
+        </div>
+      )}
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         {offers.map((o) => (
           <div key={o._id} className="bg-white border border-black/10 p-4 sm:p-5 flex flex-col justify-between text-xs">
@@ -167,6 +194,13 @@ export default function AdminOffersPage() {
               </p>
             </div>
             <div className="flex items-center justify-end gap-4 mt-4 pt-3 border-t border-black/10">
+              <button
+                type="button"
+                onClick={() => setPreviewOffer(o)}
+                className="min-h-[34px] text-[#171717] flex items-center gap-1 font-semibold hover:underline cursor-pointer"
+              >
+                <Eye className="w-3.5 h-3.5" /> Preview
+              </button>
               <button
                 type="button"
                 onClick={() => openEdit(o)}
@@ -289,16 +323,81 @@ export default function AdminOffersPage() {
                 />
                 <span className="font-semibold uppercase text-[#171717]">Active on Storefront</span>
               </label>
-              <button
-                type="submit"
-                disabled={saving}
-                className="w-full min-h-[44px] bg-[#171717] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] cursor-pointer disabled:opacity-50"
-              >
-                {saving ? 'Saving...' : editingId ? 'Save Offer Changes' : 'Publish Offer'}
-              </button>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setPreviewOffer(form)}
+                  className="min-h-[44px] border border-[#171717] bg-white text-[#171717] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#F5F5F0] cursor-pointer"
+                >
+                  <Eye className="w-4 h-4" /> Website Preview
+                </button>
+                <button
+                  type="submit"
+                  disabled={saving}
+                  className="min-h-[44px] bg-[#171717] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] cursor-pointer disabled:opacity-50"
+                >
+                  {saving ? 'Saving...' : editingId ? 'Save Offer Changes' : 'Publish Offer'}
+                </button>
+              </div>
             </form>
           </div>
         </div>
+      )}
+
+      {previewOffer && (
+        <WebsitePreviewModal
+          open={Boolean(previewOffer)}
+          onClose={() => setPreviewOffer(null)}
+          title={`Offer Website Preview — ${previewOffer.title || 'Untitled Offer'}`}
+          subtitle="How this offer campaign card appears on the RAWFORM® Homepage"
+          urlPath="/"
+        >
+          <div className="p-5 sm:p-10 max-w-2xl mx-auto space-y-4">
+            {previewOffer.isActive === false && (
+              <div className="bg-amber-50 border border-amber-300 text-amber-900 px-4 py-2 text-xs font-semibold">
+                Note: This offer is currently Inactive and hidden from customers until activated.
+              </div>
+            )}
+            <div className="relative overflow-hidden border border-black/20 bg-[#111111] text-white p-6 sm:p-9 flex flex-col justify-between min-h-[250px]">
+              {previewOffer.bannerImage && (
+                <img
+                  src={resolveImageUrl(previewOffer.bannerImage)}
+                  alt={previewOffer.title}
+                  className="absolute inset-0 w-full h-full object-cover opacity-30"
+                />
+              )}
+              <div className="relative z-10">
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                  <span className="bg-[#FAF9F6] text-[#111111] text-[10px] font-mono font-bold px-2.5 py-0.5 uppercase">
+                    {previewOffer.badge || 'OFFER'}
+                  </span>
+                  {previewOffer.discountLabel && (
+                    <span className="border border-white/50 text-white text-[10px] font-mono px-2.5 py-0.5 uppercase">
+                      {previewOffer.discountLabel}
+                    </span>
+                  )}
+                </div>
+                <h3 className="font-display text-2xl sm:text-3xl font-extrabold uppercase">
+                  {previewOffer.title || 'OFFER TITLE'}
+                </h3>
+                <p className="text-xs sm:text-sm text-white/85 mt-2 max-w-md leading-relaxed">
+                  {previewOffer.subtitle || 'Offer description will appear here.'}
+                </p>
+              </div>
+
+              <div className="relative z-10 mt-6 flex flex-wrap items-center gap-3">
+                <span className="bg-white text-[#111111] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider">
+                  Shop Offer
+                </span>
+                {previewOffer.couponCode && (
+                  <span className="border border-dashed border-white/60 text-white px-4 py-2 text-xs font-mono uppercase">
+                    Code: {previewOffer.couponCode} (Copy)
+                  </span>
+                )}
+              </div>
+            </div>
+          </div>
+        </WebsitePreviewModal>
       )}
 
       <ConfirmDialog
