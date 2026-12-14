@@ -26,7 +26,7 @@ export default function AdminLoginPage() {
   const { showToast } = useToast();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState('admin@redvein.in');
+  const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -53,12 +53,6 @@ export default function AdminLoginPage() {
     } finally {
       setLoading(false);
     }
-  };
-
-  const handleFillDemo = () => {
-    setEmail('admin@redvein.in');
-    setPassword('Admin@123');
-    setErrorMsg('');
   };
 
   return (
@@ -232,21 +226,6 @@ export default function AdminLoginPage() {
                   {!loading && <ArrowRight className="w-3.5 h-3.5" />}
                 </button>
               </form>
-            </div>
-
-            {/* Bottom Structured Sandbox Helper */}
-            <div className="mt-8 pt-5 border-t border-black/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="text-xs text-[#777777]">
-                <span className="font-semibold text-[#333333]">Sandbox Access:</span>{' '}
-                <span>admin@redvein.in</span>
-              </div>
-              <button
-                type="button"
-                onClick={handleFillDemo}
-                className="inline-flex items-center justify-center border border-black/15 bg-[#F5F5F0] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#171717] hover:bg-[#171717] hover:text-white transition-colors cursor-pointer shrink-0"
-              >
-                Auto-Fill Demo Access
-              </button>
             </div>
           </section>
         </div>

@@ -391,13 +391,6 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                       : 'Create Account'}
                   </button>
                 </form>
-
-                <div className="mt-6 pt-5 border-t border-black/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-[#777777]">
-                  <span>Demo Customer: arjun@example.com / Customer@123</span>
-                  <Link to="/shop" className="font-semibold text-[#171717] underline underline-offset-2">
-                    Continue as Guest
-                  </Link>
-                </div>
               </>
             ) : (
               /* Forgot Password Flow */
