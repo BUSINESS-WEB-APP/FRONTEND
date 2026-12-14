@@ -138,13 +138,24 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
               {[
-                { stat: '240–420 GSM', label: 'Custom-Milled Organic Cotton Fabrics' },
-                { stat: 'LIMITED DROPS', label: 'Small-Batch Production, Zero Deadstock' },
-                { stat: 'DESIGNED IN INDIA', label: 'Engineered in Mumbai, Shipped Nationwide' },
+                {
+                  stat: '01 — FORM & FUNCTION',
+                  label: 'DESIGNED WITH INTENTION. WORN WITHOUT LIMITS.',
+                },
+                {
+                  stat: '02 — THE ART OF LESS',
+                  label: 'FEWER PIECES. STRONGER IDENTITY.',
+                },
+                {
+                  stat: '03 — MADE TO BE DIFFERENT',
+                  label: 'BEYOND TRENDS. BEYOND EXPECTATIONS.',
+                },
               ].map((item) => (
                 <div key={item.stat} className="bg-[#111111] text-white p-5 border border-black/20">
-                  <p className="font-display text-lg sm:text-xl font-extrabold">{item.stat}</p>
-                  <p className="text-[11px] text-white/75 mt-1 uppercase">{item.label}</p>
+                  <p className="font-display text-sm sm:text-base font-extrabold">{item.stat}</p>
+                  <p className="text-[11px] text-white/75 mt-1.5 uppercase leading-relaxed">
+                    {item.label}
+                  </p>
                 </div>
               ))}
             </div>

@@ -42,13 +42,26 @@ export function AboutPage() {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {[
-          { stat: '240–420 GSM', label: 'Custom-Milled Organic Cotton Fabrics' },
-          { stat: 'LIMITED DROPS', label: 'Small-Batch Production, Zero Deadstock' },
-          { stat: 'DESIGNED IN INDIA', label: 'Engineered in Mumbai, Shipped Nationwide' },
+          {
+            stat: '01 — FORM & FUNCTION',
+            label: 'DESIGNED WITH INTENTION. WORN WITHOUT LIMITS.',
+          },
+          {
+            stat: '02 — THE ART OF LESS',
+            label: 'FEWER PIECES. STRONGER IDENTITY.',
+          },
+          {
+            stat: '03 — MADE TO BE DIFFERENT',
+            label: 'BEYOND TRENDS. BEYOND EXPECTATIONS.',
+          },
         ].map((item) => (
           <div key={item.stat} className="bg-[#111111] text-white p-8 border border-black/20">
-            <p className="font-display text-3xl font-extrabold">{item.stat}</p>
-            <p className="text-xs font-mono text-white/75 mt-2 uppercase">{item.label}</p>
+            <p className="font-display text-xl lg:text-2xl font-extrabold tracking-tight">
+              {item.stat}
+            </p>
+            <p className="text-xs font-mono text-white/75 mt-2 uppercase leading-relaxed">
+              {item.label}
+            </p>
           </div>
         ))}
       </div>
