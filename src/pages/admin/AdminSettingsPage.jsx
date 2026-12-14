@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Save, Eye, Mail, MapPin, ShieldCheck, Truck } from 'lucide-react';
-import api, { formatINR, setPageSEO } from '../../api/client';
+import api, { formatINR, invalidateApiCache, setPageSEO } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
@@ -18,41 +18,110 @@ export default function AdminSettingsPage() {
     newPassword: '',
   });
   const [storeForm, setStoreForm] = useState(null);
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [savingStore, setSavingStore] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
     setPageSEO('Admin Settings | REDVEIN Admin');
-    if (user) setProfile((p) => ({ ...p, name: user.name || '', phone: user.phone || '' }));
-    if (settings) setStoreForm(settings);
-  }, [user, settings]);
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      setProfile((p) => ({
+        ...p,
+        name: p.name || user.name || '',
+        phone: p.phone || user.phone || '',
+      }));
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (settings) {
+      setStoreForm((prev) => prev || settings);
+    }
+  }, [settings]);
 
   const handleSaveProfile = async (e) => {
     e.preventDefault();
+    if (savingProfile) return;
+    setSavingProfile(true);
     try {
       await api.put('/auth/profile', profile);
       await refreshUser();
       setProfile((p) => ({ ...p, currentPassword: '', newPassword: '' }));
       showToast('Admin profile updated');
     } catch (err) {
-      showToast(err.response?.data?.message || 'Update failed', 'error');
+      showToast(err.response?.data?.message || 'Failed to update admin profile', 'error');
+    } finally {
+      setSavingProfile(false);
     }
   };
 
   const handleSaveStore = async (e) => {
     e.preventDefault();
+    if (!storeForm || savingStore) return;
+    setSavingStore(true);
+
+    const threshold = Number(storeForm.shippingConfig?.freeShippingThreshold);
+    const shippingFee = Number(storeForm.shippingConfig?.standardShippingFee);
+    const contact = storeForm.contactInfo || {};
+
+    const payload = {
+      storeName: (storeForm.storeName || '').trim() || 'REDVEIN',
+      tagline: (storeForm.tagline || '').trim(),
+      shippingConfig: {
+        ...(storeForm.shippingConfig || {}),
+        freeShippingThreshold: Number.isFinite(threshold) && threshold >= 0 ? threshold : 1999,
+        standardShippingFee: Number.isFinite(shippingFee) && shippingFee >= 0 ? shippingFee : 99,
+      },
+      paymentConfig: {
+        ...(storeForm.paymentConfig || {}),
+        razorpayEnabled: storeForm.paymentConfig?.razorpayEnabled !== false,
+      },
+      contactInfo: {
+        ...contact,
+        email: (contact.email || '').trim(),
+        address: (contact.address || '').trim(),
+        instagram: (contact.instagram || '').trim(),
+        facebook: (contact.facebook || '').trim(),
+        youtube: (contact.youtube || '').trim(),
+        whatsapp: (contact.whatsapp || '').trim(),
+      },
+      seoDefaults: storeForm.seoDefaults,
+    };
+
+    const submitWithRetry = async () => {
+      try {
+        return await api.put('/settings', payload);
+      } catch (err) {
+        const status = err?.response?.status;
+        if (!status || status >= 502) {
+          await new Promise((r) => setTimeout(r, 1500));
+          return api.put('/settings', payload);
+        }
+        throw err;
+      }
+    };
+
     try {
-      await api.put('/settings', {
-        storeName: storeForm.storeName,
-        tagline: storeForm.tagline,
-        shippingConfig: storeForm.shippingConfig,
-        paymentConfig: storeForm.paymentConfig,
-        contactInfo: storeForm.contactInfo,
-        seoDefaults: storeForm.seoDefaults,
-      });
+      const { data } = await submitWithRetry();
+      if (data?.settings) {
+        setStoreForm(data.settings);
+      }
+      invalidateApiCache('/settings');
+      invalidateApiCache('/storefront/bootstrap');
       await refreshStore();
       showToast('Store settings saved & synced');
-    } catch {
-      showToast('Failed to save store settings', 'error');
+    } catch (err) {
+      const msg =
+        err.response?.data?.message ||
+        (err.response?.status === 401
+          ? 'Session expired — please sign in again'
+          : 'Failed to save store settings. Please try again.');
+      showToast(msg, 'error');
+    } finally {
+      setSavingStore(false);
     }
   };
 
@@ -116,9 +185,10 @@ export default function AdminSettingsPage() {
           </div>
           <button
             type="submit"
-            className="w-full sm:w-auto min-h-[42px] bg-[#171717] text-white px-5 py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] transition-colors cursor-pointer"
+            disabled={savingProfile}
+            className="w-full sm:w-auto min-h-[42px] bg-[#171717] text-white px-5 py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] disabled:opacity-60 transition-colors cursor-pointer"
           >
-            Update Admin Profile
+            {savingProfile ? 'Updating Profile...' : 'Update Admin Profile'}
           </button>
         </form>
 
@@ -248,9 +318,11 @@ export default function AdminSettingsPage() {
 
             <button
               type="submit"
-              className="w-full sm:w-auto min-h-[42px] bg-[#171717] text-white px-6 py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors cursor-pointer"
+              disabled={savingStore}
+              className="w-full sm:w-auto min-h-[42px] bg-[#171717] text-white px-6 py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#333333] disabled:opacity-60 transition-colors cursor-pointer"
             >
-              <Save className="w-4 h-4 text-[#C6B69A]" /> Save Store Configuration
+              <Save className="w-4 h-4 text-[#C6B69A]" />{' '}
+              {savingStore ? 'Saving Settings...' : 'Save Store Configuration'}
             </button>
           </form>
         )}
