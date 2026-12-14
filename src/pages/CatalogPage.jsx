@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, X, Search, Lock } from 'lucide-react';
 import { cachedGet, getCachedSnapshot, resolveImageUrl, setPageSEO, setStructuredData } from '../api/client';
@@ -188,21 +188,37 @@ export default function CatalogPage({ mode = 'all' }) {
   const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [mobileFilters, setMobileFilters] = useState(false);
+  const syncedUrlSearchRef = useRef(initialSearch);
 
   useEffect(() => {
     const qSearch = searchParams.get('search') || '';
-    setSelectedCategory(slug || searchParams.get('category') || 'all');
-    setSearch(qSearch);
-    setDebouncedSearch(qSearch);
+    const nextCat = slug || searchParams.get('category') || 'all';
+    setSelectedCategory(nextCat);
+
+    if (qSearch !== syncedUrlSearchRef.current) {
+      syncedUrlSearchRef.current = qSearch;
+      setSearch(qSearch);
+      setDebouncedSearch(qSearch);
+    }
     setPage(1);
   }, [slug, mode, searchParams]);
 
   useEffect(() => {
     const t = setTimeout(() => {
-      setDebouncedSearch(search);
-    }, 240);
+      const trimmed = search.trim();
+      setDebouncedSearch(trimmed);
+
+      const currentUrlSearch = (searchParams.get('search') || '').trim();
+      if (trimmed !== currentUrlSearch) {
+        syncedUrlSearchRef.current = trimmed;
+        const nextParams = new URLSearchParams(searchParams);
+        if (trimmed) nextParams.set('search', trimmed);
+        else nextParams.delete('search');
+        setSearchParams(nextParams, { replace: true });
+      }
+    }, 220);
     return () => clearTimeout(t);
-  }, [search]);
+  }, [search, searchParams, setSearchParams]);
 
   const activeCategoryDoc = useMemo(
     () => categories.find((c) => c.slug === selectedCategory),
@@ -360,6 +376,7 @@ export default function CatalogPage({ mode = 'all' }) {
   }, []);
 
   const resetFilters = useCallback(() => {
+    syncedUrlSearchRef.current = '';
     setSearch('');
     setDebouncedSearch('');
     if (!slug) setSelectedCategory('all');
@@ -425,10 +442,16 @@ export default function CatalogPage({ mode = 'all' }) {
               )}
             </div>
 
-            {activeCategoryDoc?.description && (
-              <p className="text-xs sm:text-sm text-black/65 mt-2 max-w-xl">
-                {activeCategoryDoc.description}
+            {debouncedSearch ? (
+              <p className="text-xs font-mono text-black/65 mt-2">
+                Search results for <span className="font-bold text-black">&ldquo;{debouncedSearch}&rdquo;</span>
               </p>
+            ) : (
+              activeCategoryDoc?.description && (
+                <p className="text-xs sm:text-sm text-black/65 mt-2 max-w-xl">
+                  {activeCategoryDoc.description}
+                </p>
+              )
             )}
           </div>
 
@@ -439,14 +462,33 @@ export default function CatalogPage({ mode = 'all' }) {
                 <Search className="w-4 h-4 text-black/45 mr-2 shrink-0" />
                 <input
                   type="text"
-                  placeholder="Search items..."
+                  placeholder="Search name, category, SKU..."
+                  aria-label="Search catalog products"
                   value={search}
                   onChange={(e) => {
                     setSearch(e.target.value);
                     setPage(1);
                   }}
-                  className="text-xs font-mono bg-transparent focus:outline-none w-full sm:w-44"
+                  className="text-xs font-mono bg-transparent focus:outline-none w-full sm:w-48"
                 />
+                {search && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      syncedUrlSearchRef.current = '';
+                      setSearch('');
+                      setDebouncedSearch('');
+                      const nextParams = new URLSearchParams(searchParams);
+                      nextParams.delete('search');
+                      setSearchParams(nextParams, { replace: true });
+                      setPage(1);
+                    }}
+                    aria-label="Clear search"
+                    className="ml-1.5 text-black/45 hover:text-black transition-colors shrink-0 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
 
               <select
@@ -579,13 +621,15 @@ export default function CatalogPage({ mode = 'all' }) {
             </div>
           ) : products.length === 0 ? (
             <div className="border border-black/15 bg-white p-12 text-center">
-              <p className="font-display text-xl font-bold uppercase">No matching drops found</p>
+              <p className="font-display text-xl font-bold uppercase">No products found</p>
               <p className="text-xs font-mono text-black/60 mt-2 mb-6">
-                Try adjusting your size, color, or price filters.
+                {debouncedSearch
+                  ? `No products matched "${debouncedSearch}". Try a different product name, category, keyword, or SKU.`
+                  : 'Try adjusting your size, color, or price filters.'}
               </p>
               <button
                 onClick={resetFilters}
-                className="bg-[#111111] text-white px-6 py-3 text-xs font-mono uppercase font-bold"
+                className="bg-[#111111] text-white px-6 py-3 text-xs font-mono uppercase font-bold cursor-pointer"
               >
                 Clear Filters
               </button>

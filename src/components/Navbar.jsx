@@ -14,7 +14,7 @@ import {
 import { useStore } from '../context/StoreContext';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import api, { resolveImageUrl, formatINR } from '../api/client';
+import { cachedGet, getCachedSnapshot, resolveImageUrl, formatINR } from '../api/client';
 import { prefetchCatalog, prefetchProduct, prefetchRouteForPath } from '../utils/prefetch';
 
 const TEE_CHILD_SLUGS = new Set(['oversized-t-shirts', 'full-sleeve-t-shirts']);
@@ -28,7 +28,10 @@ export default function Navbar() {
   const [collectionsOpen, setCollectionsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [quickResults, setQuickResults] = useState([]);
+  const [quickLoading, setQuickLoading] = useState(false);
+  const [hasSearchedQuick, setHasSearchedQuick] = useState(false);
   const dropdownRef = useRef(null);
+  const searchInputRef = useRef(null);
   const hoverOpenedAtRef = useRef(0);
   const navigate = useNavigate();
   const location = useLocation();
@@ -69,25 +72,62 @@ export default function Navbar() {
   }, []);
 
   useEffect(() => {
-    if (!searchOpen || searchTerm.trim().length < 2) {
+    if (!searchOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSearchOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [searchOpen]);
+
+  useEffect(() => {
+    const q = searchTerm.trim();
+    if (!searchOpen || q.length < 2) {
       setQuickResults([]);
+      setQuickLoading(false);
+      setHasSearchedQuick(false);
       return;
     }
+
+    let active = true;
+    const quickUrl = `/products?search=${encodeURIComponent(q)}&sort=relevance&limit=6`;
+    const snap = getCachedSnapshot(quickUrl);
+    if (snap) {
+      setQuickResults(snap.products || []);
+      setQuickLoading(false);
+      setHasSearchedQuick(true);
+      return () => {
+        active = false;
+      };
+    }
+
+    setQuickLoading(true);
     const timer = setTimeout(async () => {
       try {
-        const { data } = await api.get(`/products?search=${encodeURIComponent(searchTerm)}&limit=5`);
+        const data = await cachedGet(quickUrl, { ttlMs: 15000 });
+        if (!active) return;
         setQuickResults(data.products || []);
+        setHasSearchedQuick(true);
       } catch {
+        if (!active) return;
         setQuickResults([]);
+        setHasSearchedQuick(true);
+      } finally {
+        if (active) setQuickLoading(false);
       }
-    }, 220);
-    return () => clearTimeout(timer);
+    }, 180);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [searchTerm, searchOpen]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
-    if (!searchTerm.trim()) return;
-    navigate(`/shop?search=${encodeURIComponent(searchTerm.trim())}`);
+    const q = searchTerm.trim();
+    if (!q) return;
+    navigate(`/shop?search=${encodeURIComponent(q)}`);
     setSearchOpen(false);
   };
 
@@ -597,48 +637,132 @@ export default function Navbar() {
 
         {/* Expandable Search Bar */}
         {searchOpen && (
-          <div className="border-t border-black/10 bg-white px-4 sm:px-6 lg:px-8 py-4 shadow-lg">
+          <div className="border-t border-black/10 bg-white px-3 sm:px-6 lg:px-8 py-4 shadow-lg">
             <form onSubmit={handleSearchSubmit} className="max-w-3xl mx-auto relative">
-              <div className="flex items-center border border-[#171717]/25 bg-[#F5F5F0]">
+              <div className="flex items-center border border-[#171717]/25 bg-[#F5F5F0] focus-within:border-[#171717] transition-colors">
                 <Search className="w-4 h-4 ml-3 text-[#777777] shrink-0" />
                 <input
+                  ref={searchInputRef}
                   type="text"
                   autoFocus
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search tees, hoodies, cargos, SKU..."
+                  placeholder="Search product name, category (tees, track pants), keyword, SKU..."
+                  aria-label="Search products by name, category, keyword, or SKU"
                   className="w-full min-w-0 bg-transparent px-3 py-2.5 text-xs sm:text-sm focus:outline-none text-[#171717]"
                 />
+                {searchTerm && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchTerm('');
+                      setQuickResults([]);
+                      setHasSearchedQuick(false);
+                      searchInputRef.current?.focus();
+                    }}
+                    aria-label="Clear search query"
+                    className="p-2 text-[#777777] hover:text-[#171717] transition-colors shrink-0 cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                )}
                 <button
                   type="submit"
-                  className="bg-[#171717] text-white px-4 sm:px-5 py-2.5 text-xs font-semibold uppercase tracking-wider hover:bg-[#333333] shrink-0"
+                  className="bg-[#171717] text-white px-3.5 sm:px-5 py-2.5 text-xs font-semibold uppercase tracking-wider hover:bg-[#333333] shrink-0 cursor-pointer"
                 >
                   Search
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  aria-label="Close search bar"
+                  className="p-2.5 text-[#555555] hover:text-[#171717] border-l border-black/10 bg-white shrink-0 cursor-pointer"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
 
-              {quickResults.length > 0 && (
-                <div className="mt-3 border border-black/10 bg-white divide-y divide-black/10">
-                  {quickResults.map((prod) => (
-                    <Link
-                      key={prod._id}
-                      to={`/product/${prod.slug}`}
-                      className="flex items-center gap-3 p-2.5 hover:bg-[#F5F5F0] transition-colors"
-                    >
-                      <img
-                        src={resolveImageUrl(prod.images?.[0]?.url)}
-                        alt={prod.name}
-                        className="w-11 h-14 object-cover bg-[#F5F5F0] shrink-0"
-                      />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-xs font-bold uppercase truncate text-[#171717]">{prod.name}</p>
-                        <p className="text-[11px] text-[#777777]">{prod.category?.name}</p>
+              {searchTerm.trim().length >= 2 && (
+                <div className="mt-3 border border-black/10 bg-white shadow-sm overflow-hidden">
+                  {quickLoading && quickResults.length === 0 ? (
+                    <div className="p-4 text-xs font-mono text-[#777777] flex items-center gap-2">
+                      <span className="w-3.5 h-3.5 border-2 border-[#171717] border-t-transparent rounded-full animate-spin shrink-0" />
+                      <span>Searching RAWFORM® catalog...</span>
+                    </div>
+                  ) : quickResults.length > 0 ? (
+                    <>
+                      <div className="max-h-[55vh] overflow-y-auto divide-y divide-black/10">
+                        {quickResults.map((prod) => {
+                          const effectivePrice = prod.discountPrice || prod.price;
+                          const hasDiscount = Boolean(prod.discountPrice && prod.discountPrice < prod.price);
+                          return (
+                            <Link
+                              key={prod._id}
+                              to={`/product/${prod.slug}`}
+                              onClick={() => setSearchOpen(false)}
+                              onMouseEnter={() => prefetchProduct(prod.slug)}
+                              className="flex items-center gap-3 p-2.5 sm:p-3 hover:bg-[#F5F5F0] transition-colors"
+                            >
+                              <img
+                                src={resolveImageUrl(prod.images?.[0]?.url)}
+                                alt={prod.name}
+                                loading="lazy"
+                                className="w-11 h-14 object-cover bg-[#F5F5F0] shrink-0 border border-black/10"
+                              />
+                              <div className="flex-1 min-w-0">
+                                <p className="text-xs font-bold uppercase truncate text-[#171717]">
+                                  {prod.name}
+                                </p>
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[11px] text-[#777777]">
+                                  <span>{prod.category?.name || 'Streetwear'}</span>
+                                  {prod.sku && (
+                                    <span className="font-mono text-[10px] text-[#888888]">
+                                      • {prod.sku}
+                                    </span>
+                                  )}
+                                  {prod.category?.status === 'coming_soon' && (
+                                    <span className="bg-[#171717] text-[#C6B69A] text-[9px] px-1.5 py-0.5 font-bold uppercase">
+                                      Soon
+                                    </span>
+                                  )}
+                                  {prod.totalStock <= 0 && prod.category?.status !== 'coming_soon' && (
+                                    <span className="text-[10px] font-semibold text-red-700 uppercase">
+                                      Sold Out
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0">
+                                <span className="text-xs font-bold text-[#171717] block">
+                                  {formatINR(effectivePrice)}
+                                </span>
+                                {hasDiscount && (
+                                  <span className="text-[10px] text-[#888888] line-through block">
+                                    {formatINR(prod.price)}
+                                  </span>
+                                )}
+                              </div>
+                            </Link>
+                          );
+                        })}
                       </div>
-                      <span className="text-xs font-semibold shrink-0 text-[#171717]">
-                        {formatINR(prod.discountPrice || prod.price)}
-                      </span>
-                    </Link>
-                  ))}
+                      <Link
+                        to={`/shop?search=${encodeURIComponent(searchTerm.trim())}`}
+                        onClick={() => setSearchOpen(false)}
+                        className="block w-full text-center py-2.5 px-4 bg-[#F5F5F0] hover:bg-[#171717] hover:text-white text-[11px] font-mono font-bold uppercase tracking-wider transition-colors border-t border-black/10"
+                      >
+                        View all results for &ldquo;{searchTerm.trim()}&rdquo; →
+                      </Link>
+                    </>
+                  ) : hasSearchedQuick ? (
+                    <div className="p-5 text-center">
+                      <p className="text-xs font-bold uppercase text-[#171717]">No products found</p>
+                      <p className="text-[11px] font-mono text-[#777777] mt-1">
+                        No matches for &ldquo;{searchTerm.trim()}&rdquo;. Try searching by product name,
+                        category, keyword, or SKU.
+                      </p>
+                    </div>
+                  ) : null}
                 </div>
               )}
             </form>
