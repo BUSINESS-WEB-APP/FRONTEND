@@ -1,29 +1,282 @@
-import { useEffect, useState } from 'react';
-import { Save, Upload } from 'lucide-react';
-import api, { setPageSEO } from '../../api/client';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Save,
+  Upload,
+  Eye,
+  Pencil,
+  Columns2,
+  ExternalLink,
+  FileText,
+  RefreshCw,
+  ShieldCheck,
+  ScrollText,
+  LayoutTemplate,
+  ShieldAlert,
+  ChevronDown,
+  ChevronUp,
+} from 'lucide-react';
+import api, { resolveImageUrl, setPageSEO } from '../../api/client';
 import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
+import RichTextEditor from '../../components/RichTextEditor';
+import { normalizeToHtml } from '../../utils/richText';
+
+const CMS_TABS = [
+  {
+    id: 'about',
+    label: 'About Us',
+    pageKey: 'aboutContent',
+    publicPath: '/about',
+    title: 'About Us',
+    subtitle: 'Brand story, craftsmanship narrative & fabric philosophy displayed on the storefront.',
+    icon: FileText,
+    placeholder: 'Tell the RAWFORM® story with headings, paragraphs, and highlights...',
+  },
+  {
+    id: 'returns',
+    label: 'Return & Refund Policy',
+    pageKey: 'returnRefundPolicy',
+    publicPath: '/return-refund-policy',
+    title: 'Return & Exchange Policy',
+    subtitle: 'Storewide exchange eligibility, timelines, and detailed legal policy terms.',
+    icon: RefreshCw,
+    placeholder: 'Outline eligibility rules, exchange timelines, and non-exchangeable conditions...',
+  },
+  {
+    id: 'privacy',
+    label: 'Privacy Policy',
+    pageKey: 'privacyPolicy',
+    publicPath: '/privacy-policy',
+    title: 'Privacy Policy',
+    subtitle: 'Customer data collection, Razorpay payment security, cookies, and privacy rights.',
+    icon: ShieldCheck,
+    placeholder: 'Detail how customer information is collected, stored, and protected...',
+  },
+  {
+    id: 'terms',
+    label: 'Terms & Conditions',
+    pageKey: 'termsConditions',
+    publicPath: '/terms-conditions',
+    title: 'Terms & Conditions',
+    subtitle: 'Storefront usage rules, pricing terms, prepaid policy, and intellectual property.',
+    icon: ScrollText,
+    placeholder: 'Specify terms of service, pricing rules, and order conditions...',
+  },
+  {
+    id: 'storefront',
+    label: 'Storefront & Editorial',
+    pageKey: null,
+    publicPath: '/',
+    title: 'Homepage Sections & Editorial',
+    subtitle: 'Announcement bar, marquee ticker, section visibility toggles, and manifesto lookbook.',
+    icon: LayoutTemplate,
+  },
+];
+
+function serializeSnapshot(form, marqueeText) {
+  if (!form) return '';
+  return JSON.stringify({
+    announcementEnabled: form.announcementEnabled,
+    announcementText: form.announcementText,
+    marqueeText,
+    homepageSections: form.homepageSections,
+    exchangePolicy: form.exchangePolicy,
+    pages: form.pages,
+  });
+}
+
+function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
+  const storeName = form?.storeName || 'RAWFORM®';
+  const exchange = form?.exchangePolicy || {};
+
+  return (
+    <div className="bg-white border border-black/10 rounded-xl shadow-xs overflow-hidden">
+      {/* Mini Browser Chrome */}
+      <div className="bg-neutral-50 border-b border-black/10 px-4 py-2.5 flex items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5">
+          <span className="w-2.5 h-2.5 rounded-full bg-neutral-300" />
+          <span className="w-2.5 h-2.5 rounded-full bg-neutral-300" />
+          <span className="w-2.5 h-2.5 rounded-full bg-neutral-300" />
+        </div>
+        <div className="bg-white border border-black/10 rounded-md px-3 py-1 text-[11px] text-neutral-500 font-medium truncate max-w-xs">
+          rawform.in{activeTab.publicPath}
+        </div>
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
+          Live Preview
+        </span>
+      </div>
+
+      {/* Customer-Facing Simulation */}
+      <div className="bg-[#F5F5F0] p-4 sm:p-7">
+        {activeTab.id === 'about' ? (
+          <div className="space-y-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 border border-black/15 bg-white">
+              <div className="p-6 sm:p-10 flex flex-col justify-center">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-black/50 mb-2">
+                  THE BRAND
+                </span>
+                <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase leading-none text-[#111111]">
+                  About {storeName}
+                </h2>
+                <div
+                  className="mt-5 rawform-richtext text-sm text-black/80"
+                  dangerouslySetInnerHTML={{
+                    __html: previewHtml || '<p class="text-neutral-400">No content yet.</p>',
+                  }}
+                />
+              </div>
+              <div className="aspect-[4/3] lg:aspect-auto min-h-[240px] bg-neutral-200">
+                <img
+                  src={resolveImageUrl(
+                    form?.homepageSections?.editorialImage || '/uploads/catalog/hero-1.jpg'
+                  )}
+                  alt="RAWFORM Studio"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {[
+                { stat: '240–420 GSM', label: 'Custom-Milled Organic Cotton Fabrics' },
+                { stat: 'LIMITED DROPS', label: 'Small-Batch Production, Zero Deadstock' },
+                { stat: 'DESIGNED IN INDIA', label: 'Engineered in Mumbai, Shipped Nationwide' },
+              ].map((item) => (
+                <div key={item.stat} className="bg-[#111111] text-white p-5 border border-black/20">
+                  <p className="font-display text-lg sm:text-xl font-extrabold">{item.stat}</p>
+                  <p className="text-[11px] text-white/75 mt-1 uppercase">{item.label}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className="max-w-3xl mx-auto bg-white border border-black/15 p-6 sm:p-10 space-y-6">
+            <div className="border-b border-black/15 pb-4">
+              <p className="text-[10px] font-mono uppercase tracking-widest text-black/50">
+                RAWFORM® STORE POLICY
+              </p>
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase mt-1 text-[#111111]">
+                {activeTab.title}
+              </h2>
+            </div>
+
+            {activeTab.id === 'returns' && (
+              <div className="space-y-5">
+                <div className="bg-[#111111] text-white p-5 space-y-2">
+                  <div className="flex items-center gap-2">
+                    <RefreshCw className="w-4 h-4 shrink-0" />
+                    <h3 className="font-display text-lg font-extrabold uppercase">
+                      {exchange.headline || 'NO RETURNS – ONLY EXCHANGE'}
+                    </h3>
+                  </div>
+                  <p className="text-xs sm:text-sm text-white/85 leading-relaxed">
+                    {exchange.shortNotice ||
+                      'All sales are final. Returns are not accepted. Exchanges are available subject to our exchange policy.'}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div className="border border-black/15 bg-[#FAF9F6] p-4 space-y-1">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                      Exchange Eligibility Window
+                    </p>
+                    <p className="font-display text-xl font-extrabold text-[#111111]">
+                      {exchange.eligibilityWindowDays || 7} Days from Delivery
+                    </p>
+                  </div>
+                  <div className="border border-black/15 bg-[#FAF9F6] p-4 space-y-1">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                      Payment Policy
+                    </p>
+                    <p className="font-semibold text-[#111111]">
+                      Prepaid Online Only (COD Not Available)
+                    </p>
+                  </div>
+                </div>
+
+                <div className="space-y-3 text-xs sm:text-sm text-black/80">
+                  {exchange.conditions && (
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-black mb-1">
+                        Exchange Conditions
+                      </p>
+                      <p>{exchange.conditions}</p>
+                    </div>
+                  )}
+                  {exchange.instructions && (
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-black mb-1">
+                        How To Request An Exchange
+                      </p>
+                      <p>{exchange.instructions}</p>
+                    </div>
+                  )}
+                  {exchange.nonExchangeableNote && (
+                    <div className="flex items-start gap-2 bg-[#EFECE6] border border-black/15 p-3.5 text-xs">
+                      <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+                      <p>{exchange.nonExchangeableNote}</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            <div
+              className="rawform-richtext text-sm text-black/80 border-t border-black/10 pt-5"
+              dangerouslySetInnerHTML={{
+                __html: previewHtml || '<p class="text-neutral-400">No content yet.</p>',
+              }}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
 
 export default function AdminHomepagePage() {
   const { settings, refreshStore } = useStore();
   const { showToast } = useToast();
+
   const [form, setForm] = useState(null);
   const [marqueeText, setMarqueeText] = useState('');
+  const [activeTabId, setActiveTabId] = useState('about');
+  const [viewMode, setViewMode] = useState('edit'); // 'edit' | 'split' | 'preview'
+  const [exchangeExpanded, setExchangeExpanded] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploadingEditorial, setUploadingEditorial] = useState(false);
+  const [savedSnapshot, setSavedSnapshot] = useState('');
+
+  const initializedRef = useRef(false);
 
   useEffect(() => {
-    setPageSEO('Homepage CMS | RAWFORM® Admin');
-    if (settings) {
+    setPageSEO('Homepage & Content Studio | RAWFORM® Admin');
+  }, []);
+
+  useEffect(() => {
+    if (settings && !initializedRef.current) {
+      const nextMarquee = (settings.marqueeItems || []).join('\n');
       setForm(settings);
-      setMarqueeText((settings.marqueeItems || []).join('\n'));
+      setMarqueeText(nextMarquee);
+      setSavedSnapshot(serializeSnapshot(settings, nextMarquee));
+      initializedRef.current = true;
     }
   }, [settings]);
 
-  if (!form) return <div className="py-12 text-xs text-[#777777]">Loading CMS...</div>;
+  const isDirty = useMemo(() => {
+    if (!form) return false;
+    return serializeSnapshot(form, marqueeText) !== savedSnapshot;
+  }, [form, marqueeText, savedSnapshot]);
+
+  const activeTab = useMemo(
+    () => CMS_TABS.find((t) => t.id === activeTabId) || CMS_TABS[0],
+    [activeTabId]
+  );
 
   const handleEditorialUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    setUploadingEditorial(true);
     const fd = new FormData();
     fd.append('images', file);
     try {
@@ -39,11 +292,14 @@ export default function AdminHomepagePage() {
       }
     } catch {
       showToast('Upload failed', 'error');
+    } finally {
+      setUploadingEditorial(false);
     }
   };
 
   const handleSave = async (e) => {
-    e.preventDefault();
+    e?.preventDefault();
+    if (!form) return;
     setSaving(true);
     try {
       const payload = {
@@ -59,265 +315,600 @@ export default function AdminHomepagePage() {
       };
       await api.put('/settings', payload);
       await refreshStore();
-      showToast('Homepage, Exchange Policy & CMS content published live!');
-    } catch {
-      showToast('Save failed', 'error');
+      setSavedSnapshot(serializeSnapshot(form, marqueeText));
+      showToast('CMS changes saved & published live!');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to save changes', 'error');
     } finally {
       setSaving(false);
     }
   };
 
+  if (!form) {
+    return (
+      <div className="bg-white border border-black/10 rounded-xl p-10 text-center text-xs text-neutral-500">
+        Loading Content Studio...
+      </div>
+    );
+  }
+
+  const isPolicyTab = Boolean(activeTab.pageKey);
+  const currentRichHtml = isPolicyTab ? normalizeToHtml(form.pages?.[activeTab.pageKey] || '') : '';
+  const activeMarqueeList = marqueeText
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   return (
-    <form onSubmit={handleSave} className="space-y-6 sm:space-y-8 text-xs">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">CMS</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
-            Homepage &amp; Page Content
-          </h1>
-        </div>
-        <button
-          type="submit"
-          disabled={saving}
-          className="w-full sm:w-auto min-h-[42px] bg-[#171717] text-white px-6 py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors cursor-pointer shrink-0"
-        >
-          <Save className="w-4 h-4 text-[#C6B69A]" /> {saving ? 'Publishing...' : 'Publish Changes'}
-        </button>
-      </div>
-
-      {/* Announcement & Marquee */}
-      <div className="bg-white border border-black/10 p-4 sm:p-6 space-y-4">
-        <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#171717]">
-          Announcement &amp; Marquee Bar
-        </h2>
-        <label className="flex items-center gap-2 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={form.announcementEnabled}
-            onChange={(e) => setForm({ ...form, announcementEnabled: e.target.checked })}
-            className="w-4 h-4 accent-[#171717]"
-          />
-          <span className="font-semibold uppercase text-[#333333]">Show Top Announcement Bar</span>
-        </label>
-        <input
-          value={form.announcementText}
-          onChange={(e) => setForm({ ...form, announcementText: e.target.value })}
-          className="w-full min-h-[40px] border border-black/20 px-3 py-2.5"
-        />
-        <div>
-          <label className="block font-semibold uppercase mb-1 text-[#333333]">
-            Marquee Ticker Items (one per line)
-          </label>
-          <textarea
-            rows={4}
-            value={marqueeText}
-            onChange={(e) => setMarqueeText(e.target.value)}
-            className="w-full border border-black/20 px-3 py-2"
-          />
-        </div>
-      </div>
-
-      {/* Section Visibility & Editorial */}
-      <div className="bg-white border border-black/10 p-4 sm:p-6 space-y-4">
-        <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#171717]">
-          Homepage Sections &amp; Editorial
-        </h2>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:flex md:flex-wrap gap-3 sm:gap-5">
-          {[
-            ['showHero', 'Hero Carousel'],
-            ['showCategories', 'Categories Grid'],
-            ['showNewArrivals', 'New Arrivals'],
-            ['showOffers', 'Active Offers'],
-            ['showBestSellers', 'Best Sellers'],
-            ['showEditorial', 'Editorial Lookbook'],
-          ].map(([key, label]) => (
-            <label key={key} className="flex items-center gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={form.homepageSections?.[key] !== false}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    homepageSections: { ...form.homepageSections, [key]: e.target.checked },
-                  })
-                }
-                className="w-4 h-4 accent-[#171717]"
-              />
-              <span className="font-semibold uppercase text-[#333333]">{label}</span>
-            </label>
-          ))}
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-          <div>
-            <label className="block font-semibold uppercase mb-1 text-[#333333]">Editorial Title</label>
-            <input
-              value={form.homepageSections?.editorialTitle || ''}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  homepageSections: { ...form.homepageSections, editorialTitle: e.target.value },
-                })
-              }
-              className="w-full min-h-[40px] border border-black/20 px-3 py-2"
-            />
-          </div>
-          <div>
-            <label className="block font-semibold uppercase mb-1 text-[#333333]">Editorial Image</label>
-            <div className="flex flex-col sm:flex-row gap-2">
-              <input
-                value={form.homepageSections?.editorialImage || ''}
-                onChange={(e) =>
-                  setForm({
-                    ...form,
-                    homepageSections: { ...form.homepageSections, editorialImage: e.target.value },
-                  })
-                }
-                className="flex-1 min-h-[40px] border border-black/20 px-3 py-2 min-w-0"
-              />
-              <label className="min-h-[40px] bg-[#171717] text-white px-4 py-2 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0">
-                <Upload className="w-3.5 h-3.5 text-[#C6B69A]" /> Upload
-                <input type="file" accept="image/*" onChange={handleEditorialUpload} className="hidden" />
-              </label>
+    <form onSubmit={handleSave} className="space-y-6">
+      {/* Top Studio Header */}
+      <div className="bg-white border border-black/10 rounded-xl p-5 sm:p-6 shadow-xs">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
+              <span className="text-[11px] font-semibold uppercase tracking-widest text-neutral-500">
+                Content Studio
+              </span>
+              <span
+                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium ${
+                  isDirty
+                    ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                    : 'bg-neutral-100 text-neutral-600 border border-black/10'
+                }`}
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    isDirty ? 'bg-amber-500' : 'bg-emerald-500'
+                  }`}
+                />
+                {isDirty ? 'Unsaved changes' : 'Synced with live site'}
+              </span>
             </div>
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#171717]">
+              Homepage &amp; Policy CMS
+            </h1>
+            <p className="text-xs sm:text-sm text-neutral-500 mt-1">
+              Manage customer-facing brand stories, store policies, and homepage editorial blocks.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            {/* Segmented Mode Controls */}
+            <div className="inline-flex items-center bg-neutral-100 p-1 rounded-lg border border-black/10">
+              <button
+                type="button"
+                onClick={() => setViewMode('edit')}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                  viewMode === 'edit'
+                    ? 'bg-white text-[#171717] shadow-xs'
+                    : 'text-neutral-600 hover:text-[#171717]'
+                }`}
+              >
+                <Pencil className="w-3.5 h-3.5" /> Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('split')}
+                className={`hidden lg:inline-flex px-3 py-1.5 rounded-md text-xs font-medium items-center gap-1.5 transition-all cursor-pointer ${
+                  viewMode === 'split'
+                    ? 'bg-white text-[#171717] shadow-xs'
+                    : 'text-neutral-600 hover:text-[#171717]'
+                }`}
+              >
+                <Columns2 className="w-3.5 h-3.5" /> Split
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode(viewMode === 'preview' ? 'edit' : 'preview')}
+                className={`px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+                  viewMode === 'preview'
+                    ? 'bg-white text-[#171717] shadow-xs'
+                    : 'text-neutral-600 hover:text-[#171717]'
+                }`}
+              >
+                <Eye className="w-3.5 h-3.5" /> Preview
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              disabled={saving}
+              className="min-h-[40px] bg-[#171717] text-white px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide inline-flex items-center justify-center gap-2 hover:bg-neutral-800 transition-colors cursor-pointer disabled:opacity-50 shadow-xs"
+            >
+              <Save className="w-4 h-4 text-[#C6B69A]" />
+              {saving ? 'Saving Changes...' : 'Save Changes'}
+            </button>
           </div>
         </div>
-        <div>
-          <label className="block font-semibold uppercase mb-1 text-[#333333]">Editorial Subtitle</label>
-          <textarea
-            rows={2}
-            value={form.homepageSections?.editorialSubtitle || ''}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                homepageSections: { ...form.homepageSections, editorialSubtitle: e.target.value },
-              })
-            }
-            className="w-full border border-black/20 px-3 py-2"
-          />
+
+        {/* Modern Tab Navigation */}
+        <div className="mt-5 pt-4 border-t border-black/10 flex items-center gap-2 overflow-x-auto pb-1">
+          {CMS_TABS.map((tab) => {
+            const Icon = tab.icon;
+            const active = tab.id === activeTabId;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTabId(tab.id)}
+                className={`px-4 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap inline-flex items-center gap-2 transition-all cursor-pointer border ${
+                  active
+                    ? 'bg-[#171717] text-white border-[#171717] shadow-xs'
+                    : 'bg-neutral-50 text-neutral-700 border-black/10 hover:bg-neutral-100 hover:text-[#171717]'
+                }`}
+              >
+                <Icon className={`w-3.5 h-3.5 ${active ? 'text-[#C6B69A]' : 'text-neutral-500'}`} />
+                {tab.label}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Exchange Policy Management (NO RETURNS - ONLY EXCHANGE) */}
-      <div className="bg-white border border-black/10 p-4 sm:p-6 space-y-4">
-        <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#171717]">
-          Exchange Policy Management (No Returns – Only Exchange)
-        </h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="md:col-span-2">
-            <label className="block font-semibold uppercase mb-1 text-[#333333]">Policy Headline</label>
-            <input
-              value={form.exchangePolicy?.headline || ''}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  exchangePolicy: { ...form.exchangePolicy, headline: e.target.value },
-                })
-              }
-              className="w-full min-h-[40px] border border-black/20 px-3 py-2"
-            />
-          </div>
-          <div>
-            <label className="block font-semibold uppercase mb-1 text-[#333333]">Eligibility Window (Days)</label>
-            <input
-              type="number"
-              min={1}
-              value={form.exchangePolicy?.eligibilityWindowDays ?? 7}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  exchangePolicy: {
-                    ...form.exchangePolicy,
-                    eligibilityWindowDays: Number(e.target.value),
-                  },
-                })
-              }
-              className="w-full min-h-[40px] border border-black/20 px-3 py-2"
-            />
-          </div>
-        </div>
+      {/* Active Section Sub-header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
         <div>
-          <label className="block font-semibold uppercase mb-1 text-[#333333]">Storewide Policy Notice</label>
-          <textarea
-            rows={2}
-            value={form.exchangePolicy?.shortNotice || ''}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                exchangePolicy: { ...form.exchangePolicy, shortNotice: e.target.value },
-              })
-            }
-            className="w-full border border-black/20 px-3 py-2"
-          />
+          <h2 className="font-display text-lg sm:text-xl font-bold text-[#171717]">
+            {activeTab.title}
+          </h2>
+          <p className="text-xs text-neutral-500 mt-0.5">{activeTab.subtitle}</p>
         </div>
-        <div>
-          <label className="block font-semibold uppercase mb-1 text-[#333333]">Exchange Conditions</label>
-          <textarea
-            rows={2}
-            value={form.exchangePolicy?.conditions || ''}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                exchangePolicy: { ...form.exchangePolicy, conditions: e.target.value },
-              })
-            }
-            className="w-full border border-black/20 px-3 py-2"
-          />
-        </div>
-        <div>
-          <label className="block font-semibold uppercase mb-1 text-[#333333]">Exchange Instructions</label>
-          <textarea
-            rows={2}
-            value={form.exchangePolicy?.instructions || ''}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                exchangePolicy: { ...form.exchangePolicy, instructions: e.target.value },
-              })
-            }
-            className="w-full border border-black/20 px-3 py-2"
-          />
-        </div>
-        <div>
-          <label className="block font-semibold uppercase mb-1 text-[#333333]">Non-Exchangeable Items Note</label>
-          <textarea
-            rows={2}
-            value={form.exchangePolicy?.nonExchangeableNote || ''}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                exchangePolicy: { ...form.exchangePolicy, nonExchangeableNote: e.target.value },
-              })
-            }
-            className="w-full border border-black/20 px-3 py-2"
-          />
-        </div>
+        <a
+          href={activeTab.publicPath}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-fit inline-flex items-center gap-1.5 text-xs font-medium text-neutral-700 bg-white border border-black/10 rounded-lg px-3.5 py-2 hover:border-black/30 hover:text-[#171717] transition-colors"
+        >
+          <span>Live Route: {activeTab.publicPath}</span>
+          <ExternalLink className="w-3.5 h-3.5 text-neutral-500" />
+        </a>
       </div>
 
-      {/* Storefront Pages Content */}
-      <div className="bg-white border border-black/10 p-4 sm:p-6 space-y-4">
-        <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#171717]">
-          Brand &amp; Policy Pages Content
-        </h2>
-        {[
-          ['aboutContent', 'About Us Content'],
-          ['returnRefundPolicy', 'Return & Exchange Policy Full Text'],
-          ['privacyPolicy', 'Privacy Policy'],
-          ['termsConditions', 'Terms & Conditions'],
-        ].map(([field, label]) => (
-          <div key={field}>
-            <label className="block font-semibold uppercase mb-1 text-[#333333]">{label}</label>
-            <textarea
-              rows={4}
-              value={form.pages?.[field] || ''}
-              onChange={(e) =>
-                setForm({ ...form, pages: { ...form.pages, [field]: e.target.value } })
-              }
-              className="w-full border border-black/20 px-3 py-2"
-            />
-          </div>
-        ))}
-      </div>
+      {/* TAB CONTENT: 4 Brand & Policy Rich-Text Sections (Displayed 1 at a time) */}
+      {isPolicyTab ? (
+        <div
+          className={
+            viewMode === 'split'
+              ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start'
+              : 'space-y-6'
+          }
+        >
+          {/* Editor Column */}
+          {viewMode !== 'preview' && (
+            <div className={viewMode === 'split' ? 'lg:col-span-6 space-y-5' : 'space-y-5'}>
+              {/* Optional Exchange Policy structured card on Return & Refund Policy tab */}
+              {activeTab.id === 'returns' && (
+                <div className="bg-white border border-black/10 rounded-xl shadow-xs overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setExchangeExpanded((v) => !v)}
+                    className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-neutral-50 transition-colors cursor-pointer"
+                  >
+                    <div>
+                      <p className="text-xs font-bold text-[#171717]">
+                        Exchange Highlight Banner &amp; Rules
+                      </p>
+                      <p className="text-[11px] text-neutral-500 mt-0.5">
+                        Configure the top storefront banner (“{form.exchangePolicy?.headline || 'NO RETURNS – ONLY EXCHANGE'}”) and {form.exchangePolicy?.eligibilityWindowDays ?? 7}-day window.
+                      </p>
+                    </div>
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-neutral-600 shrink-0 ml-3">
+                      {exchangeExpanded ? 'Hide' : 'Configure'}
+                      {exchangeExpanded ? (
+                        <ChevronUp className="w-4 h-4" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4" />
+                      )}
+                    </span>
+                  </button>
+
+                  {exchangeExpanded && (
+                    <div className="p-5 pt-4 border-t border-black/10 space-y-4 text-xs">
+                      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="md:col-span-2">
+                          <label className="block font-semibold text-neutral-700 mb-1.5">
+                            Policy Headline
+                          </label>
+                          <input
+                            value={form.exchangePolicy?.headline || ''}
+                            onChange={(e) =>
+                              setForm({
+                                ...form,
+                                exchangePolicy: { ...form.exchangePolicy, headline: e.target.value },
+                              })
+                            }
+                            className="w-full min-h-[40px] rounded-lg border border-black/15 px-3 py-2 focus:outline-none focus:border-black"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-semibold text-neutral-700 mb-1.5">
+                            Eligibility Window (Days)
+                          </label>
+                          <input
+                            type="number"
+                            min={1}
+                            value={form.exchangePolicy?.eligibilityWindowDays ?? 7}
+                            onChange={(e) =>
+                              setForm({
+                                ...form,
+                                exchangePolicy: {
+                                  ...form.exchangePolicy,
+                                  eligibilityWindowDays: Number(e.target.value),
+                                },
+                              })
+                            }
+                            className="w-full min-h-[40px] rounded-lg border border-black/15 px-3 py-2 focus:outline-none focus:border-black"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block font-semibold text-neutral-700 mb-1.5">
+                          Storewide Policy Notice
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={form.exchangePolicy?.shortNotice || ''}
+                          onChange={(e) =>
+                            setForm({
+                              ...form,
+                              exchangePolicy: {
+                                ...form.exchangePolicy,
+                                shortNotice: e.target.value,
+                              },
+                            })
+                          }
+                          className="w-full rounded-lg border border-black/15 px-3 py-2 focus:outline-none focus:border-black"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                          <label className="block font-semibold text-neutral-700 mb-1.5">
+                            Exchange Conditions
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={form.exchangePolicy?.conditions || ''}
+                            onChange={(e) =>
+                              setForm({
+                                ...form,
+                                exchangePolicy: {
+                                  ...form.exchangePolicy,
+                                  conditions: e.target.value,
+                                },
+                              })
+                            }
+                            className="w-full rounded-lg border border-black/15 px-3 py-2 focus:outline-none focus:border-black"
+                          />
+                        </div>
+                        <div>
+                          <label className="block font-semibold text-neutral-700 mb-1.5">
+                            Exchange Instructions
+                          </label>
+                          <textarea
+                            rows={3}
+                            value={form.exchangePolicy?.instructions || ''}
+                            onChange={(e) =>
+                              setForm({
+                                ...form,
+                                exchangePolicy: {
+                                  ...form.exchangePolicy,
+                                  instructions: e.target.value,
+                                },
+                              })
+                            }
+                            className="w-full rounded-lg border border-black/15 px-3 py-2 focus:outline-none focus:border-black"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block font-semibold text-neutral-700 mb-1.5">
+                          Non-Exchangeable Items Note
+                        </label>
+                        <textarea
+                          rows={2}
+                          value={form.exchangePolicy?.nonExchangeableNote || ''}
+                          onChange={(e) =>
+                            setForm({
+                              ...form,
+                              exchangePolicy: {
+                                ...form.exchangePolicy,
+                                nonExchangeableNote: e.target.value,
+                              },
+                            })
+                          }
+                          className="w-full rounded-lg border border-black/15 px-3 py-2 focus:outline-none focus:border-black"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Spacious Rich Text Editor */}
+              <RichTextEditor
+                editorKey={activeTab.pageKey}
+                value={form.pages?.[activeTab.pageKey] || ''}
+                placeholder={activeTab.placeholder}
+                onChange={(html) =>
+                  setForm((prev) => ({
+                    ...prev,
+                    pages: { ...prev.pages, [activeTab.pageKey]: html },
+                  }))
+                }
+              />
+            </div>
+          )}
+
+          {/* Live Customer-Facing Preview */}
+          {(viewMode === 'preview' || viewMode === 'split') && (
+            <div className={viewMode === 'split' ? 'lg:col-span-6 lg:sticky lg:top-20' : ''}>
+              <StorefrontPolicyPreview
+                activeTab={activeTab}
+                form={form}
+                previewHtml={currentRichHtml}
+              />
+            </div>
+          )}
+        </div>
+      ) : (
+        /* TAB CONTENT 5: Storefront Layout, Announcement & Editorial Lookbook */
+        <div
+          className={
+            viewMode === 'split'
+              ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start'
+              : 'space-y-6'
+          }
+        >
+          {viewMode !== 'preview' && (
+            <div className={viewMode === 'split' ? 'lg:col-span-6 space-y-6' : 'space-y-6'}>
+              {/* Announcement & Marquee Card */}
+              <div className="bg-white border border-black/10 rounded-xl p-5 sm:p-6 shadow-xs space-y-4 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-3">
+                  <div>
+                    <h3 className="font-display text-base font-bold text-[#171717]">
+                      Announcement &amp; Marquee Bar
+                    </h3>
+                    <p className="text-[11px] text-neutral-500 mt-0.5">
+                      Top header promo strip and scrolling homepage ticker.
+                    </p>
+                  </div>
+                  <label className="inline-flex items-center gap-2 cursor-pointer bg-neutral-50 border border-black/10 rounded-lg px-3 py-1.5">
+                    <input
+                      type="checkbox"
+                      checked={form.announcementEnabled}
+                      onChange={(e) =>
+                        setForm({ ...form, announcementEnabled: e.target.checked })
+                      }
+                      className="w-4 h-4 accent-[#171717]"
+                    />
+                    <span className="font-semibold text-[#171717]">Show Top Bar</span>
+                  </label>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-neutral-700 mb-1.5">
+                    Top Announcement Text
+                  </label>
+                  <input
+                    value={form.announcementText || ''}
+                    onChange={(e) => setForm({ ...form, announcementText: e.target.value })}
+                    className="w-full min-h-[40px] rounded-lg border border-black/15 px-3 py-2 focus:outline-none focus:border-black"
+                  />
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-neutral-700 mb-1.5">
+                    Marquee Ticker Items (one per line)
+                  </label>
+                  <textarea
+                    rows={4}
+                    value={marqueeText}
+                    onChange={(e) => setMarqueeText(e.target.value)}
+                    className="w-full rounded-lg border border-black/15 px-3 py-2.5 focus:outline-none focus:border-black leading-relaxed"
+                  />
+                </div>
+              </div>
+
+              {/* Homepage Sections Visibility & Editorial Lookbook Card */}
+              <div className="bg-white border border-black/10 rounded-xl p-5 sm:p-6 shadow-xs space-y-5 text-xs">
+                <div className="border-b border-black/10 pb-3">
+                  <h3 className="font-display text-base font-bold text-[#171717]">
+                    Homepage Sections &amp; Editorial Lookbook
+                  </h3>
+                  <p className="text-[11px] text-neutral-500 mt-0.5">
+                    Toggle homepage blocks and customize the RAWFORM® Manifesto showcase.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+                  {[
+                    ['showHero', 'Hero Carousel'],
+                    ['showCategories', 'Categories Grid'],
+                    ['showNewArrivals', 'New Arrivals'],
+                    ['showOffers', 'Active Offers'],
+                    ['showBestSellers', 'Best Sellers'],
+                    ['showEditorial', 'Editorial Lookbook'],
+                  ].map(([key, label]) => (
+                    <label
+                      key={key}
+                      className="flex items-center gap-2.5 p-3 rounded-lg border border-black/10 bg-neutral-50/70 hover:bg-neutral-100/70 cursor-pointer transition-colors"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={form.homepageSections?.[key] !== false}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            homepageSections: {
+                              ...form.homepageSections,
+                              [key]: e.target.checked,
+                            },
+                          })
+                        }
+                        className="w-4 h-4 accent-[#171717]"
+                      />
+                      <span className="font-semibold text-[#171717]">{label}</span>
+                    </label>
+                  ))}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+                  <div>
+                    <label className="block font-semibold text-neutral-700 mb-1.5">
+                      Editorial Title
+                    </label>
+                    <input
+                      value={form.homepageSections?.editorialTitle || ''}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          homepageSections: {
+                            ...form.homepageSections,
+                            editorialTitle: e.target.value,
+                          },
+                        })
+                      }
+                      className="w-full min-h-[40px] rounded-lg border border-black/15 px-3 py-2 focus:outline-none focus:border-black"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold text-neutral-700 mb-1.5">
+                      Editorial Image
+                    </label>
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <input
+                        value={form.homepageSections?.editorialImage || ''}
+                        onChange={(e) =>
+                          setForm({
+                            ...form,
+                            homepageSections: {
+                              ...form.homepageSections,
+                              editorialImage: e.target.value,
+                            },
+                          })
+                        }
+                        className="flex-1 min-h-[40px] rounded-lg border border-black/15 px-3 py-2 min-w-0 focus:outline-none focus:border-black"
+                      />
+                      <label className="min-h-[40px] rounded-lg bg-[#171717] text-white px-4 py-2 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0 hover:bg-neutral-800 transition-colors">
+                        <Upload className="w-3.5 h-3.5 text-[#C6B69A]" />
+                        {uploadingEditorial ? 'Uploading...' : 'Upload'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleEditorialUpload}
+                          className="hidden"
+                        />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block font-semibold text-neutral-700 mb-1.5">
+                    Editorial Subtitle
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={form.homepageSections?.editorialSubtitle || ''}
+                    onChange={(e) =>
+                      setForm({
+                        ...form,
+                        homepageSections: {
+                          ...form.homepageSections,
+                          editorialSubtitle: e.target.value,
+                        },
+                      })
+                    }
+                    className="w-full rounded-lg border border-black/15 px-3 py-2.5 focus:outline-none focus:border-black"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Storefront Editorial & Bar Live Preview */}
+          {(viewMode === 'preview' || viewMode === 'split') && (
+            <div className={viewMode === 'split' ? 'lg:col-span-6 lg:sticky lg:top-20' : ''}>
+              <div className="bg-white border border-black/10 rounded-xl shadow-xs overflow-hidden">
+                <div className="bg-neutral-50 border-b border-black/10 px-4 py-2.5 flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2.5 h-2.5 rounded-full bg-neutral-300" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-neutral-300" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-neutral-300" />
+                  </div>
+                  <div className="bg-white border border-black/10 rounded-md px-3 py-1 text-[11px] text-neutral-500 font-medium">
+                    rawform.in/
+                  </div>
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
+                    Live Preview
+                  </span>
+                </div>
+
+                <div className="bg-[#F5F5F0] p-4 sm:p-6 space-y-5">
+                  {form.announcementEnabled && (
+                    <div className="bg-[#171717] text-white text-center px-4 py-2 text-[11px] font-medium tracking-wider uppercase">
+                      {form.announcementText || 'ANNOUNCEMENT BAR TEXT'}
+                    </div>
+                  )}
+
+                  {activeMarqueeList.length > 0 && (
+                    <div className="bg-[#EFECE6] border border-black/10 px-4 py-2 flex flex-wrap items-center gap-4 text-[10px] font-semibold uppercase tracking-wider text-[#111111]">
+                      {activeMarqueeList.map((item, idx) => (
+                        <span key={idx} className="inline-flex items-center gap-2">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" />
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+
+                  {form.homepageSections?.showEditorial !== false ? (
+                    <div className="grid grid-cols-1 md:grid-cols-2 border border-black/15 bg-white">
+                      <div className="aspect-[16/10] md:aspect-auto min-h-[200px] bg-neutral-200 overflow-hidden">
+                        <img
+                          src={resolveImageUrl(
+                            form.homepageSections?.editorialImage || '/uploads/catalog/hero-2.jpg'
+                          )}
+                          alt={form.homepageSections?.editorialTitle || 'Editorial Lookbook'}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="p-6 flex flex-col justify-center">
+                        <span className="text-[10px] font-mono uppercase tracking-widest text-black/50 mb-1.5">
+                          RAWFORM® MANIFESTO
+                        </span>
+                        <h3 className="font-display text-xl sm:text-2xl font-extrabold uppercase leading-tight text-[#111111]">
+                          {form.homepageSections?.editorialTitle ||
+                            'BUILT FOR THE CONCRETE ARCHIVE'}
+                        </h3>
+                        <p className="text-xs sm:text-sm text-black/75 mt-3 leading-relaxed">
+                          {form.homepageSections?.editorialSubtitle ||
+                            'Cut from custom-milled 240–420 GSM organic cottons, garment-washed for lived-in structure and architectural drape.'}
+                        </p>
+                        <div className="mt-5 flex flex-wrap gap-2">
+                          <span className="bg-[#111111] text-white px-4 py-2 text-[10px] font-bold uppercase tracking-wider">
+                            {form.homepageSections?.editorialCtaText || 'EXPLORE THE ARCHIVE'}
+                          </span>
+                          <span className="border border-black/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#111111]">
+                            Our Story
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="bg-white border border-dashed border-black/20 p-6 text-center text-xs text-neutral-500">
+                      Editorial Lookbook section is currently hidden on the homepage.
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </form>
   );
 }

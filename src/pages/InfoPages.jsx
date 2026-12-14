@@ -4,6 +4,7 @@ import api, { resolveImageUrl, setPageSEO } from '../api/client';
 import { useStore } from '../context/StoreContext';
 import { useToast } from '../context/ToastContext';
 import SocialLinks from '../components/SocialLinks';
+import { normalizeToHtml } from '../utils/richText';
 
 export function AboutPage() {
   const { settings } = useStore();
@@ -12,6 +13,8 @@ export function AboutPage() {
       canonicalPath: '/about',
     });
   }, []);
+
+  const aboutHtml = normalizeToHtml(settings?.pages?.aboutContent);
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
@@ -23,9 +26,10 @@ export function AboutPage() {
           <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase leading-none">
             About {settings?.storeName || 'RAWFORM®'}
           </h1>
-          <div className="mt-6 space-y-4 text-sm text-black/80 whitespace-pre-line leading-relaxed">
-            {settings?.pages?.aboutContent}
-          </div>
+          <div
+            className="mt-6 rawform-richtext text-sm text-black/80"
+            dangerouslySetInnerHTML={{ __html: aboutHtml }}
+          />
         </div>
         <div className="aspect-[4/3] lg:aspect-auto bg-neutral-200">
           <img
@@ -194,6 +198,8 @@ export function PolicyPage({ type }) {
     setPageSEO(`${config.title} | RAWFORM®`);
   }, [config.title]);
 
+  const richHtml = normalizeToHtml(config.content);
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="bg-white border border-black/20 p-6 sm:p-12 space-y-8">
@@ -259,9 +265,10 @@ export function PolicyPage({ type }) {
           </div>
         )}
 
-        <div className="text-sm text-black/80 whitespace-pre-line leading-relaxed border-t border-black/10 pt-6">
-          {config.content}
-        </div>
+        <div
+          className="rawform-richtext text-sm text-black/80 border-t border-black/10 pt-6"
+          dangerouslySetInnerHTML={{ __html: richHtml }}
+        />
       </div>
     </div>
   );
