@@ -9,7 +9,7 @@ export default function OrderConfirmationPage() {
   const order = state?.order;
 
   useEffect(() => {
-    setPageSEO(`Order Confirmed ${orderNumber} | RAWFORM®`);
+    setPageSEO(`Order Confirmed ${orderNumber} | REDVEIN`);
   }, [orderNumber]);
 
   return (

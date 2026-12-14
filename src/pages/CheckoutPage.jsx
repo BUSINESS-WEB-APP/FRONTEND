@@ -49,7 +49,7 @@ export default function CheckoutPage() {
   });
 
   useEffect(() => {
-    setPageSEO('Checkout | RAWFORM®', 'Complete your RAWFORM order securely via Razorpay.', {
+    setPageSEO('Checkout | REDVEIN', 'Complete your REDVEIN order securely via Razorpay.', {
       noIndex: true,
     });
     loadRazorpayScript();
@@ -187,7 +187,7 @@ export default function CheckoutPage() {
         key: data.keyId,
         amount: data.razorpayOrder.amount,
         currency: 'INR',
-        name: settings?.storeName || 'RAWFORM®',
+        name: settings?.storeName || 'REDVEIN',
         description: 'Streetwear Order Payment',
         order_id: data.razorpayOrder.id,
         prefill: {
@@ -393,7 +393,7 @@ export default function CheckoutPage() {
               <div>
                 <p className="font-bold uppercase text-[#111111]">Cash on Delivery Not Available</p>
                 <p className="text-black/70 mt-0.5 font-sans">
-                  All RAWFORM® orders require prepaid online payment at checkout.
+                  All REDVEIN orders require prepaid online payment at checkout.
                 </p>
               </div>
             </div>
@@ -497,7 +497,7 @@ export default function CheckoutPage() {
                   RAZORPAY TEST GATEWAY
                 </span>
                 <h3 className="font-display text-lg font-bold">
-                  {settings?.storeName || 'RAWFORM®'}
+                  {settings?.storeName || 'REDVEIN'}
                 </h3>
               </div>
               <button onClick={() => setDemoModal(null)} aria-label="Close payment gateway">

@@ -80,22 +80,22 @@
 }
 
 /* Rich text CMS typography (shared by Admin Editor, Live Preview, and Public Storefront Pages) */
-.rawform-richtext {
+.redvein-richtext {
   color: #262626;
   font-size: 0.9375rem;
   line-height: 1.75;
   word-break: break-word;
 }
 
-.rawform-richtext > *:first-child {
+.redvein-richtext > *:first-child {
   margin-top: 0;
 }
 
-.rawform-richtext > *:last-child {
+.redvein-richtext > *:last-child {
   margin-bottom: 0;
 }
 
-.rawform-richtext h1 {
+.redvein-richtext h1 {
   font-family: var(--font-display);
   font-size: 1.75rem;
   font-weight: 800;
@@ -107,7 +107,7 @@
   text-transform: uppercase;
 }
 
-.rawform-richtext h2 {
+.redvein-richtext h2 {
   font-family: var(--font-display);
   font-size: 1.35rem;
   font-weight: 800;
@@ -118,7 +118,7 @@
   margin-bottom: 0.65rem;
 }
 
-.rawform-richtext h3 {
+.redvein-richtext h3 {
   font-family: var(--font-display);
   font-size: 1.075rem;
   font-weight: 700;
@@ -128,44 +128,44 @@
   margin-bottom: 0.5rem;
 }
 
-.rawform-richtext p {
+.redvein-richtext p {
   margin-bottom: 1rem;
 }
 
-.rawform-richtext ul {
+.redvein-richtext ul {
   list-style-type: disc;
   padding-left: 1.5rem;
   margin-bottom: 1rem;
 }
 
-.rawform-richtext ol {
+.redvein-richtext ol {
   list-style-type: decimal;
   padding-left: 1.5rem;
   margin-bottom: 1rem;
 }
 
-.rawform-richtext li {
+.redvein-richtext li {
   margin-bottom: 0.4rem;
 }
 
-.rawform-richtext a {
+.redvein-richtext a {
   color: #111111;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.rawform-richtext a:hover {
+.redvein-richtext a:hover {
   color: #525252;
 }
 
-.rawform-richtext strong,
-.rawform-richtext b {
+.redvein-richtext strong,
+.redvein-richtext b {
   font-weight: 700;
   color: #111111;
 }
 
-.rawform-richtext blockquote {
+.redvein-richtext blockquote {
   border-left: 3px solid #171717;
   padding-left: 1rem;
   margin: 1rem 0;
@@ -173,7 +173,7 @@
   font-style: italic;
 }
 
-.rawform-richtext[contenteditable="true"]:empty::before {
+.redvein-richtext[contenteditable="true"]:empty::before {
   content: attr(data-placeholder);
   color: #9ca3af;
   pointer-events: none;

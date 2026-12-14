@@ -9,7 +9,7 @@ export default function WishlistPage() {
   const { wishlistItems } = useAuth();
 
   useEffect(() => {
-    setPageSEO('Wishlist | RAWFORM®', 'Your saved RAWFORM streetwear items.', { noIndex: true });
+    setPageSEO('Wishlist | REDVEIN', 'Your saved REDVEIN streetwear items.', { noIndex: true });
   }, []);
 
   return (

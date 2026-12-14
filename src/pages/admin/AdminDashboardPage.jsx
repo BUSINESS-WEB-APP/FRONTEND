@@ -54,7 +54,7 @@ export default function AdminDashboardPage() {
   };
 
   useEffect(() => {
-    setPageSEO('Admin Dashboard | RAWFORM®');
+    setPageSEO('Admin Dashboard | REDVEIN');
     loadDashboard(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

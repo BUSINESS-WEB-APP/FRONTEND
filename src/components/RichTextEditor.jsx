@@ -315,7 +315,7 @@ export default function RichTextEditor({
                 setLinkModalOpen(false);
               }
             }}
-            placeholder="https://rawform.in/shop or /contact"
+            placeholder="https://redvein.in/shop or /contact"
             className="flex-1 min-w-[200px] h-8 rounded-md border border-black/20 bg-white px-3 text-xs text-neutral-900 focus:outline-none focus:border-black"
           />
           <button
@@ -344,7 +344,7 @@ export default function RichTextEditor({
         onInput={emitChange}
         onBlur={emitChange}
         onPaste={handlePaste}
-        className="rawform-richtext min-h-[420px] sm:min-h-[480px] p-6 sm:p-8 bg-white focus:outline-none"
+        className="redvein-richtext min-h-[420px] sm:min-h-[480px] p-6 sm:p-8 bg-white focus:outline-none"
       />
 
       {/* Footer stats bar */}

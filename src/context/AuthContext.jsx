@@ -8,14 +8,14 @@ export const AuthProvider = ({ children }) => {
   const [loading, setLoading] = useState(true);
   const [guestWishlist, setGuestWishlist] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('rawform_guest_wishlist') || '[]');
+      return JSON.parse(localStorage.getItem('redvein_guest_wishlist') || '[]');
     } catch {
       return [];
     }
   });
 
   const refreshUser = useCallback(async () => {
-    const token = localStorage.getItem('rawform_token');
+    const token = localStorage.getItem('redvein_token');
     if (!token) {
       setUser(null);
       setLoading(false);
@@ -25,7 +25,7 @@ export const AuthProvider = ({ children }) => {
       const { data } = await api.get('/auth/me');
       setUser(data.user);
     } catch {
-      localStorage.removeItem('rawform_token');
+      localStorage.removeItem('redvein_token');
       setUser(null);
     } finally {
       setLoading(false);
@@ -39,7 +39,7 @@ export const AuthProvider = ({ children }) => {
   const login = useCallback(async (email, password, isAdmin = false) => {
     const endpoint = isAdmin ? '/auth/admin-login' : '/auth/login';
     const { data } = await api.post(endpoint, { email, password });
-    localStorage.setItem('rawform_token', data.token);
+    localStorage.setItem('redvein_token', data.token);
     setUser(data.user);
     setLoading(false);
     return data.user;
@@ -47,14 +47,14 @@ export const AuthProvider = ({ children }) => {
 
   const register = useCallback(async (payload) => {
     const { data } = await api.post('/auth/register', payload);
-    localStorage.setItem('rawform_token', data.token);
+    localStorage.setItem('redvein_token', data.token);
     setUser(data.user);
     setLoading(false);
     return data.user;
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem('rawform_token');
+    localStorage.removeItem('redvein_token');
     setUser(null);
   }, []);
 
@@ -71,7 +71,7 @@ export const AuthProvider = ({ children }) => {
         const exists = prev.some((p) => p._id === productId);
         added = !exists;
         const updated = exists ? prev.filter((p) => p._id !== productId) : [...prev, product];
-        localStorage.setItem('rawform_guest_wishlist', JSON.stringify(updated));
+        localStorage.setItem('redvein_guest_wishlist', JSON.stringify(updated));
         return updated;
       });
       return added;

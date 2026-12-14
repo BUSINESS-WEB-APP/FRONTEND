@@ -11,9 +11,9 @@ let chatAdminEndpointMissing = false;
 
 const DEFAULT_CHATBOT_CONFIG = {
   enabled: true,
-  botName: 'RAWFORM CONCIERGE',
+  botName: 'REDVEIN CONCIERGE',
   welcomeMessage:
-    'Welcome to RAWFORM®. Ask me about heavyweight drops, sizing, order tracking, active coupons, or store policies.',
+    'Welcome to REDVEIN. Ask me about heavyweight drops, sizing, order tracking, active coupons, or store policies.',
   quickPrompts: [
     'Best Sellers',
     'New Drops',
@@ -118,7 +118,7 @@ export default function AdminChatbotPage() {
   };
 
   useEffect(() => {
-    setPageSEO('Chatbot Manager | RAWFORM® Admin');
+    setPageSEO('Chatbot Manager | REDVEIN Admin');
     loadChatbotAdmin(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -486,7 +486,7 @@ export default function AdminChatbotPage() {
         <WebsitePreviewModal
           open={previewOpen}
           onClose={() => setPreviewOpen(false)}
-          title={`Chatbot Website Preview — ${config.botName || 'RAWFORM CONCIERGE'}`}
+          title={`Chatbot Website Preview — ${config.botName || 'REDVEIN CONCIERGE'}`}
           subtitle="How your Concierge Widget and quick replies appear to storefront visitors"
           urlPath="/"
         >
@@ -505,7 +505,7 @@ export default function AdminChatbotPage() {
                   </div>
                   <div>
                     <p className="font-display text-xs font-extrabold uppercase tracking-wider text-white">
-                      {config.botName || 'RAWFORM CONCIERGE'}
+                      {config.botName || 'REDVEIN CONCIERGE'}
                     </p>
                     <p className="text-[10px] text-[#C6B69A]">Online • Store Assistant</p>
                   </div>

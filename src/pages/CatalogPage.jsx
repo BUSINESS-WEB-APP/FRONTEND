@@ -403,11 +403,11 @@ export default function CatalogPage({ mode = 'all' }) {
 
   useEffect(() => {
     const seoTitle =
-      activeCategoryDoc?.seoTitle || `${pageTitle} | RAWFORM® Men's Streetwear`;
+      activeCategoryDoc?.seoTitle || `${pageTitle} | REDVEIN Men's Streetwear`;
     const seoDesc =
       activeCategoryDoc?.seoDescription ||
       activeCategoryDoc?.description ||
-      `Browse ${pageTitle} at RAWFORM®. Heavyweight 240–260 GSM men's streetwear, oversized tees, shirts & utility bottoms.`;
+      `Browse ${pageTitle} at REDVEIN. Heavyweight 240–260 GSM men's streetwear, oversized tees, shirts & utility bottoms.`;
 
     setPageSEO(seoTitle, seoDesc, {
       image: activeCategoryDoc?.image || '/uploads/catalog/hero-2.jpg',
@@ -669,7 +669,7 @@ export default function CatalogPage({ mode = 'all' }) {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-black/50">
-              <span>RAWFORM® ARCHIVE</span>
+              <span>REDVEIN ARCHIVE</span>
               {activeCategoryDoc?.parentCategory && (
                 <>
                   <span>/</span>

@@ -5,7 +5,7 @@ const CartContext = createContext(null);
 export const CartProvider = ({ children }) => {
   const [items, setItems] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('rawform_cart') || '[]');
+      return JSON.parse(localStorage.getItem('redvein_cart') || '[]');
     } catch {
       return [];
     }
@@ -13,19 +13,19 @@ export const CartProvider = ({ children }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [coupon, setCoupon] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem('rawform_coupon') || 'null');
+      return JSON.parse(localStorage.getItem('redvein_coupon') || 'null');
     } catch {
       return null;
     }
   });
 
   useEffect(() => {
-    localStorage.setItem('rawform_cart', JSON.stringify(items));
+    localStorage.setItem('redvein_cart', JSON.stringify(items));
   }, [items]);
 
   useEffect(() => {
-    if (coupon) localStorage.setItem('rawform_coupon', JSON.stringify(coupon));
-    else localStorage.removeItem('rawform_coupon');
+    if (coupon) localStorage.setItem('redvein_coupon', JSON.stringify(coupon));
+    else localStorage.removeItem('redvein_coupon');
   }, [coupon]);
 
   const addToCart = useCallback((product, variant, quantity = 1) => {

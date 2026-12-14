@@ -19,7 +19,7 @@ import { useToast } from '../context/ToastContext';
 import { runLocalStorefrontFallback } from '../utils/chatFallback';
 
 const DEFAULT_WELCOME =
-  'Welcome to RAWFORM®. Ask me about heavyweight drops, sizing, order tracking, active coupons, or store policies.';
+  'Welcome to REDVEIN. Ask me about heavyweight drops, sizing, order tracking, active coupons, or store policies.';
 
 const DEFAULT_PROMPTS = [
   'Best Sellers',
@@ -218,8 +218,8 @@ export default function ChatWidget() {
   const botConfig = settings?.chatbotConfig;
   if (botConfig?.enabled === false) return null;
 
-  const storageKey = `rawform_chat_history_${user?._id || 'guest'}`;
-  const botName = botConfig?.botName || 'RAWFORM CONCIERGE';
+  const storageKey = `redvein_chat_history_${user?._id || 'guest'}`;
+  const botName = botConfig?.botName || 'REDVEIN CONCIERGE';
   const welcomeMessage = botConfig?.welcomeMessage || DEFAULT_WELCOME;
   const quickPrompts =
     Array.isArray(botConfig?.quickPrompts) && botConfig.quickPrompts.length > 0
@@ -360,7 +360,7 @@ function ChatWidgetInner({
         {
           id: `err-${Date.now()}`,
           sender: 'bot',
-          text: 'Connection issue reaching RAWFORM® assistant. Please try again in a moment.',
+          text: 'Connection issue reaching REDVEIN assistant. Please try again in a moment.',
           quickReplies: quickPrompts.slice(0, 4),
           timestamp: Date.now(),
         },
@@ -678,12 +678,12 @@ function ChatWidgetInner({
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Open RAWFORM Chatbot"
+          aria-label="Open REDVEIN Chatbot"
           className="group relative flex items-center justify-center gap-2.5 w-12 h-12 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full bg-[#171717] text-white border border-[#C6B69A]/70 shadow-[0_10px_28px_rgba(0,0,0,0.3)] hover:bg-[#262626] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
         >
           <span className="relative flex items-center justify-center">
             <MessageCircle className="w-5 h-5 sm:w-4 sm:h-4 text-[#C6B69A]" strokeWidth={2.2} />
-            <span className="sm:hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-[#171717]" />
+            <span className="sm:hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#8B1A1A] ring-2 ring-[#171717]" />
           </span>
           <span className="hidden sm:inline font-display text-xs font-extrabold uppercase tracking-wider">
             Need Help?

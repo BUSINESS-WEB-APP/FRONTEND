@@ -31,7 +31,7 @@ export default function AdminReviewsPage() {
   };
 
   useEffect(() => {
-    setPageSEO('Reviews Management | RAWFORM® Admin');
+    setPageSEO('Reviews Management | REDVEIN Admin');
     load(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -231,7 +231,7 @@ export default function AdminReviewsPage() {
               {previewReview.adminReply && (
                 <div className="bg-[#F5F5F0] border-l-2 border-[#171717] p-3.5 text-xs text-neutral-800">
                   <p className="font-bold uppercase text-[10px] tracking-wider text-[#111111] mb-1">
-                    RAWFORM® Official Response
+                    REDVEIN Official Response
                   </p>
                   <p>{previewReview.adminReply}</p>
                 </div>

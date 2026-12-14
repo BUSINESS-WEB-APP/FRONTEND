@@ -112,7 +112,7 @@ export default function ProductDetailPage() {
       const priceVal = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
 
       setPageSEO(
-        p.seoTitle || `${p.name} | RAWFORM® Men's Streetwear`,
+        p.seoTitle || `${p.name} | REDVEIN Men's Streetwear`,
         p.seoDescription || p.shortDescription || p.description,
         {
           canonicalPath: `/product/${p.slug}`,
@@ -128,7 +128,7 @@ export default function ProductDetailPage() {
         image: (p.images || []).map((img) => `${origin}${resolveImageUrl(img.url)}`),
         description: p.description,
         sku: p.sku,
-        brand: { '@type': 'Brand', name: 'RAWFORM®' },
+        brand: { '@type': 'Brand', name: 'REDVEIN' },
         offers: {
           '@type': 'Offer',
           url: `${origin}/product/${p.slug}`,
@@ -651,7 +651,7 @@ export default function ProductDetailPage() {
                   <p className="text-xs sm:text-sm text-black/75 mt-1 leading-relaxed">{rev.comment}</p>
                   {rev.adminReply && (
                     <div className="mt-3 bg-[#FAF9F6] border-l-2 border-black p-3 text-xs font-mono">
-                      <span className="font-bold uppercase">RAWFORM® Reply: </span>
+                      <span className="font-bold uppercase">REDVEIN Reply: </span>
                       {rev.adminReply}
                     </div>
                   )}

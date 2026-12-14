@@ -13,6 +13,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { resolveImageUrl, setPageSEO } from '../../api/client';
+import BrandLogo from '../../components/BrandLogo';
 
 const LOOKBOOK_PREVIEWS = [
   { src: '/uploads/catalog/shirt-olive.jpg', alt: 'Olive Utility Overshirt' },
@@ -25,14 +26,14 @@ export default function AdminLoginPage() {
   const { showToast } = useToast();
   const navigate = useNavigate();
 
-  const [email, setEmail] = useState('admin@rawform.in');
+  const [email, setEmail] = useState('admin@redvein.in');
   const [password, setPassword] = useState('');
   const [showPass, setShowPass] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
 
   useEffect(() => {
-    setPageSEO('Admin Console Sign In | RAWFORM®', 'Authorized RAWFORM operations access.', {
+    setPageSEO('Admin Console Sign In | REDVEIN', 'Authorized REDVEIN operations access.', {
       noIndex: true,
     });
   }, []);
@@ -55,7 +56,7 @@ export default function AdminLoginPage() {
   };
 
   const handleFillDemo = () => {
-    setEmail('admin@rawform.in');
+    setEmail('admin@redvein.in');
     setPassword('Admin@123');
     setErrorMsg('');
   };
@@ -65,15 +66,9 @@ export default function AdminLoginPage() {
       {/* Top Minimal Brand Utility Bar */}
       <header className="w-full max-w-5xl mx-auto flex items-center justify-between">
         <Link to="/" className="inline-flex items-center gap-2.5">
-          <svg viewBox="0 0 40 40" className="w-7 h-7 shrink-0" aria-hidden="true">
-            <rect width="40" height="40" fill="#171717" />
-            <path
-              d="M10 11h12c4.5 0 7 2.5 7 6.2 0 2.8-1.5 5-4.3 5.9L30 30h-5.6l-4.5-6h-4.4v6H10V11zm5.5 4.8v4h6.3c1.6 0 2.5-.8 2.5-2s-.9-2-2.5-2h-6.3z"
-              fill="#F5F5F0"
-            />
-          </svg>
+          <BrandLogo variant="dark" className="w-7 h-7" alt="REDVEIN" />
           <span className="font-display font-extrabold text-sm tracking-tight uppercase text-[#171717]">
-            RAWFORM®
+            REDVEIN
           </span>
         </Link>
         <Link
@@ -186,7 +181,7 @@ export default function AdminLoginPage() {
                       type="email"
                       required
                       autoComplete="email"
-                      placeholder="admin@rawform.in"
+                      placeholder="admin@redvein.in"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="w-full bg-white border border-black/15 pl-10 pr-4 py-3 text-sm text-[#171717] placeholder:text-[#777777]/60 focus:border-[#171717] focus:ring-1 focus:ring-[#171717] focus:outline-none transition-colors"
@@ -243,7 +238,7 @@ export default function AdminLoginPage() {
             <div className="mt-8 pt-5 border-t border-black/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="text-xs text-[#777777]">
                 <span className="font-semibold text-[#333333]">Sandbox Access:</span>{' '}
-                <span>admin@rawform.in</span>
+                <span>admin@redvein.in</span>
               </div>
               <button
                 type="button"
@@ -259,7 +254,7 @@ export default function AdminLoginPage() {
 
       {/* Subtle Footer Meta */}
       <footer className="w-full max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#777777]">
-        <span>© {new Date().getFullYear()} RAWFORM® Apparel India. All rights reserved.</span>
+        <span>© {new Date().getFullYear()} REDVEIN Apparel India. All rights reserved.</span>
         <span>Protected administrative endpoint • Role-based access control enabled</span>
       </footer>
     </div>

@@ -60,7 +60,7 @@ export default function SocialLinks({ size = 'md', showLabels = false }) {
           href={item.url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Connect with RAWFORM on ${item.name}`}
+          aria-label={`Connect with REDVEIN on ${item.name}`}
           title={item.name}
           className={`group inline-flex items-center justify-center gap-2 text-white/85 hover:text-white transition-all duration-200 hover:scale-110 ${
             showLabels ? 'text-xs font-medium' : 'p-1'

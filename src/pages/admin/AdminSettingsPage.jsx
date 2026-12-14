@@ -21,7 +21,7 @@ export default function AdminSettingsPage() {
   const [previewOpen, setPreviewOpen] = useState(false);
 
   useEffect(() => {
-    setPageSEO('Admin Settings | RAWFORM® Admin');
+    setPageSEO('Admin Settings | REDVEIN Admin');
     if (user) setProfile((p) => ({ ...p, name: user.name || '', phone: user.phone || '' }));
     if (settings) setStoreForm(settings);
   }, [user, settings]);
@@ -260,7 +260,7 @@ export default function AdminSettingsPage() {
         <WebsitePreviewModal
           open={previewOpen}
           onClose={() => setPreviewOpen(false)}
-          title={`Storefront Settings Preview — ${storeForm.storeName || 'RAWFORM®'}`}
+          title={`Storefront Settings Preview — ${storeForm.storeName || 'REDVEIN'}`}
           subtitle="How store name, shipping rules, payment policy, and studio contacts appear live"
           urlPath="/contact"
         >
@@ -295,7 +295,7 @@ export default function AdminSettingsPage() {
 
             <div className="bg-[#111111] text-white p-6 sm:p-8 space-y-4">
               <p className="font-display text-xl font-extrabold uppercase">
-                {storeForm.storeName || 'RAWFORM®'} — Footer &amp; Studio Desk
+                {storeForm.storeName || 'REDVEIN'} — Footer &amp; Studio Desk
               </p>
               <div className="space-y-2 text-xs text-white/80">
                 <p className="flex items-start gap-2.5">
@@ -304,7 +304,7 @@ export default function AdminSettingsPage() {
                 </p>
                 <p className="flex items-center gap-2.5">
                   <Mail className="w-4 h-4 text-[#C6B69A] shrink-0" />
-                  <span>{storeForm.contactInfo?.email || 'support@rawform.in'}</span>
+                  <span>{storeForm.contactInfo?.email || 'support@redvein.in'}</span>
                 </p>
               </div>
               <div className="pt-3 border-t border-white/15 flex flex-wrap gap-2 text-[11px] uppercase font-semibold">

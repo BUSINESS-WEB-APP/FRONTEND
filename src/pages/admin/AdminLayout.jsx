@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { cachedGet, setPageSEO } from '../../api/client';
+import BrandLogo from '../../components/BrandLogo';
 import {
   LayoutDashboard,
   Package,
@@ -50,15 +51,7 @@ const NAV_ITEMS = [
 ];
 
 function SidebarBrandLogo() {
-  return (
-    <svg viewBox="0 0 40 40" className="w-7 h-7 shrink-0" aria-hidden="true">
-      <rect width="40" height="40" fill="#171717" />
-      <path
-        d="M10 11h12c4.5 0 7 2.5 7 6.2 0 2.8-1.5 5-4.3 5.9L30 30h-5.6l-4.5-6h-4.4v6H10V11zm5.5 4.8v4h6.3c1.6 0 2.5-.8 2.5-2s-.9-2-2.5-2h-6.3z"
-        fill="#F5F5F0"
-      />
-    </svg>
-  );
+  return <BrandLogo variant="dark" className="w-7 h-7" alt="REDVEIN" />;
 }
 
 function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onCloseMobile }) {
@@ -76,13 +69,13 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
           onMouseEnter={() => prefetchAdminRouteForPath('/admin')}
           onFocus={() => prefetchAdminRouteForPath('/admin')}
           className="flex items-center gap-2.5 min-w-0"
-          title="RAWFORM Admin Console"
+          title="REDVEIN Admin Console"
         >
           <SidebarBrandLogo />
           {!compact && (
             <div className="min-w-0">
               <span className="font-display font-extrabold text-sm tracking-tight uppercase text-[#171717] block leading-none truncate">
-                RAWFORM®
+                REDVEIN
               </span>
               <span className="text-[10px] font-medium text-[#777777] tracking-wider uppercase block">
                 Admin Console
@@ -228,7 +221,7 @@ export default function AdminLayout() {
   const defaultPreviewPath = PREVIEW_ROUTE_MAP[location.pathname] || '/';
 
   useEffect(() => {
-    setPageSEO('Admin Console | RAWFORM®', 'RAWFORM internal administration dashboard.', {
+    setPageSEO('Admin Console | REDVEIN', 'REDVEIN internal administration dashboard.', {
       noIndex: true,
     });
   }, []);
@@ -371,7 +364,7 @@ export default function AdminLayout() {
             <Link to="/admin" className="md:hidden flex items-center gap-2 min-w-0">
               <SidebarBrandLogo />
               <span className="font-display font-extrabold text-xs tracking-tight uppercase text-[#171717] truncate">
-                RAWFORM® Admin
+                REDVEIN Admin
               </span>
             </Link>
 

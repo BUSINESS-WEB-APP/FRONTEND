@@ -53,7 +53,7 @@ export default function AdminCategoriesPage() {
   };
 
   useEffect(() => {
-    setPageSEO('Category Management | RAWFORM® Admin');
+    setPageSEO('Category Management | REDVEIN Admin');
     load(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -401,7 +401,7 @@ export default function AdminCategoriesPage() {
           open={Boolean(previewCategory)}
           onClose={() => setPreviewCategory(null)}
           title={`Category Preview — ${previewCategory.name || 'Untitled Category'}`}
-          subtitle="How this collection tile appears on the RAWFORM® Homepage"
+          subtitle="How this collection tile appears on the REDVEIN Homepage"
           urlPath={previewCategory.slug ? `/category/${previewCategory.slug}` : '/shop'}
         >
           <div className="p-6 sm:p-10 max-w-md mx-auto space-y-4">

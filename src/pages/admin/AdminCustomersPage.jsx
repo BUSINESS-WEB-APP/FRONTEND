@@ -31,7 +31,7 @@ export default function AdminCustomersPage() {
   };
 
   useEffect(() => {
-    setPageSEO('Customer Management | RAWFORM® Admin');
+    setPageSEO('Customer Management | REDVEIN Admin');
     if (!search.trim()) {
       loadCustomers(false);
       return;
@@ -90,7 +90,7 @@ export default function AdminCustomersPage() {
       await exportToExcel({
         rows,
         sheetName: 'Customers',
-        filename: `rawform-customers-${new Date().toISOString().slice(0, 10)}.xlsx`,
+        filename: `redvein-customers-${new Date().toISOString().slice(0, 10)}.xlsx`,
       });
       showToast(`Exported ${rows.length} customer(s) to Excel`);
     } catch {

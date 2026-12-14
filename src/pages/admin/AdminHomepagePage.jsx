@@ -30,7 +30,7 @@ const CMS_TABS = [
     title: 'About Us',
     subtitle: 'Brand story, craftsmanship narrative & fabric philosophy displayed on the storefront.',
     icon: FileText,
-    placeholder: 'Tell the RAWFORM® story with headings, paragraphs, and highlights...',
+    placeholder: 'Tell the REDVEIN story with headings, paragraphs, and highlights...',
   },
   {
     id: 'returns',
@@ -86,7 +86,7 @@ function serializeSnapshot(form, marqueeText) {
 }
 
 function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
-  const storeName = form?.storeName || 'RAWFORM®';
+  const storeName = form?.storeName || 'REDVEIN';
   const exchange = form?.exchangePolicy || {};
 
   return (
@@ -99,7 +99,7 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
           <span className="w-2.5 h-2.5 rounded-full bg-neutral-300" />
         </div>
         <div className="bg-white border border-black/10 rounded-md px-3 py-1 text-[11px] text-neutral-500 font-medium truncate max-w-xs">
-          rawform.in{activeTab.publicPath}
+          redvein.in{activeTab.publicPath}
         </div>
         <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
           Live Preview
@@ -112,14 +112,14 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
           <div className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 border border-black/15 bg-white">
               <div className="p-6 sm:p-10 flex flex-col justify-center">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-black/50 mb-2">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[#8B1A1A] font-bold mb-2">
                   THE BRAND
                 </span>
                 <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase leading-none text-[#111111]">
                   About {storeName}
                 </h2>
                 <div
-                  className="mt-5 rawform-richtext text-sm text-black/80"
+                  className="mt-5 redvein-richtext text-sm text-black/80"
                   dangerouslySetInnerHTML={{
                     __html: previewHtml || '<p class="text-neutral-400">No content yet.</p>',
                   }}
@@ -130,7 +130,7 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
                   src={resolveImageUrl(
                     form?.homepageSections?.editorialImage || '/uploads/catalog/hero-1.jpg'
                   )}
-                  alt="RAWFORM Studio"
+                  alt="REDVEIN Studio"
                   className="w-full h-full object-cover"
                 />
               </div>
@@ -164,7 +164,7 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
           <div className="max-w-3xl mx-auto bg-white border border-black/15 p-6 sm:p-10 space-y-6">
             <div className="border-b border-black/15 pb-4">
               <p className="text-[10px] font-mono uppercase tracking-widest text-black/50">
-                RAWFORM® STORE POLICY
+                REDVEIN STORE POLICY
               </p>
               <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase mt-1 text-[#111111]">
                 {activeTab.title}
@@ -233,7 +233,7 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
             )}
 
             <div
-              className="rawform-richtext text-sm text-black/80 border-t border-black/10 pt-5"
+              className="redvein-richtext text-sm text-black/80 border-t border-black/10 pt-5"
               dangerouslySetInnerHTML={{
                 __html: previewHtml || '<p class="text-neutral-400">No content yet.</p>',
               }}
@@ -261,7 +261,7 @@ export default function AdminHomepagePage() {
   const initializedRef = useRef(false);
 
   useEffect(() => {
-    setPageSEO('Homepage & Content Studio | RAWFORM® Admin');
+    setPageSEO('Homepage & Content Studio | REDVEIN Admin');
   }, []);
 
   useEffect(() => {
@@ -730,7 +730,7 @@ export default function AdminHomepagePage() {
                     Homepage Sections &amp; Editorial Lookbook
                   </h3>
                   <p className="text-[11px] text-neutral-500 mt-0.5">
-                    Toggle homepage blocks and customize the RAWFORM® Manifesto showcase.
+                    Toggle homepage blocks and customize the REDVEIN Manifesto showcase.
                   </p>
                 </div>
 
@@ -851,7 +851,7 @@ export default function AdminHomepagePage() {
                     <span className="w-2.5 h-2.5 rounded-full bg-neutral-300" />
                   </div>
                   <div className="bg-white border border-black/10 rounded-md px-3 py-1 text-[11px] text-neutral-500 font-medium">
-                    rawform.in/
+                    redvein.in/
                   </div>
                   <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
                     Live Preview
@@ -888,8 +888,8 @@ export default function AdminHomepagePage() {
                         />
                       </div>
                       <div className="p-6 flex flex-col justify-center">
-                        <span className="text-[10px] font-mono uppercase tracking-widest text-black/50 mb-1.5">
-                          RAWFORM® MANIFESTO
+                        <span className="text-[10px] font-mono uppercase tracking-widest text-[#8B1A1A] font-bold mb-1.5">
+                          REDVEIN MANIFESTO
                         </span>
                         <h3 className="font-display text-xl sm:text-2xl font-extrabold uppercase leading-tight text-[#111111]">
                           {form.homepageSections?.editorialTitle ||

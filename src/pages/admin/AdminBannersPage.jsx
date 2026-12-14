@@ -46,7 +46,7 @@ export default function AdminBannersPage() {
   };
 
   useEffect(() => {
-    setPageSEO('Banner Management | RAWFORM® Admin');
+    setPageSEO('Banner Management | REDVEIN Admin');
     load(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -301,8 +301,8 @@ export default function AdminBannersPage() {
           title={`Banner Preview — ${previewBanner.title || 'Untitled Banner'}`}
           subtitle={
             previewBanner.placement === 'mid_banner'
-              ? 'How this Mid Promo Banner appears on the RAWFORM® Homepage'
-              : 'How this Hero Slide appears at the top of the RAWFORM® Homepage'
+              ? 'How this Mid Promo Banner appears on the REDVEIN Homepage'
+              : 'How this Hero Slide appears at the top of the REDVEIN Homepage'
           }
           urlPath="/"
         >

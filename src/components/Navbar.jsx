@@ -16,6 +16,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { cachedGet, getCachedSnapshot, resolveImageUrl, formatINR } from '../api/client';
 import { prefetchCatalog, prefetchProduct, prefetchRouteForPath } from '../utils/prefetch';
+import BrandLogo from './BrandLogo';
 
 const TEE_CHILD_SLUGS = new Set(['oversized-t-shirts', 'full-sleeve-t-shirts']);
 
@@ -165,7 +166,7 @@ export default function Navbar() {
   );
   const primaryCategories = useMemo(() => topCategories.slice(0, 5), [topCategories]);
   const extraCategories = useMemo(() => topCategories.slice(5), [topCategories]);
-  const rawBrand = (settings?.storeName || 'RAWFORM®').replace(/®/g, '').trim();
+  const rawBrand = (settings?.storeName || 'REDVEIN').replace(/®/g, '').trim();
 
   const handleNavPrefetch = useCallback((e) => {
     const anchor = e.target?.closest?.('a[href]');
@@ -214,15 +215,14 @@ export default function Navbar() {
             >
               <div className="p-4 border-b border-black/10 flex items-center justify-between bg-[#171717] text-white shrink-0">
                 <div className="flex items-center gap-2">
-                  <svg viewBox="0 0 40 40" className="w-7 h-7 shrink-0" aria-hidden="true">
-                    <rect width="40" height="40" fill="#FFFFFF" />
-                    <path
-                      d="M10 11h12c4.5 0 7 2.5 7 6.2 0 2.8-1.5 5-4.3 5.9L30 30h-5.6l-4.5-6h-4.4v6H10V11zm5.5 4.8v4h6.3c1.6 0 2.5-.8 2.5-2s-.9-2-2.5-2h-6.3z"
-                      fill="#171717"
-                    />
-                  </svg>
+                  <BrandLogo
+                    src={settings?.logoUrl}
+                    variant="light"
+                    className="w-7 h-7"
+                    alt={rawBrand}
+                  />
                   <span className="font-display font-extrabold tracking-tight text-lg uppercase">
-                    {rawBrand}®
+                    {rawBrand}
                   </span>
                 </div>
                 <button
@@ -248,7 +248,7 @@ export default function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className="py-3 border-b border-black/10 text-[#171717] flex items-center gap-2 hover:pl-1.5 transition-all"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#C6B69A]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#8B1A1A]" />
                   New Arrivals
                 </Link>
                 <Link
@@ -382,16 +382,14 @@ export default function Navbar() {
             </button>
 
             <Link to="/" className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 group">
-              <svg viewBox="0 0 40 40" className="w-6 h-6 sm:w-8 sm:h-8 shrink-0" aria-hidden="true">
-                <rect width="40" height="40" fill="#171717" />
-                <path
-                  d="M10 11h12c4.5 0 7 2.5 7 6.2 0 2.8-1.5 5-4.3 5.9L30 30h-5.6l-4.5-6h-4.4v6H10V11zm5.5 4.8v4h6.3c1.6 0 2.5-.8 2.5-2s-.9-2-2.5-2h-6.3z"
-                  fill="#F5F5F0"
-                />
-              </svg>
+              <BrandLogo
+                src={settings?.logoUrl}
+                variant="dark"
+                className="w-6 h-6 sm:w-8 sm:h-8"
+                alt={rawBrand}
+              />
               <span className="font-display font-extrabold text-sm sm:text-lg tracking-tight uppercase leading-none whitespace-nowrap text-[#171717]">
                 {rawBrand}
-                <sup className="text-[8px] sm:text-[9px] font-bold ml-0.5">®</sup>
               </span>
             </Link>
           </div>
@@ -419,7 +417,7 @@ export default function Navbar() {
                   : 'border-transparent hover:text-[#171717]'
               }`}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#C6B69A] shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#8B1A1A] shrink-0" />
               New Arrivals
             </Link>
             <Link
@@ -687,7 +685,7 @@ export default function Navbar() {
                   {quickLoading && quickResults.length === 0 ? (
                     <div className="p-4 text-xs font-mono text-[#777777] flex items-center gap-2">
                       <span className="w-3.5 h-3.5 border-2 border-[#171717] border-t-transparent rounded-full animate-spin shrink-0" />
-                      <span>Searching RAWFORM® catalog...</span>
+                      <span>Searching REDVEIN catalog...</span>
                     </div>
                   ) : quickResults.length > 0 ? (
                     <>

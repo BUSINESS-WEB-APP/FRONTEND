@@ -43,7 +43,7 @@ export default function AdminInventoryPage() {
   };
 
   useEffect(() => {
-    setPageSEO('Inventory Management | RAWFORM® Admin');
+    setPageSEO('Inventory Management | REDVEIN Admin');
     load(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -97,7 +97,7 @@ export default function AdminInventoryPage() {
       await exportToExcel({
         rows: exportRows,
         sheetName: 'Inventory',
-        filename: `rawform-inventory-${new Date().toISOString().slice(0, 10)}.xlsx`,
+        filename: `redvein-inventory-${new Date().toISOString().slice(0, 10)}.xlsx`,
       });
       showToast(`Exported ${exportRows.length} inventory variant(s) to Excel`);
     } catch {

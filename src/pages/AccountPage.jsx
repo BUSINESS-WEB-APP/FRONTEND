@@ -58,7 +58,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
   });
 
   useEffect(() => {
-    setPageSEO('My Account | RAWFORM®', 'Sign in or manage your RAWFORM orders, addresses, and profile.', {
+    setPageSEO('My Account | REDVEIN', 'Sign in or manage your REDVEIN orders, addresses, and profile.', {
       noIndex: true,
     });
   }, []);
@@ -76,7 +76,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
     try {
       if (authTab === 'login') {
         await login(authForm.email, authForm.password);
-        showToast('Welcome back to RAWFORM®!');
+        showToast('Welcome back to REDVEIN!');
       } else {
         await register(authForm);
         showToast('Account created successfully!');
@@ -229,7 +229,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
           <div className="hidden lg:flex lg:col-span-5 bg-[#171717] text-white relative flex-col justify-between p-10">
             <img
               src={resolveImageUrl('/uploads/catalog/hero-2.jpg')}
-              alt="RAWFORM Member Archive"
+              alt="REDVEIN Member Archive"
               className="absolute inset-0 w-full h-full object-cover opacity-35"
             />
             <div className="relative z-10">
@@ -237,7 +237,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 Member Access
               </span>
               <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight mt-4 leading-tight">
-                Welcome To The RAWFORM® Archive
+                Welcome To The REDVEIN Archive
               </h1>
               <p className="text-sm text-white/75 mt-3 leading-relaxed">
                 Track your orders in real time, manage saved delivery addresses, curate your wishlist,

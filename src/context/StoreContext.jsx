@@ -3,7 +3,7 @@ import { cachedGet, invalidateApiCache } from '../api/client';
 import { prefetchCoreRoutes } from '../utils/prefetch';
 
 const StoreContext = createContext(null);
-const BOOTSTRAP_STORAGE_KEY = 'rawform_store_bootstrap_v1';
+const BOOTSTRAP_STORAGE_KEY = 'redvein_store_bootstrap_v1';
 
 function readCachedBootstrap() {
   try {

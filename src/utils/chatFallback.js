@@ -17,7 +17,7 @@ function formatOrderSummary(order) {
     paymentStatus: order.paymentStatus,
     totalAmount: order.totalAmount,
     itemsCount: (order.items || []).reduce((sum, i) => sum + (i.quantity || 1), 0),
-    carrier: order.trackingDetails?.carrier || 'RAWFORM Express',
+    carrier: order.trackingDetails?.carrier || 'REDVEIN Express',
     trackingNumber: order.trackingDetails?.trackingNumber || 'Pending',
     estimatedDelivery: order.trackingDetails?.estimatedDelivery || null,
     latestNote: latest?.note || '',
@@ -147,7 +147,7 @@ export async function runLocalStorefrontFallback({
 
     return {
       reply:
-        'I can check your shipment right here. Enter your RAWFORM® Order Number (e.g. `RF-261205-2088`) and checkout email below:',
+        'I can check your shipment right here. Enter your REDVEIN Order Number (e.g. `RF-261205-2088`) and checkout email below:',
       quickReplies: ['Exchange Policy', 'Talk to Support'],
       action: { type: 'order_lookup' },
     };
@@ -158,7 +158,7 @@ export async function runLocalStorefrontFallback({
     return {
       reply:
         botConfig.welcomeMessage ||
-        'Welcome to RAWFORM®. Ask me about heavyweight drops, sizing, order tracking, active coupons, or store policies.',
+        'Welcome to REDVEIN. Ask me about heavyweight drops, sizing, order tracking, active coupons, or store policies.',
       quickReplies: quickDefaults,
     };
   }
@@ -171,7 +171,7 @@ export async function runLocalStorefrontFallback({
   if (isSupportQuestion) {
     const contact = settings?.contactInfo || {};
     return {
-      reply: `You can raise a support ticket directly below and our team will reply to your email (${contact.hours || 'Mon – Sat, 10 AM – 7 PM IST'}). You can also reach us at ${contact.email || 'support@rawform.in'} or ${contact.phone || '+91 98200 44120'}.`,
+      reply: `You can raise a support ticket directly below and our team will reply to your email (${contact.hours || 'Mon – Sat, 10 AM – 7 PM IST'}). You can also reach us at ${contact.email || 'support@redvein.in'} or ${contact.phone || '+91 98200 44120'}.`,
       quickReplies: ['Best Sellers', 'Track My Order', 'Exchange Policy'],
       action: { type: 'support_form' },
     };
@@ -192,7 +192,7 @@ export async function runLocalStorefrontFallback({
     const offerText =
       activeOffers.length > 0
         ? `Active drop offers: ${activeOffers.map((o) => `**${o.title}**`).join(' • ')}. You can apply any promo code directly on the Cart / Checkout page.`
-        : 'You can apply valid RAWFORM® promo codes on the Cart or Checkout page. Check our New Drops and Best Sellers for drop pricing!';
+        : 'You can apply valid REDVEIN promo codes on the Cart or Checkout page. Check our New Drops and Best Sellers for drop pricing!';
     return {
       reply: offerText,
       quickReplies: ['Best Sellers', 'New Drops', 'Shipping Info'],
@@ -238,7 +238,7 @@ export async function runLocalStorefrontFallback({
   if (/\b(size\s*guide|sizing|fit|measurement|chest|waist|size\s*chart)\b/i.test(text)) {
     return {
       reply:
-        '**RAWFORM® Size & Fit Guide (Boxy / Streetwear Fit)**\n• **240 GSM Tees (Chest):** S 42" • M 44" • L 46" • XL 48" • XXL 50"\n• **420 GSM Hoodies (Chest):** S 45" • M 47" • L 49" • XL 52"\n• **Bottoms / Cargos (Waist):** 28 (29") • 30 (31") • 32 (33") • 34 (35") • 36 (37")\n\nTrue to streetwear oversized drape — pick your usual size for a boxy fit, or size down one for a closer fit.',
+        '**REDVEIN Size & Fit Guide (Boxy / Streetwear Fit)**\n• **240 GSM Tees (Chest):** S 42" • M 44" • L 46" • XL 48" • XXL 50"\n• **420 GSM Hoodies (Chest):** S 45" • M 47" • L 49" • XL 52"\n• **Bottoms / Cargos (Waist):** 28 (29") • 30 (31") • 32 (33") • 34 (35") • 36 (37")\n\nTrue to streetwear oversized drape — pick your usual size for a boxy fit, or size down one for a closer fit.',
       quickReplies: ['Oversized Tees', 'Boxy Hoodies', 'Exchange Policy'],
     };
   }
@@ -312,7 +312,7 @@ export async function runLocalStorefrontFallback({
           ? '/new-arrivals'
           : '/shop';
         return {
-          reply: `Here are top ${wantsBestSellers ? 'best sellers' : wantsNewDrops ? 'latest drops' : 'pieces'} from the RAWFORM® archive:`,
+          reply: `Here are top ${wantsBestSellers ? 'best sellers' : wantsNewDrops ? 'latest drops' : 'pieces'} from the REDVEIN archive:`,
           products: list.slice(0, 4).map(formatProductCard),
           quickReplies: ['Size Guide', 'Active Coupons', 'Track My Order', 'Talk to Support'],
           action: { type: 'link', label: 'View More in Store', to: shopPath },
@@ -325,7 +325,7 @@ export async function runLocalStorefrontFallback({
 
   return {
     reply:
-      "I didn't quite catch that, but I can help you find RAWFORM® pieces, check active offers, explain sizing/exchanges, track your order, or connect you with support.",
+      "I didn't quite catch that, but I can help you find REDVEIN pieces, check active offers, explain sizing/exchanges, track your order, or connect you with support.",
     quickReplies: quickDefaults,
   };
 }

@@ -48,7 +48,7 @@ export default function HomePage() {
 
   useEffect(() => {
     setPageSEO(
-      settings?.seoDefaults?.title || "RAWFORM® | Men's Streetwear, Oversized Tees & Utility Apparel",
+      settings?.seoDefaults?.title || "REDVEIN | Men's Streetwear, Oversized Tees & Utility Apparel",
       settings?.seoDefaults?.description,
       { canonicalPath: '/', image: '/uploads/catalog/hero-2.jpg' }
     );
@@ -57,7 +57,7 @@ export default function HomePage() {
     setStructuredData('organization', {
       '@context': 'https://schema.org',
       '@type': 'Organization',
-      name: settings?.storeName || 'RAWFORM®',
+      name: settings?.storeName || 'REDVEIN',
       url: origin,
       logo: `${origin}/favicon.svg`,
       sameAs: [
@@ -71,7 +71,7 @@ export default function HomePage() {
     setStructuredData('website', {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: settings?.storeName || 'RAWFORM®',
+      name: settings?.storeName || 'REDVEIN',
       url: origin,
       potentialAction: {
         '@type': 'SearchAction',
@@ -138,7 +138,7 @@ export default function HomePage() {
             />
             <img
               src={resolveImageUrl(currentHero.imageMobile || currentHero.imageDesktop)}
-              alt={`${currentHero.title} - RAWFORM Men's Streetwear`}
+              alt={`${currentHero.title} - REDVEIN Men's Streetwear`}
               fetchPriority="high"
               decoding="async"
               className="w-full h-full object-cover object-top md:object-center opacity-85 transition-all duration-700"
@@ -208,7 +208,7 @@ export default function HomePage() {
           )}
         </section>
       ) : (
-        <h1 className="sr-only">RAWFORM® Men's Streetwear &amp; Utility Apparel</h1>
+        <h1 className="sr-only">REDVEIN Men's Streetwear &amp; Utility Apparel</h1>
       )}
 
       {/* 2. MINIMAL MARQUEE TICKER */}
@@ -512,15 +512,15 @@ export default function HomePage() {
             <div className="aspect-[16/10] lg:aspect-auto bg-neutral-200 overflow-hidden">
               <img
                 src={resolveImageUrl(sections.editorialImage || '/uploads/catalog/hero-2.jpg')}
-                alt={sections.editorialTitle || 'RAWFORM Editorial Lookbook'}
+                alt={sections.editorialTitle || 'REDVEIN Editorial Lookbook'}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="p-6 sm:p-12 lg:p-14 flex flex-col justify-center">
-              <span className="text-[11px] font-mono uppercase tracking-widest text-black/50 mb-2">
-                RAWFORM® MANIFESTO
+              <span className="text-[11px] font-mono uppercase tracking-widest text-[#8B1A1A] font-bold mb-2">
+                REDVEIN MANIFESTO
               </span>
               <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase leading-tight">
                 {sections.editorialTitle || 'BUILT FOR THE CONCRETE ARCHIVE'}

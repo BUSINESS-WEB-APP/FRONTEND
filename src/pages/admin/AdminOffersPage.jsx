@@ -47,7 +47,7 @@ export default function AdminOffersPage() {
   };
 
   useEffect(() => {
-    setPageSEO('Offer Management | RAWFORM® Admin');
+    setPageSEO('Offer Management | REDVEIN Admin');
     load(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -349,7 +349,7 @@ export default function AdminOffersPage() {
           open={Boolean(previewOffer)}
           onClose={() => setPreviewOffer(null)}
           title={`Offer Website Preview — ${previewOffer.title || 'Untitled Offer'}`}
-          subtitle="How this offer campaign card appears on the RAWFORM® Homepage"
+          subtitle="How this offer campaign card appears on the REDVEIN Homepage"
           urlPath="/"
         >
           <div className="p-5 sm:p-10 max-w-2xl mx-auto space-y-4">

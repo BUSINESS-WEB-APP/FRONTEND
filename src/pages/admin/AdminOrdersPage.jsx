@@ -68,7 +68,7 @@ export default function AdminOrdersPage() {
   }, [statusFilter, search]);
 
   useEffect(() => {
-    setPageSEO('Order Management | RAWFORM® Admin');
+    setPageSEO('Order Management | REDVEIN Admin');
     if (!search.trim()) {
       loadOrders(page, false);
       return;
@@ -162,7 +162,7 @@ export default function AdminOrdersPage() {
       await exportToExcel({
         rows,
         sheetName: 'Orders',
-        filename: `rawform-orders-${new Date().toISOString().slice(0, 10)}.xlsx`,
+        filename: `redvein-orders-${new Date().toISOString().slice(0, 10)}.xlsx`,
       });
       showToast(`Exported ${rows.length} order(s) to Excel`);
     } catch {

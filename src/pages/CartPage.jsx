@@ -15,7 +15,7 @@ export default function CartPage() {
   const [applying, setApplying] = useState(false);
 
   useEffect(() => {
-    setPageSEO('Shopping Bag | RAWFORM®', 'Review your streetwear bag and apply promo codes.', {
+    setPageSEO('Shopping Bag | REDVEIN', 'Review your streetwear bag and apply promo codes.', {
       noIndex: true,
     });
   }, []);

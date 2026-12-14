@@ -76,7 +76,7 @@ export default function AdminProductsPage() {
   };
 
   useEffect(() => {
-    setPageSEO('Product Management | RAWFORM® Admin');
+    setPageSEO('Product Management | REDVEIN Admin');
     if (!search.trim()) {
       loadData(false);
       return;
@@ -238,7 +238,7 @@ export default function AdminProductsPage() {
       await exportToExcel({
         rows,
         sheetName: 'Products',
-        filename: `rawform-products-${new Date().toISOString().slice(0, 10)}.xlsx`,
+        filename: `redvein-products-${new Date().toISOString().slice(0, 10)}.xlsx`,
       });
       showToast(`Exported ${rows.length} product(s) to Excel`);
     } catch {

@@ -18,7 +18,7 @@ export default function TrackOrderPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    setPageSEO('Track Order | RAWFORM®', 'Real-time shipment tracking for your RAWFORM order.');
+    setPageSEO('Track Order | REDVEIN', 'Real-time shipment tracking for your REDVEIN order.');
   }, []);
 
   const fetchOrder = async (ordNo, mail) => {
@@ -114,7 +114,7 @@ export default function TrackOrderPage() {
               </h2>
             </div>
             <div className="text-right font-mono text-xs">
-              <p className="text-black/60">CARRIER: {order.trackingDetails?.carrier || 'RAWFORM Express'}</p>
+              <p className="text-black/60">CARRIER: {order.trackingDetails?.carrier || 'REDVEIN Express'}</p>
               <p className="font-bold">AWB: {order.trackingDetails?.trackingNumber || 'Pending'}</p>
             </div>
           </div>

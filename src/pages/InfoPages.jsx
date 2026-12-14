@@ -9,7 +9,7 @@ import { normalizeToHtml } from '../utils/richText';
 export function AboutPage() {
   const { settings } = useStore();
   useEffect(() => {
-    setPageSEO('About Us | RAWFORM®', 'The story and fabric philosophy behind RAWFORM streetwear.', {
+    setPageSEO('About Us | REDVEIN', 'The story and fabric philosophy behind REDVEIN streetwear.', {
       canonicalPath: '/about',
     });
   }, []);
@@ -20,21 +20,21 @@ export function AboutPage() {
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
       <div className="grid grid-cols-1 lg:grid-cols-2 border border-black/15 bg-white">
         <div className="p-8 sm:p-14 flex flex-col justify-center">
-          <span className="text-[11px] font-mono uppercase tracking-widest text-black/50 mb-2">
+          <span className="text-[11px] font-mono uppercase tracking-widest text-[#8B1A1A] font-bold mb-2">
             THE BRAND
           </span>
           <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase leading-none">
-            About {settings?.storeName || 'RAWFORM®'}
+            About {settings?.storeName || 'REDVEIN'}
           </h1>
           <div
-            className="mt-6 rawform-richtext text-sm text-black/80"
+            className="mt-6 redvein-richtext text-sm text-black/80"
             dangerouslySetInnerHTML={{ __html: aboutHtml }}
           />
         </div>
         <div className="aspect-[4/3] lg:aspect-auto bg-neutral-200">
           <img
             src={resolveImageUrl(settings?.homepageSections?.editorialImage || '/uploads/catalog/hero-1.jpg')}
-            alt="RAWFORM Studio"
+            alt="REDVEIN Studio"
             className="w-full h-full object-cover"
           />
         </div>
@@ -77,7 +77,7 @@ export function ContactPage() {
   const contact = settings?.contactInfo || {};
 
   useEffect(() => {
-    setPageSEO('Contact Us | RAWFORM®', 'Reach out to RAWFORM customer care and studio.', {
+    setPageSEO('Contact Us | REDVEIN', 'Reach out to REDVEIN customer care and studio.', {
       canonicalPath: '/contact',
     });
   }, []);
@@ -113,7 +113,7 @@ export function ContactPage() {
             </div>
             <div className="flex items-center gap-3">
               <Mail className="w-4 h-4 text-white/80 shrink-0" />
-              <span>{contact.email || 'support@rawform.in'}</span>
+              <span>{contact.email || 'support@redvein.in'}</span>
             </div>
             <div className="flex items-center gap-3">
               <Phone className="w-4 h-4 text-white/80 shrink-0" />
@@ -208,7 +208,7 @@ export function PolicyPage({ type }) {
   }[type];
 
   useEffect(() => {
-    setPageSEO(`${config.title} | RAWFORM®`);
+    setPageSEO(`${config.title} | REDVEIN`);
   }, [config.title]);
 
   const richHtml = normalizeToHtml(config.content);
@@ -218,7 +218,7 @@ export function PolicyPage({ type }) {
       <div className="bg-white border border-black/20 p-6 sm:p-12 space-y-8">
         <div className="border-b border-black/15 pb-5">
           <p className="text-[11px] font-mono uppercase tracking-widest text-black/50">
-            RAWFORM® STORE POLICY
+            REDVEIN STORE POLICY
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase mt-1">
             {config.title}
@@ -279,7 +279,7 @@ export function PolicyPage({ type }) {
         )}
 
         <div
-          className="rawform-richtext text-sm text-black/80 border-t border-black/10 pt-6"
+          className="redvein-richtext text-sm text-black/80 border-t border-black/10 pt-6"
           dangerouslySetInnerHTML={{ __html: richHtml }}
         />
       </div>

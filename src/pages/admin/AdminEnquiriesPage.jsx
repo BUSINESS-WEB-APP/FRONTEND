@@ -40,7 +40,7 @@ export default function AdminEnquiriesPage() {
   };
 
   useEffect(() => {
-    setPageSEO('Contact Enquiries | RAWFORM® Admin');
+    setPageSEO('Contact Enquiries | REDVEIN Admin');
     load(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

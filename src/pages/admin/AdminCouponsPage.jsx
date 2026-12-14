@@ -41,7 +41,7 @@ export default function AdminCouponsPage() {
   };
 
   useEffect(() => {
-    setPageSEO('Coupon Management | RAWFORM® Admin');
+    setPageSEO('Coupon Management | REDVEIN Admin');
     load(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

@@ -143,7 +143,7 @@ export default function WebsitePreviewModal({
             <span className="w-2.5 h-2.5 rounded-full bg-neutral-300" />
           </div>
           <div className="bg-white border border-black/10 rounded-md px-3 py-1 text-[11px] text-neutral-600 font-medium truncate max-w-md">
-            rawform.in{displayPath}
+            redvein.in{displayPath}
           </div>
           <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-400">
             {viewport}
@@ -160,7 +160,7 @@ export default function WebsitePreviewModal({
             {isIframe ? (
               <iframe
                 key={`${currentRoute}-${reloadKey}`}
-                title="RAWFORM Live Storefront Preview"
+                title="REDVEIN Live Storefront Preview"
                 src={currentRoute}
                 className="w-full h-full border-0 bg-white"
               />
