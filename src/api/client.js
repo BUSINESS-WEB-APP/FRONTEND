@@ -165,4 +165,23 @@ export const setStructuredData = (id, schemaObj) => {
   script.textContent = JSON.stringify(schemaObj);
 };
 
+export const validateExternalUrl = (raw) => {
+  const trimmed = String(raw || '').trim();
+  if (!trimmed) return { valid: true, url: '' };
+  if (/\s/.test(trimmed)) return { valid: false, url: trimmed };
+  if ((trimmed.match(/https?:\/\//gi) || []).length > 1) {
+    return { valid: false, url: trimmed };
+  }
+  const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  try {
+    const parsed = new URL(candidate);
+    if (!['http:', 'https:'].includes(parsed.protocol) || !parsed.hostname.includes('.')) {
+      return { valid: false, url: trimmed };
+    }
+    return { valid: true, url: candidate };
+  } catch {
+    return { valid: false, url: trimmed };
+  }
+};
+
 export default api;

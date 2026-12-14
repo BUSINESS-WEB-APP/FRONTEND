@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Save, Eye, Mail, MapPin, ShieldCheck, Truck } from 'lucide-react';
-import api, { formatINR, invalidateApiCache, setPageSEO } from '../../api/client';
+import { Save, Eye, Mail, MapPin, ShieldCheck, Truck, X } from 'lucide-react';
+import api, { formatINR, invalidateApiCache, setPageSEO, validateExternalUrl } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
@@ -66,6 +66,24 @@ export default function AdminSettingsPage() {
     const threshold = Number(storeForm.shippingConfig?.freeShippingThreshold);
     const shippingFee = Number(storeForm.shippingConfig?.standardShippingFee);
     const contact = storeForm.contactInfo || {};
+    const normalizedSocials = {};
+    for (const [key, label] of [
+      ['instagram', 'Instagram URL'],
+      ['facebook', 'Facebook URL'],
+      ['youtube', 'YouTube URL'],
+      ['whatsapp', 'WhatsApp URL'],
+    ]) {
+      const check = validateExternalUrl(contact[key]);
+      if (!check.valid) {
+        setSavingStore(false);
+        showToast(
+          `Invalid ${label}. Clear the field and paste a clean link starting with https://`,
+          'error'
+        );
+        return;
+      }
+      normalizedSocials[key] = check.url;
+    }
 
     const payload = {
       storeName: (storeForm.storeName || '').trim() || 'REDVEIN',
@@ -83,10 +101,7 @@ export default function AdminSettingsPage() {
         ...contact,
         email: (contact.email || '').trim(),
         address: (contact.address || '').trim(),
-        instagram: (contact.instagram || '').trim(),
-        facebook: (contact.facebook || '').trim(),
-        youtube: (contact.youtube || '').trim(),
-        whatsapp: (contact.whatsapp || '').trim(),
+        ...normalizedSocials,
       },
       seoDefaults: storeForm.seoDefaults,
     };
@@ -295,23 +310,43 @@ export default function AdminSettingsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-black/10">
               {[
-                ['instagram', 'Instagram URL'],
-                ['facebook', 'Facebook URL'],
-                ['youtube', 'YouTube URL'],
-                ['whatsapp', 'WhatsApp URL (e.g. https://wa.me/919820044120)'],
-              ].map(([key, label]) => (
+                ['instagram', 'Instagram URL', 'https://www.instagram.com/yourhandle'],
+                ['facebook', 'Facebook URL', 'https://facebook.com/yourpage'],
+                ['youtube', 'YouTube URL', 'https://youtube.com/@yourchannel'],
+                ['whatsapp', 'WhatsApp URL (e.g. https://wa.me/919820044120)', 'https://wa.me/919820044120'],
+              ].map(([key, label, placeholder]) => (
                 <div key={key}>
                   <label className="block font-semibold uppercase mb-1 text-[#333333]">{label}</label>
-                  <input
-                    value={storeForm.contactInfo?.[key] || ''}
-                    onChange={(e) =>
-                      setStoreForm({
-                        ...storeForm,
-                        contactInfo: { ...storeForm.contactInfo, [key]: e.target.value },
-                      })
-                    }
-                    className="w-full min-h-[40px] border border-black/20 px-3 py-2"
-                  />
+                  <div className="relative">
+                    <input
+                      type="text"
+                      placeholder={placeholder}
+                      value={storeForm.contactInfo?.[key] || ''}
+                      onChange={(e) =>
+                        setStoreForm({
+                          ...storeForm,
+                          contactInfo: { ...storeForm.contactInfo, [key]: e.target.value },
+                        })
+                      }
+                      className="w-full min-h-[40px] border border-black/20 px-3 py-2 pr-8"
+                    />
+                    {storeForm.contactInfo?.[key] && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setStoreForm({
+                            ...storeForm,
+                            contactInfo: { ...storeForm.contactInfo, [key]: '' },
+                          })
+                        }
+                        aria-label={`Clear ${label}`}
+                        title="Clear URL"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-[#777777] hover:text-[#171717] p-1 cursor-pointer"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
                 </div>
               ))}
             </div>
