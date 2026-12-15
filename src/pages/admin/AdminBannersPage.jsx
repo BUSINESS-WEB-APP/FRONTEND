@@ -21,7 +21,7 @@ const emptyBanner = {
 };
 
 export default function AdminBannersPage() {
-  const { settings, refreshStore } = useStore();
+  const { settings, refreshStore, updateSettings } = useStore();
   const { showToast } = useToast();
   const [savingSectionKey, setSavingSectionKey] = useState('');
   const [banners, setBanners] = useState(
@@ -86,15 +86,38 @@ export default function AdminBannersPage() {
     }
   };
 
+  const midBannersList = banners.filter((b) => b.placement === 'mid_banner');
+  const isSectionShown = (key) => {
+    if (key === 'showMidBanner') {
+      const hasActiveMid = midBannersList.length === 0 || midBannersList.some((b) => b.isActive !== false);
+      return settings?.homepageSections?.showMidBanner !== false && hasActiveMid;
+    }
+    return settings?.homepageSections?.[key] !== false;
+  };
+
   const toggleSectionVisibility = async (key, label) => {
-    const current = settings?.homepageSections?.[key] !== false;
+    const current = isSectionShown(key);
+    const nextVal = !current;
     setSavingSectionKey(key);
     try {
-      await api.put('/settings', { homepageSections: { [key]: !current } });
+      const { data } = await api.put('/settings', { homepageSections: { [key]: nextVal } });
+      if (key === 'showMidBanner' && midBannersList.length > 0) {
+        await Promise.all(
+          midBannersList.map((mb) => api.put(`/banners/${mb._id}`, { isActive: nextVal }))
+        );
+        invalidateApiCache('/banners');
+        await load(true);
+      }
+      if (data?.settings) {
+        updateSettings({
+          ...data.settings,
+          homepageSections: { ...(data.settings.homepageSections || {}), [key]: nextVal },
+        });
+      }
       invalidateApiCache('/settings');
       invalidateApiCache('/storefront/bootstrap');
       await refreshStore();
-      showToast(!current ? `${label} shown on website` : `${label} hidden from website`);
+      showToast(nextVal ? `${label} shown on website` : `${label} hidden from website`);
     } catch {
       showToast('Failed to update section visibility', 'error');
     } finally {
@@ -103,13 +126,24 @@ export default function AdminBannersPage() {
   };
 
   const toggleBannerActive = async (banner) => {
+    const nextActive = !(banner.isActive !== false);
     try {
-      await api.put(`/banners/${banner._id}`, { isActive: !banner.isActive });
+      await api.put(`/banners/${banner._id}`, { isActive: nextActive });
+      if (banner.placement === 'mid_banner') {
+        const nextMidAnyActive = nextActive || banners.some((b) => b.placement === 'mid_banner' && b._id !== banner._id && b.isActive !== false);
+        const { data } = await api.put('/settings', { homepageSections: { showMidBanner: nextMidAnyActive } });
+        if (data?.settings) {
+          updateSettings({
+            ...data.settings,
+            homepageSections: { ...(data.settings.homepageSections || {}), showMidBanner: nextMidAnyActive },
+          });
+        }
+      }
       invalidateApiCache('/banners');
       invalidateApiCache('/storefront/bootstrap');
       await load(true);
-      refreshStore();
-      showToast(!banner.isActive ? 'Banner shown on website' : 'Banner hidden');
+      await refreshStore();
+      showToast(nextActive ? 'Banner shown on website' : 'Banner hidden');
     } catch {
       showToast('Failed to update banner', 'error');
     }
@@ -171,7 +205,7 @@ export default function AdminBannersPage() {
             ['showMidBanner', 'Mid-Page Bottom Wear Banner'],
             ['showEditorial', 'Our Story / Brand Section'],
           ].map(([key, label]) => {
-            const isOn = settings?.homepageSections?.[key] !== false;
+            const isOn = isSectionShown(key);
             return (
               <button
                 key={key}

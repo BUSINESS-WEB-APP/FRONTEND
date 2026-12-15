@@ -82,6 +82,18 @@ export const StoreProvider = ({ children }) => {
     [applyBootstrap]
   );
 
+  const updateSettings = useCallback((nextSettings) => {
+    setSettings(nextSettings);
+    try {
+      const existing = readCachedBootstrap() || {};
+      const serialized = JSON.stringify({ ...existing, settings: nextSettings });
+      sessionStorage.setItem(BOOTSTRAP_STORAGE_KEY, serialized);
+      localStorage.setItem(BOOTSTRAP_STORAGE_KEY, serialized);
+    } catch {
+      // ignore storage quota errors
+    }
+  }, []);
+
   const refreshStore = useCallback(() => fetchStore(true), [fetchStore]);
 
   useEffect(() => {
@@ -98,8 +110,9 @@ export const StoreProvider = ({ children }) => {
       offers,
       loading,
       refreshStore,
+      updateSettings,
     }),
-    [settings, categories, banners, offers, loading, refreshStore]
+    [settings, categories, banners, offers, loading, refreshStore, updateSettings]
   );
 
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;

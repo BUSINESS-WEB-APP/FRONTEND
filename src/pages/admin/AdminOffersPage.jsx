@@ -20,7 +20,7 @@ const emptyOfferForm = () => ({
 });
 
 export default function AdminOffersPage() {
-  const { settings, refreshStore } = useStore();
+  const { settings, refreshStore, updateSettings } = useStore();
   const { showToast } = useToast();
   const [togglingSection, setTogglingSection] = useState(false);
   const [offers, setOffers] = useState(
@@ -129,14 +129,21 @@ export default function AdminOffersPage() {
 
   const toggleSectionVisibility = async () => {
     const currentlyShown = settings?.homepageSections?.showOffers !== false;
+    const nextVal = !currentlyShown;
     setTogglingSection(true);
     try {
-      await api.put('/settings', { homepageSections: { showOffers: !currentlyShown } });
+      const { data } = await api.put('/settings', { homepageSections: { showOffers: nextVal } });
+      if (data?.settings) {
+        updateSettings({
+          ...data.settings,
+          homepageSections: { ...(data.settings.homepageSections || {}), showOffers: nextVal },
+        });
+      }
       invalidateApiCache('/settings');
       invalidateApiCache('/storefront/bootstrap');
       await refreshStore();
       showToast(
-        !currentlyShown ? 'Offers section shown on website' : 'Offers section hidden from website'
+        nextVal ? 'Offers section shown on website' : 'Offers section hidden from website'
       );
     } catch {
       showToast('Could not update offers visibility', 'error');

@@ -37,13 +37,16 @@ export async function cachedGet(url, { ttlMs = 45000, force = false } = {}) {
   if (!force) {
     const cached = getCachedSnapshot(url);
     if (cached) return cached;
+
+    const inflight = inflightRequests.get(url);
+    if (inflight) return inflight;
   }
 
-  const inflight = inflightRequests.get(url);
-  if (inflight) return inflight;
+  const sep = url.includes('?') ? '&' : '?';
+  const requestUrl = force ? `${url}${sep}_=${Date.now()}` : url;
 
   const reqPromise = api
-    .get(url)
+    .get(requestUrl)
     .then((res) => {
       if (responseCache.size >= MAX_CLIENT_CACHE && !responseCache.has(url)) {
         const oldest = responseCache.keys().next().value;
