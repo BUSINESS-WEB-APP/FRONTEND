@@ -142,7 +142,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen w-full">
-      {/* 1. HERO SECTION — Concept 4: Modern Streetwear Campaign Mosaic */}
+      {/* 1. HERO SECTION — Unified Streetwear Campaign Showcase */}
       {sections.showHero !== false && currentHero ? (
         <section
           aria-label="Featured REDVEIN Campaigns"
@@ -165,9 +165,8 @@ export default function HomePage() {
           className="relative w-full bg-[#0E0E0E] text-[#FAFAFA] border-b border-[#3A3A3A]/50 select-none"
         >
           <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 py-3 sm:py-5 lg:py-6">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
-              {/* Left 8 Columns: Main Dynamic Campaign Showcase */}
-              <div className="lg:col-span-8 relative overflow-hidden bg-[#111111] border border-white/15 md:min-h-[480px] lg:h-[580px] xl:h-[620px] flex flex-col justify-between">
+            {/* Unified Full-Width Campaign Showcase */}
+            <div className="relative overflow-hidden bg-[#111111] border border-white/15 md:min-h-[520px] lg:h-[600px] xl:h-[640px] flex flex-col justify-between">
                 {/* Media Frame: 16:9 full-width uncropped on mobile; full-bleed backdrop on md+ */}
                 <div className="relative w-full aspect-video md:aspect-auto md:absolute md:inset-0 overflow-hidden bg-[#0E0E0E] shrink-0">
                   {heroBanners.map((banner, idx) => {
@@ -329,65 +328,6 @@ export default function HomePage() {
                   )}
                 </div>
               </div>
-
-              {/* Right 4 Columns: Dual Quick-Shop Men & Women Mosaic Tiles */}
-              <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 lg:grid-rows-2 gap-3 sm:gap-4 lg:h-[580px] xl:h-[620px]">
-                {[
-                  {
-                    to: '/men',
-                    kicker: 'Men // Archive',
-                    title: 'Shop Men',
-                    sub: 'Heavyweight Tees, Overshirts & Utility Cargos',
-                    imgMobile: '/uploads/catalog/shirt-olive.jpg',
-                    imgDesktop: '/uploads/catalog/hero-minimal-overshirt.jpg',
-                    pos: 'object-top lg:object-[70%_14%]',
-                  },
-                  {
-                    to: '/women',
-                    kicker: 'Women // Archive',
-                    title: 'Shop Women',
-                    sub: 'Boxy Crops, Oversized Tees & Wide Bottoms',
-                    imgMobile: '/catalog/women/women-utility-overshirt.jpg',
-                    imgDesktop: '/catalog/women/women-utility-overshirt.jpg',
-                    pos: 'object-top',
-                  },
-                ].map((tile) => (
-                  <Link
-                    key={tile.to}
-                    to={tile.to}
-                    className="group overflow-hidden bg-[#141414] border border-white/15 border-l-[3px] border-l-[#8B0E18] flex flex-col lg:h-full"
-                  >
-                    <div className="relative aspect-[3/4] lg:aspect-auto lg:flex-1 lg:min-h-0 overflow-hidden bg-[#1A1A1A]">
-                      <picture className="block w-full h-full">
-                        <source
-                          media="(min-width: 1024px)"
-                          srcSet={resolveImageUrl(tile.imgDesktop)}
-                        />
-                        <img
-                          src={resolveImageUrl(tile.imgMobile)}
-                          alt={`${tile.title} — REDVEIN Collection`}
-                          fetchPriority="high"
-                          decoding="async"
-                          className={`w-full h-full object-cover ${tile.pos} group-hover:scale-105 transition-transform duration-700`}
-                        />
-                      </picture>
-                    </div>
-                    <div className="p-3 sm:p-4 bg-[#141414] border-t border-white/10 shrink-0">
-                      <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.2em] text-[#E04B56] font-bold truncate">
-                        {tile.kicker}
-                      </p>
-                      <h2 className="font-display text-sm sm:text-lg lg:text-xl font-extrabold uppercase tracking-tight text-[#FAFAFA] mt-0.5 flex items-center justify-between gap-1.5">
-                        <span className="truncate">{tile.title}</span>
-                        <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FAFAFA] group-hover:translate-x-1 transition-transform shrink-0" />
-                      </h2>
-                      <p className="hidden lg:block text-[11px] text-[#FAFAFA]/70 mt-0.5 truncate">
-                        {tile.sub}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
           </div>
         </section>
       ) : (
