@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronLeft, ChevronRight, Zap, ShieldCheck, Truck, RefreshCw } from 'lucide-react';
 import { cachedGet, getCachedSnapshot, resolveImageUrl, setPageSEO, setStructuredData } from '../api/client';
@@ -14,6 +14,8 @@ export default function HomePage() {
   const { settings, categories, banners, offers } = useStore();
   const { showToast } = useToast();
   const [heroIdx, setHeroIdx] = useState(0);
+  const [heroPaused, setHeroPaused] = useState(false);
+  const touchStartX = useRef(null);
   const [newArrivals, setNewArrivals] = useState(
     () => getCachedSnapshot(NEW_ARRIVALS_URL)?.products || []
   );
@@ -48,9 +50,9 @@ export default function HomePage() {
 
   useEffect(() => {
     setPageSEO(
-      settings?.seoDefaults?.title || "REDVEIN | Men's Streetwear, Oversized Tees & Utility Apparel",
+      settings?.seoDefaults?.title || 'REDVEIN | Unisex Streetwear, Oversized Tees & Utility Apparel',
       settings?.seoDefaults?.description,
-      { canonicalPath: '/', image: '/uploads/catalog/hero-2.jpg' }
+      { canonicalPath: '/', image: '/hero/hero-unisex-1.jpg' }
     );
 
     const origin = window.location.origin;
@@ -87,12 +89,12 @@ export default function HomePage() {
   }, [settings]);
 
   useEffect(() => {
-    if (heroBanners.length <= 1) return;
+    if (heroBanners.length <= 1 || heroPaused) return;
     const t = setInterval(() => {
       setHeroIdx((i) => (i + 1) % heroBanners.length);
     }, 6000);
     return () => clearInterval(t);
-  }, [heroBanners.length]);
+  }, [heroBanners.length, heroPaused]);
 
   useEffect(() => {
     let active = true;
@@ -130,85 +132,183 @@ export default function HomePage() {
     <div className="min-h-screen w-full">
       {/* 1. HERO SECTION */}
       {sections.showHero !== false && currentHero ? (
-        <section className="relative w-full h-[68vh] sm:h-[74vh] lg:h-[78vh] min-h-[460px] max-h-[800px] bg-[#111111] overflow-hidden border-b border-black/15">
-          <picture className="block w-full h-full">
-            <source
-              media="(min-width: 768px)"
-              srcSet={resolveImageUrl(currentHero.imageDesktop)}
-            />
-            <img
-              src={resolveImageUrl(currentHero.imageMobile || currentHero.imageDesktop)}
-              alt={`${currentHero.title} - REDVEIN Men's Streetwear`}
-              fetchPriority="high"
-              decoding="async"
-              className="w-full h-full object-cover object-top md:object-center opacity-85 transition-all duration-700"
-            />
-          </picture>
-          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
+        <section
+          aria-label="Featured REDVEIN Unisex Campaigns"
+          onMouseEnter={() => setHeroPaused(true)}
+          onMouseLeave={() => setHeroPaused(false)}
+          onTouchStart={(e) => {
+            touchStartX.current = e.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(e) => {
+            if (touchStartX.current === null || heroBanners.length <= 1) return;
+            const diff = e.changedTouches[0]?.clientX - touchStartX.current;
+            touchStartX.current = null;
+            if (Math.abs(diff) < 40) return;
+            setHeroIdx((i) =>
+              diff > 0
+                ? (i - 1 + heroBanners.length) % heroBanners.length
+                : (i + 1) % heroBanners.length
+            );
+          }}
+          className="relative w-full h-[76vh] sm:h-[80vh] lg:h-[84vh] min-h-[520px] max-h-[860px] bg-[#0D0D0D] overflow-hidden border-b border-black/20 select-none"
+        >
+          {/* Crossfading Layered Campaign Slides */}
+          {heroBanners.map((banner, idx) => {
+            const isActive = idx === heroIdx;
+            return (
+              <picture
+                key={banner._id}
+                aria-hidden={!isActive}
+                className={`block absolute inset-0 w-full h-full transition-opacity duration-1000 ease-out ${
+                  isActive ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none z-0'
+                }`}
+              >
+                <source
+                  media="(min-width: 768px)"
+                  srcSet={resolveImageUrl(banner.imageDesktop)}
+                />
+                <img
+                  src={resolveImageUrl(banner.imageMobile || banner.imageDesktop)}
+                  alt={`${banner.title} — REDVEIN Unisex Streetwear for Men & Women`}
+                  fetchPriority={idx === 0 ? 'high' : 'auto'}
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  className={`w-full h-full object-cover object-[66%_16%] sm:object-[64%_18%] lg:object-center opacity-90 ${
+                    isActive ? 'animate-hero-kenburns' : ''
+                  }`}
+                />
+              </picture>
+            );
+          })}
 
-          <div className="absolute inset-0 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col justify-end pb-10 sm:pb-14 lg:pb-16">
-            {currentHero.badgeText && (
-              <span className="inline-block w-fit bg-[#FAF9F6] text-[#111111] font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest px-3 py-1 mb-3 sm:mb-4">
-                {currentHero.badgeText}
-              </span>
-            )}
-            <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl xl:text-7xl font-black text-white uppercase tracking-tight leading-[0.95] max-w-4xl">
-              {currentHero.title}
-            </h1>
-            {currentHero.subtitle && (
-              <p className="text-xs sm:text-sm lg:text-base text-white/85 max-w-xl mt-3 sm:mt-4 leading-relaxed">
-                {currentHero.subtitle}
-              </p>
-            )}
-            <div className="mt-5 sm:mt-7 flex flex-wrap gap-3">
-              <Link
-                to={currentHero.ctaLink || '/shop'}
-                className="inline-flex items-center gap-2 bg-[#FAF9F6] text-[#111111] px-5 sm:px-7 py-3 sm:py-3.5 text-xs font-mono font-bold uppercase tracking-widest hover:bg-white/90 transition-colors"
-              >
-                {currentHero.ctaText || 'SHOP NOW'} <ArrowRight className="w-4 h-4" />
-              </Link>
-              <Link
-                to="/shop"
-                className="inline-flex items-center gap-2 border border-white/60 text-white px-5 sm:px-7 py-3 sm:py-3.5 text-xs font-mono font-semibold uppercase tracking-widest hover:bg-white hover:text-[#111111] transition-colors"
-              >
-                VIEW ALL DROPS
-              </Link>
+          {/* Editorial Gradients + Subtle Crimson Accent Aura */}
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0A]/90 via-[#0A0A0A]/45 to-transparent z-[1]" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0A]/90 via-[#0A0A0A]/25 to-black/30 z-[1]" />
+          <div
+            aria-hidden="true"
+            className="absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-[#8B1A1A]/25 blur-3xl pointer-events-none z-[1]"
+          />
+
+          {/* Top Bar: Unisex Edition Tag & Slide Fraction */}
+          <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-full flex flex-col justify-between pt-5 sm:pt-7 pb-8 sm:pb-12 lg:pb-14">
+            <div className="flex items-center justify-between gap-4">
+              <div className="inline-flex items-center gap-2 bg-black/50 backdrop-blur-md border border-white/15 px-3 py-1.5 text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-[#F5F5F0]">
+                <span className="w-2 h-2 rounded-full bg-[#8B1A1A] ring-2 ring-[#8B1A1A]/40" />
+                <span>Unisex Edit // Men &amp; Women</span>
+              </div>
+
+              {heroBanners.length > 1 && (
+                <div className="hidden sm:flex items-center gap-2 bg-black/45 backdrop-blur-md border border-white/15 px-3 py-1.5 text-[11px] font-mono text-white/85 tabular-nums">
+                  <span className="font-bold text-white">
+                    {String(heroIdx + 1).padStart(2, '0')}
+                  </span>
+                  <span className="text-white/40">/</span>
+                  <span className="text-white/60">
+                    {String(heroBanners.length).padStart(2, '0')}
+                  </span>
+                </div>
+              )}
+            </div>
+
+            {/* Bottom Content & Slide Controls */}
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div key={currentHero._id} className="max-w-3xl">
+                {currentHero.badgeText && (
+                  <span className="hero-stagger-1 inline-flex items-center gap-2 bg-[#F5F5F0] text-[#111111] border-l-4 border-[#8B1A1A] font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.18em] px-3 py-1 mb-3.5 sm:mb-4 shadow-sm">
+                    {currentHero.badgeText}
+                  </span>
+                )}
+
+                <h1 className="hero-stagger-2 font-display text-3xl sm:text-5xl lg:text-[4rem] xl:text-7xl font-black text-[#F5F5F0] uppercase tracking-[-0.03em] leading-[0.94] drop-shadow-sm">
+                  {currentHero.title}
+                </h1>
+
+                {currentHero.subtitle && (
+                  <p className="hero-stagger-3 text-xs sm:text-sm lg:text-base text-white/85 max-w-xl mt-3.5 sm:mt-4 leading-relaxed font-normal">
+                    {currentHero.subtitle}
+                  </p>
+                )}
+
+                <div className="hero-stagger-4 mt-5 sm:mt-7 flex flex-wrap items-center gap-3">
+                  <Link
+                    to={currentHero.ctaLink || '/shop'}
+                    className="group inline-flex items-center gap-2.5 bg-[#F5F5F0] text-[#111111] px-6 sm:px-8 py-3.5 text-xs font-mono font-bold uppercase tracking-[0.16em] hover:bg-[#8B1A1A] hover:text-white transition-all duration-300 shadow-lg"
+                  >
+                    <span>{currentHero.ctaText || 'SHOP THE DROP'}</span>
+                    <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  </Link>
+                  <Link
+                    to="/new-arrivals"
+                    className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md border border-white/40 text-white px-5 sm:px-7 py-3.5 text-xs font-mono font-semibold uppercase tracking-[0.16em] hover:bg-white hover:text-[#111111] transition-all duration-300"
+                  >
+                    VIEW ALL DROPS
+                  </Link>
+                </div>
+
+                <p className="hidden sm:flex items-center gap-2.5 text-[10px] font-mono uppercase tracking-[0.2em] text-white/55 mt-6">
+                  <span>240–420 GSM Cotton</span>
+                  <span aria-hidden="true">•</span>
+                  <span>Unisex Fits</span>
+                  <span aria-hidden="true">•</span>
+                  <span>24-Hr Express Dispatch</span>
+                </p>
+              </div>
+
+              {/* Navigation Arrows & Animated Progress Indicators */}
+              {heroBanners.length > 1 && (
+                <div className="flex items-center justify-between sm:justify-end gap-4 shrink-0">
+                  <div className="flex items-center gap-2">
+                    {heroBanners.map((b, i) => {
+                      const active = i === heroIdx;
+                      return (
+                        <button
+                          key={b._id}
+                          type="button"
+                          onClick={() => setHeroIdx(i)}
+                          aria-label={`Go to slide ${i + 1}: ${b.title}`}
+                          className={`relative h-1.5 overflow-hidden transition-all duration-300 cursor-pointer ${
+                            active ? 'w-10 bg-white/30' : 'w-3.5 bg-white/35 hover:bg-white/60'
+                          }`}
+                        >
+                          {active && !heroPaused && (
+                            <span
+                              key={`prog-${heroIdx}`}
+                              className="block absolute inset-0 bg-[#F5F5F0] animate-hero-progress"
+                            />
+                          )}
+                          {active && heroPaused && <span className="block absolute inset-0 bg-[#F5F5F0]" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="hidden sm:flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setHeroIdx((i) => (i - 1 + heroBanners.length) % heroBanners.length)
+                      }
+                      className="w-10 h-10 flex items-center justify-center bg-black/50 backdrop-blur-md text-white border border-white/25 hover:bg-[#F5F5F0] hover:text-[#111111] transition-colors cursor-pointer"
+                      aria-label="Previous hero slide"
+                    >
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setHeroIdx((i) => (i + 1) % heroBanners.length)}
+                      className="w-10 h-10 flex items-center justify-center bg-black/50 backdrop-blur-md text-white border border-white/25 hover:bg-[#F5F5F0] hover:text-[#111111] transition-colors cursor-pointer"
+                      aria-label="Next hero slide"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
-
-          {heroBanners.length > 1 && (
-            <>
-              <button
-                onClick={() => setHeroIdx((i) => (i - 1 + heroBanners.length) % heroBanners.length)}
-                className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 bg-black/60 text-white p-2.5 border border-white/25 hover:bg-white hover:text-[#111111] transition-colors"
-                aria-label="Previous hero slide"
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
-              <button
-                onClick={() => setHeroIdx((i) => (i + 1) % heroBanners.length)}
-                className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 bg-black/60 text-white p-2.5 border border-white/25 hover:bg-white hover:text-[#111111] transition-colors"
-                aria-label="Next hero slide"
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-              <div className="absolute bottom-4 right-4 sm:bottom-5 sm:right-6 flex gap-2">
-                {heroBanners.map((b, i) => (
-                  <button
-                    key={b._id}
-                    onClick={() => setHeroIdx(i)}
-                    className={`h-1.5 transition-all ${
-                      i === heroIdx ? 'w-8 bg-white' : 'w-3 bg-white/40'
-                    }`}
-                    aria-label={`Slide ${i + 1}`}
-                  />
-                ))}
-              </div>
-            </>
-          )}
         </section>
       ) : (
-        <h1 className="sr-only">REDVEIN Men's Streetwear &amp; Utility Apparel</h1>
+        <h1 className="sr-only">REDVEIN Unisex Streetwear &amp; Utility Apparel</h1>
       )}
 
       {/* 2. MINIMAL MARQUEE TICKER */}
@@ -255,7 +355,7 @@ export default function HomePage() {
                   >
                     <img
                       src={resolveImageUrl(cat.image)}
-                      alt={`${cat.name} Men's Streetwear Collection`}
+                      alt={`${cat.name} Unisex Streetwear Collection`}
                       loading="lazy"
                       decoding="async"
                       className={`w-full h-full object-cover transition-transform duration-500 ${
@@ -511,7 +611,7 @@ export default function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 border border-black/15 bg-white">
             <div className="aspect-[16/10] lg:aspect-auto bg-neutral-200 overflow-hidden">
               <img
-                src={resolveImageUrl(sections.editorialImage || '/uploads/catalog/hero-2.jpg')}
+                src={resolveImageUrl(sections.editorialImage || '/hero/hero-unisex-4.jpg')}
                 alt={sections.editorialTitle || 'REDVEIN Editorial Lookbook'}
                 loading="lazy"
                 decoding="async"

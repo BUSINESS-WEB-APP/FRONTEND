@@ -64,7 +64,7 @@ const ProductCard = memo(function ProductCard({ product }) {
           <img
             key={`primary-${product._id}-${firstUrl}`}
             src={primaryImg}
-            alt={product.images?.[0]?.alt || `${product.name} - Men's Streetwear`}
+            alt={product.images?.[0]?.alt || `${product.name} - REDVEIN Unisex Streetwear`}
             loading="lazy"
             decoding="async"
             className={`w-full h-full object-cover transition-all duration-500 ${

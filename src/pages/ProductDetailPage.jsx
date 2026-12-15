@@ -112,7 +112,7 @@ export default function ProductDetailPage() {
       const priceVal = p.discountPrice && p.discountPrice > 0 ? p.discountPrice : p.price;
 
       setPageSEO(
-        p.seoTitle || `${p.name} | REDVEIN Men's Streetwear`,
+        p.seoTitle || `${p.name} | REDVEIN Streetwear`,
         p.seoDescription || p.shortDescription || p.description,
         {
           canonicalPath: `/product/${p.slug}`,
@@ -335,7 +335,7 @@ export default function ProductDetailPage() {
             <img
               key={`${product._id}-main-${currentImgUrl}`}
               src={resolveImageUrl(currentImgUrl)}
-              alt={product.images?.[activeImg]?.alt || `${product.name} - Men's Streetwear`}
+              alt={product.images?.[activeImg]?.alt || `${product.name} - REDVEIN Unisex Streetwear`}
               fetchPriority="high"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />

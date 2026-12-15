@@ -33,7 +33,7 @@ export function AboutPage() {
         </div>
         <div className="aspect-[4/3] lg:aspect-auto bg-neutral-200">
           <img
-            src={resolveImageUrl(settings?.homepageSections?.editorialImage || '/uploads/catalog/hero-1.jpg')}
+            src={resolveImageUrl(settings?.homepageSections?.editorialImage || '/hero/hero-unisex-1.jpg')}
             alt="REDVEIN Studio"
             className="w-full h-full object-cover"
           />

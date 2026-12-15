@@ -403,11 +403,11 @@ export default function CatalogPage({ mode = 'all' }) {
 
   useEffect(() => {
     const seoTitle =
-      activeCategoryDoc?.seoTitle || `${pageTitle} | REDVEIN Men's Streetwear`;
+      activeCategoryDoc?.seoTitle || `${pageTitle} | REDVEIN Streetwear`;
     const seoDesc =
       activeCategoryDoc?.seoDescription ||
       activeCategoryDoc?.description ||
-      `Browse ${pageTitle} at REDVEIN. Heavyweight 240–260 GSM men's streetwear, oversized tees, shirts & utility bottoms.`;
+      `Browse ${pageTitle} at REDVEIN. Heavyweight 240–260 GSM unisex streetwear for men & women — oversized tees, shirts & utility bottoms.`;
 
     setPageSEO(seoTitle, seoDesc, {
       image: activeCategoryDoc?.image || '/uploads/catalog/hero-2.jpg',

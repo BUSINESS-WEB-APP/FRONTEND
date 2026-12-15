@@ -102,7 +102,7 @@ export default function AdminLoginPage() {
             {/* Bottom Lookbook Caption & Curated Studio Thumbnails */}
             <div className="relative z-10 mt-10">
               <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight leading-[1.12] text-white">
-                Command Center for Modern Menswear.
+                Command Center for Modern Streetwear.
               </h2>
               <p className="mt-2.5 text-xs sm:text-sm text-white/80 leading-relaxed max-w-md">
                 Manage seasonal drops, SKU inventory, customer fulfillment, and storefront campaigns
