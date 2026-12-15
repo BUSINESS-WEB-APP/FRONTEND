@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { SlidersHorizontal, X, Search, Lock } from 'lucide-react';
 import { cachedGet, getCachedSnapshot, resolveImageUrl, setPageSEO, setStructuredData } from '../api/client';
 import { useStore } from '../context/StoreContext';
@@ -28,6 +28,8 @@ const FilterPanel = memo(function FilterPanel({
   getChildren,
   selectedCategory,
   onSelectCategory,
+  categoryCounts = {},
+  totalInSection = null,
   availableSizes,
   selectedSizes,
   onToggleSize,
@@ -52,10 +54,29 @@ const FilterPanel = memo(function FilterPanel({
     () => new Set(colorFamilies.map((c) => c.name.toLowerCase())),
     [colorFamilies]
   );
+  const displayedColorFamilies = useMemo(() => {
+    const list = [...colorFamilies];
+    selectedColors.forEach((col) => {
+      const lower = col.toLowerCase();
+      const inFamilies = list.some((c) => c.name.toLowerCase() === lower);
+      const inSwatches = swatches.some((s) => s.name.toLowerCase() === lower);
+      if (!inFamilies && !inSwatches) {
+        list.push({ name: col, hex: '#141414' });
+      }
+    });
+    return list;
+  }, [colorFamilies, swatches, selectedColors]);
   const extraShades = useMemo(
     () => swatches.filter((s) => !familyNamesLower.has(s.name.toLowerCase())),
     [swatches, familyNamesLower]
   );
+  const displayedSizes = useMemo(() => {
+    const list = [...availableSizes];
+    selectedSizes.forEach((sz) => {
+      if (!list.includes(sz)) list.push(sz);
+    });
+    return list;
+  }, [availableSizes, selectedSizes]);
 
   return (
     <div className="space-y-6 text-xs font-mono">
@@ -85,51 +106,97 @@ const FilterPanel = memo(function FilterPanel({
         </div>
       )}
 
-      {!slug && (
+      {mode !== 'category' && (
         <div>
           <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Category</h2>
           <div className="space-y-1">
             <button
               type="button"
               onClick={() => onSelectCategory('all')}
-              className={`block w-full text-left px-2.5 py-2 uppercase transition-colors cursor-pointer ${
+              className={`w-full text-left px-2.5 py-2 uppercase transition-colors flex items-center justify-between gap-2 cursor-pointer ${
                 selectedCategory === 'all' ? 'bg-[#0E0E0E] text-white font-bold' : 'hover:bg-black/5'
               }`}
             >
-              All Collections
+              <span className="truncate">
+                {routeGender === 'women'
+                  ? 'All Women'
+                  : routeGender === 'men'
+                  ? 'All Men'
+                  : 'All Collections'}
+              </span>
+              {totalInSection !== null && (
+                <span
+                  className={`text-[10px] shrink-0 ${
+                    selectedCategory === 'all' ? 'text-white/80' : 'text-black/45'
+                  }`}
+                >
+                  {totalInSection}
+                </span>
+              )}
             </button>
             {topCategories.map((cat) => {
               const subs = getChildren(cat._id);
+              const hasCatCount = Object.prototype.hasOwnProperty.call(categoryCounts, cat.slug);
+              const catCount = hasCatCount ? categoryCounts[cat.slug] : null;
+              const isSelected = selectedCategory === cat.slug;
               return (
                 <div key={cat._id} className="space-y-0.5">
                   <button
                     type="button"
                     onClick={() => onSelectCategory(cat.slug)}
                     className={`w-full text-left px-2.5 py-2 uppercase transition-colors flex items-center justify-between gap-2 cursor-pointer ${
-                      selectedCategory === cat.slug ? 'bg-[#0E0E0E] text-white font-bold' : 'hover:bg-black/5'
+                      isSelected
+                        ? 'bg-[#0E0E0E] text-white font-bold'
+                        : catCount === 0 && cat.status !== 'coming_soon'
+                        ? 'text-black/45 hover:bg-black/5'
+                        : 'hover:bg-black/5'
                     }`}
                   >
                     <span className="truncate">{cat.name}</span>
-                    {cat.status === 'coming_soon' && (
+                    {cat.status === 'coming_soon' ? (
                       <span className="bg-[#8B0E18] text-[#FAFAFA] text-[9px] px-1.5 py-0.5 font-bold shrink-0">
                         Soon
                       </span>
-                    )}
+                    ) : catCount !== null ? (
+                      <span className={`text-[10px] shrink-0 ${isSelected ? 'text-white/80' : 'text-black/45'}`}>
+                        {catCount}
+                      </span>
+                    ) : null}
                   </button>
-                  {subs.map((sub) => (
-                    <button
-                      type="button"
-                      key={sub._id}
-                      onClick={() => onSelectCategory(sub.slug)}
-                      className={`block w-full text-left pl-5 pr-2.5 py-1.5 text-[11px] uppercase transition-colors cursor-pointer ${
-                        selectedCategory === sub.slug
-                          ? 'bg-[#0E0E0E] text-white font-bold'
-                          : 'text-black/70 hover:bg-black/5'
-                      }`}
-                    >
-                      — {sub.name}
-                    </button>
-                  ))}
+                  {subs.map((sub) => {
+                    const hasSubCount = Object.prototype.hasOwnProperty.call(categoryCounts, sub.slug);
+                    const subCount = hasSubCount ? categoryCounts[sub.slug] : null;
+                    const isSubSelected = selectedCategory === sub.slug;
+                    return (
+                      <button
+                        type="button"
+                        key={sub._id}
+                        onClick={() => onSelectCategory(sub.slug)}
+                        className={`w-full text-left pl-5 pr-2.5 py-1.5 text-[11px] uppercase transition-colors flex items-center justify-between gap-2 cursor-pointer ${
+                          isSubSelected
+                            ? 'bg-[#0E0E0E] text-white font-bold'
+                            : subCount === 0 && sub.status !== 'coming_soon'
+                            ? 'text-black/40 hover:bg-black/5'
+                            : 'text-black/70 hover:bg-black/5'
+                        }`}
+                      >
+                        <span className="truncate">— {sub.name}</span>
+                        {sub.status === 'coming_soon' ? (
+                          <span className="bg-[#8B0E18] text-[#FAFAFA] text-[9px] px-1.5 py-0.5 font-bold shrink-0">
+                            Soon
+                          </span>
+                        ) : subCount !== null ? (
+                          <span
+                            className={`text-[10px] shrink-0 ${
+                              isSubSelected ? 'text-white/80' : 'text-black/45'
+                            }`}
+                          >
+                            {subCount}
+                          </span>
+                        ) : null}
+                      </button>
+                    );
+                  })}
                 </div>
               );
             })}
@@ -139,28 +206,32 @@ const FilterPanel = memo(function FilterPanel({
 
       <div>
         <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Size</h2>
-        <div className="grid grid-cols-4 gap-1.5">
-          {availableSizes.map((sz) => (
-            <button
-              type="button"
-              key={sz}
-              onClick={() => onToggleSize(sz)}
-              className={`py-2 px-1 border text-center uppercase transition-colors text-[11px] cursor-pointer ${
-                selectedSizes.includes(sz)
-                  ? 'bg-[#0E0E0E] text-white border-black font-bold'
-                  : 'border-black/20 bg-white hover:border-black'
-              }`}
-            >
-              {sz}
-            </button>
-          ))}
-        </div>
+        {displayedSizes.length === 0 ? (
+          <p className="text-[11px] text-black/45 uppercase">No size options for current filter</p>
+        ) : (
+          <div className="grid grid-cols-4 gap-1.5">
+            {displayedSizes.map((sz) => (
+              <button
+                type="button"
+                key={sz}
+                onClick={() => onToggleSize(sz)}
+                className={`py-2 px-1 border text-center uppercase transition-colors text-[11px] cursor-pointer ${
+                  selectedSizes.includes(sz)
+                    ? 'bg-[#0E0E0E] text-white border-black font-bold'
+                    : 'border-black/20 bg-white hover:border-black'
+                }`}
+              >
+                {sz}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div>
         <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Colour</h2>
         <div className="flex flex-wrap gap-1.5">
-          {colorFamilies.map((col) => {
+          {displayedColorFamilies.map((col) => {
             const active = selectedColors.includes(col.name);
             return (
               <button
@@ -304,6 +375,7 @@ const FilterPanel = memo(function FilterPanel({
 
 export default function CatalogPage({ mode = 'all' }) {
   const { slug } = useParams();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { categories } = useStore();
 
@@ -333,6 +405,8 @@ export default function CatalogPage({ mode = 'all' }) {
         sizes: DEFAULT_SIZES,
         colorFamilies: DEFAULT_COLOR_FAMILIES,
         swatches: [],
+        categoryCounts: {},
+        totalInSection: null,
       }
     );
   });
@@ -346,33 +420,49 @@ export default function CatalogPage({ mode = 'all' }) {
 
   const effectiveGender = routeGender || (selectedGender !== 'all' ? selectedGender : '');
 
+  const filtersUrl = useMemo(() => {
+    const p = new URLSearchParams();
+    if (effectiveGender) p.set('gender', effectiveGender);
+    if (selectedCategory && selectedCategory !== 'all') p.set('category', selectedCategory);
+    if (mode === 'new' || onlyNewArrivals) p.set('isNewArrival', 'true');
+    if (mode === 'bestsellers' || onlyBestSellers) p.set('isBestSeller', 'true');
+    if (inStockOnly) p.set('inStock', 'true');
+    const qs = p.toString();
+    return qs ? `/products/filters?${qs}` : '/products/filters';
+  }, [effectiveGender, selectedCategory, mode, onlyNewArrivals, onlyBestSellers, inStockOnly]);
+
   useEffect(() => {
     let active = true;
-    const filtersUrl = effectiveGender
-      ? `/products/filters?gender=${effectiveGender}`
-      : '/products/filters';
     const cached = getCachedSnapshot(filtersUrl);
     if (cached) {
       setFacets({
-        sizes: cached.sizes?.length ? cached.sizes : DEFAULT_SIZES,
-        colorFamilies: cached.colorFamilies?.length ? cached.colorFamilies : DEFAULT_COLOR_FAMILIES,
+        sizes: Array.isArray(cached.sizes) ? cached.sizes : DEFAULT_SIZES,
+        colorFamilies: Array.isArray(cached.colorFamilies)
+          ? cached.colorFamilies
+          : DEFAULT_COLOR_FAMILIES,
         swatches: cached.swatches || [],
+        categoryCounts: cached.categoryCounts || {},
+        totalInSection: typeof cached.totalInSection === 'number' ? cached.totalInSection : null,
       });
     }
-    cachedGet(filtersUrl, { ttlMs: 30000 })
+    cachedGet(filtersUrl, { ttlMs: 15000 })
       .then((data) => {
         if (!active || !data) return;
         setFacets({
-          sizes: data.sizes?.length ? data.sizes : DEFAULT_SIZES,
-          colorFamilies: data.colorFamilies?.length ? data.colorFamilies : DEFAULT_COLOR_FAMILIES,
+          sizes: Array.isArray(data.sizes) ? data.sizes : DEFAULT_SIZES,
+          colorFamilies: Array.isArray(data.colorFamilies)
+            ? data.colorFamilies
+            : DEFAULT_COLOR_FAMILIES,
           swatches: data.swatches || [],
+          categoryCounts: data.categoryCounts || {},
+          totalInSection: typeof data.totalInSection === 'number' ? data.totalInSection : null,
         });
       })
       .catch(() => {});
     return () => {
       active = false;
     };
-  }, [effectiveGender]);
+  }, [filtersUrl]);
 
   useEffect(() => {
     const qSearch = searchParams.get('search') || '';
@@ -557,14 +647,36 @@ export default function CatalogPage({ mode = 'all' }) {
 
   const handleToggleSize = useCallback((sz) => toggleArr(sz, setSelectedSizes), [toggleArr]);
   const handleToggleColor = useCallback((col) => toggleArr(col, setSelectedColors), [toggleArr]);
-  const handleSelectCategory = useCallback((cat) => {
-    setSelectedCategory(cat);
-    setPage(1);
-  }, []);
-  const handleSelectGender = useCallback((g) => {
-    setSelectedGender(g);
-    setPage(1);
-  }, []);
+  const handleSelectCategory = useCallback(
+    (cat) => {
+      setSelectedCategory(cat);
+      setPage(1);
+      if (routeGender) {
+        const qs = searchParams.toString();
+        const target = cat === 'all' ? `/${routeGender}` : `/${routeGender}/${cat}`;
+        navigate(qs ? `${target}?${qs}` : target);
+      } else if (mode !== 'category') {
+        const nextParams = new URLSearchParams(searchParams);
+        if (cat === 'all') nextParams.delete('category');
+        else nextParams.set('category', cat);
+        setSearchParams(nextParams, { replace: true });
+      }
+    },
+    [routeGender, mode, searchParams, setSearchParams, navigate]
+  );
+  const handleSelectGender = useCallback(
+    (g) => {
+      setSelectedGender(g);
+      setPage(1);
+      if (!routeGender) {
+        const nextParams = new URLSearchParams(searchParams);
+        if (g === 'all') nextParams.delete('gender');
+        else nextParams.set('gender', g);
+        setSearchParams(nextParams, { replace: true });
+      }
+    },
+    [routeGender, searchParams, setSearchParams]
+  );
   const handleMinPrice = useCallback((val) => {
     setMinPrice(val);
     setPage(1);
@@ -610,7 +722,7 @@ export default function CatalogPage({ mode = 'all' }) {
     setSearch('');
     setDebouncedSearch('');
     if (!routeGender) setSelectedGender('all');
-    if (!slug) setSelectedCategory('all');
+    if (mode !== 'category') setSelectedCategory('all');
     setSelectedSizes([]);
     setSelectedColors([]);
     setMinPrice('');
@@ -620,8 +732,12 @@ export default function CatalogPage({ mode = 'all' }) {
     setOnlyBestSellers(false);
     setSort('newest');
     setPage(1);
-    setSearchParams({});
-  }, [slug, routeGender, setSearchParams]);
+    if (routeGender && slug) {
+      navigate(`/${routeGender}`, { replace: true });
+    } else {
+      setSearchParams({});
+    }
+  }, [slug, mode, routeGender, navigate, setSearchParams]);
 
   const activeFilterChips = useMemo(() => {
     const chips = [];
@@ -635,7 +751,7 @@ export default function CatalogPage({ mode = 'all' }) {
         type: 'gender',
       });
     }
-    if (!slug && selectedCategory && selectedCategory !== 'all') {
+    if (mode !== 'category' && selectedCategory && selectedCategory !== 'all') {
       chips.push({
         key: 'category',
         label: `Category: ${activeCategoryDoc?.name || selectedCategory}`,
@@ -668,7 +784,6 @@ export default function CatalogPage({ mode = 'all' }) {
     debouncedSearch,
     routeGender,
     selectedGender,
-    slug,
     selectedCategory,
     activeCategoryDoc,
     selectedColors,
@@ -718,6 +833,8 @@ export default function CatalogPage({ mode = 'all' }) {
     getChildren,
     selectedCategory,
     onSelectCategory: handleSelectCategory,
+    categoryCounts: facets.categoryCounts || {},
+    totalInSection: facets.totalInSection ?? null,
     availableSizes: facets.sizes || DEFAULT_SIZES,
     selectedSizes,
     onToggleSize: handleToggleSize,
@@ -804,7 +921,13 @@ export default function CatalogPage({ mode = 'all' }) {
                 <Search className="w-4 h-4 text-black/45 mr-2 shrink-0" />
                 <input
                   type="text"
-                  placeholder="Search name, category, colour, size, SKU..."
+                  placeholder={
+                    effectiveGender === 'women'
+                      ? "Search Women's tees, shirts, colour, size..."
+                      : effectiveGender === 'men'
+                      ? "Search Men's tees, shirts, colour, size..."
+                      : 'Search name, category, colour, size, SKU...'
+                  }
                   aria-label="Search catalog products"
                   value={search}
                   onChange={(e) => {
@@ -885,7 +1008,7 @@ export default function CatalogPage({ mode = 'all' }) {
               </Link>
               <span className="h-4 w-px bg-black/15 mx-1 shrink-0" />
               <Link
-                to={`/${routeGender}`}
+                to={`/${routeGender}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`}
                 className={`px-3 py-1.5 text-xs font-semibold uppercase border transition-colors shrink-0 ${
                   !slug
                     ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
@@ -893,22 +1016,32 @@ export default function CatalogPage({ mode = 'all' }) {
                 }`}
               >
                 All {routeGender === 'women' ? 'Women' : 'Men'}
+                {typeof facets.totalInSection === 'number' ? ` (${facets.totalInSection})` : ''}
               </Link>
               {categories
                 .filter((c) => c.isActive && c.status !== 'hidden')
-                .map((cat) => (
-                  <Link
-                    key={`${routeGender}-pill-${cat._id}`}
-                    to={`/${routeGender}/${cat.slug}`}
-                    className={`px-3 py-1.5 text-xs font-semibold uppercase border transition-colors shrink-0 ${
-                      slug === cat.slug
-                        ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
-                        : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
-                    }`}
-                  >
-                    {cat.name}
-                  </Link>
-                ))}
+                .map((cat) => {
+                  const catCount =
+                    facets.categoryCounts &&
+                    Object.prototype.hasOwnProperty.call(facets.categoryCounts, cat.slug)
+                      ? facets.categoryCounts[cat.slug]
+                      : null;
+                  const qs = searchParams.toString();
+                  return (
+                    <Link
+                      key={`${routeGender}-pill-${cat._id}`}
+                      to={qs ? `/${routeGender}/${cat.slug}?${qs}` : `/${routeGender}/${cat.slug}`}
+                      className={`px-3 py-1.5 text-xs font-semibold uppercase border transition-colors shrink-0 ${
+                        slug === cat.slug
+                          ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+                          : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
+                      }`}
+                    >
+                      {cat.name}
+                      {catCount !== null && cat.status !== 'coming_soon' ? ` (${catCount})` : ''}
+                    </Link>
+                  );
+                })}
             </div>
           </div>
         ) : (

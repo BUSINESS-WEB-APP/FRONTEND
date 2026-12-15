@@ -29,6 +29,7 @@ export default function Navbar() {
   const [collectionsOpen, setCollectionsOpen] = useState(false);
   const [desktopGenderMenu, setDesktopGenderMenu] = useState(null);
   const [mobileGenderOpen, setMobileGenderOpen] = useState('men');
+  const [scopeToSection, setScopeToSection] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [quickResults, setQuickResults] = useState([]);
   const [quickLoading, setQuickLoading] = useState(false);
@@ -39,11 +40,22 @@ export default function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const activeGenderScope = useMemo(() => {
+    if (location.pathname === '/men' || location.pathname.startsWith('/men/')) return 'men';
+    if (location.pathname === '/women' || location.pathname.startsWith('/women/')) return 'women';
+    const qsGender = new URLSearchParams(location.search).get('gender');
+    if (qsGender === 'men' || qsGender === 'women') return qsGender;
+    return '';
+  }, [location.pathname, location.search]);
+
+  const appliedGenderScope = scopeToSection ? activeGenderScope : '';
+
   useEffect(() => {
     setMobileOpen(false);
     setSearchOpen(false);
     setCollectionsOpen(false);
     setDesktopGenderMenu(null);
+    setScopeToSection(true);
   }, [location.pathname, location.search]);
 
   useEffect(() => {
@@ -94,7 +106,8 @@ export default function Navbar() {
     }
 
     let active = true;
-    const quickUrl = `/products?search=${encodeURIComponent(q)}&sort=relevance&limit=6`;
+    const genderQuery = appliedGenderScope ? `&gender=${appliedGenderScope}` : '';
+    const quickUrl = `/products?search=${encodeURIComponent(q)}${genderQuery}&sort=relevance&limit=6`;
     const snap = getCachedSnapshot(quickUrl);
     if (snap) {
       setQuickResults(snap.products || []);
@@ -125,13 +138,14 @@ export default function Navbar() {
       active = false;
       clearTimeout(timer);
     };
-  }, [searchTerm, searchOpen]);
+  }, [searchTerm, searchOpen, appliedGenderScope]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
     const q = searchTerm.trim();
     if (!q) return;
-    navigate(`/shop?search=${encodeURIComponent(q)}`);
+    const targetPath = appliedGenderScope ? `/${appliedGenderScope}` : '/shop';
+    navigate(`${targetPath}?search=${encodeURIComponent(q)}`);
     setSearchOpen(false);
   };
 
@@ -762,10 +776,30 @@ export default function Navbar() {
                   autoFocus
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search Black T-shirts, Track Pants, size, SKU..."
+                  placeholder={
+                    appliedGenderScope
+                      ? `Search ${appliedGenderScope === 'women' ? "Women's" : "Men's"} tees, shirts, colour, size...`
+                      : 'Search Black T-shirts, Track Pants, size, SKU...'
+                  }
                   aria-label="Search products by name, category, colour, size, or SKU"
                   className="w-full min-w-0 bg-transparent px-3 py-2.5 text-xs sm:text-sm focus:outline-none text-[#0E0E0E]"
                 />
+                {activeGenderScope && (
+                  <button
+                    type="button"
+                    onClick={() => setScopeToSection((prev) => !prev)}
+                    title={scopeToSection ? 'Click to search all Men & Women products' : `Click to search ${activeGenderScope} only`}
+                    className={`mr-1.5 px-2 py-1 text-[10px] font-mono font-bold uppercase tracking-wider border shrink-0 cursor-pointer transition-colors ${
+                      scopeToSection
+                        ? activeGenderScope === 'women'
+                          ? 'bg-[#8B0E18] text-[#FAFAFA] border-[#8B0E18]'
+                          : 'bg-[#0E0E0E] text-[#FAFAFA] border-[#0E0E0E]'
+                        : 'bg-white text-[#3A3A3A] border-black/25 hover:border-[#0E0E0E]'
+                    }`}
+                  >
+                    {scopeToSection ? `${activeGenderScope} only` : 'All Store'}
+                  </button>
+                )}
                 {searchTerm && (
                   <button
                     type="button"
@@ -862,19 +896,25 @@ export default function Navbar() {
                         })}
                       </div>
                       <Link
-                        to={`/shop?search=${encodeURIComponent(searchTerm.trim())}`}
+                        to={
+                          appliedGenderScope
+                            ? `/${appliedGenderScope}?search=${encodeURIComponent(searchTerm.trim())}`
+                            : `/shop?search=${encodeURIComponent(searchTerm.trim())}`
+                        }
                         onClick={() => setSearchOpen(false)}
                         className="block w-full text-center py-2.5 px-4 bg-[#FAFAFA] hover:bg-[#0E0E0E] hover:text-white text-[11px] font-mono font-bold uppercase tracking-wider transition-colors border-t border-black/10"
                       >
-                        View all results for &ldquo;{searchTerm.trim()}&rdquo; →
+                        View all results for &ldquo;{searchTerm.trim()}&rdquo;
+                        {appliedGenderScope ? ` in ${appliedGenderScope}` : ''} →
                       </Link>
                     </>
                   ) : hasSearchedQuick ? (
                     <div className="p-5 text-center">
                       <p className="text-xs font-bold uppercase text-[#0E0E0E]">No products found</p>
                       <p className="text-[11px] font-mono text-[#52525B] mt-1">
-                        No matches for &ldquo;{searchTerm.trim()}&rdquo;. Try searching by product name,
-                        category, keyword, or SKU.
+                        No matches for &ldquo;{searchTerm.trim()}&rdquo;
+                        {appliedGenderScope ? ` in ${appliedGenderScope}'s collection` : ''}. Try searching by
+                        product name, category, keyword, or SKU.
                       </p>
                     </div>
                   ) : null}

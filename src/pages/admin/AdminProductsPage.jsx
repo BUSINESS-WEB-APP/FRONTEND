@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Plus, Edit2, Trash2, Upload, X, Search, Download, Eye } from 'lucide-react';
 import api, { cachedGet, formatINR, getCachedSnapshot, invalidateApiCache, resolveImageUrl, setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
+import { useStore } from '../../context/StoreContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import WebsitePreviewModal from '../../components/WebsitePreviewModal';
 import { exportToExcel } from '../../utils/excelExport';
@@ -38,6 +39,7 @@ const emptyForm = () => ({
 
 export default function AdminProductsPage() {
   const { showToast } = useToast();
+  const { refreshStore } = useStore();
   const [products, setProducts] = useState(
     () => getCachedSnapshot(DEFAULT_PRODUCTS_URL)?.products || []
   );
@@ -173,9 +175,10 @@ export default function AdminProductsPage() {
         showToast('Product created');
       }
       invalidateApiCache('/products');
-      invalidateApiCache('/product:');
+      invalidateApiCache('/categories');
       invalidateApiCache('/storefront/bootstrap');
       invalidateApiCache('/admin/dashboard');
+      refreshStore();
       setModalOpen(false);
       loadData(true);
     } catch (err) {
@@ -190,7 +193,9 @@ export default function AdminProductsPage() {
       const { data } = await api.patch(`/products/${id}/toggle`, { field });
       setProducts((prev) => prev.map((p) => (p._id === id ? { ...p, ...data.product } : p)));
       invalidateApiCache('/products');
+      invalidateApiCache('/categories');
       invalidateApiCache('/storefront/bootstrap');
+      refreshStore();
     } catch {
       showToast('Toggle failed', 'error');
     }
@@ -203,8 +208,10 @@ export default function AdminProductsPage() {
       await api.delete(`/products/${deleteTarget._id}`);
       setProducts((prev) => prev.filter((p) => p._id !== deleteTarget._id));
       invalidateApiCache('/products');
+      invalidateApiCache('/categories');
       invalidateApiCache('/storefront/bootstrap');
       invalidateApiCache('/admin/dashboard');
+      refreshStore();
       setDeleteTarget(null);
       showToast('Product deleted', 'info');
     } catch {
