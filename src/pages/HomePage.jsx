@@ -142,7 +142,7 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen w-full">
-      {/* 1. HERO SECTION — Unified Streetwear Campaign Showcase */}
+      {/* 1. HERO SECTION — Option 1: Cinema Dark Gradient Showcase */}
       {sections.showHero !== false && currentHero ? (
         <section
           aria-label="Featured REDVEIN Campaigns"
@@ -162,172 +162,163 @@ export default function HomePage() {
                 : (i + 1) % heroBanners.length
             );
           }}
-          className="relative w-full bg-[#0E0E0E] text-[#FAFAFA] border-b border-[#3A3A3A]/50 select-none"
+          className="relative w-full overflow-hidden bg-[#0E0E0E] text-[#FAFAFA] border-b border-[#3A3A3A]/50 select-none md:min-h-[540px] lg:h-[620px] xl:h-[660px] flex flex-col justify-center"
         >
-          <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 py-3 sm:py-5 lg:py-6">
-            {/* Unified Full-Width Campaign Showcase */}
-            <div className="relative overflow-hidden bg-[#111111] border border-white/15 md:min-h-[520px] lg:h-[600px] xl:h-[640px] flex flex-col justify-between">
-                {/* Media Frame: 16:9 full-width uncropped on mobile; full-bleed backdrop on md+ */}
-                <div className="relative w-full aspect-video md:aspect-auto md:absolute md:inset-0 overflow-hidden bg-[#0E0E0E] shrink-0">
-                  {heroBanners.map((banner, idx) => {
-                    const isActive = idx === heroIdx;
+          {/* Media Frame: 16:9 full-width uncropped on mobile; full-bleed backdrop on md+ */}
+          <div className="relative w-full aspect-video md:aspect-auto md:absolute md:inset-0 overflow-hidden bg-[#0E0E0E] shrink-0">
+            {heroBanners.map((banner, idx) => {
+              const isActive = idx === heroIdx;
+              return (
+                <picture
+                  key={banner._id}
+                  aria-hidden={!isActive}
+                  className={`block absolute inset-0 w-full h-full transition-opacity duration-1000 ease-out ${
+                    isActive ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none z-0'
+                  }`}
+                >
+                  <source
+                    media="(min-width: 768px)"
+                    srcSet={resolveImageUrl(banner.imageDesktop)}
+                  />
+                  <img
+                    src={resolveImageUrl(banner.imageMobile || banner.imageDesktop)}
+                    alt={`${banner.title} — REDVEIN Unisex Streetwear`}
+                    fetchPriority={idx === 0 ? 'high' : 'auto'}
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    decoding="async"
+                    className={`w-full h-full object-cover object-center md:object-[center_18%] ${
+                      isActive ? 'md:animate-hero-kenburns' : ''
+                    }`}
+                  />
+                </picture>
+              );
+            })}
+
+            {/* Desktop-only left-to-right contrast scrim matching Option 1 */}
+            <div
+              aria-hidden="true"
+              className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#0E0E0E] via-[#0E0E0E]/65 via-45% to-transparent z-[1]"
+            />
+            <div
+              aria-hidden="true"
+              className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/60 via-transparent to-black/20 z-[1]"
+            />
+          </div>
+
+          {/* Foreground Container aligned with Navbar max-w-[1440px] */}
+          <div className="relative z-10 max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-8 md:py-12 flex flex-col md:flex-row md:items-end justify-between gap-5 border-t border-white/10 md:border-t-0">
+            {/* Mobile-only Meta Row */}
+            <div className="flex md:hidden items-center justify-between gap-2 pb-1">
+              <div className="inline-flex items-center gap-2 min-w-0">
+                <span className="w-5 h-[2px] bg-[#8B0E18] shrink-0" />
+                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#FAFAFA] truncate">
+                  {currentHero.badgeText || heroTitleParts.kicker || 'Drop 04 • Unisex Archive'}
+                </span>
+              </div>
+              {heroBanners.length > 1 && (
+                <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#FAFAFA]/80 bg-black/50 px-2 py-0.5 border border-white/15 tabular-nums whitespace-nowrap shrink-0">
+                  {String(heroIdx + 1).padStart(2, '0')} / {String(heroBanners.length).padStart(2, '0')}
+                </span>
+              )}
+            </div>
+
+            <div key={currentHero._id} className="max-w-xl">
+              {/* Desktop Crimson Bar + Kicker */}
+              <div className="hero-stagger-1 hidden md:inline-flex items-center gap-2.5 mb-3">
+                <span className="w-6 h-[2px] bg-[#8B0E18] shrink-0" />
+                <span className="text-xs font-mono font-bold uppercase tracking-[0.22em] text-[#FAFAFA]/85">
+                  {heroTitleParts.kicker || currentHero.badgeText || 'Drop 04 // Unisex Archive'}
+                </span>
+              </div>
+
+              {heroTitleParts.kicker && (
+                <p className="md:hidden hero-stagger-1 text-[10px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold mb-1.5">
+                  {heroTitleParts.kicker}
+                </p>
+              )}
+
+              <h1 className="hero-stagger-2 font-display text-2xl sm:text-4xl lg:text-5xl xl:text-[3.5rem] font-extrabold text-[#FAFAFA] uppercase tracking-[-0.03em] leading-[0.96]">
+                {heroTitleParts.headline}
+              </h1>
+
+              {currentHero.subtitle && (
+                <p className="hero-stagger-3 text-xs sm:text-sm md:text-base text-[#FAFAFA]/80 max-w-md mt-3 sm:mt-4 leading-relaxed">
+                  {currentHero.subtitle}
+                </p>
+              )}
+
+              <div className="hero-stagger-4 mt-5 sm:mt-7 flex flex-wrap items-center gap-3">
+                <Link
+                  to={currentHero.ctaLink || '/shop'}
+                  className="group inline-flex items-center gap-2 bg-[#FAFAFA] text-[#0E0E0E] px-5 sm:px-7 py-3 sm:py-3.5 text-[11px] font-mono font-bold uppercase tracking-[0.18em] hover:bg-[#8B0E18] hover:text-[#FAFAFA] transition-colors duration-300"
+                >
+                  <span>{currentHero.ctaText || 'Shop Collection'}</span>
+                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                </Link>
+                <Link
+                  to="/new-arrivals"
+                  className="inline-flex items-center gap-1.5 border border-white/35 bg-black/40 backdrop-blur-sm text-[#FAFAFA] px-5 sm:px-6 py-3 sm:py-3.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#FAFAFA] hover:text-[#0E0E0E] transition-colors"
+                >
+                  New Arrivals
+                </Link>
+              </div>
+            </div>
+
+            {/* Bottom-right Controls: Progress + Arrows + Counter */}
+            {heroBanners.length > 1 && (
+              <div className="flex items-center justify-between md:justify-end gap-3 shrink-0 pt-2 md:pt-0 md:self-end">
+                <div className="flex items-center gap-1.5 w-24 sm:w-28 md:hidden">
+                  {heroBanners.map((b, i) => {
+                    const active = i === heroIdx;
                     return (
-                      <picture
-                        key={banner._id}
-                        aria-hidden={!isActive}
-                        className={`block absolute inset-0 w-full h-full transition-opacity duration-1000 ease-out ${
-                          isActive ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none z-0'
+                      <button
+                        key={b._id}
+                        type="button"
+                        onClick={() => setHeroIdx(i)}
+                        aria-label={`View slide ${i + 1}: ${b.title}`}
+                        className={`relative h-[3px] flex-1 overflow-hidden transition-all cursor-pointer ${
+                          active ? 'bg-white/30' : 'bg-white/20 hover:bg-white/40'
                         }`}
                       >
-                        <source
-                          media="(min-width: 768px)"
-                          srcSet={resolveImageUrl(banner.imageDesktop)}
-                        />
-                        <img
-                          src={resolveImageUrl(banner.imageMobile || banner.imageDesktop)}
-                          alt={`${banner.title} — REDVEIN Unisex Streetwear for Men & Women`}
-                          fetchPriority={idx === 0 ? 'high' : 'auto'}
-                          loading={idx === 0 ? 'eager' : 'lazy'}
-                          decoding="async"
-                          className={`w-full h-full object-cover object-center ${
-                            isActive ? 'md:animate-hero-kenburns' : ''
-                          }`}
-                        />
-                      </picture>
+                        {active && !heroPaused && (
+                          <span
+                            key={`prog-${heroIdx}`}
+                            className="block absolute inset-0 bg-[#8B0E18] animate-hero-progress"
+                          />
+                        )}
+                        {active && heroPaused && (
+                          <span className="block absolute inset-0 bg-[#8B0E18]" />
+                        )}
+                      </button>
                     );
                   })}
-
-                  {/* Desktop-only contrast scrims (on mobile, text sits cleanly below image) */}
-                  <div
-                    aria-hidden="true"
-                    className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#0E0E0E]/92 via-[#0E0E0E]/48 to-transparent z-[1]"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/95 via-[#0E0E0E]/25 to-black/25 z-[1]"
-                  />
                 </div>
 
-                {/* Desktop Top Meta Row */}
-                <div className="hidden md:flex relative z-10 p-6 lg:p-8 items-center justify-between gap-3">
-                  <div className="inline-flex items-center gap-2.5">
-                    <span className="w-6 h-[2px] bg-[#8B0E18] shrink-0" />
-                    <span className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#FAFAFA]">
-                      {currentHero.badgeText || 'Drop 04 • Men & Women'}
-                    </span>
-                  </div>
-                  {heroBanners.length > 1 && (
-                    <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#FAFAFA]/80 bg-black/50 px-2.5 py-1 border border-white/15 tabular-nums whitespace-nowrap shrink-0">
-                      {String(heroIdx + 1).padStart(2, '0')} / {String(heroBanners.length).padStart(2, '0')}
-                    </span>
-                  )}
-                </div>
-
-                {/* Content Block (cleanly stacked below photo on mobile; editorial overlay on md+) */}
-                <div className="relative z-10 p-4 sm:p-6 lg:p-8 flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-5 border-t border-white/10 md:border-t-0">
-                  {/* Mobile-only Meta Row */}
-                  <div className="flex md:hidden items-center justify-between gap-2 pb-1">
-                    <div className="inline-flex items-center gap-2 min-w-0">
-                      <span className="w-5 h-[2px] bg-[#8B0E18] shrink-0" />
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#FAFAFA] truncate">
-                        {currentHero.badgeText || 'Drop 04 • Men & Women'}
-                      </span>
-                    </div>
-                    {heroBanners.length > 1 && (
-                      <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#FAFAFA]/80 bg-black/50 px-2 py-0.5 border border-white/15 tabular-nums whitespace-nowrap shrink-0">
-                        {String(heroIdx + 1).padStart(2, '0')} / {String(heroBanners.length).padStart(2, '0')}
-                      </span>
-                    )}
-                  </div>
-
-                  <div key={currentHero._id} className="max-w-xl">
-                    {heroTitleParts.kicker && (
-                      <p className="hero-stagger-1 text-[10px] sm:text-xs font-mono uppercase tracking-[0.24em] text-[#E04B56] font-bold mb-1.5 sm:mb-2">
-                        {heroTitleParts.kicker}
-                      </p>
-                    )}
-
-                    <h1 className="hero-stagger-2 font-display text-2xl sm:text-4xl lg:text-[2.75rem] xl:text-5xl font-extrabold text-[#FAFAFA] uppercase tracking-[-0.03em] leading-[0.98]">
-                      {heroTitleParts.headline}
-                    </h1>
-
-                    {currentHero.subtitle && (
-                      <p className="hero-stagger-3 text-xs sm:text-sm text-[#FAFAFA]/80 max-w-md mt-2.5 sm:mt-3 leading-relaxed">
-                        {currentHero.subtitle}
-                      </p>
-                    )}
-
-                    <div className="hero-stagger-4 mt-4 sm:mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
-                      <Link
-                        to={currentHero.ctaLink || '/shop'}
-                        className="group inline-flex items-center gap-2 bg-[#FAFAFA] text-[#0E0E0E] px-5 sm:px-6 py-3 text-[11px] font-mono font-bold uppercase tracking-[0.18em] hover:bg-[#8B0E18] hover:text-[#FAFAFA] transition-colors duration-300"
-                      >
-                        <span>{currentHero.ctaText || 'Shop Collection'}</span>
-                        <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-                      </Link>
-                      <Link
-                        to="/new-arrivals"
-                        className="inline-flex items-center gap-1.5 border border-white/35 bg-black/40 backdrop-blur-sm text-[#FAFAFA] px-4 sm:px-5 py-3 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#FAFAFA] hover:text-[#0E0E0E] transition-colors"
-                      >
-                        New Drops
-                      </Link>
-                    </div>
-                  </div>
-
-                  {/* Campaign Slide Progress + Arrows */}
-                  {heroBanners.length > 1 && (
-                    <div className="flex items-center justify-between md:justify-end gap-3 shrink-0 pt-2 md:pt-0">
-                      <div className="flex items-center gap-1.5 w-28 sm:w-32">
-                        {heroBanners.map((b, i) => {
-                          const active = i === heroIdx;
-                          return (
-                            <button
-                              key={b._id}
-                              type="button"
-                              onClick={() => setHeroIdx(i)}
-                              aria-label={`View slide ${i + 1}: ${b.title}`}
-                              className={`relative h-[3px] flex-1 overflow-hidden transition-all cursor-pointer ${
-                                active ? 'bg-white/30' : 'bg-white/20 hover:bg-white/40'
-                              }`}
-                            >
-                              {active && !heroPaused && (
-                                <span
-                                  key={`prog-${heroIdx}`}
-                                  className="block absolute inset-0 bg-[#8B0E18] animate-hero-progress"
-                                />
-                              )}
-                              {active && heroPaused && (
-                                <span className="block absolute inset-0 bg-[#8B0E18]" />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-
-                      <div className="flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setHeroIdx((i) => (i - 1 + heroBanners.length) % heroBanners.length)
-                          }
-                          className="w-8 h-8 flex items-center justify-center border border-white/25 bg-black/50 text-[#FAFAFA] hover:border-[#8B0E18] hover:bg-[#8B0E18] transition-colors cursor-pointer"
-                          aria-label="Previous hero slide"
-                        >
-                          <ChevronLeft className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setHeroIdx((i) => (i + 1) % heroBanners.length)}
-                          className="w-8 h-8 flex items-center justify-center border border-white/25 bg-black/50 text-[#FAFAFA] hover:border-[#8B0E18] hover:bg-[#8B0E18] transition-colors cursor-pointer"
-                          aria-label="Next hero slide"
-                        >
-                          <ChevronRight className="w-4 h-4" />
-                        </button>
-                      </div>
-                    </div>
-                  )}
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setHeroIdx((i) => (i - 1 + heroBanners.length) % heroBanners.length)
+                    }
+                    className="w-8 h-8 flex items-center justify-center border border-white/20 bg-black/45 text-[#FAFAFA] hover:border-[#8B0E18] hover:bg-[#8B0E18] transition-colors cursor-pointer"
+                    aria-label="Previous hero slide"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setHeroIdx((i) => (i + 1) % heroBanners.length)}
+                    className="w-8 h-8 flex items-center justify-center border border-white/20 bg-black/45 text-[#FAFAFA] hover:border-[#8B0E18] hover:bg-[#8B0E18] transition-colors cursor-pointer"
+                    aria-label="Next hero slide"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                  <span className="hidden md:inline-block ml-1 text-xs font-mono tracking-[0.16em] text-[#FAFAFA]/80 tabular-nums whitespace-nowrap">
+                    {String(heroIdx + 1).padStart(2, '0')} / {String(heroBanners.length).padStart(2, '0')}
+                  </span>
                 </div>
               </div>
+            )}
           </div>
         </section>
       ) : (
