@@ -136,10 +136,10 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen w-full">
-      {/* 1. HERO SECTION — Flagship Asymmetric Editorial Layout */}
+      {/* 1. HERO SECTION — Concept 4: Modern Streetwear Campaign Mosaic */}
       {sections.showHero !== false && currentHero ? (
         <section
-          aria-label="Featured REDVEIN Unisex Campaigns"
+          aria-label="Featured REDVEIN Campaigns"
           onMouseEnter={() => setHeroPaused(true)}
           onMouseLeave={() => setHeroPaused(false)}
           onTouchStart={(e) => {
@@ -156,172 +156,215 @@ export default function HomePage() {
                 : (i + 1) % heroBanners.length
             );
           }}
-          className="relative w-full bg-[#0E0E0E] text-[#F5EDE3] border-b border-[#3A3A3A]/50 overflow-hidden select-none"
+          className="relative w-full bg-[#0E0E0E] text-[#F5EDE3] border-b border-[#3A3A3A]/50 select-none"
         >
-          <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 lg:min-h-[600px] lg:h-[calc(100vh-104px)] lg:max-h-[820px]">
-            {/* Lookbook Media Showcase (Top on Mobile/Tablet, Right 7 Cols on Desktop) */}
-            <div className="order-1 lg:order-2 lg:col-span-7 relative h-[44vh] min-h-[290px] sm:h-[52vh] lg:h-full bg-[#0E0E0E] overflow-hidden">
-              {heroBanners.map((banner, idx) => {
-                const isActive = idx === heroIdx;
-                return (
-                  <picture
-                    key={banner._id}
-                    aria-hidden={!isActive}
-                    className={`block absolute inset-0 w-full h-full transition-opacity duration-1000 ease-out ${
-                      isActive ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none z-0'
-                    }`}
-                  >
-                    <source
-                      media="(min-width: 768px)"
-                      srcSet={resolveImageUrl(banner.imageDesktop)}
-                    />
-                    <img
-                      src={resolveImageUrl(banner.imageMobile || banner.imageDesktop)}
-                      alt={`${banner.title} — REDVEIN Unisex Streetwear for Men & Women`}
-                      fetchPriority={idx === 0 ? 'high' : 'auto'}
-                      loading={idx === 0 ? 'eager' : 'lazy'}
-                      decoding="async"
-                      className={`w-full h-full object-cover object-[66%_14%] sm:object-[64%_16%] lg:object-[66%_16%] ${
-                        isActive ? 'animate-hero-kenburns' : ''
+          <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 py-3 sm:py-5 lg:py-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+              {/* Left 8 Columns: Main Dynamic Campaign Showcase */}
+              <div className="lg:col-span-8 relative overflow-hidden bg-[#141414] border border-white/15 min-h-[390px] sm:min-h-[470px] lg:h-[580px] xl:h-[620px] flex flex-col justify-between">
+                {heroBanners.map((banner, idx) => {
+                  const isActive = idx === heroIdx;
+                  return (
+                    <picture
+                      key={banner._id}
+                      aria-hidden={!isActive}
+                      className={`block absolute inset-0 w-full h-full transition-opacity duration-1000 ease-out ${
+                        isActive ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none z-0'
                       }`}
-                    />
-                  </picture>
-                );
-              })}
-
-              {/* Seamless Edge Blending & Subtle Signature Crimson Frame Accent */}
-              <div
-                aria-hidden="true"
-                className="hidden lg:block absolute inset-y-0 left-0 w-28 bg-gradient-to-r from-[#0E0E0E] via-[#0E0E0E]/45 to-transparent pointer-events-none z-[1]"
-              />
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#0E0E0E] via-[#0E0E0E]/35 to-transparent lg:h-28 pointer-events-none z-[1]"
-              />
-              <div
-                aria-hidden="true"
-                className="hidden sm:block absolute inset-4 lg:inset-6 border border-[#8B0E18]/40 pointer-events-none z-[2]"
-              />
-            </div>
-
-            {/* Editorial Typography & Campaign Controls (Bottom on Mobile/Tablet, Left 5 Cols on Desktop) */}
-            <div className="order-2 lg:order-1 lg:col-span-5 relative z-10 bg-[#0E0E0E] px-5 sm:px-8 lg:px-12 xl:px-14 pt-6 pb-8 sm:pt-8 sm:pb-10 lg:py-12 flex flex-col justify-between gap-8">
-              <div
-                aria-hidden="true"
-                className="hidden lg:block absolute -bottom-24 -left-24 w-72 h-72 rounded-full bg-[#8B0E18]/18 blur-3xl pointer-events-none"
-              />
-
-              {/* Top Editorial Kicker */}
-              <div className="relative flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <span className="w-7 h-[2px] bg-[#8B0E18] shrink-0" />
-                  <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.22em] text-[#F5EDE3]/80">
-                    {currentHero.badgeText || 'Unisex Edit // Men & Women'}
-                  </span>
-                </div>
-                <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#F5EDE3]/50 tabular-nums">
-                  {String(heroIdx + 1).padStart(2, '0')} /{' '}
-                  {String(heroBanners.length).padStart(2, '0')}
-                </span>
-              </div>
-
-              {/* Active Slide Headline, Subtitle & CTAs */}
-              <div key={currentHero._id} className="relative my-auto py-1 sm:py-2">
-                {heroTitleParts.kicker && (
-                  <p className="hero-stagger-1 text-[11px] sm:text-xs font-mono uppercase tracking-[0.26em] text-[#E04B56] font-semibold mb-2.5">
-                    {heroTitleParts.kicker}
-                  </p>
-                )}
-
-                <h1 className="hero-stagger-2 font-display text-3xl sm:text-5xl lg:text-[2.85rem] xl:text-[3.65rem] font-extrabold text-[#F5EDE3] uppercase tracking-[-0.03em] leading-[0.95]">
-                  {heroTitleParts.headline}
-                </h1>
-
-                {currentHero.subtitle && (
-                  <p className="hero-stagger-3 text-xs sm:text-sm text-[#F5EDE3]/70 max-w-md mt-4 leading-relaxed">
-                    {currentHero.subtitle}
-                  </p>
-                )}
-
-                <div className="hero-stagger-4 mt-6 sm:mt-8 flex flex-wrap items-center gap-4 sm:gap-5">
-                  <Link
-                    to={currentHero.ctaLink || '/shop'}
-                    className="group inline-flex items-center justify-center gap-2.5 bg-[#F5EDE3] text-[#0E0E0E] px-6 sm:px-7 py-3.5 text-[11px] font-mono font-bold uppercase tracking-[0.2em] hover:bg-[#8B0E18] hover:text-[#F5EDE3] transition-colors duration-300"
-                  >
-                    <span>{currentHero.ctaText || 'Shop The Drop'}</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-                  </Link>
-
-                  <Link
-                    to="/new-arrivals"
-                    className="inline-flex items-center gap-1.5 text-[11px] font-mono font-semibold uppercase tracking-[0.2em] text-[#F5EDE3]/85 hover:text-[#F5EDE3] border-b border-[#8B0E18] pb-1 transition-colors"
-                  >
-                    Explore New Drops
-                  </Link>
-                </div>
-              </div>
-
-              {/* Bottom Slide Progress & Controls */}
-              <div className="relative pt-4 border-t border-white/10 flex items-center justify-between gap-4">
-                <div className="flex items-center gap-2 flex-1 max-w-[220px]">
-                  {heroBanners.map((b, i) => {
-                    const active = i === heroIdx;
-                    return (
-                      <button
-                        key={b._id}
-                        type="button"
-                        onClick={() => setHeroIdx(i)}
-                        aria-label={`View campaign ${i + 1}: ${b.title}`}
-                        className={`relative h-[3px] flex-1 overflow-hidden transition-all duration-300 cursor-pointer ${
-                          active ? 'bg-white/25' : 'bg-white/15 hover:bg-white/35'
+                    >
+                      <source
+                        media="(min-width: 768px)"
+                        srcSet={resolveImageUrl(banner.imageDesktop)}
+                      />
+                      <img
+                        src={resolveImageUrl(banner.imageMobile || banner.imageDesktop)}
+                        alt={`${banner.title} — REDVEIN Unisex Streetwear for Men & Women`}
+                        fetchPriority={idx === 0 ? 'high' : 'auto'}
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        className={`w-full h-full object-cover object-[66%_16%] sm:object-[64%_16%] lg:object-[64%_18%] ${
+                          isActive ? 'animate-hero-kenburns' : ''
                         }`}
-                      >
-                        {active && !heroPaused && (
-                          <span
-                            key={`prog-${heroIdx}`}
-                            className="block absolute inset-0 bg-[#8B0E18] animate-hero-progress"
-                          />
-                        )}
-                        {active && heroPaused && (
-                          <span className="block absolute inset-0 bg-[#8B0E18]" />
-                        )}
-                      </button>
-                    );
-                  })}
+                      />
+                    </picture>
+                  );
+                })}
+
+                {/* Contrast Scrims */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-r from-[#0E0E0E]/92 via-[#0E0E0E]/50 to-transparent z-[1]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/95 via-[#0E0E0E]/30 to-black/25 z-[1]"
+                />
+
+                {/* Top Meta Row inside Main Campaign */}
+                <div className="relative z-10 p-4 sm:p-6 lg:p-8 flex items-center justify-between gap-3">
+                  <div className="inline-flex items-center gap-2.5">
+                    <span className="w-6 h-[2px] bg-[#8B0E18] shrink-0" />
+                    <span className="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#F5EDE3]">
+                      {currentHero.badgeText || 'Drop 04 • Men & Women'}
+                    </span>
+                  </div>
+                  {heroBanners.length > 1 && (
+                    <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-[#F5EDE3]/70 bg-black/45 px-2.5 py-1 border border-white/15 tabular-nums">
+                      {String(heroIdx + 1).padStart(2, '0')} /{' '}
+                      {String(heroBanners.length).padStart(2, '0')}
+                    </span>
+                  )}
                 </div>
 
-                {heroBanners.length > 1 ? (
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setHeroIdx((i) => (i - 1 + heroBanners.length) % heroBanners.length)
-                      }
-                      className="w-9 h-9 flex items-center justify-center border border-white/15 text-[#F5EDE3]/80 hover:border-[#8B0E18] hover:bg-[#8B0E18] hover:text-[#F5EDE3] transition-colors cursor-pointer"
-                      aria-label="Previous hero slide"
-                    >
-                      <ChevronLeft className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setHeroIdx((i) => (i + 1) % heroBanners.length)}
-                      className="w-9 h-9 flex items-center justify-center border border-white/15 text-[#F5EDE3]/80 hover:border-[#8B0E18] hover:bg-[#8B0E18] hover:text-[#F5EDE3] transition-colors cursor-pointer"
-                      aria-label="Next hero slide"
-                    >
-                      <ChevronRight className="w-4 h-4" />
-                    </button>
+                {/* Bottom Content & Slide Controls */}
+                <div className="relative z-10 p-4 sm:p-6 lg:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+                  <div key={currentHero._id} className="max-w-xl">
+                    {heroTitleParts.kicker && (
+                      <p className="hero-stagger-1 text-[10px] sm:text-xs font-mono uppercase tracking-[0.24em] text-[#E04B56] font-bold mb-2">
+                        {heroTitleParts.kicker}
+                      </p>
+                    )}
+
+                    <h1 className="hero-stagger-2 font-display text-2xl sm:text-4xl lg:text-[2.75rem] xl:text-5xl font-extrabold text-[#F5EDE3] uppercase tracking-[-0.03em] leading-[0.96]">
+                      {heroTitleParts.headline}
+                    </h1>
+
+                    {currentHero.subtitle && (
+                      <p className="hero-stagger-3 text-xs sm:text-sm text-[#F5EDE3]/80 max-w-md mt-3 leading-relaxed line-clamp-2 sm:line-clamp-none">
+                        {currentHero.subtitle}
+                      </p>
+                    )}
+
+                    <div className="hero-stagger-4 mt-4 sm:mt-6 flex flex-wrap items-center gap-3">
+                      <Link
+                        to={currentHero.ctaLink || '/shop'}
+                        className="group inline-flex items-center gap-2 bg-[#F5EDE3] text-[#0E0E0E] px-5 sm:px-6 py-3 text-[11px] font-mono font-bold uppercase tracking-[0.18em] hover:bg-[#8B0E18] hover:text-[#F5EDE3] transition-colors duration-300"
+                      >
+                        <span>{currentHero.ctaText || 'Shop Collection'}</span>
+                        <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                      </Link>
+                      <Link
+                        to="/new-arrivals"
+                        className="inline-flex items-center gap-1.5 border border-white/35 bg-black/40 backdrop-blur-sm text-[#F5EDE3] px-4 sm:px-5 py-3 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#F5EDE3] hover:text-[#0E0E0E] transition-colors"
+                      >
+                        New Drops
+                      </Link>
+                    </div>
                   </div>
-                ) : (
-                  <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#F5EDE3]/50">
-                    Men &amp; Women
-                  </span>
-                )}
+
+                  {/* Campaign Slide Progress + Arrows */}
+                  {heroBanners.length > 1 && (
+                    <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0">
+                      <div className="flex items-center gap-1.5 w-28 sm:w-32">
+                        {heroBanners.map((b, i) => {
+                          const active = i === heroIdx;
+                          return (
+                            <button
+                              key={b._id}
+                              type="button"
+                              onClick={() => setHeroIdx(i)}
+                              aria-label={`View slide ${i + 1}: ${b.title}`}
+                              className={`relative h-[3px] flex-1 overflow-hidden transition-all cursor-pointer ${
+                                active ? 'bg-white/30' : 'bg-white/20 hover:bg-white/40'
+                              }`}
+                            >
+                              {active && !heroPaused && (
+                                <span
+                                  key={`prog-${heroIdx}`}
+                                  className="block absolute inset-0 bg-[#8B0E18] animate-hero-progress"
+                                />
+                              )}
+                              {active && heroPaused && (
+                                <span className="block absolute inset-0 bg-[#8B0E18]" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setHeroIdx((i) => (i - 1 + heroBanners.length) % heroBanners.length)
+                          }
+                          className="w-8 h-8 flex items-center justify-center border border-white/25 bg-black/50 text-[#F5EDE3] hover:border-[#8B0E18] hover:bg-[#8B0E18] transition-colors cursor-pointer"
+                          aria-label="Previous hero slide"
+                        >
+                          <ChevronLeft className="w-4 h-4" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setHeroIdx((i) => (i + 1) % heroBanners.length)}
+                          className="w-8 h-8 flex items-center justify-center border border-white/25 bg-black/50 text-[#F5EDE3] hover:border-[#8B0E18] hover:bg-[#8B0E18] transition-colors cursor-pointer"
+                          aria-label="Next hero slide"
+                        >
+                          <ChevronRight className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Right 4 Columns: Dual Quick-Shop Men & Women Mosaic Tiles */}
+              <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-4 lg:h-[580px] xl:h-[620px]">
+                {[
+                  {
+                    to: '/men',
+                    kicker: 'Men // Archive',
+                    title: 'Shop Men',
+                    sub: 'Tees, Overshirts & Wide Cargos',
+                    img: '/uploads/catalog/hero-minimal-overshirt.jpg',
+                    pos: 'object-[70%_14%]',
+                  },
+                  {
+                    to: '/women',
+                    kicker: 'Women // Archive',
+                    title: 'Shop Women',
+                    sub: 'Boxy Crops, Oversized Tees & Layers',
+                    img: '/catalog/women/women-utility-overshirt.jpg',
+                    pos: 'object-top',
+                  },
+                ].map((tile) => (
+                  <Link
+                    key={tile.to}
+                    to={tile.to}
+                    className="group relative overflow-hidden bg-[#141414] border border-white/15 border-l-[3px] border-l-[#8B0E18] aspect-[4/5] sm:aspect-[16/10] lg:aspect-auto lg:h-full flex flex-col justify-end"
+                  >
+                    <img
+                      src={resolveImageUrl(tile.img)}
+                      alt={`${tile.title} — REDVEIN Collection`}
+                      fetchPriority="high"
+                      decoding="async"
+                      className={`absolute inset-0 w-full h-full object-cover ${tile.pos} opacity-85 group-hover:scale-105 transition-transform duration-700`}
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/95 via-[#0E0E0E]/35 to-transparent"
+                    />
+                    <div className="relative z-10 p-3.5 sm:p-5 flex items-end justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.2em] text-[#E04B56] font-bold truncate">
+                          {tile.kicker}
+                        </p>
+                        <h2 className="font-display text-base sm:text-xl lg:text-2xl font-extrabold uppercase tracking-tight text-[#F5EDE3] mt-0.5 flex items-center gap-1.5">
+                          <span>{tile.title}</span>
+                          <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F5EDE3] group-hover:translate-x-1 transition-transform shrink-0" />
+                        </h2>
+                        <p className="hidden sm:block text-xs text-[#F5EDE3]/70 mt-1 truncate">
+                          {tile.sub}
+                        </p>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
               </div>
             </div>
           </div>
         </section>
       ) : (
-        <h1 className="sr-only">REDVEIN Unisex Streetwear &amp; Utility Apparel</h1>
+        <h1 className="sr-only">REDVEIN Streetwear for Men &amp; Women</h1>
       )}
 
       {/* 2. MINIMAL MARQUEE TICKER */}
@@ -339,59 +382,6 @@ export default function HomePage() {
       {/* 3. CATEGORIES GRID */}
       {sections.showCategories !== false && topHomeCategories.length > 0 && (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
-          {/* Dedicated Men & Women Department Entry */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
-            {[
-              {
-                title: 'Shop Men',
-                kicker: 'Men // Streetwear',
-                desc: 'Boxy 240–420 GSM tees, utility overshirts, wide cargos & track pants.',
-                to: '/men',
-                img: '/uploads/catalog/hero-minimal-overshirt.jpg',
-                focus: 'object-[68%_15%]',
-              },
-              {
-                title: 'Shop Women',
-                kicker: 'Women // Streetwear',
-                desc: 'Cropped boxy cuts, drop-shoulder oversized tees, structured layers & cargos.',
-                to: '/women',
-                img: '/catalog/women/women-utility-overshirt.jpg',
-                focus: 'object-top',
-              },
-            ].map((dept) => (
-              <Link
-                key={dept.title}
-                to={dept.to}
-                className="group relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-[#0E0E0E] border border-black/15"
-              >
-                <img
-                  src={resolveImageUrl(dept.img)}
-                  alt={`${dept.title} REDVEIN Collection`}
-                  loading="lazy"
-                  decoding="async"
-                  className={`w-full h-full object-cover ${dept.focus} opacity-80 group-hover:scale-105 transition-transform duration-700`}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/90 via-[#0E0E0E]/35 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7 flex items-end justify-between gap-4 text-[#F5EDE3]">
-                  <div className="min-w-0">
-                    <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#E04B56] font-semibold">
-                      {dept.kicker}
-                    </p>
-                    <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight mt-1">
-                      {dept.title}
-                    </h2>
-                    <p className="text-xs text-[#F5EDE3]/75 mt-1 max-w-sm line-clamp-2">
-                      {dept.desc}
-                    </p>
-                  </div>
-                  <span className="w-10 h-10 bg-[#F5EDE3] text-[#0E0E0E] group-hover:bg-[#8B0E18] group-hover:text-[#F5EDE3] flex items-center justify-center shrink-0 transition-colors">
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-
           <div>
             <div className="flex items-end justify-between gap-4 mb-6 sm:mb-7">
               <div>
