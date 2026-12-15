@@ -176,28 +176,28 @@ export default function HomePage() {
                     isActive ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none z-0'
                   }`}
                 >
-                  <source
-                    media="(min-width: 768px)"
-                    srcSet={resolveImageUrl(banner.imageDesktop)}
-                  />
-                  <img
-                    src={resolveImageUrl(banner.imageMobile || banner.imageDesktop)}
-                    alt={`${banner.title} — REDVEIN Unisex Streetwear`}
-                    fetchPriority={idx === 0 ? 'high' : 'auto'}
-                    loading={idx === 0 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    className={`w-full h-full object-cover object-center md:object-[center_18%] ${
-                      isActive ? 'md:animate-hero-kenburns' : ''
-                    }`}
-                  />
-                </picture>
-              );
-            })}
+                    <source
+                      media="(min-width: 768px)"
+                      srcSet={encodeURI(resolveImageUrl(banner.imageDesktop))}
+                    />
+                    <img
+                      src={encodeURI(resolveImageUrl(banner.imageMobile || banner.imageDesktop))}
+                      alt={`${banner.title} — REDVEIN Unisex Streetwear`}
+                      fetchPriority={idx === 0 ? 'high' : 'auto'}
+                      loading={idx === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                      className={`w-full h-full object-cover object-center md:object-[center_18%] grayscale contrast-[1.06] ${
+                        isActive ? 'md:animate-hero-kenburns' : ''
+                      }`}
+                    />
+                  </picture>
+                );
+              })}
 
-            {/* Desktop-only left-to-right contrast scrim matching Option 1 */}
+            {/* Desktop-only left-to-right contrast scrim matching monochrome editorial layout */}
             <div
               aria-hidden="true"
-              className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#0E0E0E] via-[#0E0E0E]/65 via-45% to-transparent z-[1]"
+              className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#0E0E0E]/95 via-[#0E0E0E]/68 via-40% to-transparent z-[1]"
             />
             <div
               aria-hidden="true"
@@ -210,9 +210,9 @@ export default function HomePage() {
             {/* Mobile-only Meta Row */}
             <div className="flex md:hidden items-center justify-between gap-2 pb-1">
               <div className="inline-flex items-center gap-2 min-w-0">
-                <span className="w-5 h-[2px] bg-[#8B0E18] shrink-0" />
-                <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#FAFAFA] truncate">
-                  {currentHero.badgeText || heroTitleParts.kicker || 'Drop 04 • Unisex Archive'}
+                <span className="w-5 h-[1px] bg-[#FAFAFA]/80 shrink-0" />
+                <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.2em] text-[#FAFAFA]/85 truncate">
+                  {heroTitleParts.kicker || currentHero.badgeText || 'PREMIUM STREETWEAR'}
                 </span>
               </div>
               {heroBanners.length > 1 && (
@@ -223,26 +223,20 @@ export default function HomePage() {
             </div>
 
             <div key={currentHero._id} className="max-w-xl">
-              {/* Desktop Crimson Bar + Kicker */}
-              <div className="hero-stagger-1 hidden md:inline-flex items-center gap-2.5 mb-3">
-                <span className="w-6 h-[2px] bg-[#8B0E18] shrink-0" />
-                <span className="text-xs font-mono font-bold uppercase tracking-[0.22em] text-[#FAFAFA]/85">
-                  {heroTitleParts.kicker || currentHero.badgeText || 'Drop 04 // Unisex Archive'}
+              {/* Desktop Minimal Kicker Rule */}
+              <div className="hero-stagger-1 hidden md:inline-flex items-center gap-3 mb-4">
+                <span className="w-6 h-[1.5px] bg-[#FAFAFA]/85 shrink-0" />
+                <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.24em] text-[#FAFAFA]/85">
+                  {heroTitleParts.kicker || currentHero.badgeText || 'PREMIUM STREETWEAR'}
                 </span>
               </div>
 
-              {heroTitleParts.kicker && (
-                <p className="md:hidden hero-stagger-1 text-[10px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold mb-1.5">
-                  {heroTitleParts.kicker}
-                </p>
-              )}
-
-              <h1 className="hero-stagger-2 font-display text-2xl sm:text-4xl lg:text-5xl xl:text-[3.5rem] font-extrabold text-[#FAFAFA] uppercase tracking-[-0.03em] leading-[0.96]">
+              <h1 className="hero-stagger-2 font-display text-[1.75rem] sm:text-4xl lg:text-5xl xl:text-[3.35rem] font-extrabold text-[#FAFAFA] uppercase tracking-[-0.025em] leading-[0.95] whitespace-pre-line">
                 {heroTitleParts.headline}
               </h1>
 
               {currentHero.subtitle && (
-                <p className="hero-stagger-3 text-xs sm:text-sm md:text-base text-[#FAFAFA]/80 max-w-md mt-3 sm:mt-4 leading-relaxed">
+                <p className="hero-stagger-3 text-xs sm:text-sm md:text-[15px] text-[#FAFAFA]/80 max-w-md mt-3 sm:mt-4 leading-relaxed whitespace-pre-line">
                   {currentHero.subtitle}
                 </p>
               )}
@@ -586,7 +580,7 @@ export default function HomePage() {
           <div className="relative sm:h-96 bg-[#0E0E0E] border border-black/15 overflow-hidden flex flex-col sm:flex-row sm:items-center">
             <div className="relative w-full aspect-video sm:aspect-auto sm:absolute sm:inset-0 overflow-hidden bg-[#0E0E0E]">
               <img
-                src={resolveImageUrl(midBanners[0].imageDesktop)}
+                src={encodeURI(resolveImageUrl(midBanners[0].imageDesktop))}
                 alt={midBanners[0].title}
                 loading="lazy"
                 decoding="async"
