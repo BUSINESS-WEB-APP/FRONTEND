@@ -159,7 +159,7 @@ export default function CartPage() {
               </form>
 
               {coupon && (
-                <div className="flex items-center justify-between bg-[#EDE2D4] border border-black/20 px-3 py-2 text-xs font-mono">
+                <div className="flex items-center justify-between bg-[#EFEFF1] border border-black/20 px-3 py-2 text-xs font-mono">
                   <span>Applied: {coupon.code}</span>
                   <button
                     onClick={() => {
@@ -194,7 +194,7 @@ export default function CartPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 border border-black/15 bg-[#F5EDE3] px-3 py-2 text-[11px] font-mono">
+              <div className="flex items-center gap-2 border border-black/15 bg-[#FAFAFA] px-3 py-2 text-[11px] font-mono">
                 <Ban className="w-3.5 h-3.5 text-[#8B0E18] shrink-0" />
                 <span>Cash on Delivery Not Available • Online Payment Only</span>
               </div>

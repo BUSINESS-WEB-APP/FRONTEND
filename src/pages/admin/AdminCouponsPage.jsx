@@ -90,7 +90,7 @@ export default function AdminCouponsPage() {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Promotions</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">Promotions</p>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
             Coupon Management
           </h1>
@@ -119,7 +119,7 @@ export default function AdminCouponsPage() {
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="font-bold text-sm text-[#0E0E0E]">{c.code}</p>
-                <p className="text-[11px] text-[#5C5753]">{c.description}</p>
+                <p className="text-[11px] text-[#52525B]">{c.description}</p>
               </div>
               <span className="font-bold text-sm text-[#0E0E0E] shrink-0">
                 {c.discountType === 'percentage' ? `${c.discountValue}%` : formatINR(c.discountValue)}
@@ -167,7 +167,7 @@ export default function AdminCouponsPage() {
       {/* Desktop & Tablet Table (>= 768px) */}
       <div className="hidden md:block bg-white border border-black/10 overflow-x-auto">
         <table className="w-full text-xs">
-          <thead className="bg-[#F5EDE3] text-[#3A3A3A] border-b border-black/10 uppercase">
+          <thead className="bg-[#FAFAFA] text-[#3A3A3A] border-b border-black/10 uppercase">
             <tr>
               <th className="p-3.5 text-left font-semibold">Code</th>
               <th className="p-3.5 text-left font-semibold">Discount</th>
@@ -179,10 +179,10 @@ export default function AdminCouponsPage() {
           </thead>
           <tbody className="divide-y divide-black/10">
             {coupons.map((c) => (
-              <tr key={c._id} className="hover:bg-[#F5EDE3]/50 transition-colors">
+              <tr key={c._id} className="hover:bg-[#FAFAFA]/50 transition-colors">
                 <td className="p-3.5">
                   <p className="font-bold text-sm text-[#0E0E0E]">{c.code}</p>
-                  <p className="text-[11px] text-[#5C5753]">{c.description}</p>
+                  <p className="text-[11px] text-[#52525B]">{c.description}</p>
                 </td>
                 <td className="p-3.5 font-bold whitespace-nowrap">
                   {c.discountType === 'percentage' ? `${c.discountValue}%` : formatINR(c.discountValue)}
@@ -233,7 +233,7 @@ export default function AdminCouponsPage() {
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Close modal"
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#F5EDE3] cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#FAFAFA] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -290,7 +290,7 @@ export default function AdminCouponsPage() {
                 <button
                   type="button"
                   onClick={() => setPreviewCoupon(form)}
-                  className="min-h-[44px] border border-[#0E0E0E] bg-white text-[#0E0E0E] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#F5EDE3] cursor-pointer"
+                  className="min-h-[44px] border border-[#0E0E0E] bg-white text-[#0E0E0E] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#FAFAFA] cursor-pointer"
                 >
                   <Eye className="w-4 h-4" /> Website Preview
                 </button>
@@ -337,7 +337,7 @@ export default function AdminCouponsPage() {
                 <h4 className="font-display text-lg font-extrabold uppercase text-[#0E0E0E]">
                   Checkout Promo Applied
                 </h4>
-                <div className="flex items-center justify-between border border-dashed border-black/30 bg-[#F5EDE3] px-3.5 py-2.5 text-xs">
+                <div className="flex items-center justify-between border border-dashed border-black/30 bg-[#FAFAFA] px-3.5 py-2.5 text-xs">
                   <span className="inline-flex items-center gap-1.5 font-mono font-bold uppercase text-[#0E0E0E]">
                     <Tag className="w-3.5 h-3.5" /> {previewCoupon.code || 'COUPON'}
                   </span>

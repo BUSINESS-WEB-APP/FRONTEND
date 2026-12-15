@@ -201,7 +201,7 @@ export default function AdminChatbotPage() {
 
   if (loading) {
     return (
-      <div className="p-8 text-xs uppercase tracking-widest text-[#5C5753]">
+      <div className="p-8 text-xs uppercase tracking-widest text-[#52525B]">
         Loading chatbot configuration...
       </div>
     );
@@ -211,7 +211,7 @@ export default function AdminChatbotPage() {
     <div className="space-y-6 sm:space-y-8 text-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">
             Storefront Concierge
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
@@ -299,7 +299,7 @@ export default function AdminChatbotPage() {
               {config.quickPrompts.map((chip) => (
                 <span
                   key={chip}
-                  className="inline-flex items-center gap-1.5 bg-[#F5EDE3] border border-black/20 px-2.5 py-1 text-[11px] font-semibold uppercase text-[#0E0E0E]"
+                  className="inline-flex items-center gap-1.5 bg-[#FAFAFA] border border-black/20 px-2.5 py-1 text-[11px] font-semibold uppercase text-[#0E0E0E]"
                 >
                   {chip}
                   <button
@@ -355,7 +355,7 @@ export default function AdminChatbotPage() {
           </div>
 
           {stats.recent.length === 0 ? (
-            <p className="text-[#5C5753] py-6 text-center bg-[#F5EDE3] border border-black/10">
+            <p className="text-[#52525B] py-6 text-center bg-[#FAFAFA] border border-black/10">
               No support tickets escalated from the chatbot yet.
             </p>
           ) : (
@@ -363,13 +363,13 @@ export default function AdminChatbotPage() {
               {stats.recent.map((enq) => (
                 <div
                   key={enq._id}
-                  className="bg-[#F5EDE3] border border-black/10 p-3 space-y-1"
+                  className="bg-[#FAFAFA] border border-black/10 p-3 space-y-1"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-bold uppercase text-[#0E0E0E] truncate">
                       {enq.subject}
                     </span>
-                    <span className="bg-[#8B0E18] text-[#F5EDE3] px-2 py-0.5 text-[10px] font-bold uppercase shrink-0">
+                    <span className="bg-[#8B0E18] text-[#FAFAFA] px-2 py-0.5 text-[10px] font-bold uppercase shrink-0">
                       {enq.status}
                     </span>
                   </div>
@@ -390,7 +390,7 @@ export default function AdminChatbotPage() {
           <h2 className="font-display text-base font-extrabold uppercase text-[#0E0E0E]">
             Custom FAQ Rules
           </h2>
-          <p className="text-[#5C5753] mt-0.5">
+          <p className="text-[#52525B] mt-0.5">
             Define custom question/keyword answers. Matched automatically before general fallback.
           </p>
         </div>
@@ -399,7 +399,7 @@ export default function AdminChatbotPage() {
           {(config.customFaqs || []).map((faq, idx) => (
             <div
               key={`${faq.question}-${idx}`}
-              className="border border-black/15 bg-[#F5EDE3] p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+              className="border border-black/15 bg-[#FAFAFA] p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
             >
               <div className="space-y-1 flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
@@ -416,7 +416,7 @@ export default function AdminChatbotPage() {
                 </div>
                 <p className="text-[#3A3A3A] leading-relaxed">{faq.answer}</p>
                 {Array.isArray(faq.keywords) && faq.keywords.length > 0 && (
-                  <p className="text-[11px] text-[#5C5753]">
+                  <p className="text-[11px] text-[#52525B]">
                     Keywords: {faq.keywords.join(', ')}
                   </p>
                 )}
@@ -475,7 +475,7 @@ export default function AdminChatbotPage() {
             >
               <Plus className="w-3.5 h-3.5" /> Add FAQ to Draft
             </button>
-            <span className="text-[11px] text-[#5C5753]">
+            <span className="text-[11px] text-[#52525B]">
               Remember to click &ldquo;Save All Changes&rdquo; above to publish updates.
             </span>
           </div>
@@ -500,7 +500,7 @@ export default function AdminChatbotPage() {
             <div className="max-w-sm mx-auto bg-white border border-black/20 shadow-2xl overflow-hidden flex flex-col">
               <div className="bg-[#0E0E0E] text-white px-4 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 bg-[#8B0E18] text-[#F5EDE3] flex items-center justify-center">
+                  <div className="w-7 h-7 bg-[#8B0E18] text-[#FAFAFA] flex items-center justify-center">
                     <Bot className="w-4 h-4" />
                   </div>
                   <div>
@@ -512,7 +512,7 @@ export default function AdminChatbotPage() {
                 </div>
               </div>
 
-              <div className="p-4 bg-[#F5EDE3] space-y-3 text-xs">
+              <div className="p-4 bg-[#FAFAFA] space-y-3 text-xs">
                 <div className="bg-white border border-black/10 p-3 text-[#0E0E0E] leading-relaxed">
                   {config.welcomeMessage || DEFAULT_CHATBOT_CONFIG.welcomeMessage}
                 </div>

@@ -29,7 +29,7 @@ export default function CartDrawer() {
     <div className="fixed inset-0 z-[90] flex justify-end">
       <div className="fixed inset-0 bg-black/55 backdrop-blur-[2px]" onClick={() => setDrawerOpen(false)} />
 
-      <aside className="relative z-10 w-full max-w-md bg-[#F5EDE3] h-full flex flex-col border-l border-black/20 shadow-2xl">
+      <aside className="relative z-10 w-full max-w-md bg-[#FAFAFA] h-full flex flex-col border-l border-black/20 shadow-2xl">
         {/* Header */}
         <div className="p-5 border-b border-black/15 flex items-center justify-between bg-[#0E0E0E] text-white">
           <div className="flex items-center gap-2">

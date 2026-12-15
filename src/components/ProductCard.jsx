@@ -59,7 +59,7 @@ const ProductCard = memo(function ProductCard({ product }) {
       onFocus={handlePrefetch}
       className="group flex flex-col bg-white border border-black/10 hover:border-black/40 transition-all duration-300 min-w-0"
     >
-      <div className="relative aspect-[3/4] overflow-hidden bg-[#EAE0D3]">
+      <div className="relative aspect-[3/4] overflow-hidden bg-[#E9EAEE]">
         <Link to={`/product/${product.slug}`} className="block w-full h-full">
           <img
             key={`primary-${product._id}-${firstUrl}`}
@@ -85,7 +85,7 @@ const ProductCard = memo(function ProductCard({ product }) {
         {/* Badges */}
         <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 flex flex-col gap-1 pointer-events-none z-10">
           {isComingSoon ? (
-            <span className="bg-[#8B0E18] text-[#F5EDE3] border border-[#8B0E18]/50 text-[9px] sm:text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider">
+            <span className="bg-[#8B0E18] text-[#FAFAFA] border border-[#8B0E18]/50 text-[9px] sm:text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider">
               Coming Soon
             </span>
           ) : product.totalStock <= 0 ? (
@@ -95,7 +95,7 @@ const ProductCard = memo(function ProductCard({ product }) {
           ) : (
             <>
               {product.isNewArrival && (
-                <span className="bg-[#F5EDE3] text-[#0E0E0E] border border-black/20 text-[9px] sm:text-[10px] font-mono font-bold px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
+                <span className="bg-[#FAFAFA] text-[#0E0E0E] border border-black/20 text-[9px] sm:text-[10px] font-mono font-bold px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
                   New Drop
                 </span>
               )}

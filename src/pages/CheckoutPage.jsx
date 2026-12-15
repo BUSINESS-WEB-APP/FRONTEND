@@ -267,7 +267,7 @@ export default function CheckoutPage() {
                     type="button"
                     key={addr._id}
                     onClick={() => handleSelectSavedAddress(addr)}
-                    className="text-left border border-black/25 p-3 hover:border-black hover:bg-[#F5EDE3] text-xs font-mono"
+                    className="text-left border border-black/25 p-3 hover:border-black hover:bg-[#FAFAFA] text-xs font-mono"
                   >
                     <p className="font-bold uppercase">{addr.label} — {addr.fullName}</p>
                     <p className="text-black/70 mt-1">
@@ -371,7 +371,7 @@ export default function CheckoutPage() {
           <div className="bg-white border border-black/15 p-6 space-y-3">
             <h2 className="font-display text-lg font-extrabold uppercase mb-2">Payment Method</h2>
 
-            <div className="flex items-start gap-3 p-4 border border-[#0E0E0E] bg-[#F5EDE3]">
+            <div className="flex items-start gap-3 p-4 border border-[#0E0E0E] bg-[#FAFAFA]">
               <CreditCard className="w-5 h-5 mt-0.5 text-[#0E0E0E] shrink-0" />
               <div className="flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -505,7 +505,7 @@ export default function CheckoutPage() {
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <div className="bg-[#F5EDE3] p-4 border border-black/15 flex items-center justify-between font-mono">
+              <div className="bg-[#FAFAFA] p-4 border border-black/15 flex items-center justify-between font-mono">
                 <span className="text-xs text-black/70">ORDER AMOUNT</span>
                 <span className="text-xl font-bold">{formatINR(demoModal.summary.totalAmount)}</span>
               </div>

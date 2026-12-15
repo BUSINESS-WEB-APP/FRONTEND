@@ -76,7 +76,7 @@ export default function AdminReviewsPage() {
   return (
     <div className="space-y-5 sm:space-y-6">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Moderation</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">Moderation</p>
         <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
           Customer Reviews
         </h1>
@@ -91,7 +91,7 @@ export default function AdminReviewsPage() {
             </div>
           ))
         ) : reviews.length === 0 ? (
-          <div className="bg-white border border-black/10 p-8 text-center text-xs text-[#5C5753]">
+          <div className="bg-white border border-black/10 p-8 text-center text-xs text-[#52525B]">
             No customer reviews submitted yet.
           </div>
         ) : (
@@ -100,7 +100,7 @@ export default function AdminReviewsPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="min-w-0">
                 <span className="font-bold uppercase text-[#0E0E0E]">{r.userName}</span>{' '}
-                <span className="text-[#5C5753]">on</span>{' '}
+                <span className="text-[#52525B]">on</span>{' '}
                 <span className="underline text-[#0E0E0E] break-words">{r.product?.name || 'Product'}</span>
               </div>
               <div className="flex items-center gap-4 shrink-0">
@@ -121,7 +121,7 @@ export default function AdminReviewsPage() {
             {r.title && <p className="font-bold text-sm text-[#0E0E0E]">{r.title}</p>}
             <p className="text-[#3A3A3A] leading-relaxed">{r.comment}</p>
             {r.adminReply && (
-              <p className="bg-[#F5EDE3] p-3 border-l-2 border-[#0E0E0E] text-[#3A3A3A]">
+              <p className="bg-[#FAFAFA] p-3 border-l-2 border-[#0E0E0E] text-[#3A3A3A]">
                 <strong className="text-[#0E0E0E]">Reply:</strong> {r.adminReply}
               </p>
             )}
@@ -229,7 +229,7 @@ export default function AdminReviewsPage() {
                 {previewReview.comment}
               </p>
               {previewReview.adminReply && (
-                <div className="bg-[#F5EDE3] border-l-2 border-[#0E0E0E] p-3.5 text-xs text-neutral-800">
+                <div className="bg-[#FAFAFA] border-l-2 border-[#0E0E0E] p-3.5 text-xs text-neutral-800">
                   <p className="font-bold uppercase text-[10px] tracking-wider text-[#0E0E0E] mb-1">
                     REDVEIN Official Response
                   </p>

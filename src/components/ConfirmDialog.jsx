@@ -65,14 +65,14 @@ export default function ConfirmDialog({
               className={`w-10 h-10 flex items-center justify-center shrink-0 border ${
                 isDanger
                   ? 'bg-red-50 text-[#8B0E18] border-red-200'
-                  : 'bg-[#8B0E18] text-[#F5EDE3] border-[#0E0E0E]'
+                  : 'bg-[#8B0E18] text-[#FAFAFA] border-[#0E0E0E]'
               }`}
             >
               {isDanger ? <AlertTriangle className="w-5 h-5" /> : <ShieldAlert className="w-5 h-5" />}
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5C5753]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#52525B]">
                 {isDanger ? 'Destructive Action' : 'Action Confirmation'}
               </p>
               <h2
@@ -89,7 +89,7 @@ export default function ConfirmDialog({
               onClick={onCancel}
               disabled={loading}
               aria-label="Close dialog"
-              className="text-[#5C5753] hover:text-[#0E0E0E] p-1 -mr-1 -mt-1 min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
+              className="text-[#52525B] hover:text-[#0E0E0E] p-1 -mr-1 -mt-1 min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -109,14 +109,14 @@ export default function ConfirmDialog({
                 placeholder={inputConfig.placeholder || ''}
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                className="w-full border border-black/20 bg-[#F5EDE3]/50 px-3 py-2 text-xs text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none"
+                className="w-full border border-black/20 bg-[#FAFAFA]/50 px-3 py-2 text-xs text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none"
               />
             </div>
           )}
         </div>
 
         {/* Footer Actions */}
-        <div className="bg-[#F5EDE3] border-t border-black/10 px-5 sm:px-6 py-3.5 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+        <div className="bg-[#FAFAFA] border-t border-black/10 px-5 sm:px-6 py-3.5 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
           <button
             type="button"
             disabled={loading}

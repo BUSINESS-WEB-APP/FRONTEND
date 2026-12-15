@@ -22,7 +22,7 @@ export default function OrderConfirmationPage() {
         <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase mt-1">
           Thank You For Your Drop
         </h1>
-        <p className="font-mono text-sm mt-3 bg-[#F5EDE3] border border-black/15 py-2.5 px-4 inline-block">
+        <p className="font-mono text-sm mt-3 bg-[#FAFAFA] border border-black/15 py-2.5 px-4 inline-block">
           ORDER NUMBER: <span className="font-bold">{orderNumber}</span>
         </p>
 

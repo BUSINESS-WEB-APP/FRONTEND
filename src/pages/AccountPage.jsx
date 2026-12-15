@@ -215,7 +215,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
 
   if (loading) {
     return (
-      <div className="py-24 text-center text-xs uppercase tracking-widest text-[#5C5753]">
+      <div className="py-24 text-center text-xs uppercase tracking-widest text-[#52525B]">
         Loading account...
       </div>
     );
@@ -233,7 +233,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
               className="absolute inset-0 w-full h-full object-cover opacity-35"
             />
             <div className="relative z-10">
-              <span className="inline-block bg-[#8B0E18] text-[#F5EDE3] text-[10px] font-bold uppercase tracking-widest px-2.5 py-1">
+              <span className="inline-block bg-[#8B0E18] text-[#FAFAFA] text-[10px] font-bold uppercase tracking-widest px-2.5 py-1">
                 Member Access
               </span>
               <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight mt-4 leading-tight">
@@ -262,7 +262,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
             {authTab !== 'forgot' ? (
               <>
                 <div className="mb-6">
-                  <p className="text-[11px] uppercase tracking-widest text-[#5C5753] font-semibold">
+                  <p className="text-[11px] uppercase tracking-widest text-[#52525B] font-semibold">
                     Customer Portal
                   </p>
                   <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0E0E0E] mt-1">
@@ -271,14 +271,14 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 </div>
 
                 {/* Tabs */}
-                <div className="grid grid-cols-2 bg-[#F5EDE3] p-1 border border-black/10 mb-7">
+                <div className="grid grid-cols-2 bg-[#FAFAFA] p-1 border border-black/10 mb-7">
                   <button
                     type="button"
                     onClick={() => setAuthTab('login')}
                     className={`py-2.5 text-xs font-semibold uppercase tracking-wider transition-all ${
                       authTab === 'login'
                         ? 'bg-[#0E0E0E] text-white shadow-sm'
-                        : 'text-[#5C5753] hover:text-[#0E0E0E]'
+                        : 'text-[#52525B] hover:text-[#0E0E0E]'
                     }`}
                   >
                     Sign In
@@ -289,7 +289,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                     className={`py-2.5 text-xs font-semibold uppercase tracking-wider transition-all ${
                       authTab === 'register'
                         ? 'bg-[#0E0E0E] text-white shadow-sm'
-                        : 'text-[#5C5753] hover:text-[#0E0E0E]'
+                        : 'text-[#52525B] hover:text-[#0E0E0E]'
                     }`}
                   >
                     Create Account
@@ -308,7 +308,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                           placeholder="Arjun Mehta"
                           value={authForm.name}
                           onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
-                          className="w-full bg-[#F5EDE3]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                          className="w-full bg-[#FAFAFA]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
                         />
                       </div>
                       <div>
@@ -319,7 +319,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                           placeholder="+91 98XXXXXXXX"
                           value={authForm.phone}
                           onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })}
-                          className="w-full bg-[#F5EDE3]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                          className="w-full bg-[#FAFAFA]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
                         />
                       </div>
                     </div>
@@ -335,7 +335,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                       placeholder="you@example.com"
                       value={authForm.email}
                       onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
-                      className="w-full bg-[#F5EDE3]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                      className="w-full bg-[#FAFAFA]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
                     />
                   </div>
 
@@ -352,7 +352,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                             setForgotEmail(authForm.email);
                             setForgotStep(1);
                           }}
-                          className="text-xs font-medium text-[#5C5753] hover:text-[#0E0E0E] underline underline-offset-2"
+                          className="text-xs font-medium text-[#52525B] hover:text-[#0E0E0E] underline underline-offset-2"
                         >
                           Forgot password?
                         </button>
@@ -366,13 +366,13 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         placeholder="Minimum 6 characters"
                         value={authForm.password}
                         onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-                        className="w-full bg-[#F5EDE3]/60 border border-black/15 px-3.5 py-2.5 pr-11 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                        className="w-full bg-[#FAFAFA]/60 border border-black/15 px-3.5 py-2.5 pr-11 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((s) => !s)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5C5753] hover:text-[#0E0E0E] p-1"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52525B] hover:text-[#0E0E0E] p-1"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -402,19 +402,19 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                     setForgotStep(1);
                     setDevResetHint('');
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C5753] hover:text-[#0E0E0E]"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#52525B] hover:text-[#0E0E0E]"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
                 </button>
 
                 <div>
-                  <div className="w-10 h-10 bg-[#F5EDE3] border border-black/10 flex items-center justify-center mb-3">
+                  <div className="w-10 h-10 bg-[#FAFAFA] border border-black/10 flex items-center justify-center mb-3">
                     <KeyRound className="w-5 h-5 text-[#0E0E0E]" />
                   </div>
                   <h2 className="font-display text-2xl font-extrabold text-[#0E0E0E]">
                     Reset Your Password
                   </h2>
-                  <p className="text-xs text-[#5C5753] mt-1">
+                  <p className="text-xs text-[#52525B] mt-1">
                     {forgotStep === 1
                       ? 'Enter your registered email address to receive a 6-digit verification code.'
                       : `Enter the 6-digit code generated for ${forgotEmail} and choose a new password.`}
@@ -433,7 +433,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         placeholder="you@example.com"
                         value={forgotEmail}
                         onChange={(e) => setForgotEmail(e.target.value)}
-                        className="w-full bg-[#F5EDE3]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none"
+                        className="w-full bg-[#FAFAFA]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none"
                       />
                     </div>
                     <button
@@ -447,7 +447,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 ) : (
                   <form onSubmit={handleConfirmResetPassword} className="space-y-4">
                     {devResetHint && (
-                      <div className="bg-[#F5EDE3] border border-[#8B0E18]/40 p-3 text-xs text-[#3A3A3A]">
+                      <div className="bg-[#FAFAFA] border border-[#8B0E18]/40 p-3 text-xs text-[#3A3A3A]">
                         <span className="font-semibold">Verification Code: </span>
                         <span className="font-bold tracking-widest text-[#0E0E0E]">{devResetHint}</span>
                       </div>
@@ -461,7 +461,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         placeholder="123456"
                         value={resetCode}
                         onChange={(e) => setResetCode(e.target.value)}
-                        className="w-full bg-[#F5EDE3]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] tracking-widest focus:bg-white focus:border-[#0E0E0E] focus:outline-none"
+                        className="w-full bg-[#FAFAFA]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] tracking-widest focus:bg-white focus:border-[#0E0E0E] focus:outline-none"
                       />
                     </div>
                     <div>
@@ -476,13 +476,13 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                           placeholder="Minimum 6 characters"
                           value={newForgotPassword}
                           onChange={(e) => setNewForgotPassword(e.target.value)}
-                          className="w-full bg-[#F5EDE3]/60 border border-black/15 px-3.5 py-2.5 pr-11 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none"
+                          className="w-full bg-[#FAFAFA]/60 border border-black/15 px-3.5 py-2.5 pr-11 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={() => setShowNewForgotPassword((s) => !s)}
                           aria-label={showNewForgotPassword ? 'Hide password' : 'Show password'}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5C5753] hover:text-[#0E0E0E] p-1"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52525B] hover:text-[#0E0E0E] p-1"
                         >
                           {showNewForgotPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -511,7 +511,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-5 mb-8">
         <div>
-          <p className="text-[11px] uppercase tracking-widest text-[#5C5753] font-semibold">
+          <p className="text-[11px] uppercase tracking-widest text-[#52525B] font-semibold">
             MEMBER ARCHIVE • {user.email}
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase mt-1 text-[#0E0E0E]">
@@ -560,12 +560,12 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 <h2 className="font-display text-xl font-extrabold uppercase text-[#0E0E0E]">
                   Your Orders ({orders.length})
                 </h2>
-                <span className="text-[11px] font-semibold bg-[#F5EDE3] border border-[#8B0E18]/40 px-3 py-1 text-[#3A3A3A]">
+                <span className="text-[11px] font-semibold bg-[#FAFAFA] border border-[#8B0E18]/40 px-3 py-1 text-[#3A3A3A]">
                   NO RETURNS – ONLY EXCHANGE
                 </span>
               </div>
               {orders.length === 0 ? (
-                <div className="bg-white border border-black/10 p-10 text-center text-xs text-[#5C5753]">
+                <div className="bg-white border border-black/10 p-10 text-center text-xs text-[#52525B]">
                   No orders yet.{' '}
                   <Link to="/shop" className="underline font-semibold text-[#0E0E0E]">
                     Start Shopping
@@ -577,7 +577,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-3">
                       <div className="text-xs">
                         <span className="font-bold text-[#0E0E0E]">#{ord.orderNumber}</span>
-                        <span className="text-[#5C5753] ml-3">
+                        <span className="text-[#52525B] ml-3">
                           {new Date(ord.createdAt).toLocaleDateString('en-IN')}
                         </span>
                       </div>
@@ -597,11 +597,11 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                           <img
                             src={resolveImageUrl(it.image)}
                             alt={it.name}
-                            className="w-12 h-14 object-cover bg-[#F5EDE3]"
+                            className="w-12 h-14 object-cover bg-[#FAFAFA]"
                           />
                           <div className="flex-1 text-xs">
                             <p className="font-bold uppercase text-[#0E0E0E]">{it.name}</p>
-                            <p className="text-[11px] text-[#5C5753]">
+                            <p className="text-[11px] text-[#52525B]">
                               {it.size} / {it.color} × {it.quantity}
                             </p>
                           </div>
@@ -659,21 +659,21 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                       <span className="font-bold uppercase text-[#0E0E0E]">
                         {a.label}{' '}
                         {a.isDefault && (
-                          <span className="bg-[#F5EDE3] border border-[#8B0E18]/40 px-1.5 py-0.5 ml-1 text-[10px]">
+                          <span className="bg-[#FAFAFA] border border-[#8B0E18]/40 px-1.5 py-0.5 ml-1 text-[10px]">
                             DEFAULT
                           </span>
                         )}
                       </span>
                       <button
                         onClick={() => handleDeleteAddress(a._id)}
-                        className="text-[#5C5753] hover:text-red-700"
+                        className="text-[#52525B] hover:text-red-700"
                         aria-label="Delete address"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
                     <p className="font-semibold text-[#3A3A3A]">{a.fullName} • {a.phone}</p>
-                    <p className="text-[#5C5753] mt-1">
+                    <p className="text-[#52525B] mt-1">
                       {a.line1}{a.line2 ? `, ${a.line2}` : ''}, {a.city}, {a.state} - {a.pincode}
                     </p>
                   </div>
@@ -799,7 +799,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 Notifications
               </h2>
               {(user.notifications || []).length === 0 ? (
-                <div className="bg-white border border-black/10 p-8 text-xs text-[#5C5753]">
+                <div className="bg-white border border-black/10 p-8 text-xs text-[#52525B]">
                   No notifications yet.
                 </div>
               ) : (
@@ -807,7 +807,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   <div key={idx} className="bg-white border border-black/10 p-4 text-xs">
                     <p className="font-bold uppercase text-[#0E0E0E]">{n.title}</p>
                     <p className="text-[#3A3A3A] mt-1">{n.message}</p>
-                    <p className="text-[10px] text-[#5C5753] mt-1.5">
+                    <p className="text-[10px] text-[#52525B] mt-1.5">
                       {new Date(n.createdAt).toLocaleString('en-IN')}
                     </p>
                   </div>

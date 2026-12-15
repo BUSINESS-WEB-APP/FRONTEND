@@ -73,7 +73,7 @@ export default function AdminEnquiriesPage() {
   return (
     <div className="space-y-5 sm:space-y-6">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Inbox</p>
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">Inbox</p>
         <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
           Contact Enquiries
         </h1>
@@ -89,7 +89,7 @@ export default function AdminEnquiriesPage() {
             </div>
           ))
         ) : enquiries.length === 0 ? (
-          <div className="bg-white border border-black/10 p-8 text-center text-xs text-[#5C5753]">
+          <div className="bg-white border border-black/10 p-8 text-center text-xs text-[#52525B]">
             No enquiries received yet.
           </div>
         ) : (
@@ -100,12 +100,12 @@ export default function AdminEnquiriesPage() {
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-bold text-sm uppercase text-[#0E0E0E]">{enq.subject}</span>
                   {enq.source === 'chatbot' && (
-                    <span className="bg-[#8B0E18] text-[#F5EDE3] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                    <span className="bg-[#8B0E18] text-[#FAFAFA] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
                       Chatbot
                     </span>
                   )}
                 </div>
-                <p className="text-[#5C5753] break-words mt-0.5">
+                <p className="text-[#52525B] break-words mt-0.5">
                   From: {enq.name} ({enq.email}) {enq.phone && `• ${enq.phone}`}
                 </p>
               </div>
@@ -113,7 +113,7 @@ export default function AdminEnquiriesPage() {
                 <select
                   value={enq.status}
                   onChange={(e) => updateEnquiry(enq._id, { status: e.target.value })}
-                  className="min-h-[38px] border border-black/20 px-2.5 py-1.5 bg-[#F5EDE3] text-[#0E0E0E] font-semibold uppercase"
+                  className="min-h-[38px] border border-black/20 px-2.5 py-1.5 bg-[#FAFAFA] text-[#0E0E0E] font-semibold uppercase"
                 >
                   <option value="new">New</option>
                   <option value="in_progress">In Progress</option>

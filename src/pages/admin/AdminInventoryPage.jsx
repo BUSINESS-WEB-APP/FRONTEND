@@ -111,7 +111,7 @@ export default function AdminInventoryPage() {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Warehouse</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">Warehouse</p>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
             Inventory Management
           </h1>
@@ -157,7 +157,7 @@ export default function AdminInventoryPage() {
       {/* Mobile Cards (< 768px) */}
       <div className="md:hidden space-y-2.5">
         {rows.length === 0 ? (
-          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#5C5753]">
+          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#52525B]">
             No variants matching filter.
           </div>
         ) : (
@@ -167,7 +167,7 @@ export default function AdminInventoryPage() {
               <div key={key} className="bg-white border border-black/10 p-4 flex items-center justify-between gap-3 text-xs">
                 <div className="min-w-0">
                   <p className="font-bold uppercase text-[#0E0E0E] truncate">{product.name}</p>
-                  <p className="text-[11px] text-[#5C5753] truncate">{variant.sku}</p>
+                  <p className="text-[11px] text-[#52525B] truncate">{variant.sku}</p>
                   <p className="text-[11px] text-[#3A3A3A] mt-0.5">
                     {variant.color} • <span className="font-bold">{variant.size}</span>
                   </p>
@@ -191,7 +191,7 @@ export default function AdminInventoryPage() {
       {/* Desktop & Tablet Table (>= 768px) */}
       <div className="hidden md:block bg-white border border-black/10 overflow-x-auto">
         <table className="w-full text-xs">
-          <thead className="bg-[#F5EDE3] text-[#3A3A3A] border-b border-black/10 uppercase">
+          <thead className="bg-[#FAFAFA] text-[#3A3A3A] border-b border-black/10 uppercase">
             <tr>
               <th className="p-3.5 text-left font-semibold">Product</th>
               <th className="p-3.5 text-left font-semibold">Variant SKU</th>
@@ -203,9 +203,9 @@ export default function AdminInventoryPage() {
             {rows.map(({ product, variant, current }) => {
               const key = `${product._id}::${variant._id}`;
               return (
-                <tr key={key} className="hover:bg-[#F5EDE3]/50 transition-colors">
+                <tr key={key} className="hover:bg-[#FAFAFA]/50 transition-colors">
                   <td className="p-3.5 font-bold uppercase text-[#0E0E0E]">{product.name}</td>
-                  <td className="p-3.5 text-[#5C5753] whitespace-nowrap">{variant.sku}</td>
+                  <td className="p-3.5 text-[#52525B] whitespace-nowrap">{variant.sku}</td>
                   <td className="p-3.5 whitespace-nowrap">
                     {variant.color} • <span className="font-bold text-[#0E0E0E]">{variant.size}</span>
                   </td>

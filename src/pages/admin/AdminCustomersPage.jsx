@@ -104,14 +104,14 @@ export default function AdminCustomersPage() {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">CRM</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">CRM</p>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
             Customer Management
           </h1>
         </div>
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
           <div className="flex items-center border border-black/15 bg-white px-3 min-h-[40px] w-full sm:w-64">
-            <Search className="w-4 h-4 text-[#5C5753] mr-2 shrink-0" />
+            <Search className="w-4 h-4 text-[#52525B] mr-2 shrink-0" />
             <input
               placeholder="Search name, email, phone..."
               value={search}
@@ -141,7 +141,7 @@ export default function AdminCustomersPage() {
       {/* Mobile Cards (< 768px) */}
       <div className="md:hidden space-y-3">
         {customers.length === 0 ? (
-          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#5C5753]">
+          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#52525B]">
             No customers matching search.
           </div>
         ) : (
@@ -150,7 +150,7 @@ export default function AdminCustomersPage() {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-bold uppercase text-[#0E0E0E] truncate">{c.name}</p>
-                  <p className="text-[11px] text-[#5C5753] truncate">{c.email}</p>
+                  <p className="text-[11px] text-[#52525B] truncate">{c.email}</p>
                   <p className="text-[11px] text-[#3A3A3A] mt-0.5">{c.phone || 'No phone'}</p>
                 </div>
                 <span
@@ -163,7 +163,7 @@ export default function AdminCustomersPage() {
               </div>
 
               <div className="flex items-center justify-between border-t border-black/10 pt-2.5">
-                <span className="text-[#5C5753]">
+                <span className="text-[#52525B]">
                   Orders: <strong className="text-[#0E0E0E]">{c.orderCount}</strong>
                 </span>
                 <span className="font-bold text-[#0E0E0E] tabular-nums">
@@ -175,7 +175,7 @@ export default function AdminCustomersPage() {
                 <button
                   type="button"
                   onClick={() => inspectCustomer(c._id)}
-                  className="min-h-[38px] border border-black/20 bg-[#F5EDE3] text-[#0E0E0E] font-semibold flex items-center justify-center gap-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
+                  className="min-h-[38px] border border-black/20 bg-[#FAFAFA] text-[#0E0E0E] font-semibold flex items-center justify-center gap-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" /> History
                 </button>
@@ -196,7 +196,7 @@ export default function AdminCustomersPage() {
       {/* Desktop & Tablet Table (>= 768px) */}
       <div className="hidden md:block bg-white border border-black/10 overflow-x-auto">
         <table className="w-full text-xs">
-          <thead className="bg-[#F5EDE3] text-[#3A3A3A] border-b border-black/10 uppercase">
+          <thead className="bg-[#FAFAFA] text-[#3A3A3A] border-b border-black/10 uppercase">
             <tr>
               <th className="p-3.5 text-left font-semibold">Customer</th>
               <th className="p-3.5 text-left font-semibold">Phone</th>
@@ -208,10 +208,10 @@ export default function AdminCustomersPage() {
           </thead>
           <tbody className="divide-y divide-black/10">
             {customers.map((c) => (
-              <tr key={c._id} className="hover:bg-[#F5EDE3]/50 transition-colors">
+              <tr key={c._id} className="hover:bg-[#FAFAFA]/50 transition-colors">
                 <td className="p-3.5">
                   <p className="font-bold uppercase text-[#0E0E0E]">{c.name}</p>
-                  <p className="text-[11px] text-[#5C5753]">{c.email}</p>
+                  <p className="text-[11px] text-[#52525B]">{c.email}</p>
                 </td>
                 <td className="p-3.5 whitespace-nowrap">{c.phone || '-'}</td>
                 <td className="p-3.5 text-center font-bold tabular-nums">{c.orderCount}</td>
@@ -232,7 +232,7 @@ export default function AdminCustomersPage() {
                     <button
                       type="button"
                       onClick={() => inspectCustomer(c._id)}
-                      className="inline-flex items-center gap-1 border border-black/20 px-3 py-1.5 font-semibold hover:bg-[#0E0E0E] hover:text-[#F5EDE3] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 border border-black/20 px-3 py-1.5 font-semibold hover:bg-[#0E0E0E] hover:text-[#FAFAFA] transition-colors cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" /> History
                     </button>
@@ -263,14 +263,14 @@ export default function AdminCustomersPage() {
                 type="button"
                 onClick={() => setDetail(null)}
                 aria-label="Close history modal"
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#F5EDE3] cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#FAFAFA] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs">
               {detail.orders.length === 0 ? (
-                <p className="text-[#5C5753]">No orders placed by this customer yet.</p>
+                <p className="text-[#52525B]">No orders placed by this customer yet.</p>
               ) : (
                 detail.orders.map((o) => (
                   <div
@@ -279,13 +279,13 @@ export default function AdminCustomersPage() {
                   >
                     <div>
                       <p className="font-bold text-[#0E0E0E]">{o.orderNumber}</p>
-                      <p className="text-[11px] text-[#5C5753]">
+                      <p className="text-[11px] text-[#52525B]">
                         {new Date(o.createdAt).toLocaleDateString('en-IN')} • {o.items.length} item(s)
                       </p>
                     </div>
                     <div className="text-right">
                       <p className="font-bold text-[#0E0E0E] tabular-nums">{formatINR(o.totalAmount)}</p>
-                      <span className="inline-block bg-[#F5EDE3] border border-[#8B0E18]/40 px-2 py-0.5 text-[10px] uppercase font-bold mt-0.5">
+                      <span className="inline-block bg-[#FAFAFA] border border-[#8B0E18]/40 px-2 py-0.5 text-[10px] uppercase font-bold mt-0.5">
                         {o.orderStatus}
                       </span>
                     </div>

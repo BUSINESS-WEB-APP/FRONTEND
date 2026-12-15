@@ -107,7 +107,7 @@ export default function AdminBannersPage() {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Storefront</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">Storefront</p>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
             Banner Management
           </h1>
@@ -137,15 +137,15 @@ export default function AdminBannersPage() {
           <div key={b._id} className="bg-white border border-black/10 overflow-hidden">
             <div className="aspect-[16/9] bg-[#0E0E0E] relative">
               <img src={resolveImageUrl(b.imageDesktop)} alt={b.title} className="w-full h-full object-cover opacity-85" />
-              <span className="absolute top-3 left-3 bg-[#8B0E18] text-[#F5EDE3] text-[10px] font-bold px-2.5 py-0.5 uppercase">
+              <span className="absolute top-3 left-3 bg-[#8B0E18] text-[#FAFAFA] text-[10px] font-bold px-2.5 py-0.5 uppercase">
                 {b.placement} • #{b.displayOrder}
               </span>
             </div>
             <div className="p-4 text-xs flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div className="min-w-0">
                 <h3 className="font-display font-extrabold text-base uppercase text-[#0E0E0E]">{b.title}</h3>
-                <p className="text-[#5C5753] mt-1">{b.subtitle}</p>
-                <p className="text-[11px] text-[#5C5753] mt-1">CTA: {b.ctaText} → {b.ctaLink}</p>
+                <p className="text-[#52525B] mt-1">{b.subtitle}</p>
+                <p className="text-[11px] text-[#52525B] mt-1">CTA: {b.ctaText} → {b.ctaLink}</p>
               </div>
               <div className="flex gap-2 shrink-0">
                 <button
@@ -194,7 +194,7 @@ export default function AdminBannersPage() {
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Close modal"
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#F5EDE3] cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#FAFAFA] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -278,7 +278,7 @@ export default function AdminBannersPage() {
                 <button
                   type="button"
                   onClick={() => setPreviewBanner(form)}
-                  className="min-h-[44px] border border-[#0E0E0E] bg-white text-[#0E0E0E] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#F5EDE3] cursor-pointer"
+                  className="min-h-[44px] border border-[#0E0E0E] bg-white text-[#0E0E0E] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#FAFAFA] cursor-pointer"
                 >
                   <Eye className="w-4 h-4" /> Website Preview
                 </button>
@@ -336,7 +336,7 @@ export default function AdminBannersPage() {
                       {previewBanner.subtitle}
                     </p>
                   )}
-                  <span className="mt-5 inline-flex items-center gap-2 bg-[#F5EDE3] text-[#0E0E0E] px-6 py-3 text-xs font-mono font-bold uppercase tracking-widest">
+                  <span className="mt-5 inline-flex items-center gap-2 bg-[#FAFAFA] text-[#0E0E0E] px-6 py-3 text-xs font-mono font-bold uppercase tracking-widest">
                     {previewBanner.ctaText || 'SHOP NOW'} <ArrowRight className="w-4 h-4" />
                   </span>
                 </div>
@@ -353,7 +353,7 @@ export default function AdminBannersPage() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent" />
                 <div className="absolute inset-0 px-6 sm:px-10 flex flex-col justify-end pb-10 sm:pb-14">
                   {previewBanner.badgeText && (
-                    <span className="inline-block w-fit bg-[#F5EDE3] text-[#0E0E0E] font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest px-3 py-1 mb-3">
+                    <span className="inline-block w-fit bg-[#FAFAFA] text-[#0E0E0E] font-mono text-[10px] sm:text-[11px] font-bold uppercase tracking-widest px-3 py-1 mb-3">
                       {previewBanner.badgeText}
                     </span>
                   )}
@@ -366,7 +366,7 @@ export default function AdminBannersPage() {
                     </p>
                   )}
                   <div className="mt-6 flex flex-wrap gap-3">
-                    <span className="inline-flex items-center gap-2 bg-[#F5EDE3] text-[#0E0E0E] px-6 py-3 text-xs font-mono font-bold uppercase tracking-widest">
+                    <span className="inline-flex items-center gap-2 bg-[#FAFAFA] text-[#0E0E0E] px-6 py-3 text-xs font-mono font-bold uppercase tracking-widest">
                       {previewBanner.ctaText || 'SHOP NOW'} <ArrowRight className="w-4 h-4" />
                     </span>
                     <span className="inline-flex items-center gap-2 border border-white/60 text-white px-6 py-3 text-xs font-mono font-semibold uppercase tracking-widest">

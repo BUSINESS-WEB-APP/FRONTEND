@@ -144,7 +144,7 @@ export default function AdminSettingsPage() {
     <div className="space-y-6 sm:space-y-8 text-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Configuration</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">Configuration</p>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
             Admin Profile &amp; Store Settings
           </h1>
@@ -289,7 +289,7 @@ export default function AdminSettingsPage() {
                 />
                 <span className="font-semibold uppercase text-[#3A3A3A]">Enable Razorpay Online Payments</span>
               </label>
-              <span className="bg-[#F5EDE3] border border-[#8B0E18]/40 px-3 py-1.5 font-semibold uppercase text-[11px] text-[#0E0E0E]">
+              <span className="bg-[#FAFAFA] border border-[#8B0E18]/40 px-3 py-1.5 font-semibold uppercase text-[11px] text-[#0E0E0E]">
                 Cash on Delivery: Disabled Storewide
               </span>
             </div>
@@ -341,7 +341,7 @@ export default function AdminSettingsPage() {
                         }
                         aria-label={`Clear ${label}`}
                         title="Clear URL"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-[#5C5753] hover:text-[#0E0E0E] p-1 cursor-pointer"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-[#52525B] hover:text-[#0E0E0E] p-1 cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>

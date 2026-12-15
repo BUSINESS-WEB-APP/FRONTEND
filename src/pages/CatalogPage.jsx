@@ -111,7 +111,7 @@ const FilterPanel = memo(function FilterPanel({
                   >
                     <span className="truncate">{cat.name}</span>
                     {cat.status === 'coming_soon' && (
-                      <span className="bg-[#8B0E18] text-[#F5EDE3] text-[9px] px-1.5 py-0.5 font-bold shrink-0">
+                      <span className="bg-[#8B0E18] text-[#FAFAFA] text-[9px] px-1.5 py-0.5 font-bold shrink-0">
                         Soon
                       </span>
                     )}
@@ -778,7 +778,7 @@ export default function CatalogPage({ mode = 'all' }) {
                 {pageTitle}
               </h1>
               {isComingSoonCategory && (
-                <span className="bg-[#8B0E18] text-[#F5EDE3] border border-[#8B0E18]/50 px-3 py-1 text-[11px] font-bold uppercase tracking-widest">
+                <span className="bg-[#8B0E18] text-[#FAFAFA] border border-[#8B0E18]/50 px-3 py-1 text-[11px] font-bold uppercase tracking-widest">
                   Coming Soon
                 </span>
               )}
@@ -849,7 +849,7 @@ export default function CatalogPage({ mode = 'all' }) {
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" /> Filters
                   {activeFilterChips.length > 0 && (
-                    <span className="ml-0.5 bg-[#8B0E18] text-[#F5EDE3] text-[10px] font-bold px-1.5 py-0.2 rounded-full">
+                    <span className="ml-0.5 bg-[#8B0E18] text-[#FAFAFA] text-[10px] font-bold px-1.5 py-0.2 rounded-full">
                       {activeFilterChips.length}
                     </span>
                   )}
@@ -867,7 +867,7 @@ export default function CatalogPage({ mode = 'all' }) {
                 to="/men"
                 className={`px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider border transition-colors shrink-0 ${
                   routeGender === 'men'
-                    ? 'bg-[#0E0E0E] text-[#F5EDE3] border-[#0E0E0E]'
+                    ? 'bg-[#0E0E0E] text-[#FAFAFA] border-[#0E0E0E]'
                     : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
                 }`}
               >
@@ -877,7 +877,7 @@ export default function CatalogPage({ mode = 'all' }) {
                 to="/women"
                 className={`px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider border transition-colors shrink-0 ${
                   routeGender === 'women'
-                    ? 'bg-[#8B0E18] text-[#F5EDE3] border-[#8B0E18]'
+                    ? 'bg-[#8B0E18] text-[#FAFAFA] border-[#8B0E18]'
                     : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
                 }`}
               >
@@ -966,12 +966,12 @@ export default function CatalogPage({ mode = 'all' }) {
               alt={activeCategoryDoc.name}
               className="w-full h-full object-cover"
             />
-            <span className="absolute top-4 left-4 bg-[#8B0E18] text-[#F5EDE3] border border-[#8B0E18]/50 px-3 py-1 text-xs font-bold uppercase tracking-widest">
+            <span className="absolute top-4 left-4 bg-[#8B0E18] text-[#FAFAFA] border border-[#8B0E18]/50 px-3 py-1 text-xs font-bold uppercase tracking-widest">
               Coming Soon
             </span>
           </div>
           <div className="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-center space-y-5">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#5C5753]">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#52525B]">
               <Lock className="w-4 h-4 text-[#0E0E0E]" /> Upcoming Drop — Purchases Locked
             </div>
             <h2 className="font-display text-2xl sm:text-4xl font-black uppercase text-[#0E0E0E] leading-tight">
@@ -990,7 +990,7 @@ export default function CatalogPage({ mode = 'all' }) {
               </Link>
               <Link
                 to="/new-arrivals"
-                className="border border-black/20 bg-[#F5EDE3] text-[#0E0E0E] px-6 py-3 text-xs font-bold uppercase tracking-widest hover:border-[#0E0E0E] transition-colors"
+                className="border border-black/20 bg-[#FAFAFA] text-[#0E0E0E] px-6 py-3 text-xs font-bold uppercase tracking-widest hover:border-[#0E0E0E] transition-colors"
               >
                 Shop New Arrivals
               </Link>

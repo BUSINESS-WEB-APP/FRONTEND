@@ -340,7 +340,7 @@ export default function ProductDetailPage() {
 
           <div
             onClick={() => setZoomOpen(true)}
-            className="relative flex-1 aspect-[3/4] bg-[#EAE0D3] border border-black/15 overflow-hidden cursor-zoom-in group"
+            className="relative flex-1 aspect-[3/4] bg-[#E9EAEE] border border-black/15 overflow-hidden cursor-zoom-in group"
           >
             <img
               key={`${product._id}-main-${currentImgUrl}`}
@@ -466,7 +466,7 @@ export default function ProductDetailPage() {
 
             <p className="text-[11px] font-mono mt-2">
               {product.category?.status === 'coming_soon' ? (
-                <span className="inline-block bg-[#8B0E18] text-[#F5EDE3] px-2.5 py-1 font-bold uppercase tracking-wider">
+                <span className="inline-block bg-[#8B0E18] text-[#FAFAFA] px-2.5 py-1 font-bold uppercase tracking-wider">
                   COMING SOON — DROP NOT RELEASED FOR PURCHASE YET
                 </span>
               ) : !activeVariant || activeVariant.stock <= 0 ? (
@@ -535,7 +535,7 @@ export default function ProductDetailPage() {
             <button
               onClick={() => handleAddToCart(true)}
               disabled={!activeVariant || activeVariant.stock <= 0}
-              className="w-full bg-[#EDE2D4] text-[#0E0E0E] border border-black/25 py-3.5 text-xs font-mono font-bold uppercase tracking-widest hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 transition-colors"
+              className="w-full bg-[#EFEFF1] text-[#0E0E0E] border border-black/25 py-3.5 text-xs font-mono font-bold uppercase tracking-widest hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 transition-colors"
             >
               Buy Now — Express Checkout
             </button>
@@ -646,7 +646,7 @@ export default function ProductDetailPage() {
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold uppercase">{rev.userName}</span>
                       {rev.isVerifiedBuyer && (
-                        <span className="bg-[#EDE2D4] text-[#0E0E0E] border border-black/15 text-[10px] font-mono font-bold px-2 py-0.5 uppercase">
+                        <span className="bg-[#EFEFF1] text-[#0E0E0E] border border-black/15 text-[10px] font-mono font-bold px-2 py-0.5 uppercase">
                           Verified Buyer
                         </span>
                       )}
@@ -660,7 +660,7 @@ export default function ProductDetailPage() {
                   {rev.title && <h3 className="text-sm font-bold mt-2">{rev.title}</h3>}
                   <p className="text-xs sm:text-sm text-black/75 mt-1 leading-relaxed">{rev.comment}</p>
                   {rev.adminReply && (
-                    <div className="mt-3 bg-[#F5EDE3] border-l-2 border-black p-3 text-xs font-mono">
+                    <div className="mt-3 bg-[#FAFAFA] border-l-2 border-black p-3 text-xs font-mono">
                       <span className="font-bold uppercase">REDVEIN Reply: </span>
                       {rev.adminReply}
                     </div>

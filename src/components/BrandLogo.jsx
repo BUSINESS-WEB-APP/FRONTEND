@@ -12,7 +12,7 @@ export function BrandWordmark({
   className = 'text-sm sm:text-base tracking-[0.2em]',
 }) {
   const clean = String(name || 'REDVEIN').replace(/®/g, '').trim() || 'REDVEIN';
-  const textColor = variant === 'light' ? 'text-[#F5EDE3]' : 'text-[#0E0E0E]';
+  const textColor = variant === 'light' ? 'text-[#FAFAFA]' : 'text-[#0E0E0E]';
   const veinAccent = variant === 'light' ? 'text-[#D91E2E]' : 'text-[#8B0E18]';
 
   if (clean.toUpperCase() === 'REDVEIN') {

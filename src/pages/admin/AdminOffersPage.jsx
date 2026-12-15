@@ -148,7 +148,7 @@ export default function AdminOffersPage() {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Campaigns</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">Campaigns</p>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
             Offer &amp; Discount Management
           </h1>
@@ -174,7 +174,7 @@ export default function AdminOffersPage() {
           <div key={o._id} className="bg-white border border-black/10 p-4 sm:p-5 flex flex-col justify-between text-xs">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span className="bg-[#8B0E18] text-[#F5EDE3] px-2.5 py-0.5 font-bold uppercase text-[10px]">
+                <span className="bg-[#8B0E18] text-[#FAFAFA] px-2.5 py-0.5 font-bold uppercase text-[10px]">
                   {o.badge}
                 </span>
                 <label className="flex items-center gap-1.5 cursor-pointer font-medium">
@@ -188,7 +188,7 @@ export default function AdminOffersPage() {
                 </label>
               </div>
               <h3 className="font-display text-lg sm:text-xl font-extrabold uppercase text-[#0E0E0E]">{o.title}</h3>
-              <p className="text-[#5C5753] mt-1">{o.subtitle}</p>
+              <p className="text-[#52525B] mt-1">{o.subtitle}</p>
               <p className="mt-2 font-bold text-[#0E0E0E]">
                 Label: {o.discountLabel} {o.couponCode && `• Code: ${o.couponCode}`}
               </p>
@@ -234,7 +234,7 @@ export default function AdminOffersPage() {
                   setEditingId(null);
                 }}
                 aria-label="Close modal"
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#F5EDE3] cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#FAFAFA] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -327,7 +327,7 @@ export default function AdminOffersPage() {
                 <button
                   type="button"
                   onClick={() => setPreviewOffer(form)}
-                  className="min-h-[44px] border border-[#0E0E0E] bg-white text-[#0E0E0E] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#F5EDE3] cursor-pointer"
+                  className="min-h-[44px] border border-[#0E0E0E] bg-white text-[#0E0E0E] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#FAFAFA] cursor-pointer"
                 >
                   <Eye className="w-4 h-4" /> Website Preview
                 </button>
@@ -368,7 +368,7 @@ export default function AdminOffersPage() {
               )}
               <div className="relative z-10">
                 <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <span className="bg-[#F5EDE3] text-[#0E0E0E] text-[10px] font-mono font-bold px-2.5 py-0.5 uppercase">
+                  <span className="bg-[#FAFAFA] text-[#0E0E0E] text-[10px] font-mono font-bold px-2.5 py-0.5 uppercase">
                     {previewOffer.badge || 'OFFER'}
                   </span>
                   {previewOffer.discountLabel && (

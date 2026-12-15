@@ -118,7 +118,7 @@ export default function WebsitePreviewModal({
               href={displayPath}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-8 px-3 rounded-md bg-[#8B0E18] text-[#F5EDE3] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-white transition-colors"
+              className="h-8 px-3 rounded-md bg-[#8B0E18] text-[#FAFAFA] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-white transition-colors"
             >
               <span>Open Live</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -154,7 +154,7 @@ export default function WebsitePreviewModal({
         <div className="flex-1 bg-[#E5E5E0] overflow-auto flex justify-center p-2 sm:p-5">
           <div
             className={`${VIEWPORT_WIDTHS[viewport]} transition-all duration-200 ${
-              isIframe ? 'h-full bg-white shadow-xl border border-black/15' : 'h-fit min-h-full bg-[#F5EDE3] shadow-xl border border-black/15'
+              isIframe ? 'h-full bg-white shadow-xl border border-black/15' : 'h-fit min-h-full bg-[#FAFAFA] shadow-xl border border-black/15'
             }`}
           >
             {isIframe ? (

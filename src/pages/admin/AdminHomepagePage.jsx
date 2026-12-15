@@ -107,7 +107,7 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
       </div>
 
       {/* Customer-Facing Simulation */}
-      <div className="bg-[#F5EDE3] p-4 sm:p-7">
+      <div className="bg-[#FAFAFA] p-4 sm:p-7">
         {activeTab.id === 'about' ? (
           <div className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 border border-black/15 bg-white">
@@ -187,7 +187,7 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="border border-black/15 bg-[#F5EDE3] p-4 space-y-1">
+                  <div className="border border-black/15 bg-[#FAFAFA] p-4 space-y-1">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
                       Exchange Eligibility Window
                     </p>
@@ -195,7 +195,7 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
                       {exchange.eligibilityWindowDays || 7} Days from Delivery
                     </p>
                   </div>
-                  <div className="border border-black/15 bg-[#F5EDE3] p-4 space-y-1">
+                  <div className="border border-black/15 bg-[#FAFAFA] p-4 space-y-1">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
                       Payment Policy
                     </p>
@@ -223,7 +223,7 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
                     </div>
                   )}
                   {exchange.nonExchangeableNote && (
-                    <div className="flex items-start gap-2 bg-[#EDE2D4] border border-black/15 p-3.5 text-xs">
+                    <div className="flex items-start gap-2 bg-[#EFEFF1] border border-black/15 p-3.5 text-xs">
                       <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
                       <p>{exchange.nonExchangeableNote}</p>
                     </div>
@@ -858,7 +858,7 @@ export default function AdminHomepagePage() {
                   </span>
                 </div>
 
-                <div className="bg-[#F5EDE3] p-4 sm:p-6 space-y-5">
+                <div className="bg-[#FAFAFA] p-4 sm:p-6 space-y-5">
                   {form.announcementEnabled && (
                     <div className="bg-[#0E0E0E] text-white text-center px-4 py-2 text-[11px] font-medium tracking-wider uppercase">
                       {form.announcementText || 'ANNOUNCEMENT BAR TEXT'}
@@ -866,7 +866,7 @@ export default function AdminHomepagePage() {
                   )}
 
                   {activeMarqueeList.length > 0 && (
-                    <div className="bg-[#EDE2D4] border border-black/10 px-4 py-2 flex flex-wrap items-center gap-4 text-[10px] font-semibold uppercase tracking-wider text-[#0E0E0E]">
+                    <div className="bg-[#EFEFF1] border border-black/10 px-4 py-2 flex flex-wrap items-center gap-4 text-[10px] font-semibold uppercase tracking-wider text-[#0E0E0E]">
                       {activeMarqueeList.map((item, idx) => (
                         <span key={idx} className="inline-flex items-center gap-2">
                           <span className="w-1.5 h-1.5 rounded-full bg-[#0E0E0E]" />

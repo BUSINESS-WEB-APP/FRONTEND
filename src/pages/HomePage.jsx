@@ -156,7 +156,7 @@ export default function HomePage() {
                 : (i + 1) % heroBanners.length
             );
           }}
-          className="relative w-full bg-[#0E0E0E] text-[#F5EDE3] border-b border-[#3A3A3A]/50 select-none"
+          className="relative w-full bg-[#0E0E0E] text-[#FAFAFA] border-b border-[#3A3A3A]/50 select-none"
         >
           <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 py-3 sm:py-5 lg:py-6">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
@@ -204,12 +204,12 @@ export default function HomePage() {
                 <div className="relative z-10 p-4 sm:p-6 lg:p-8 flex items-center justify-between gap-3">
                   <div className="inline-flex items-center gap-2.5">
                     <span className="w-6 h-[2px] bg-[#8B0E18] shrink-0" />
-                    <span className="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#F5EDE3]">
+                    <span className="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#FAFAFA]">
                       {currentHero.badgeText || 'Drop 04 • Men & Women'}
                     </span>
                   </div>
                   {heroBanners.length > 1 && (
-                    <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-[#F5EDE3]/70 bg-black/45 px-2.5 py-1 border border-white/15 tabular-nums">
+                    <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-[#FAFAFA]/70 bg-black/45 px-2.5 py-1 border border-white/15 tabular-nums">
                       {String(heroIdx + 1).padStart(2, '0')} /{' '}
                       {String(heroBanners.length).padStart(2, '0')}
                     </span>
@@ -225,12 +225,12 @@ export default function HomePage() {
                       </p>
                     )}
 
-                    <h1 className="hero-stagger-2 font-display text-2xl sm:text-4xl lg:text-[2.75rem] xl:text-5xl font-extrabold text-[#F5EDE3] uppercase tracking-[-0.03em] leading-[0.96]">
+                    <h1 className="hero-stagger-2 font-display text-2xl sm:text-4xl lg:text-[2.75rem] xl:text-5xl font-extrabold text-[#FAFAFA] uppercase tracking-[-0.03em] leading-[0.96]">
                       {heroTitleParts.headline}
                     </h1>
 
                     {currentHero.subtitle && (
-                      <p className="hero-stagger-3 text-xs sm:text-sm text-[#F5EDE3]/80 max-w-md mt-3 leading-relaxed line-clamp-2 sm:line-clamp-none">
+                      <p className="hero-stagger-3 text-xs sm:text-sm text-[#FAFAFA]/80 max-w-md mt-3 leading-relaxed line-clamp-2 sm:line-clamp-none">
                         {currentHero.subtitle}
                       </p>
                     )}
@@ -238,14 +238,14 @@ export default function HomePage() {
                     <div className="hero-stagger-4 mt-4 sm:mt-6 flex flex-wrap items-center gap-3">
                       <Link
                         to={currentHero.ctaLink || '/shop'}
-                        className="group inline-flex items-center gap-2 bg-[#F5EDE3] text-[#0E0E0E] px-5 sm:px-6 py-3 text-[11px] font-mono font-bold uppercase tracking-[0.18em] hover:bg-[#8B0E18] hover:text-[#F5EDE3] transition-colors duration-300"
+                        className="group inline-flex items-center gap-2 bg-[#FAFAFA] text-[#0E0E0E] px-5 sm:px-6 py-3 text-[11px] font-mono font-bold uppercase tracking-[0.18em] hover:bg-[#8B0E18] hover:text-[#FAFAFA] transition-colors duration-300"
                       >
                         <span>{currentHero.ctaText || 'Shop Collection'}</span>
                         <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
                       </Link>
                       <Link
                         to="/new-arrivals"
-                        className="inline-flex items-center gap-1.5 border border-white/35 bg-black/40 backdrop-blur-sm text-[#F5EDE3] px-4 sm:px-5 py-3 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#F5EDE3] hover:text-[#0E0E0E] transition-colors"
+                        className="inline-flex items-center gap-1.5 border border-white/35 bg-black/40 backdrop-blur-sm text-[#FAFAFA] px-4 sm:px-5 py-3 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#FAFAFA] hover:text-[#0E0E0E] transition-colors"
                       >
                         New Drops
                       </Link>
@@ -288,7 +288,7 @@ export default function HomePage() {
                           onClick={() =>
                             setHeroIdx((i) => (i - 1 + heroBanners.length) % heroBanners.length)
                           }
-                          className="w-8 h-8 flex items-center justify-center border border-white/25 bg-black/50 text-[#F5EDE3] hover:border-[#8B0E18] hover:bg-[#8B0E18] transition-colors cursor-pointer"
+                          className="w-8 h-8 flex items-center justify-center border border-white/25 bg-black/50 text-[#FAFAFA] hover:border-[#8B0E18] hover:bg-[#8B0E18] transition-colors cursor-pointer"
                           aria-label="Previous hero slide"
                         >
                           <ChevronLeft className="w-4 h-4" />
@@ -296,7 +296,7 @@ export default function HomePage() {
                         <button
                           type="button"
                           onClick={() => setHeroIdx((i) => (i + 1) % heroBanners.length)}
-                          className="w-8 h-8 flex items-center justify-center border border-white/25 bg-black/50 text-[#F5EDE3] hover:border-[#8B0E18] hover:bg-[#8B0E18] transition-colors cursor-pointer"
+                          className="w-8 h-8 flex items-center justify-center border border-white/25 bg-black/50 text-[#FAFAFA] hover:border-[#8B0E18] hover:bg-[#8B0E18] transition-colors cursor-pointer"
                           aria-label="Next hero slide"
                         >
                           <ChevronRight className="w-4 h-4" />
@@ -348,11 +348,11 @@ export default function HomePage() {
                         <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.2em] text-[#E04B56] font-bold truncate">
                           {tile.kicker}
                         </p>
-                        <h2 className="font-display text-base sm:text-xl lg:text-2xl font-extrabold uppercase tracking-tight text-[#F5EDE3] mt-0.5 flex items-center gap-1.5">
+                        <h2 className="font-display text-base sm:text-xl lg:text-2xl font-extrabold uppercase tracking-tight text-[#FAFAFA] mt-0.5 flex items-center gap-1.5">
                           <span>{tile.title}</span>
-                          <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F5EDE3] group-hover:translate-x-1 transition-transform shrink-0" />
+                          <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FAFAFA] group-hover:translate-x-1 transition-transform shrink-0" />
                         </h2>
-                        <p className="hidden sm:block text-xs text-[#F5EDE3]/70 mt-1 truncate">
+                        <p className="hidden sm:block text-xs text-[#FAFAFA]/70 mt-1 truncate">
                           {tile.sub}
                         </p>
                       </div>
@@ -368,7 +368,7 @@ export default function HomePage() {
       )}
 
       {/* 2. MINIMAL MARQUEE TICKER */}
-      <div className="w-full bg-[#EDE2D4] text-[#0E0E0E] border-b border-black/10 py-2.5 overflow-hidden">
+      <div className="w-full bg-[#EFEFF1] text-[#0E0E0E] border-b border-black/10 py-2.5 overflow-hidden">
         <div className="animate-marquee flex items-center gap-10 text-[11px] font-mono font-semibold uppercase tracking-widest">
           {[...marqueeList, ...marqueeList, ...marqueeList, ...marqueeList].map((item, idx) => (
             <span key={idx} className="flex items-center gap-3 whitespace-nowrap">
@@ -421,7 +421,7 @@ export default function HomePage() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
 
                     {isSoon && (
-                      <span className="absolute top-2.5 left-2.5 bg-[#8B0E18] text-[#F5EDE3] border border-[#8B0E18]/50 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 shadow-md">
+                      <span className="absolute top-2.5 left-2.5 bg-[#8B0E18] text-[#FAFAFA] border border-[#8B0E18]/50 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 shadow-md">
                         Coming Soon
                       </span>
                     )}
@@ -467,7 +467,7 @@ export default function HomePage() {
                       to={`/category/${sub.slug}`}
                       className="group bg-white border border-black/10 hover:border-[#0E0E0E] p-2.5 flex items-center gap-3 transition-all"
                     >
-                      <div className="w-12 h-14 bg-[#F5EDE3] overflow-hidden shrink-0">
+                      <div className="w-12 h-14 bg-[#FAFAFA] overflow-hidden shrink-0">
                         <img
                           src={resolveImageUrl(sub.image)}
                           alt={sub.name}
@@ -476,7 +476,7 @@ export default function HomePage() {
                         />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[9px] uppercase tracking-wider text-[#5C5753] truncate">
+                        <p className="text-[9px] uppercase tracking-wider text-[#52525B] truncate">
                           {sub.parentCategory?.name || 'Collection'}
                         </p>
                         <p className="font-display font-bold text-xs uppercase text-[#0E0E0E] truncate">
@@ -487,7 +487,7 @@ export default function HomePage() {
                             Coming Soon
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] text-[#5C5753] group-hover:text-[#0E0E0E]">
+                          <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] text-[#52525B] group-hover:text-[#0E0E0E]">
                             Explore <ArrowRight className="w-3 h-3" />
                           </span>
                         )}
@@ -557,7 +557,7 @@ export default function HomePage() {
                 )}
                 <div className="relative z-10">
                   <div className="flex flex-wrap items-center gap-2 mb-3">
-                    <span className="bg-[#F5EDE3] text-[#0E0E0E] text-[10px] font-mono font-bold px-2.5 py-0.5 uppercase">
+                    <span className="bg-[#FAFAFA] text-[#0E0E0E] text-[10px] font-mono font-bold px-2.5 py-0.5 uppercase">
                       {off.badge || 'OFFER'}
                     </span>
                     {off.discountLabel && (
@@ -577,7 +577,7 @@ export default function HomePage() {
                 <div className="relative z-10 mt-6 flex flex-wrap items-center gap-3">
                   <Link
                     to={off.linkUrl || '/shop'}
-                    className="bg-white text-[#0E0E0E] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider hover:bg-[#EDE2D4] transition-colors"
+                    className="bg-white text-[#0E0E0E] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider hover:bg-[#EFEFF1] transition-colors"
                   >
                     Shop Offer
                   </Link>
@@ -652,7 +652,7 @@ export default function HomePage() {
               </p>
               <Link
                 to={midBanners[0].ctaLink || '/shop'}
-                className="mt-5 sm:mt-6 inline-flex items-center gap-2 bg-[#F5EDE3] text-[#0E0E0E] px-6 py-3 text-xs font-mono font-bold uppercase tracking-widest hover:bg-white transition-colors"
+                className="mt-5 sm:mt-6 inline-flex items-center gap-2 bg-[#FAFAFA] text-[#0E0E0E] px-6 py-3 text-xs font-mono font-bold uppercase tracking-widest hover:bg-white transition-colors"
               >
                 {midBanners[0].ctaText || 'SHOP NOW'} <ArrowRight className="w-4 h-4" />
               </Link>

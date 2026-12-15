@@ -22,8 +22,8 @@ const emptyCat = {
 };
 
 const STATUS_BADGE = {
-  available: { label: 'Available', cls: 'bg-[#8B0E18] text-[#F5EDE3]' },
-  coming_soon: { label: 'Coming Soon', cls: 'bg-[#8B0E18] text-[#F5EDE3] border border-[#8B0E18]/50' },
+  available: { label: 'Available', cls: 'bg-[#8B0E18] text-[#FAFAFA]' },
+  coming_soon: { label: 'Coming Soon', cls: 'bg-[#8B0E18] text-[#FAFAFA] border border-[#8B0E18]/50' },
   hidden: { label: 'Hidden', cls: 'bg-[#0E0E0E] text-white' },
 };
 
@@ -165,7 +165,7 @@ export default function AdminCategoriesPage() {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Taxonomy</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">Taxonomy</p>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
             Category Management
           </h1>
@@ -197,7 +197,7 @@ export default function AdminCategoriesPage() {
           const badge = STATUS_BADGE[effStatus] || STATUS_BADGE.available;
           return (
             <div key={c._id} className="bg-white border border-black/10 flex flex-col">
-              <div className="aspect-[16/9] bg-[#F5EDE3] overflow-hidden relative">
+              <div className="aspect-[16/9] bg-[#FAFAFA] overflow-hidden relative">
                 <img src={resolveImageUrl(c.image)} alt={c.name} className="w-full h-full object-cover" />
                 <span
                   className={`absolute top-2.5 left-2.5 text-[10px] font-bold px-2.5 py-0.5 uppercase ${badge.cls}`}
@@ -215,19 +215,19 @@ export default function AdminCategoriesPage() {
                   <div className="flex items-baseline justify-between gap-2">
                     <h3 className="font-display text-lg font-extrabold uppercase text-[#0E0E0E]">{c.name}</h3>
                     {typeof c.productCount === 'number' && (
-                      <span className="text-[10px] font-mono text-[#5C5753] shrink-0">
+                      <span className="text-[10px] font-mono text-[#52525B] shrink-0">
                         {c.productCount} {c.productCount === 1 ? 'item' : 'items'}
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-[#5C5753]">/{c.slug} • Order: {c.displayOrder}</p>
+                  <p className="text-[11px] text-[#52525B]">/{c.slug} • Order: {c.displayOrder}</p>
                   <p className="text-[#3A3A3A] mt-2 line-clamp-2">{c.description}</p>
                 </div>
                 <div className="flex flex-wrap justify-between items-center gap-2 mt-4 pt-3 border-t border-black/10">
                   <button
                     type="button"
                     onClick={() => toggleQuickStatus(c)}
-                    className="min-h-[34px] text-[11px] font-semibold uppercase px-2.5 py-1 border border-black/20 text-[#0E0E0E] hover:bg-[#F5EDE3] transition-colors cursor-pointer"
+                    className="min-h-[34px] text-[11px] font-semibold uppercase px-2.5 py-1 border border-black/20 text-[#0E0E0E] hover:bg-[#FAFAFA] transition-colors cursor-pointer"
                   >
                     {effStatus === 'coming_soon' ? 'Make Available' : 'Set Coming Soon'}
                   </button>
@@ -275,7 +275,7 @@ export default function AdminCategoriesPage() {
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Close modal"
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#F5EDE3] cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#FAFAFA] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -296,7 +296,7 @@ export default function AdminCategoriesPage() {
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase text-[#5C5753] mb-1">
+                  <label className="block text-[11px] font-semibold uppercase text-[#52525B] mb-1">
                     Parent Category
                   </label>
                   <select
@@ -313,7 +313,7 @@ export default function AdminCategoriesPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase text-[#5C5753] mb-1">
+                  <label className="block text-[11px] font-semibold uppercase text-[#52525B] mb-1">
                     Availability Status
                   </label>
                   <select
@@ -380,7 +380,7 @@ export default function AdminCategoriesPage() {
                 <button
                   type="button"
                   onClick={() => setPreviewCategory(form)}
-                  className="min-h-[44px] border border-[#0E0E0E] bg-white text-[#0E0E0E] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#F5EDE3] cursor-pointer"
+                  className="min-h-[44px] border border-[#0E0E0E] bg-white text-[#0E0E0E] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#FAFAFA] cursor-pointer"
                 >
                   <Eye className="w-4 h-4" /> Website Preview
                 </button>
@@ -421,7 +421,7 @@ export default function AdminCategoriesPage() {
 
             {previewCategory.parentCategory ? (
               <div className="bg-white border border-black/15 p-3 flex items-center gap-3.5 max-w-xs mx-auto shadow-xs">
-                <div className="w-16 h-20 bg-[#F5EDE3] overflow-hidden shrink-0">
+                <div className="w-16 h-20 bg-[#FAFAFA] overflow-hidden shrink-0">
                   <img
                     src={resolveImageUrl(previewCategory.image)}
                     alt={previewCategory.name}
@@ -429,7 +429,7 @@ export default function AdminCategoriesPage() {
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] uppercase tracking-wider text-[#5C5753] truncate">
+                  <p className="text-[10px] uppercase tracking-wider text-[#52525B] truncate">
                     Sub-Collection
                   </p>
                   <p className="font-display font-bold text-sm uppercase text-[#0E0E0E] truncate">
@@ -440,7 +440,7 @@ export default function AdminCategoriesPage() {
                       Coming Soon
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 mt-1 text-[11px] text-[#5C5753]">
+                    <span className="inline-flex items-center gap-1 mt-1 text-[11px] text-[#52525B]">
                       Explore <ArrowRight className="w-3 h-3" />
                     </span>
                   )}
@@ -457,7 +457,7 @@ export default function AdminCategoriesPage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
                 {previewCategory.status === 'coming_soon' && (
-                  <span className="absolute top-2.5 left-2.5 bg-[#8B0E18] text-[#F5EDE3] border border-[#8B0E18]/50 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 shadow-md">
+                  <span className="absolute top-2.5 left-2.5 bg-[#8B0E18] text-[#FAFAFA] border border-[#8B0E18]/50 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 shadow-md">
                     Coming Soon
                   </span>
                 )}

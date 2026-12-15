@@ -68,7 +68,7 @@ export default function AdminReportsPage() {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Intelligence</p>
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">Intelligence</p>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
             Reports &amp; Analytics
           </h1>
@@ -146,7 +146,7 @@ export default function AdminReportsPage() {
               <div key={cu._id} className="py-2.5 flex items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-bold uppercase text-[#0E0E0E] truncate">{cu.name}</p>
-                  <p className="text-[11px] text-[#5C5753] truncate">
+                  <p className="text-[11px] text-[#52525B] truncate">
                     {cu._id} • {cu.orders} orders
                   </p>
                 </div>

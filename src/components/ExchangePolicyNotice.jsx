@@ -12,7 +12,7 @@ export default function ExchangePolicyNotice({ variant = 'compact', showLink = t
 
   if (variant === 'banner') {
     return (
-      <div className={`bg-[#EDE2D4] border border-black/15 p-5 sm:p-6 ${className}`}>
+      <div className={`bg-[#EFEFF1] border border-black/15 p-5 sm:p-6 ${className}`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
             <div className="w-9 h-9 bg-[#0E0E0E] text-white flex items-center justify-center shrink-0 mt-0.5">

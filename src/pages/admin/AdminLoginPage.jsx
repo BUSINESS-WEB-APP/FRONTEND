@@ -56,7 +56,7 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5EDE3] text-[#3A3A3A] flex flex-col justify-between px-4 py-6 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#FAFAFA] text-[#3A3A3A] flex flex-col justify-between px-4 py-6 sm:px-6 lg:px-8">
       {/* Top Minimal Brand Utility Bar */}
       <header className="w-full max-w-5xl mx-auto flex items-center justify-between">
         <Link to="/" className="inline-flex items-center gap-2.5">
@@ -65,7 +65,7 @@ export default function AdminLoginPage() {
         </Link>
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C5753] hover:text-[#0E0E0E] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#52525B] hover:text-[#0E0E0E] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to Storefront
@@ -76,7 +76,7 @@ export default function AdminLoginPage() {
       <main className="w-full max-w-5xl mx-auto my-6 sm:my-8">
         <div className="bg-white border border-black/10 shadow-[0_24px_60px_-24px_rgba(23,23,23,0.14)] grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
           {/* Left Editorial Lookbook Image Column */}
-          <aside className="lg:col-span-6 relative min-h-[280px] sm:min-h-[340px] lg:min-h-[560px] bg-[#0E0E0E] text-[#F5EDE3] overflow-hidden flex flex-col justify-between p-6 sm:p-9">
+          <aside className="lg:col-span-6 relative min-h-[280px] sm:min-h-[340px] lg:min-h-[560px] bg-[#0E0E0E] text-[#FAFAFA] overflow-hidden flex flex-col justify-between p-6 sm:p-9">
             <img
               src={resolveImageUrl('/hero/hero-unisex-4.jpg')}
               alt="Streetwear collection editorial lookbook"
@@ -137,13 +137,13 @@ export default function AdminLoginPage() {
           <section className="lg:col-span-6 p-8 sm:p-11 lg:p-12 flex flex-col justify-between bg-white">
             <div>
               <div className="mb-7">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5753] mb-1.5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#52525B] mb-1.5">
                   Authorized Personnel Only
                 </p>
                 <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0E0E0E]">
                   Admin Sign In
                 </h1>
-                <p className="text-sm text-[#5C5753] mt-1.5">
+                <p className="text-sm text-[#52525B] mt-1.5">
                   Authenticate with your administrator account to manage orders and catalog.
                 </p>
               </div>
@@ -167,7 +167,7 @@ export default function AdminLoginPage() {
                     Administrator Email
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-[#5C5753] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Mail className="w-4 h-4 text-[#52525B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="admin-email"
                       type="email"
@@ -176,7 +176,7 @@ export default function AdminLoginPage() {
                       placeholder="admin@redvein.in"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full bg-white border border-black/15 pl-10 pr-4 py-3 text-sm text-[#0E0E0E] placeholder:text-[#5C5753]/60 focus:border-[#0E0E0E] focus:ring-1 focus:ring-[#0E0E0E] focus:outline-none transition-colors"
+                      className="w-full bg-white border border-black/15 pl-10 pr-4 py-3 text-sm text-[#0E0E0E] placeholder:text-[#52525B]/60 focus:border-[#0E0E0E] focus:ring-1 focus:ring-[#0E0E0E] focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -189,10 +189,10 @@ export default function AdminLoginPage() {
                     >
                       Password
                     </label>
-                    <span className="text-[11px] text-[#5C5753]">Encrypted Session</span>
+                    <span className="text-[11px] text-[#52525B]">Encrypted Session</span>
                   </div>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-[#5C5753] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-[#52525B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="admin-password"
                       type={showPass ? 'text' : 'password'}
@@ -201,13 +201,13 @@ export default function AdminLoginPage() {
                       placeholder="Enter your password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full bg-white border border-black/15 pl-10 pr-11 py-3 text-sm text-[#0E0E0E] placeholder:text-[#5C5753]/60 focus:border-[#0E0E0E] focus:ring-1 focus:ring-[#0E0E0E] focus:outline-none transition-colors"
+                      className="w-full bg-white border border-black/15 pl-10 pr-11 py-3 text-sm text-[#0E0E0E] placeholder:text-[#52525B]/60 focus:border-[#0E0E0E] focus:ring-1 focus:ring-[#0E0E0E] focus:outline-none transition-colors"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPass((s) => !s)}
                       aria-label={showPass ? 'Hide password' : 'Show password'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5C5753] hover:text-[#0E0E0E] p-1 transition-colors"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52525B] hover:text-[#0E0E0E] p-1 transition-colors"
                     >
                       {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -230,7 +230,7 @@ export default function AdminLoginPage() {
       </main>
 
       {/* Subtle Footer Meta */}
-      <footer className="w-full max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#5C5753]">
+      <footer className="w-full max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#52525B]">
         <span>© {new Date().getFullYear()} REDVEIN Apparel India. All rights reserved.</span>
         <span>Protected administrative endpoint • Role-based access control enabled</span>
       </footer>

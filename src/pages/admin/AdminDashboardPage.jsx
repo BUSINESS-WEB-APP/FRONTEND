@@ -149,7 +149,7 @@ export default function AdminDashboardPage() {
       {/* Header + Quick Actions */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">
             E-Commerce Overview
           </p>
           <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0E0E0E] mt-0.5">
@@ -162,7 +162,7 @@ export default function AdminDashboardPage() {
             type="button"
             onClick={() => loadDashboard(true)}
             disabled={refreshing}
-            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#F5EDE3] transition-colors cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#FAFAFA] transition-colors cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${refreshing ? 'animate-spin' : ''}`} />
             <span>{refreshing ? 'Syncing...' : 'Refresh'}</span>
@@ -176,21 +176,21 @@ export default function AdminDashboardPage() {
           </Link>
           <Link
             to="/admin/orders"
-            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#F5EDE3] transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#FAFAFA] transition-colors"
           >
             <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
             <span>Manage Orders</span>
           </Link>
           <Link
             to="/admin/inventory"
-            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#F5EDE3] transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#FAFAFA] transition-colors"
           >
             <Boxes className="w-3.5 h-3.5 shrink-0" />
             <span>Stock</span>
           </Link>
           <Link
             to="/admin/reports"
-            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#F5EDE3] transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#FAFAFA] transition-colors"
           >
             <BarChart3 className="w-3.5 h-3.5 shrink-0" />
             <span>Reports</span>
@@ -206,7 +206,7 @@ export default function AdminDashboardPage() {
             value: formatINR(kpis.totalSales),
             sub: `Avg Order: ${formatINR(kpis.avgOrderValue)}`,
             icon: IndianRupee,
-            iconBg: 'bg-[#8B0E18] text-[#F5EDE3]',
+            iconBg: 'bg-[#8B0E18] text-[#FAFAFA]',
           },
           {
             label: 'Total Orders',
@@ -220,14 +220,14 @@ export default function AdminDashboardPage() {
             value: kpis.totalCustomers || 0,
             sub: 'Registered accounts',
             icon: Users,
-            iconBg: 'bg-[#F5EDE3] text-[#0E0E0E] border border-black/10',
+            iconBg: 'bg-[#FAFAFA] text-[#0E0E0E] border border-black/10',
           },
           {
             label: 'Total Products',
             value: kpis.totalProducts || 0,
             sub: `${kpis.lowStockCount || 0} low stock items`,
             icon: Package,
-            iconBg: 'bg-[#F5EDE3] text-[#0E0E0E] border border-black/10',
+            iconBg: 'bg-[#FAFAFA] text-[#0E0E0E] border border-black/10',
           },
           {
             label: 'Pending Orders',
@@ -263,13 +263,13 @@ export default function AdminDashboardPage() {
             className="bg-white border border-black/10 p-4 sm:p-5 flex items-start justify-between gap-3 hover:border-black/25 transition-colors min-w-0"
           >
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5C5753]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#52525B]">
                 {card.label}
               </p>
               <p className="font-display text-xl sm:text-2xl xl:text-3xl font-extrabold text-[#0E0E0E] mt-1 tabular-nums break-words">
                 {card.value}
               </p>
-              <p className="text-[11px] text-[#5C5753] mt-1 truncate">{card.sub}</p>
+              <p className="text-[11px] text-[#52525B] mt-1 truncate">{card.sub}</p>
             </div>
             <div className={`w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center shrink-0 ${card.iconBg}`}>
               <card.icon className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -286,13 +286,13 @@ export default function AdminDashboardPage() {
               <h2 className="font-display text-base sm:text-lg font-bold text-[#0E0E0E] flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-[#0E0E0E] shrink-0" /> Revenue &amp; Sales Analytics
               </h2>
-              <p className="text-xs text-[#5C5753] mt-0.5">
+              <p className="text-xs text-[#52525B] mt-0.5">
                 Live database sales aggregated by{' '}
                 {salesRange === 'daily' ? 'last 14 days' : salesRange === 'weekly' ? 'last 8 weeks' : 'last 6 months'}
               </p>
             </div>
 
-            <div className="flex sm:inline-flex w-full sm:w-auto bg-[#F5EDE3] p-1 border border-black/10 text-xs font-semibold shrink-0">
+            <div className="flex sm:inline-flex w-full sm:w-auto bg-[#FAFAFA] p-1 border border-black/10 text-xs font-semibold shrink-0">
               {[
                 { id: 'daily', label: 'Daily' },
                 { id: 'weekly', label: 'Weekly' },
@@ -308,7 +308,7 @@ export default function AdminDashboardPage() {
                   className={`flex-1 sm:flex-initial px-3 py-1.5 transition-colors cursor-pointer ${
                     salesRange === tab.id
                       ? 'bg-[#0E0E0E] text-white'
-                      : 'text-[#5C5753] hover:text-[#0E0E0E]'
+                      : 'text-[#52525B] hover:text-[#0E0E0E]'
                   }`}
                 >
                   {tab.label}
@@ -318,7 +318,7 @@ export default function AdminDashboardPage() {
           </div>
 
           {series.length > 0 && (
-            <div className="mb-4 px-3 py-2 bg-[#F5EDE3] border border-black/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="mb-4 px-3 py-2 bg-[#FAFAFA] border border-black/10 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-[#555555]">
                 Period Total:{' '}
                 <strong className="text-[#0E0E0E] tabular-nums">{formatINR(periodRevenue)}</strong>{' '}
@@ -334,7 +334,7 @@ export default function AdminDashboardPage() {
           )}
 
           {series.length === 0 ? (
-            <div className="h-52 flex items-center justify-center text-xs text-[#5C5753]">
+            <div className="h-52 flex items-center justify-center text-xs text-[#52525B]">
               No sales data recorded for this period yet.
             </div>
           ) : (
@@ -367,7 +367,7 @@ export default function AdminDashboardPage() {
                                 : 'bg-[#0E0E0E] group-hover:bg-[#8B0E18]'
                               : isActive
                               ? 'bg-[#8B0E18]/40'
-                              : 'bg-[#F5EDE3]'
+                              : 'bg-[#FAFAFA]'
                           }`}
                           style={{ height: `${pct}%` }}
                         />
@@ -383,7 +383,7 @@ export default function AdminDashboardPage() {
                       <span
                         key={pt.key}
                         className={`flex-1 text-center text-[10px] truncate ${
-                          isActive ? 'font-bold text-[#0E0E0E]' : 'text-[#5C5753]'
+                          isActive ? 'font-bold text-[#0E0E0E]' : 'text-[#52525B]'
                         }`}
                       >
                         {pt.label}
@@ -402,14 +402,14 @@ export default function AdminDashboardPage() {
             <h2 className="font-display text-base sm:text-lg font-bold text-[#0E0E0E] flex items-center gap-2">
               <Bell className="w-4 h-4 text-[#0E0E0E] shrink-0" /> Action Alerts
             </h2>
-            <span className="text-[11px] font-semibold bg-[#F5EDE3] px-2.5 py-0.5 text-[#3A3A3A] shrink-0">
+            <span className="text-[11px] font-semibold bg-[#FAFAFA] px-2.5 py-0.5 text-[#3A3A3A] shrink-0">
               {notifications.length} Active
             </span>
           </div>
 
           <div className="space-y-3 flex-1 overflow-y-auto">
             {notifications.length === 0 ? (
-              <div className="p-4 bg-[#F5EDE3] text-xs text-[#5C5753]">
+              <div className="p-4 bg-[#FAFAFA] text-xs text-[#52525B]">
                 No pending operational alerts.
               </div>
             ) : (
@@ -417,13 +417,13 @@ export default function AdminDashboardPage() {
                 <Link
                   key={n.id}
                   to={n.link}
-                  className="block p-3.5 border border-black/10 bg-[#F5EDE3]/50 hover:border-[#0E0E0E] transition-colors"
+                  className="block p-3.5 border border-black/10 bg-[#FAFAFA]/50 hover:border-[#0E0E0E] transition-colors"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-xs font-bold text-[#0E0E0E]">{n.title}</p>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#5C5753] shrink-0" />
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#52525B] shrink-0" />
                   </div>
-                  <p className="text-[11px] text-[#5C5753] mt-1">{n.detail}</p>
+                  <p className="text-[11px] text-[#52525B] mt-1">{n.detail}</p>
                 </Link>
               ))
             )}
@@ -440,7 +440,7 @@ export default function AdminDashboardPage() {
           </h2>
           <div className="space-y-4">
             {topCategories.length === 0 ? (
-              <p className="text-xs text-[#5C5753]">No category sales recorded yet.</p>
+              <p className="text-xs text-[#52525B]">No category sales recorded yet.</p>
             ) : (
               topCategories.map((cat) => {
                 const pct = Math.round((cat.revenue / totalCategoryRev) * 100);
@@ -452,7 +452,7 @@ export default function AdminDashboardPage() {
                         {formatINR(cat.revenue)} ({cat.units}u)
                       </span>
                     </div>
-                    <div className="w-full h-2 bg-[#F5EDE3]">
+                    <div className="w-full h-2 bg-[#FAFAFA]">
                       <div className="h-full bg-[#0E0E0E]" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
@@ -468,7 +468,7 @@ export default function AdminDashboardPage() {
             Order Statistics
           </h2>
           {statusBreakdown.length === 0 ? (
-            <p className="text-xs text-[#5C5753]">No orders recorded yet.</p>
+            <p className="text-xs text-[#52525B]">No orders recorded yet.</p>
           ) : (
             <div className="divide-y divide-black/10 text-xs">
               {statusBreakdown.map((st) => (
@@ -477,10 +477,10 @@ export default function AdminDashboardPage() {
                     {st._id.replace(/_/g, ' ')}
                   </span>
                   <div className="flex items-center gap-2 sm:gap-3 tabular-nums shrink-0">
-                    <span className="bg-[#F5EDE3] px-2 py-0.5 font-semibold text-[#0E0E0E]">
+                    <span className="bg-[#FAFAFA] px-2 py-0.5 font-semibold text-[#0E0E0E]">
                       {st.count}
                     </span>
-                    <span className="text-[#5C5753] text-right whitespace-nowrap">
+                    <span className="text-[#52525B] text-right whitespace-nowrap">
                       {formatINR(st.amount)}
                     </span>
                   </div>
@@ -497,10 +497,10 @@ export default function AdminDashboardPage() {
               <h2 className="font-display text-base font-bold text-[#0E0E0E]">
                 Customer Growth (6 Months)
               </h2>
-              <p className="text-xs text-[#5C5753] mt-0.5">New registered customers per month</p>
+              <p className="text-xs text-[#52525B] mt-0.5">New registered customers per month</p>
             </div>
             {activeCustPoint && (
-              <span className="text-[11px] font-semibold bg-[#F5EDE3] px-2 py-0.5 text-[#0E0E0E] shrink-0 tabular-nums">
+              <span className="text-[11px] font-semibold bg-[#FAFAFA] px-2 py-0.5 text-[#0E0E0E] shrink-0 tabular-nums">
                 {activeCustPoint.label}: {activeCustPoint.customers}
               </span>
             )}
@@ -531,7 +531,7 @@ export default function AdminDashboardPage() {
                             ? isActive
                               ? 'bg-[#0E0E0E]'
                               : 'bg-[#8B0E18] group-hover:bg-[#0E0E0E]'
-                            : 'bg-[#F5EDE3]'
+                            : 'bg-[#FAFAFA]'
                         }`}
                         style={{ height: `${pct}%` }}
                       />
@@ -544,7 +544,7 @@ export default function AdminDashboardPage() {
                   <span
                     key={m.key}
                     className={`flex-1 text-center text-[10px] truncate ${
-                      activeCustPoint?.key === m.key ? 'font-bold text-[#0E0E0E]' : 'text-[#5C5753]'
+                      activeCustPoint?.key === m.key ? 'font-bold text-[#0E0E0E]' : 'text-[#52525B]'
                     }`}
                   >
                     {m.label}
@@ -569,7 +569,7 @@ export default function AdminDashboardPage() {
           </div>
 
           {(data?.recentOrders || []).length === 0 ? (
-            <p className="text-xs text-[#5C5753] py-4">No orders placed yet.</p>
+            <p className="text-xs text-[#52525B] py-4">No orders placed yet.</p>
           ) : (
             <>
               {/* Mobile Card List (< 640px) */}
@@ -582,7 +582,7 @@ export default function AdminDashboardPage() {
                         {formatINR(o.totalAmount)}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-[#5C5753]">
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-[#52525B]">
                       <span className="truncate">{o.customerName}</span>
                       <span className="uppercase shrink-0">
                         {o.paymentMethod} •{' '}
@@ -592,7 +592,7 @@ export default function AdminDashboardPage() {
                       </span>
                     </div>
                     <div>
-                      <span className="inline-block bg-[#F5EDE3] border border-[#8B0E18]/40 text-[#0E0E0E] px-2 py-0.5 text-[10px] font-semibold uppercase">
+                      <span className="inline-block bg-[#FAFAFA] border border-[#8B0E18]/40 text-[#0E0E0E] px-2 py-0.5 text-[10px] font-semibold uppercase">
                         {o.orderStatus.replace(/_/g, ' ')}
                       </span>
                     </div>
@@ -603,7 +603,7 @@ export default function AdminDashboardPage() {
               {/* Tablet/Desktop Table (>= 640px) */}
               <div className="hidden sm:block overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead className="bg-[#F5EDE3] border-y border-black/10 text-[#5C5753] uppercase">
+                  <thead className="bg-[#FAFAFA] border-y border-black/10 text-[#52525B] uppercase">
                     <tr>
                       <th className="p-2.5 text-left font-semibold">Order #</th>
                       <th className="p-2.5 text-left font-semibold">Customer</th>
@@ -614,17 +614,17 @@ export default function AdminDashboardPage() {
                   </thead>
                   <tbody className="divide-y divide-black/10">
                     {data.recentOrders.map((o) => (
-                      <tr key={o._id} className="hover:bg-[#F5EDE3]/50">
+                      <tr key={o._id} className="hover:bg-[#FAFAFA]/50">
                         <td className="p-2.5 font-bold text-[#0E0E0E] whitespace-nowrap">{o.orderNumber}</td>
                         <td className="p-2.5 text-[#3A3A3A]">{o.customerName}</td>
-                        <td className="p-2.5 uppercase text-[11px] text-[#5C5753] whitespace-nowrap">
+                        <td className="p-2.5 uppercase text-[11px] text-[#52525B] whitespace-nowrap">
                           {o.paymentMethod} •{' '}
                           <span className={o.paymentStatus === 'paid' ? 'text-emerald-700 font-semibold' : ''}>
                             {o.paymentStatus}
                           </span>
                         </td>
                         <td className="p-2.5 uppercase whitespace-nowrap">
-                          <span className="bg-[#F5EDE3] border border-[#8B0E18]/40 text-[#0E0E0E] px-2 py-0.5 text-[10px] font-semibold">
+                          <span className="bg-[#FAFAFA] border border-[#8B0E18]/40 text-[#0E0E0E] px-2 py-0.5 text-[10px] font-semibold">
                             {o.orderStatus.replace(/_/g, ' ')}
                           </span>
                         </td>
@@ -652,7 +652,7 @@ export default function AdminDashboardPage() {
               </Link>
             </div>
             {(data?.bestSellingProducts || []).length === 0 ? (
-              <p className="text-xs text-[#5C5753] py-2">No products recorded yet.</p>
+              <p className="text-xs text-[#52525B] py-2">No products recorded yet.</p>
             ) : (
               <div className="divide-y divide-black/10">
                 {data.bestSellingProducts.slice(0, 5).map((p) => (
@@ -660,11 +660,11 @@ export default function AdminDashboardPage() {
                     <img
                       src={resolveImageUrl(p.images?.[0]?.url)}
                       alt={p.name}
-                      className="w-10 h-12 object-cover bg-[#F5EDE3] shrink-0"
+                      className="w-10 h-12 object-cover bg-[#FAFAFA] shrink-0"
                     />
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-semibold text-[#0E0E0E] truncate">{p.name}</p>
-                      <p className="text-[11px] text-[#5C5753] truncate">
+                      <p className="text-[11px] text-[#52525B] truncate">
                         {formatINR(p.discountPrice || p.price)} • Stock: {p.totalStock}
                       </p>
                     </div>
@@ -689,13 +689,13 @@ export default function AdminDashboardPage() {
             </div>
             <div className="divide-y divide-black/10 max-h-52 overflow-y-auto">
               {(data?.lowStockProducts || []).length === 0 ? (
-                <p className="text-xs text-[#5C5753] py-2">All products well stocked.</p>
+                <p className="text-xs text-[#52525B] py-2">All products well stocked.</p>
               ) : (
                 data.lowStockProducts.map((p) => (
                   <div key={p._id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
                     <div className="min-w-0">
                       <p className="font-semibold text-[#0E0E0E] truncate">{p.name}</p>
-                      <p className="text-[10px] text-[#5C5753]">SKU: {p.sku}</p>
+                      <p className="text-[10px] text-[#52525B]">SKU: {p.sku}</p>
                     </div>
                     <span className="font-bold bg-red-50 text-red-700 px-2 py-0.5 shrink-0 tabular-nums">
                       {p.totalStock} left

@@ -241,7 +241,7 @@ export function PolicyPage({ type }) {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
-              <div className="border border-black/15 bg-[#F5EDE3] p-5 space-y-1.5">
+              <div className="border border-black/15 bg-[#FAFAFA] p-5 space-y-1.5">
                 <h3 className="font-mono text-xs font-bold uppercase tracking-wider">
                   Exchange Eligibility Window
                 </h3>
@@ -249,7 +249,7 @@ export function PolicyPage({ type }) {
                   {exchange.eligibilityWindowDays || 7} Days from Delivery
                 </p>
               </div>
-              <div className="border border-black/15 bg-[#F5EDE3] p-5 space-y-1.5">
+              <div className="border border-black/15 bg-[#FAFAFA] p-5 space-y-1.5">
                 <h3 className="font-mono text-xs font-bold uppercase tracking-wider">
                   Payment Policy
                 </h3>
@@ -270,7 +270,7 @@ export function PolicyPage({ type }) {
                 </h3>
                 <p>{exchange.instructions}</p>
               </div>
-              <div className="flex items-start gap-2.5 bg-[#EDE2D4] border border-black/15 p-4 text-xs">
+              <div className="flex items-start gap-2.5 bg-[#EFEFF1] border border-black/15 p-4 text-xs">
                 <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
                 <p>{exchange.nonExchangeableNote}</p>
               </div>
