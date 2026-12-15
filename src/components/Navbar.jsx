@@ -155,24 +155,37 @@ export default function Navbar() {
     () => categories.filter((c) => c.isActive && c.status !== 'hidden' && c.showInNavbar),
     [categories]
   );
-  const hasTShirtsParent = useMemo(
-    () => navCategories.some((c) => c.slug === 't-shirts' && !c.parentCategory),
+  const getTopCategoriesForSection = useCallback(
+    (sectionKey = '') => {
+      const scoped = sectionKey
+        ? navCategories.filter((c) => categoryMatchesSection(c, sectionKey))
+        : navCategories;
+      const scopedIds = new Set(scoped.map((c) => String(c._id)));
+      const hasTShirts = scoped.some((c) => c.slug === 't-shirts' && !c.parentCategory);
+      return scoped.filter((c) => {
+        const parentId = c.parentCategory?._id || c.parentCategory;
+        const hasVisibleParent = parentId && scopedIds.has(String(parentId));
+        if (hasVisibleParent) return false;
+        if (hasTShirts && TEE_CHILD_SLUGS.has(c.slug)) return false;
+        return true;
+      });
+    },
     [navCategories]
   );
   const topCategories = useMemo(
-    () =>
-      navCategories.filter(
-        (c) => !c.parentCategory && !(hasTShirtsParent && TEE_CHILD_SLUGS.has(c.slug))
-      ),
-    [navCategories, hasTShirtsParent]
+    () => getTopCategoriesForSection(''),
+    [getTopCategoriesForSection]
   );
   const getChildCats = useCallback(
-    (parentCat) => {
-      const direct = navCategories.filter(
+    (parentCat, sectionKey = '') => {
+      const scoped = sectionKey
+        ? navCategories.filter((c) => categoryMatchesSection(c, sectionKey))
+        : navCategories;
+      const direct = scoped.filter(
         (c) => String(c.parentCategory?._id || c.parentCategory || '') === String(parentCat._id)
       );
       if (parentCat.slug === 't-shirts') {
-        const teeChildren = navCategories.filter(
+        const teeChildren = scoped.filter(
           (c) =>
             TEE_CHILD_SLUGS.has(c.slug) &&
             !direct.some((d) => String(d._id) === String(c._id))
@@ -499,7 +512,7 @@ export default function Navbar() {
               const basePath = `/${sec.key}`;
               const isCurrent = location.pathname === basePath || location.pathname.startsWith(`${basePath}/`);
               const openMenu = desktopGenderMenu === sec.key;
-              const secTopCategories = topCategories.filter((c) => categoryMatchesSection(c, sec.key));
+              const secTopCategories = getTopCategoriesForSection(sec.key);
               return (
                 <div
                   key={sec.key}
@@ -531,9 +544,7 @@ export default function Navbar() {
                           All {sec.label}
                         </Link>
                         {secTopCategories.map((cat) => {
-                          const children = getChildCats(cat).filter((ch) =>
-                            categoryMatchesSection(ch, sec.key)
-                          );
+                          const children = getChildCats(cat, sec.key);
                           return (
                             <div key={`${sec.key}-${cat._id}`} className="border-b border-black/5 last:border-0">
                               <Link
