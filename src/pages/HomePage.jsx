@@ -162,10 +162,10 @@ export default function HomePage() {
                 : (i + 1) % heroBanners.length
             );
           }}
-          className="relative w-full overflow-hidden bg-[#0E0E0E] text-[#FAFAFA] border-b border-[#3A3A3A]/50 select-none md:min-h-[540px] lg:h-[620px] xl:h-[660px] flex flex-col justify-center"
+          className="relative w-full overflow-hidden bg-[#0E0E0E] text-[#FAFAFA] border-b border-[#3A3A3A]/50 select-none min-h-[540px] sm:min-h-[580px] lg:h-[620px] xl:h-[660px] flex flex-col justify-end md:justify-center"
         >
-          {/* Media Frame: 16:9 full-width uncropped on mobile; full-bleed backdrop on md+ */}
-          <div className="relative w-full aspect-video md:aspect-auto md:absolute md:inset-0 overflow-hidden bg-[#0E0E0E] shrink-0">
+          {/* Full-Bleed Background Media Frame on Mobile & Desktop */}
+          <div className="absolute inset-0 overflow-hidden bg-[#0E0E0E]">
             {heroBanners.map((banner, idx) => {
               const isActive = idx === heroIdx;
               return (
@@ -186,7 +186,7 @@ export default function HomePage() {
                       fetchPriority={idx === 0 ? 'high' : 'auto'}
                       loading={idx === 0 ? 'eager' : 'lazy'}
                       decoding="async"
-                      className={`w-full h-full object-cover object-center md:object-[center_18%] grayscale contrast-[1.06] ${
+                      className={`w-full h-full object-cover object-[72%_10%] md:object-[center_18%] grayscale contrast-[1.06] ${
                         isActive ? 'md:animate-hero-kenburns' : ''
                       }`}
                     />
@@ -194,7 +194,11 @@ export default function HomePage() {
                 );
               })}
 
-            {/* Desktop-only left-to-right contrast scrim matching monochrome editorial layout */}
+            {/* Mobile bottom-up & Desktop left-to-right contrast scrims */}
+            <div
+              aria-hidden="true"
+              className="md:hidden absolute inset-0 bg-gradient-to-t from-[#0E0E0E] via-[#0E0E0E]/70 via-48% to-transparent z-[1]"
+            />
             <div
               aria-hidden="true"
               className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#0E0E0E]/95 via-[#0E0E0E]/68 via-40% to-transparent z-[1]"
@@ -206,7 +210,7 @@ export default function HomePage() {
           </div>
 
           {/* Foreground Container aligned with Navbar max-w-[1440px] */}
-          <div className="relative z-10 max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-8 md:py-12 flex flex-col md:flex-row md:items-end justify-between gap-5 border-t border-white/10 md:border-t-0">
+          <div className="relative z-10 max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-44 sm:pt-52 pb-6 sm:pb-8 md:py-12 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-5">
             {/* Mobile-only Meta Row */}
             <div className="flex md:hidden items-center justify-between gap-2 pb-1">
               <div className="inline-flex items-center gap-2 min-w-0">
