@@ -22,7 +22,6 @@ import {
   Menu,
   X,
   Bell,
-  Plus,
   PanelLeftClose,
   PanelLeftOpen,
   Bot,
@@ -164,41 +163,23 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
           )}
 
           {compact ? (
-            <div className="flex flex-col gap-1.5">
-              <Link
-                to="/"
-                title="View Storefront"
-                aria-label="View Storefront"
-                className="flex items-center justify-center border border-white/20 bg-white/5 py-2 text-white hover:bg-white hover:text-[#0E0E0E] transition-colors"
-              >
-                <ExternalLink className="w-4 h-4" />
-              </Link>
-              <button
-                type="button"
-                onClick={logout}
-                title="Logout"
-                aria-label="Logout"
-                className="flex items-center justify-center border border-[#8B0E18]/70 bg-[#8B0E18]/20 py-2 text-[#FCA5A5] hover:bg-[#8B0E18] hover:text-white transition-colors cursor-pointer"
-              >
-                <LogOut className="w-4 h-4" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={logout}
+              title="Logout"
+              aria-label="Logout"
+              className="w-full flex items-center justify-center border border-[#8B0E18]/70 bg-[#8B0E18]/20 py-2 text-[#FCA5A5] hover:bg-[#8B0E18] hover:text-white transition-colors cursor-pointer"
+            >
+              <LogOut className="w-4 h-4" />
+            </button>
           ) : (
-            <div className="grid grid-cols-2 gap-1.5">
-              <Link
-                to="/"
-                className="flex items-center justify-center gap-1.5 border border-white/20 bg-white/5 py-2 px-2 text-xs font-semibold text-white hover:bg-white hover:text-[#0E0E0E] transition-colors"
-              >
-                Store <ExternalLink className="w-3.5 h-3.5" />
-              </Link>
-              <button
-                type="button"
-                onClick={logout}
-                className="flex items-center justify-center gap-1.5 border border-[#8B0E18]/70 bg-[#8B0E18]/20 py-2 px-2 text-xs font-semibold text-[#FCA5A5] hover:bg-[#8B0E18] hover:text-white transition-colors cursor-pointer"
-              >
-                <LogOut className="w-3.5 h-3.5" /> Logout
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={logout}
+              className="w-full flex items-center justify-center gap-1.5 border border-[#8B0E18]/70 bg-[#8B0E18]/20 py-2 px-2 text-xs font-semibold text-[#FCA5A5] hover:bg-[#8B0E18] hover:text-white transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" /> Logout
+            </button>
           )}
         </div>
       </nav>
@@ -398,13 +379,6 @@ export default function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
-            <Link
-              to="/admin/products"
-              className="hidden sm:inline-flex items-center gap-1.5 bg-[#0E0E0E] text-white px-3 py-2 text-xs font-semibold hover:bg-[#3A3A3A] transition-colors"
-            >
-              <Plus className="w-3.5 h-3.5 text-[#E04B56]" /> Product
-            </Link>
-
             {/* Admin Notifications Dropdown */}
             <div className="relative" ref={notifRef}>
               <button

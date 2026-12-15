@@ -308,15 +308,17 @@ export default function AdminSettingsPage() {
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-black/10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-black/10">
               {[
                 ['instagram', 'Instagram URL', 'https://www.instagram.com/yourhandle'],
                 ['facebook', 'Facebook URL', 'https://facebook.com/yourpage'],
                 ['youtube', 'YouTube URL', 'https://youtube.com/@yourchannel'],
-                ['whatsapp', 'WhatsApp URL (e.g. https://wa.me/919677493165)', 'https://wa.me/919677493165'],
+                ['whatsapp', 'WhatsApp URL', 'https://wa.me/919677493165'],
               ].map(([key, label, placeholder]) => (
-                <div key={key}>
-                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">{label}</label>
+                <div key={key} className="flex flex-col justify-end">
+                  <label className="block font-semibold uppercase mb-1.5 text-[#3A3A3A] whitespace-nowrap">
+                    {label}
+                  </label>
                   <div className="relative">
                     <input
                       type="text"
