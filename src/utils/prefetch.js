@@ -102,7 +102,15 @@ export function prefetchRouteForPath(path = '') {
     prefetchAdminRouteForPath(path);
     return;
   }
-  if (path.startsWith('/shop') || path.startsWith('/new-arrivals') || path.startsWith('/best-sellers') || path.startsWith('/category/')) {
+  if (
+    path.startsWith('/shop') ||
+    path.startsWith('/men') ||
+    path.startsWith('/women') ||
+    path.startsWith('/unisex') ||
+    path.startsWith('/new-arrivals') ||
+    path.startsWith('/best-sellers') ||
+    path.startsWith('/category/')
+  ) {
     routeLoaders.catalog().catch(() => {});
   } else if (path.startsWith('/product/')) {
     routeLoaders.product().catch(() => {});

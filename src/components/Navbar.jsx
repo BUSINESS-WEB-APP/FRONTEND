@@ -17,6 +17,7 @@ import { useAuth } from '../context/AuthContext';
 import { cachedGet, getCachedSnapshot, resolveImageUrl, formatINR } from '../api/client';
 import { prefetchCatalog, prefetchProduct, prefetchRouteForPath } from '../utils/prefetch';
 import BrandLogo, { BrandWordmark } from './BrandLogo';
+import { MAIN_SECTIONS, categoryMatchesSection } from '../utils/categories';
 
 const TEE_CHILD_SLUGS = new Set(['oversized-t-shirts', 'full-sleeve-t-shirts']);
 
@@ -43,8 +44,9 @@ export default function Navbar() {
   const activeGenderScope = useMemo(() => {
     if (location.pathname === '/men' || location.pathname.startsWith('/men/')) return 'men';
     if (location.pathname === '/women' || location.pathname.startsWith('/women/')) return 'women';
+    if (location.pathname === '/unisex' || location.pathname.startsWith('/unisex/')) return 'unisex';
     const qsGender = new URLSearchParams(location.search).get('gender');
-    if (qsGender === 'men' || qsGender === 'women') return qsGender;
+    if (qsGender === 'men' || qsGender === 'women' || qsGender === 'unisex') return qsGender;
     return '';
   }, [location.pathname, location.search]);
 
@@ -197,6 +199,9 @@ export default function Navbar() {
     } else if (href === '/women' || href.startsWith('/women/')) {
       const catSlug = href.replace('/women/', '').replace('/women', '').split('?')[0];
       prefetchCatalog(`gender=women${catSlug ? `&category=${encodeURIComponent(catSlug)}` : ''}&sort=newest&page=1&limit=12`);
+    } else if (href === '/unisex' || href.startsWith('/unisex/')) {
+      const catSlug = href.replace('/unisex/', '').replace('/unisex', '').split('?')[0];
+      prefetchCatalog(`gender=unisex${catSlug ? `&category=${encodeURIComponent(catSlug)}` : ''}&sort=newest&page=1&limit=12`);
     } else if (href === '/new-arrivals') {
       prefetchCatalog('isNewArrival=true&sort=newest&page=1&limit=12');
     } else if (href === '/best-sellers') {
@@ -259,109 +264,71 @@ export default function Navbar() {
               </div>
 
               <nav className="flex-1 overflow-y-auto p-5 flex flex-col gap-1 text-sm font-semibold uppercase tracking-wide">
-                {/* Men Section Accordion */}
-                <div className="border-b border-black/10">
-                  <div className="flex items-center justify-between">
-                    <Link
-                      to="/men"
-                      onClick={() => setMobileOpen(false)}
-                      className="flex-1 py-3 text-[#0E0E0E] flex items-center gap-2"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#0E0E0E]" />
-                      Men
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => setMobileGenderOpen((g) => (g === 'men' ? null : 'men'))}
-                      aria-label="Toggle Men categories"
-                      className="p-2 text-[#52525B] hover:text-[#0E0E0E] cursor-pointer"
-                    >
-                      <ChevronDown
-                        className={`w-4 h-4 transition-transform ${
-                          mobileGenderOpen === 'men' ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                  </div>
-                  {mobileGenderOpen === 'men' && (
-                    <div className="pl-3.5 pb-3 space-y-1">
-                      <Link
-                        to="/men"
-                        onClick={() => setMobileOpen(false)}
-                        className="block py-1.5 text-xs font-bold text-[#8B0E18]"
-                      >
-                        All Men&apos;s Streetwear
-                      </Link>
-                      {navCategories.map((cat) => (
+                {/* Men / Women / Unisex Section Accordions */}
+                {MAIN_SECTIONS.map((sec) => {
+                  const sectionCats = navCategories.filter((c) => categoryMatchesSection(c, sec.key));
+                  const isOpen = mobileGenderOpen === sec.key;
+                  return (
+                    <div key={`mob-${sec.key}`} className="border-b border-black/10">
+                      <div className="flex items-center justify-between">
                         <Link
-                          key={`m-${cat._id}`}
-                          to={`/men/${cat.slug}`}
+                          to={`/${sec.key}`}
                           onClick={() => setMobileOpen(false)}
-                          className="flex items-center justify-between py-1.5 text-xs font-medium text-[#3A3A3A] hover:text-[#0E0E0E]"
+                          className="flex-1 py-3 text-[#0E0E0E] flex items-center gap-2"
                         >
-                          <span>{cat.parentCategory ? `— ${cat.name}` : cat.name}</span>
-                          {cat.status === 'coming_soon' && (
-                            <span className="bg-[#8B0E18] text-[#FAFAFA] text-[8px] px-1.5 py-0.5 font-bold uppercase">
-                              Soon
-                            </span>
-                          )}
+                          <span
+                            className={`w-1.5 h-1.5 rounded-full ${
+                              sec.key === 'women'
+                                ? 'bg-[#8B0E18]'
+                                : sec.key === 'unisex'
+                                ? 'bg-neutral-500'
+                                : 'bg-[#0E0E0E]'
+                            }`}
+                          />
+                          {sec.label}
                         </Link>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* Women Section Accordion */}
-                <div className="border-b border-black/10">
-                  <div className="flex items-center justify-between">
-                    <Link
-                      to="/women"
-                      onClick={() => setMobileOpen(false)}
-                      className="flex-1 py-3 text-[#0E0E0E] flex items-center gap-2"
-                    >
-                      <span className="w-1.5 h-1.5 rounded-full bg-[#8B0E18]" />
-                      Women
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => setMobileGenderOpen((g) => (g === 'women' ? null : 'women'))}
-                      aria-label="Toggle Women categories"
-                      className="p-2 text-[#52525B] hover:text-[#0E0E0E] cursor-pointer"
-                    >
-                      <ChevronDown
-                        className={`w-4 h-4 transition-transform ${
-                          mobileGenderOpen === 'women' ? 'rotate-180' : ''
-                        }`}
-                      />
-                    </button>
-                  </div>
-                  {mobileGenderOpen === 'women' && (
-                    <div className="pl-3.5 pb-3 space-y-1">
-                      <Link
-                        to="/women"
-                        onClick={() => setMobileOpen(false)}
-                        className="block py-1.5 text-xs font-bold text-[#8B0E18]"
-                      >
-                        All Women&apos;s Streetwear
-                      </Link>
-                      {navCategories.map((cat) => (
-                        <Link
-                          key={`w-${cat._id}`}
-                          to={`/women/${cat.slug}`}
-                          onClick={() => setMobileOpen(false)}
-                          className="flex items-center justify-between py-1.5 text-xs font-medium text-[#3A3A3A] hover:text-[#0E0E0E]"
+                        <button
+                          type="button"
+                          onClick={() => setMobileGenderOpen((g) => (g === sec.key ? null : sec.key))}
+                          aria-label={`Toggle ${sec.label} categories`}
+                          className="p-2 text-[#52525B] hover:text-[#0E0E0E] cursor-pointer"
                         >
-                          <span>{cat.parentCategory ? `— ${cat.name}` : cat.name}</span>
-                          {cat.status === 'coming_soon' && (
-                            <span className="bg-[#8B0E18] text-[#FAFAFA] text-[8px] px-1.5 py-0.5 font-bold uppercase">
-                              Soon
-                            </span>
-                          )}
-                        </Link>
-                      ))}
+                          <ChevronDown
+                            className={`w-4 h-4 transition-transform ${
+                              isOpen ? 'rotate-180' : ''
+                            }`}
+                          />
+                        </button>
+                      </div>
+                      {isOpen && (
+                        <div className="pl-3.5 pb-3 space-y-1">
+                          <Link
+                            to={`/${sec.key}`}
+                            onClick={() => setMobileOpen(false)}
+                            className="block py-1.5 text-xs font-bold text-[#8B0E18]"
+                          >
+                            All {sec.label}&apos;s Streetwear
+                          </Link>
+                          {sectionCats.map((cat) => (
+                            <Link
+                              key={`${sec.key}-${cat._id}`}
+                              to={`/${sec.key}/${cat.slug}`}
+                              onClick={() => setMobileOpen(false)}
+                              className="flex items-center justify-between py-1.5 text-xs font-medium text-[#3A3A3A] hover:text-[#0E0E0E]"
+                            >
+                              <span>{cat.parentCategory ? `— ${cat.name}` : cat.name}</span>
+                              {cat.status === 'coming_soon' && (
+                                <span className="bg-[#8B0E18] text-[#FAFAFA] text-[8px] px-1.5 py-0.5 font-bold uppercase">
+                                  Soon
+                                </span>
+                              )}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
+                  );
+                })}
 
                 <Link
                   to="/shop"
@@ -523,17 +490,16 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Center: Desktop Nav (Men, Women, New Arrivals, Best Sellers, Shop All, Collections) */}
+          {/* Center: Desktop Nav (Men, Women, Unisex, New Arrivals, Best Sellers, Shop All, Collections) */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex flex-1 items-center justify-center gap-5 xl:gap-7 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#3A3A3A] min-w-0 px-2"
+            className="hidden lg:flex flex-1 items-center justify-center gap-4 xl:gap-6 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#3A3A3A] min-w-0 px-2"
           >
-            {[
-              { key: 'men', label: 'Men', basePath: '/men' },
-              { key: 'women', label: 'Women', basePath: '/women' },
-            ].map((sec) => {
-              const isCurrent = location.pathname === sec.basePath || location.pathname.startsWith(`${sec.basePath}/`);
+            {MAIN_SECTIONS.map((sec) => {
+              const basePath = `/${sec.key}`;
+              const isCurrent = location.pathname === basePath || location.pathname.startsWith(`${basePath}/`);
               const openMenu = desktopGenderMenu === sec.key;
+              const secTopCategories = topCategories.filter((c) => categoryMatchesSection(c, sec.key));
               return (
                 <div
                   key={sec.key}
@@ -543,7 +509,7 @@ export default function Navbar() {
                 >
                   <div className="flex items-center gap-1">
                     <Link
-                      to={sec.basePath}
+                      to={basePath}
                       className={`py-1 border-b-2 transition-colors whitespace-nowrap flex items-center gap-1 ${
                         isCurrent
                           ? 'border-[#8B0E18] text-[#0E0E0E] font-bold'
@@ -559,17 +525,19 @@ export default function Navbar() {
                     <div className="absolute left-0 top-full pt-2 w-60 z-50">
                       <div className="bg-white border border-black/15 shadow-xl py-2 max-h-[70vh] overflow-y-auto">
                         <Link
-                          to={sec.basePath}
+                          to={basePath}
                           className="block px-4 py-2 text-xs font-bold uppercase text-[#8B0E18] border-b border-black/10 hover:bg-[#FAFAFA]"
                         >
                           All {sec.label}
                         </Link>
-                        {topCategories.map((cat) => {
-                          const children = getChildCats(cat);
+                        {secTopCategories.map((cat) => {
+                          const children = getChildCats(cat).filter((ch) =>
+                            categoryMatchesSection(ch, sec.key)
+                          );
                           return (
                             <div key={`${sec.key}-${cat._id}`} className="border-b border-black/5 last:border-0">
                               <Link
-                                to={`${sec.basePath}/${cat.slug}`}
+                                to={`${basePath}/${cat.slug}`}
                                 className="px-4 py-2 text-xs font-semibold uppercase hover:bg-[#FAFAFA] text-[#0E0E0E] flex items-center justify-between transition-colors"
                               >
                                 <span>{cat.name}</span>
@@ -584,7 +552,7 @@ export default function Navbar() {
                                   {children.map((sub) => (
                                     <Link
                                       key={`${sec.key}-${sub._id}`}
-                                      to={`${sec.basePath}/${sub.slug}`}
+                                      to={`${basePath}/${sub.slug}`}
                                       className="flex items-center justify-between pl-7 pr-4 py-1.5 text-[11px] font-medium uppercase text-[#555555] hover:text-[#0E0E0E] hover:bg-[#FAFAFA]"
                                     >
                                       <span>— {sub.name}</span>
@@ -778,7 +746,7 @@ export default function Navbar() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder={
                     appliedGenderScope
-                      ? `Search ${appliedGenderScope === 'women' ? "Women's" : "Men's"} tees, shirts, colour, size...`
+                      ? `Search ${appliedGenderScope === 'women' ? "Women's" : appliedGenderScope === 'unisex' ? 'Unisex' : "Men's"} tees, shirts, colour, size...`
                       : 'Search Black T-shirts, Track Pants, size, SKU...'
                   }
                   aria-label="Search products by name, category, colour, size, or SKU"

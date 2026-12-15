@@ -295,16 +295,16 @@ export default function ProductDetailPage() {
         <Link to="/" className="hover:text-black shrink-0">Home</Link>
         <span>/</span>
         <Link
-          to={product.gender === 'women' ? '/women' : '/men'}
+          to={`/${product.gender === 'women' ? 'women' : product.gender === 'unisex' ? 'unisex' : 'men'}`}
           className="hover:text-black shrink-0"
         >
-          {product.gender === 'women' ? 'Women' : 'Men'}
+          {product.gender === 'women' ? 'Women' : product.gender === 'unisex' ? 'Unisex' : 'Men'}
         </Link>
         <span>/</span>
         {product.category && (
           <>
             <Link
-              to={`/${product.gender === 'women' ? 'women' : 'men'}/${product.category.slug}`}
+              to={`/${product.gender === 'women' ? 'women' : product.gender === 'unisex' ? 'unisex' : 'men'}/${product.category.slug}`}
               className="hover:text-black shrink-0"
             >
               {product.category.name}

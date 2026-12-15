@@ -5,6 +5,12 @@ import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import WebsitePreviewModal from '../../components/WebsitePreviewModal';
+import {
+  MAIN_SECTIONS,
+  VALID_SECTION_KEYS,
+  categoryMatchesSection,
+  getCategorySections,
+} from '../../utils/categories';
 
 const CATEGORIES_URL = '/categories?all=true';
 
@@ -14,6 +20,7 @@ const emptyCat = {
   description: '',
   image: '',
   parentCategory: '',
+  sections: ['men', 'women', 'unisex'],
   status: 'available',
   displayOrder: 0,
   isActive: true,
@@ -40,6 +47,7 @@ export default function AdminCategoriesPage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [previewCategory, setPreviewCategory] = useState(null);
+  const [sectionFilter, setSectionFilter] = useState('all');
 
   const load = async (force = false) => {
     try {
@@ -70,6 +78,7 @@ export default function AdminCategoriesPage() {
       description: c.description || '',
       image: c.image || '',
       parentCategory: c.parentCategory?._id || c.parentCategory || '',
+      sections: getCategorySections(c),
       status: c.status || (c.isActive === false ? 'hidden' : 'available'),
       displayOrder: c.displayOrder ?? 0,
       isActive: c.isActive !== false,
@@ -100,8 +109,13 @@ export default function AdminCategoriesPage() {
   const handleSave = async (e) => {
     e.preventDefault();
     try {
+      const cleanSections =
+        Array.isArray(form.sections) && form.sections.length > 0
+          ? form.sections
+          : VALID_SECTION_KEYS;
       const payload = {
         ...form,
+        sections: cleanSections,
         parentCategory: form.parentCategory || null,
         isActive: form.status !== 'hidden',
       };
@@ -183,6 +197,24 @@ export default function AdminCategoriesPage() {
         </button>
       </div>
 
+      {/* Main Section Filter Tabs */}
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        {[{ key: 'all', label: 'All Sections' }, ...MAIN_SECTIONS].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setSectionFilter(tab.key)}
+            className={`px-3.5 py-1.5 border font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+              sectionFilter === tab.key
+                ? 'bg-[#0E0E0E] text-[#FAFAFA] border-[#0E0E0E]'
+                : 'bg-white text-[#3A3A3A] border-black/15 hover:border-[#0E0E0E]'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {loading && categories.length === 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 animate-pulse">
           <div className="h-64 bg-white border border-black/10" />
@@ -192,9 +224,12 @@ export default function AdminCategoriesPage() {
       )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
-        {categories.map((c) => {
+        {categories
+          .filter((c) => categoryMatchesSection(c, sectionFilter))
+          .map((c) => {
           const effStatus = c.status || (c.isActive === false ? 'hidden' : 'available');
           const badge = STATUS_BADGE[effStatus] || STATUS_BADGE.available;
+          const catSections = getCategorySections(c);
           return (
             <div key={c._id} className="bg-white border border-black/10 flex flex-col">
               <div className="aspect-[16/9] bg-[#FAFAFA] overflow-hidden relative">
@@ -221,6 +256,16 @@ export default function AdminCategoriesPage() {
                     )}
                   </div>
                   <p className="text-[11px] text-[#52525B]">/{c.slug} • Order: {c.displayOrder}</p>
+                  <div className="flex flex-wrap gap-1 mt-1.5">
+                    {MAIN_SECTIONS.filter((s) => catSections.includes(s.key)).map((sec) => (
+                      <span
+                        key={sec.key}
+                        className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-[#FAFAFA] border border-black/15 text-[#0E0E0E]"
+                      >
+                        {sec.label}
+                      </span>
+                    ))}
+                  </div>
                   <p className="text-[#3A3A3A] mt-2 line-clamp-2">{c.description}</p>
                 </div>
                 <div className="flex flex-wrap justify-between items-center gap-2 mt-4 pt-3 border-t border-black/10">
@@ -331,6 +376,40 @@ export default function AdminCategoriesPage() {
                     <option value="coming_soon">Coming Soon (Locked)</option>
                     <option value="hidden">Hidden (Inactive)</option>
                   </select>
+                </div>
+              </div>
+              <div>
+                <label className="block text-[11px] font-semibold uppercase text-[#52525B] mb-1.5">
+                  Show under Main Categories *
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {MAIN_SECTIONS.map((sec) => {
+                    const active = getCategorySections(form).includes(sec.key);
+                    return (
+                      <button
+                        key={sec.key}
+                        type="button"
+                        onClick={() => {
+                          const curr = getCategorySections(form);
+                          if (active && curr.length === 1) {
+                            showToast('Select at least one main category', 'info');
+                            return;
+                          }
+                          const next = active
+                            ? curr.filter((k) => k !== sec.key)
+                            : [...curr, sec.key];
+                          setForm({ ...form, sections: next });
+                        }}
+                        className={`px-3 py-1.5 border text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+                            : 'bg-white text-[#52525B] border-black/20 hover:border-[#0E0E0E]'
+                        }`}
+                      >
+                        {sec.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
               <textarea

@@ -4,6 +4,7 @@ import { SlidersHorizontal, X, Search, Lock } from 'lucide-react';
 import { cachedGet, getCachedSnapshot, resolveImageUrl, setPageSEO, setStructuredData } from '../api/client';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
+import { MAIN_SECTIONS, categoryMatchesSection, formatSectionLabel } from '../utils/categories';
 
 const DEFAULT_SIZES = ['S', 'M', 'L', 'XL', 'XXL', '28', '30', '32', '34', '36'];
 const DEFAULT_COLOR_FAMILIES = [
@@ -83,11 +84,10 @@ const FilterPanel = memo(function FilterPanel({
       {!routeGender && (
         <div>
           <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Section</h2>
-          <div className="grid grid-cols-3 gap-1.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
             {[
               { key: 'all', label: 'All' },
-              { key: 'men', label: 'Men' },
-              { key: 'women', label: 'Women' },
+              ...MAIN_SECTIONS,
             ].map((opt) => (
               <button
                 type="button"
@@ -118,10 +118,8 @@ const FilterPanel = memo(function FilterPanel({
               }`}
             >
               <span className="truncate">
-                {routeGender === 'women'
-                  ? 'All Women'
-                  : routeGender === 'men'
-                  ? 'All Men'
+                {routeGender
+                  ? `All ${formatSectionLabel(routeGender)}`
                   : 'All Collections'}
               </span>
               {totalInSection !== null && (
@@ -379,7 +377,7 @@ export default function CatalogPage({ mode = 'all' }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { categories } = useStore();
 
-  const routeGender = mode === 'men' ? 'men' : mode === 'women' ? 'women' : '';
+  const routeGender = ['men', 'women', 'unisex'].includes(mode) ? mode : '';
   const initialCat = slug || searchParams.get('category') || 'all';
   const initialSearch = searchParams.get('search') || '';
   const initialGender = routeGender || searchParams.get('gender') || 'all';
@@ -515,8 +513,15 @@ export default function CatalogPage({ mode = 'all' }) {
   const isComingSoonCategory = activeCategoryDoc?.status === 'coming_soon';
 
   const topCategories = useMemo(
-    () => categories.filter((c) => c.isActive && c.status !== 'hidden' && !c.parentCategory),
-    [categories]
+    () =>
+      categories.filter(
+        (c) =>
+          c.isActive &&
+          c.status !== 'hidden' &&
+          !c.parentCategory &&
+          categoryMatchesSection(c, effectiveGender)
+      ),
+    [categories, effectiveGender]
   );
   const getChildren = useCallback(
     (parentId) =>
@@ -524,13 +529,13 @@ export default function CatalogPage({ mode = 'all' }) {
         (c) =>
           c.isActive &&
           c.status !== 'hidden' &&
-          String(c.parentCategory?._id || c.parentCategory || '') === String(parentId)
+          String(c.parentCategory?._id || c.parentCategory || '') === String(parentId) &&
+          categoryMatchesSection(c, effectiveGender)
       ),
-    [categories]
+    [categories, effectiveGender]
   );
 
-  const genderPrefixLabel =
-    effectiveGender === 'women' ? 'Women' : effectiveGender === 'men' ? 'Men' : '';
+  const genderPrefixLabel = effectiveGender ? formatSectionLabel(effectiveGender) : '';
 
   const pageTitle =
     mode === 'new'
@@ -543,6 +548,8 @@ export default function CatalogPage({ mode = 'all' }) {
       ? "Men's Streetwear"
       : routeGender === 'women'
       ? "Women's Streetwear"
+      : routeGender === 'unisex'
+      ? 'Unisex Streetwear'
       : activeCategoryDoc
       ? activeCategoryDoc.name
       : 'Shop All Streetwear';
@@ -668,14 +675,26 @@ export default function CatalogPage({ mode = 'all' }) {
     (g) => {
       setSelectedGender(g);
       setPage(1);
+      if (selectedCategory !== 'all' && g !== 'all') {
+        const currentCat = categories.find((c) => c.slug === selectedCategory);
+        if (currentCat && !categoryMatchesSection(currentCat, g)) {
+          setSelectedCategory('all');
+        }
+      }
       if (!routeGender) {
         const nextParams = new URLSearchParams(searchParams);
         if (g === 'all') nextParams.delete('gender');
         else nextParams.set('gender', g);
+        if (selectedCategory !== 'all' && g !== 'all') {
+          const currentCat = categories.find((c) => c.slug === selectedCategory);
+          if (currentCat && !categoryMatchesSection(currentCat, g)) {
+            nextParams.delete('category');
+          }
+        }
         setSearchParams(nextParams, { replace: true });
       }
     },
-    [routeGender, searchParams, setSearchParams]
+    [routeGender, searchParams, setSearchParams, selectedCategory, categories]
   );
   const handleMinPrice = useCallback((val) => {
     setMinPrice(val);
@@ -747,7 +766,7 @@ export default function CatalogPage({ mode = 'all' }) {
     if (!routeGender && selectedGender !== 'all') {
       chips.push({
         key: 'gender',
-        label: `Section: ${selectedGender === 'women' ? 'Women' : 'Men'}`,
+        label: `Section: ${formatSectionLabel(selectedGender)}`,
         type: 'gender',
       });
     }
@@ -868,7 +887,7 @@ export default function CatalogPage({ mode = 'all' }) {
                 <>
                   <span>/</span>
                   <Link to={`/${routeGender}`} className="hover:text-black underline">
-                    {routeGender === 'women' ? 'Women' : 'Men'}
+                    {formatSectionLabel(routeGender)}
                   </Link>
                 </>
               )}
@@ -924,6 +943,8 @@ export default function CatalogPage({ mode = 'all' }) {
                   placeholder={
                     effectiveGender === 'women'
                       ? "Search Women's tees, shirts, colour, size..."
+                      : effectiveGender === 'unisex'
+                      ? 'Search Unisex tees, hoodies, colour, size...'
                       : effectiveGender === 'men'
                       ? "Search Men's tees, shirts, colour, size..."
                       : 'Search name, category, colour, size, SKU...'
@@ -982,30 +1003,25 @@ export default function CatalogPage({ mode = 'all' }) {
           )}
         </div>
 
-        {/* Men / Women Switcher + Horizontal Sub-Category Navigation Pills */}
+        {/* Men / Women / Unisex Switcher + Horizontal Sub-Category Navigation Pills */}
         {routeGender ? (
           <div className="space-y-2.5 pt-1">
             <div className="flex items-center gap-2 overflow-x-auto pb-1 whitespace-nowrap">
-              <Link
-                to="/men"
-                className={`px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider border transition-colors shrink-0 ${
-                  routeGender === 'men'
-                    ? 'bg-[#0E0E0E] text-[#FAFAFA] border-[#0E0E0E]'
-                    : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
-                }`}
-              >
-                Men
-              </Link>
-              <Link
-                to="/women"
-                className={`px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider border transition-colors shrink-0 ${
-                  routeGender === 'women'
-                    ? 'bg-[#8B0E18] text-[#FAFAFA] border-[#8B0E18]'
-                    : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
-                }`}
-              >
-                Women
-              </Link>
+              {MAIN_SECTIONS.map((sec) => (
+                <Link
+                  key={sec.key}
+                  to={`/${sec.key}`}
+                  className={`px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider border transition-colors shrink-0 ${
+                    routeGender === sec.key
+                      ? sec.key === 'women'
+                        ? 'bg-[#8B0E18] text-[#FAFAFA] border-[#8B0E18]'
+                        : 'bg-[#0E0E0E] text-[#FAFAFA] border-[#0E0E0E]'
+                      : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
+                  }`}
+                >
+                  {sec.label}
+                </Link>
+              ))}
               <span className="h-4 w-px bg-black/15 mx-1 shrink-0" />
               <Link
                 to={`/${routeGender}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`}
@@ -1015,11 +1031,16 @@ export default function CatalogPage({ mode = 'all' }) {
                     : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
                 }`}
               >
-                All {routeGender === 'women' ? 'Women' : 'Men'}
+                All {formatSectionLabel(routeGender)}
                 {typeof facets.totalInSection === 'number' ? ` (${facets.totalInSection})` : ''}
               </Link>
               {categories
-                .filter((c) => c.isActive && c.status !== 'hidden')
+                .filter(
+                  (c) =>
+                    c.isActive &&
+                    c.status !== 'hidden' &&
+                    categoryMatchesSection(c, routeGender)
+                )
                 .map((cat) => {
                   const catCount =
                     facets.categoryCounts &&

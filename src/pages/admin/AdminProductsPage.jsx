@@ -1,11 +1,17 @@
 import { useEffect, useState } from 'react';
-import { Plus, Edit2, Trash2, Upload, X, Search, Download, Eye } from 'lucide-react';
+import { Plus, Edit2, Trash2, Upload, X, Search, Download, Eye, FolderTree, Check } from 'lucide-react';
 import api, { cachedGet, formatINR, getCachedSnapshot, invalidateApiCache, resolveImageUrl, setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import { useStore } from '../../context/StoreContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import WebsitePreviewModal from '../../components/WebsitePreviewModal';
 import { exportToExcel } from '../../utils/excelExport';
+import {
+  MAIN_SECTIONS,
+  categoryMatchesSection,
+  formatSectionLabel,
+  getCategorySections,
+} from '../../utils/categories';
 
 const DEFAULT_PRODUCTS_URL = '/products?includeInactive=true&limit=500&search=';
 const DEFAULT_CATEGORIES_URL = '/categories?all=true';
@@ -60,6 +66,17 @@ export default function AdminProductsPage() {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [previewProduct, setPreviewProduct] = useState(null);
+  const [catManagerOpen, setCatManagerOpen] = useState(false);
+  const [catShowAll, setCatShowAll] = useState(false);
+  const [catEditingId, setCatEditingId] = useState(null);
+  const [catSaving, setCatSaving] = useState(false);
+  const [catDeletingId, setCatDeletingId] = useState('');
+  const [catDraft, setCatDraft] = useState({
+    name: '',
+    parentCategory: '',
+    sections: ['men'],
+    status: 'available',
+  });
 
   const loadData = async (force = false) => {
     const genderParam = genderFilter !== 'all' ? `&gender=${genderFilter}` : '';
@@ -96,18 +113,23 @@ export default function AdminProductsPage() {
   const openCreate = () => {
     setEditingId(null);
     const f = emptyForm();
-    f.category = categories[0]?._id || '';
+    const firstMatch = categories.find((c) => categoryMatchesSection(c, f.gender));
+    f.category = firstMatch?._id || categories[0]?._id || '';
     setForm(f);
+    setCatManagerOpen(false);
+    setCatEditingId(null);
+    setCatDraft({ name: '', parentCategory: '', sections: [f.gender], status: 'available' });
     setModalOpen(true);
   };
 
   const openEdit = (p) => {
+    const normalizedGender = ['men', 'women', 'unisex'].includes(p.gender) ? p.gender : 'men';
     setEditingId(p._id);
     setForm({
       name: p.name,
       sku: p.sku,
       category: p.category?._id || p.category || '',
-      gender: p.gender === 'women' ? 'women' : 'men',
+      gender: normalizedGender,
       price: p.price,
       discountPrice: p.discountPrice || '',
       shortDescription: p.shortDescription || '',
@@ -124,7 +146,108 @@ export default function AdminProductsPage() {
       colors: p.colors?.length ? p.colors : [{ name: 'Obsidian', hex: '#0E0E0E' }],
       variants: p.variants?.length ? p.variants : [],
     });
+    setCatManagerOpen(false);
+    setCatEditingId(null);
+    setCatDraft({ name: '', parentCategory: '', sections: [normalizedGender], status: 'available' });
     setModalOpen(true);
+  };
+
+  const sectionCategories = categories.filter((c) => categoryMatchesSection(c, form.gender || 'men'));
+  const modalVisibleCategories = sectionCategories.some((c) => c._id === form.category)
+    ? sectionCategories
+    : [
+        ...sectionCategories,
+        ...categories.filter((c) => c._id === form.category),
+      ];
+
+  const handleSelectProductSection = (nextSection) => {
+    setForm((prev) => {
+      const matching = categories.filter((c) => categoryMatchesSection(c, nextSection));
+      const keepExisting = matching.some((c) => c._id === prev.category);
+      return {
+        ...prev,
+        gender: nextSection,
+        category: keepExisting ? prev.category : matching[0]?._id || '',
+      };
+    });
+    if (!catEditingId) {
+      setCatDraft((prev) => ({ ...prev, sections: [nextSection] }));
+    }
+  };
+
+  const reloadCategories = async () => {
+    invalidateApiCache('/categories');
+    invalidateApiCache('/storefront/bootstrap');
+    const catData = await cachedGet(DEFAULT_CATEGORIES_URL, { ttlMs: 30000, force: true });
+    const nextCats = catData.categories || [];
+    setCategories(nextCats);
+    refreshStore();
+    return nextCats;
+  };
+
+  const handleSaveInlineCategory = async () => {
+    if (!catDraft.name.trim()) {
+      showToast('Category name is required', 'error');
+      return;
+    }
+    const cleanSections =
+      Array.isArray(catDraft.sections) && catDraft.sections.length > 0
+        ? catDraft.sections
+        : [form.gender || 'men'];
+    setCatSaving(true);
+    try {
+      const payload = {
+        name: catDraft.name.trim(),
+        parentCategory: catDraft.parentCategory || null,
+        sections: cleanSections,
+        status: catDraft.status || 'available',
+        isActive: catDraft.status !== 'hidden',
+      };
+      let savedCat = null;
+      if (catEditingId) {
+        const { data } = await api.put(`/categories/${catEditingId}`, payload);
+        savedCat = data.category;
+        showToast('Category updated');
+      } else {
+        const { data } = await api.post('/categories', payload);
+        savedCat = data.category;
+        showToast('Category created');
+      }
+      const nextCats = await reloadCategories();
+      if (savedCat?._id && cleanSections.includes(form.gender || 'men')) {
+        setForm((prev) => ({ ...prev, category: savedCat._id }));
+      } else if (nextCats.length > 0 && !nextCats.some((c) => c._id === form.category)) {
+        const firstForSec = nextCats.find((c) => categoryMatchesSection(c, form.gender || 'men'));
+        setForm((prev) => ({ ...prev, category: firstForSec?._id || '' }));
+      }
+      setCatEditingId(null);
+      setCatDraft({ name: '', parentCategory: '', sections: [form.gender || 'men'], status: 'available' });
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Could not save category', 'error');
+    } finally {
+      setCatSaving(false);
+    }
+  };
+
+  const handleDeleteInlineCategory = async (cat) => {
+    setCatDeletingId(cat._id);
+    try {
+      await api.delete(`/categories/${cat._id}`);
+      const nextCats = await reloadCategories();
+      if (form.category === cat._id) {
+        const fallback = nextCats.find((c) => categoryMatchesSection(c, form.gender || 'men'));
+        setForm((prev) => ({ ...prev, category: fallback?._id || '' }));
+      }
+      if (catEditingId === cat._id) {
+        setCatEditingId(null);
+        setCatDraft({ name: '', parentCategory: '', sections: [form.gender || 'men'], status: 'available' });
+      }
+      showToast(`Deleted category "${cat.name}"`, 'info');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Cannot delete category', 'error');
+    } finally {
+      setCatDeletingId('');
+    }
   };
 
   const handleImageUpload = async (e) => {
@@ -231,7 +354,7 @@ export default function AdminProductsPage() {
       const rows = products.map((p) => ({
         'Product Name': p.name || '',
         'Product SKU': p.sku || '',
-        Section: p.gender === 'women' ? 'Women' : 'Men',
+        Section: formatSectionLabel(p.gender),
         Category: p.category?.name || '',
         'MRP (INR)': Number(p.price || 0),
         'Discount Price (INR)': p.discountPrice ? Number(p.discountPrice) : '',
@@ -297,12 +420,11 @@ export default function AdminProductsPage() {
         </div>
       </div>
 
-      {/* Section Filter Pills (All / Men / Women) */}
+      {/* Section Filter Pills (All / Men / Women / Unisex) */}
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {[
           { key: 'all', label: 'All Products' },
-          { key: 'men', label: 'Men' },
-          { key: 'women', label: 'Women' },
+          ...MAIN_SECTIONS,
         ].map((tab) => (
           <button
             key={tab.key}
@@ -341,7 +463,7 @@ export default function AdminProductsPage() {
                 <div className="flex-1 min-w-0">
                   <p className="font-bold uppercase text-[#0E0E0E] truncate">{p.name}</p>
                   <p className="text-[11px] text-[#52525B] truncate">
-                    SKU: {p.sku} • {p.gender === 'women' ? 'Women' : 'Men'} • {p.category?.name || '-'}
+                    SKU: {p.sku} • {formatSectionLabel(p.gender)} • {p.category?.name || '-'}
                   </p>
                   <div className="flex items-center justify-between gap-2 mt-1.5">
                     <div>
@@ -455,10 +577,12 @@ export default function AdminProductsPage() {
                       className={`px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
                         p.gender === 'women'
                           ? 'bg-[#8B0E18] text-[#FAFAFA]'
+                          : p.gender === 'unisex'
+                          ? 'bg-neutral-700 text-[#FAFAFA]'
                           : 'bg-[#0E0E0E] text-[#FAFAFA]'
                       }`}
                     >
-                      {p.gender === 'women' ? 'Women' : 'Men'}
+                      {formatSectionLabel(p.gender)}
                     </span>
                   </td>
                   <td className="p-3.5 whitespace-nowrap">{p.category?.name || '-'}</td>
@@ -558,6 +682,258 @@ export default function AdminProductsPage() {
             <form onSubmit={handleSave} className="p-4 sm:p-6 overflow-y-auto space-y-5 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
+                  <label className="block font-semibold uppercase mb-1.5 text-[#3A3A3A]">
+                    Main Category (Men / Women / Unisex) *
+                  </label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {MAIN_SECTIONS.map((sec) => {
+                      const active = (form.gender || 'men') === sec.key;
+                      return (
+                        <button
+                          key={sec.key}
+                          type="button"
+                          onClick={() => handleSelectProductSection(sec.key)}
+                          className={`min-h-[40px] border font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                            active
+                              ? sec.key === 'women'
+                                ? 'bg-[#8B0E18] text-white border-[#8B0E18]'
+                                : 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+                              : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
+                          }`}
+                        >
+                          {sec.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label className="block font-semibold uppercase text-[#3A3A3A]">
+                      Clothing Option ({formatSectionLabel(form.gender)}) *
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => setCatManagerOpen((o) => !o)}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#8B0E18] hover:text-[#0E0E0E] cursor-pointer"
+                    >
+                      <FolderTree className="w-3.5 h-3.5" />
+                      {catManagerOpen ? 'Hide Manager' : 'Manage Categories'}
+                    </button>
+                  </div>
+                  <select
+                    required
+                    value={form.category}
+                    onChange={(e) => setForm({ ...form, category: e.target.value })}
+                    className="w-full min-h-[40px] border border-black/20 px-3 py-2 bg-white"
+                  >
+                    <option value="">Select Clothing Option</option>
+                    {modalVisibleCategories.map((c) => (
+                      <option key={c._id} value={c._id}>
+                        {c.parentCategory?.name ? `${c.parentCategory.name} → ` : ''}
+                        {c.name}
+                        {c.status === 'coming_soon' ? ' (Coming Soon)' : ''}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {catManagerOpen && (
+                  <div className="sm:col-span-2 border border-black/20 bg-[#FAFAFA] p-3.5 sm:p-4 space-y-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/10 pb-2.5">
+                      <div>
+                        <p className="font-bold uppercase tracking-wider text-[#0E0E0E]">
+                          {catEditingId ? 'Edit Clothing Category' : 'Manage Clothing Categories'}
+                        </p>
+                        <p className="text-[11px] text-[#52525B]">
+                          Add, edit, or delete clothing options under Men, Women, or Unisex directly in the database.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setCatShowAll((s) => !s)}
+                        className="text-[11px] font-semibold underline text-[#0E0E0E] cursor-pointer"
+                      >
+                        {catShowAll
+                          ? `Show ${formatSectionLabel(form.gender)} only`
+                          : `Show all (${categories.length})`}
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                      <div className="sm:col-span-4">
+                        <label className="block text-[10px] font-semibold uppercase text-[#52525B] mb-1">
+                          Category Name *
+                        </label>
+                        <input
+                          value={catDraft.name}
+                          onChange={(e) => setCatDraft({ ...catDraft, name: e.target.value })}
+                          placeholder="e.g. Cargo Shorts, Crop Tops..."
+                          className="w-full min-h-[36px] border border-black/20 bg-white px-2.5 py-1.5"
+                        />
+                      </div>
+                      <div className="sm:col-span-3">
+                        <label className="block text-[10px] font-semibold uppercase text-[#52525B] mb-1">
+                          Parent Category
+                        </label>
+                        <select
+                          value={catDraft.parentCategory}
+                          onChange={(e) => setCatDraft({ ...catDraft, parentCategory: e.target.value })}
+                          className="w-full min-h-[36px] border border-black/20 bg-white px-2.5 py-1.5"
+                        >
+                          <option value="">None (Top-Level)</option>
+                          {categories
+                            .filter((c) => !c.parentCategory && c._id !== catEditingId)
+                            .map((c) => (
+                              <option key={c._id} value={c._id}>
+                                {c.name}
+                              </option>
+                            ))}
+                        </select>
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block text-[10px] font-semibold uppercase text-[#52525B] mb-1">
+                          Status
+                        </label>
+                        <select
+                          value={catDraft.status}
+                          onChange={(e) => setCatDraft({ ...catDraft, status: e.target.value })}
+                          className="w-full min-h-[36px] border border-black/20 bg-white px-2 py-1.5"
+                        >
+                          <option value="available">Available</option>
+                          <option value="coming_soon">Coming Soon</option>
+                          <option value="hidden">Hidden</option>
+                        </select>
+                      </div>
+                      <div className="sm:col-span-3 flex gap-1.5">
+                        <button
+                          type="button"
+                          disabled={catSaving}
+                          onClick={handleSaveInlineCategory}
+                          className="flex-1 min-h-[36px] bg-[#0E0E0E] text-white px-3 py-1.5 font-bold uppercase tracking-wider hover:bg-[#8B0E18] transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-1"
+                        >
+                          <Check className="w-3.5 h-3.5" />
+                          {catSaving ? 'Saving...' : catEditingId ? 'Update' : 'Add'}
+                        </button>
+                        {catEditingId && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setCatEditingId(null);
+                              setCatDraft({
+                                name: '',
+                                parentCategory: '',
+                                sections: [form.gender || 'men'],
+                                status: 'available',
+                              });
+                            }}
+                            className="min-h-[36px] border border-black/20 bg-white px-2.5 text-[#0E0E0E] hover:bg-black/5 cursor-pointer"
+                          >
+                            Cancel
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-[10px] font-semibold uppercase text-[#52525B] mr-1">
+                        Assign to Sections:
+                      </span>
+                      {MAIN_SECTIONS.map((sec) => {
+                        const isChecked = (catDraft.sections || []).includes(sec.key);
+                        return (
+                          <button
+                            key={sec.key}
+                            type="button"
+                            onClick={() => {
+                              const curr = catDraft.sections || [];
+                              if (isChecked && curr.length === 1) {
+                                showToast('Select at least one section', 'info');
+                                return;
+                              }
+                              setCatDraft({
+                                ...catDraft,
+                                sections: isChecked
+                                  ? curr.filter((k) => k !== sec.key)
+                                  : [...curr, sec.key],
+                              });
+                            }}
+                            className={`px-2.5 py-1 border text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors ${
+                              isChecked
+                                ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+                                : 'bg-white text-[#52525B] border-black/20 hover:border-[#0E0E0E]'
+                            }`}
+                          >
+                            {sec.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    <div className="max-h-44 overflow-y-auto divide-y divide-black/10 border border-black/10 bg-white">
+                      {(catShowAll ? categories : sectionCategories).map((c) => {
+                        const secs = getCategorySections(c);
+                        return (
+                          <div
+                            key={c._id}
+                            className="px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <span className="font-bold text-[#0E0E0E]">
+                                  {c.parentCategory?.name ? `${c.parentCategory.name} → ` : ''}
+                                  {c.name}
+                                </span>
+                                {secs.map((sk) => (
+                                  <span
+                                    key={sk}
+                                    className="px-1.5 py-0.5 text-[9px] font-bold uppercase bg-[#FAFAFA] border border-black/15 text-[#3A3A3A]"
+                                  >
+                                    {formatSectionLabel(sk)}
+                                  </span>
+                                ))}
+                                {typeof c.productCount === 'number' && (
+                                  <span className="text-[10px] text-[#52525B]">
+                                    ({c.productCount})
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setCatEditingId(c._id);
+                                  setCatDraft({
+                                    name: c.name || '',
+                                    parentCategory: c.parentCategory?._id || c.parentCategory || '',
+                                    sections: getCategorySections(c),
+                                    status: c.status || (c.isActive === false ? 'hidden' : 'available'),
+                                  });
+                                }}
+                                aria-label={`Edit category ${c.name}`}
+                                className="p-1.5 border border-black/15 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
+                              >
+                                <Edit2 className="w-3 h-3" />
+                              </button>
+                              <button
+                                type="button"
+                                disabled={catDeletingId === c._id}
+                                onClick={() => handleDeleteInlineCategory(c)}
+                                aria-label={`Delete category ${c.name}`}
+                                className="p-1.5 border border-red-200 bg-red-50 text-red-700 hover:bg-red-700 hover:text-white transition-colors cursor-pointer disabled:opacity-40"
+                              >
+                                <Trash2 className="w-3 h-3" />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <div>
                   <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Product Name *</label>
                   <input
                     required
@@ -565,38 +941,6 @@ export default function AdminProductsPage() {
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
                     className="w-full min-h-[40px] border border-black/20 px-3 py-2"
                   />
-                </div>
-                <div>
-                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Category *</label>
-                  <select
-                    required
-                    value={form.category}
-                    onChange={(e) => setForm({ ...form, category: e.target.value })}
-                    className="w-full min-h-[40px] border border-black/20 px-3 py-2 bg-white"
-                  >
-                    <option value="">Select Category</option>
-                    {categories.map((c) => (
-                      <option key={c._id} value={c._id}>
-                        {c.parentCategory?.name ? `${c.parentCategory.name} -> ` : ''}
-                        {c.name}
-                        {c.status === 'coming_soon' ? ' (Coming Soon)' : ''}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">
-                    Collection Section (Men / Women) *
-                  </label>
-                  <select
-                    required
-                    value={form.gender || 'men'}
-                    onChange={(e) => setForm({ ...form, gender: e.target.value })}
-                    className="w-full min-h-[40px] border border-black/20 px-3 py-2 bg-white"
-                  >
-                    <option value="men">Men</option>
-                    <option value="women">Women</option>
-                  </select>
                 </div>
                 <div>
                   <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Base SKU *</label>
