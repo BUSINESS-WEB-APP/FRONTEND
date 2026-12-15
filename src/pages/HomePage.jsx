@@ -130,7 +130,13 @@ export default function HomePage() {
     () =>
       settings?.marqueeItems?.length
         ? settings.marqueeItems
-        : ['DROP 04 // HEAVYWEIGHT 240GSM TEES', 'ENGINEERED IN INDIA', 'NO RETURNS – ONLY EXCHANGE'],
+        : [
+            '240–420 GSM Heavyweight Combed Cotton',
+            'Architectural Cuts for Men & Women',
+            'Limited-Batch Streetwear Drops',
+            '7-Day Hassle-Free Size Exchanges',
+            'Dispatched Within 24 Hours Across India',
+          ],
     [settings]
   );
 
@@ -161,81 +167,98 @@ export default function HomePage() {
           <div className="max-w-[1600px] mx-auto px-3 sm:px-5 lg:px-8 py-3 sm:py-5 lg:py-6">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
               {/* Left 8 Columns: Main Dynamic Campaign Showcase */}
-              <div className="lg:col-span-8 relative overflow-hidden bg-[#141414] border border-white/15 min-h-[390px] sm:min-h-[470px] lg:h-[580px] xl:h-[620px] flex flex-col justify-between">
-                {heroBanners.map((banner, idx) => {
-                  const isActive = idx === heroIdx;
-                  return (
-                    <picture
-                      key={banner._id}
-                      aria-hidden={!isActive}
-                      className={`block absolute inset-0 w-full h-full transition-opacity duration-1000 ease-out ${
-                        isActive ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none z-0'
-                      }`}
-                    >
-                      <source
-                        media="(min-width: 768px)"
-                        srcSet={resolveImageUrl(banner.imageDesktop)}
-                      />
-                      <img
-                        src={resolveImageUrl(banner.imageMobile || banner.imageDesktop)}
-                        alt={`${banner.title} — REDVEIN Unisex Streetwear for Men & Women`}
-                        fetchPriority={idx === 0 ? 'high' : 'auto'}
-                        loading={idx === 0 ? 'eager' : 'lazy'}
-                        decoding="async"
-                        className={`w-full h-full object-cover object-[66%_16%] sm:object-[64%_16%] lg:object-[64%_18%] ${
-                          isActive ? 'animate-hero-kenburns' : ''
+              <div className="lg:col-span-8 relative overflow-hidden bg-[#111111] border border-white/15 md:min-h-[480px] lg:h-[580px] xl:h-[620px] flex flex-col justify-between">
+                {/* Media Frame: 16:9 full-width uncropped on mobile; full-bleed backdrop on md+ */}
+                <div className="relative w-full aspect-video md:aspect-auto md:absolute md:inset-0 overflow-hidden bg-[#0E0E0E] shrink-0">
+                  {heroBanners.map((banner, idx) => {
+                    const isActive = idx === heroIdx;
+                    return (
+                      <picture
+                        key={banner._id}
+                        aria-hidden={!isActive}
+                        className={`block absolute inset-0 w-full h-full transition-opacity duration-1000 ease-out ${
+                          isActive ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none z-0'
                         }`}
-                      />
-                    </picture>
-                  );
-                })}
+                      >
+                        <source
+                          media="(min-width: 768px)"
+                          srcSet={resolveImageUrl(banner.imageDesktop)}
+                        />
+                        <img
+                          src={resolveImageUrl(banner.imageMobile || banner.imageDesktop)}
+                          alt={`${banner.title} — REDVEIN Unisex Streetwear for Men & Women`}
+                          fetchPriority={idx === 0 ? 'high' : 'auto'}
+                          loading={idx === 0 ? 'eager' : 'lazy'}
+                          decoding="async"
+                          className={`w-full h-full object-cover object-center ${
+                            isActive ? 'md:animate-hero-kenburns' : ''
+                          }`}
+                        />
+                      </picture>
+                    );
+                  })}
 
-                {/* Contrast Scrims */}
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-r from-[#0E0E0E]/92 via-[#0E0E0E]/50 to-transparent z-[1]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/95 via-[#0E0E0E]/30 to-black/25 z-[1]"
-                />
+                  {/* Desktop-only contrast scrims (on mobile, text sits cleanly below image) */}
+                  <div
+                    aria-hidden="true"
+                    className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#0E0E0E]/92 via-[#0E0E0E]/48 to-transparent z-[1]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/95 via-[#0E0E0E]/25 to-black/25 z-[1]"
+                  />
+                </div>
 
-                {/* Top Meta Row inside Main Campaign */}
-                <div className="relative z-10 p-4 sm:p-6 lg:p-8 flex items-center justify-between gap-3">
+                {/* Desktop Top Meta Row */}
+                <div className="hidden md:flex relative z-10 p-6 lg:p-8 items-center justify-between gap-3">
                   <div className="inline-flex items-center gap-2.5">
                     <span className="w-6 h-[2px] bg-[#8B0E18] shrink-0" />
-                    <span className="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#FAFAFA]">
+                    <span className="text-[11px] font-mono font-bold uppercase tracking-[0.2em] text-[#FAFAFA]">
                       {currentHero.badgeText || 'Drop 04 • Men & Women'}
                     </span>
                   </div>
                   {heroBanners.length > 1 && (
-                    <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-[#FAFAFA]/70 bg-black/45 px-2.5 py-1 border border-white/15 tabular-nums">
-                      {String(heroIdx + 1).padStart(2, '0')} /{' '}
-                      {String(heroBanners.length).padStart(2, '0')}
+                    <span className="text-[11px] font-mono uppercase tracking-[0.18em] text-[#FAFAFA]/80 bg-black/50 px-2.5 py-1 border border-white/15 tabular-nums whitespace-nowrap shrink-0">
+                      {String(heroIdx + 1).padStart(2, '0')} / {String(heroBanners.length).padStart(2, '0')}
                     </span>
                   )}
                 </div>
 
-                {/* Bottom Content & Slide Controls */}
-                <div className="relative z-10 p-4 sm:p-6 lg:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+                {/* Content Block (cleanly stacked below photo on mobile; editorial overlay on md+) */}
+                <div className="relative z-10 p-4 sm:p-6 lg:p-8 flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-5 border-t border-white/10 md:border-t-0">
+                  {/* Mobile-only Meta Row */}
+                  <div className="flex md:hidden items-center justify-between gap-2 pb-1">
+                    <div className="inline-flex items-center gap-2 min-w-0">
+                      <span className="w-5 h-[2px] bg-[#8B0E18] shrink-0" />
+                      <span className="text-[10px] font-mono font-bold uppercase tracking-[0.18em] text-[#FAFAFA] truncate">
+                        {currentHero.badgeText || 'Drop 04 • Men & Women'}
+                      </span>
+                    </div>
+                    {heroBanners.length > 1 && (
+                      <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#FAFAFA]/80 bg-black/50 px-2 py-0.5 border border-white/15 tabular-nums whitespace-nowrap shrink-0">
+                        {String(heroIdx + 1).padStart(2, '0')} / {String(heroBanners.length).padStart(2, '0')}
+                      </span>
+                    )}
+                  </div>
+
                   <div key={currentHero._id} className="max-w-xl">
                     {heroTitleParts.kicker && (
-                      <p className="hero-stagger-1 text-[10px] sm:text-xs font-mono uppercase tracking-[0.24em] text-[#E04B56] font-bold mb-2">
+                      <p className="hero-stagger-1 text-[10px] sm:text-xs font-mono uppercase tracking-[0.24em] text-[#E04B56] font-bold mb-1.5 sm:mb-2">
                         {heroTitleParts.kicker}
                       </p>
                     )}
 
-                    <h1 className="hero-stagger-2 font-display text-2xl sm:text-4xl lg:text-[2.75rem] xl:text-5xl font-extrabold text-[#FAFAFA] uppercase tracking-[-0.03em] leading-[0.96]">
+                    <h1 className="hero-stagger-2 font-display text-2xl sm:text-4xl lg:text-[2.75rem] xl:text-5xl font-extrabold text-[#FAFAFA] uppercase tracking-[-0.03em] leading-[0.98]">
                       {heroTitleParts.headline}
                     </h1>
 
                     {currentHero.subtitle && (
-                      <p className="hero-stagger-3 text-xs sm:text-sm text-[#FAFAFA]/80 max-w-md mt-3 leading-relaxed line-clamp-2 sm:line-clamp-none">
+                      <p className="hero-stagger-3 text-xs sm:text-sm text-[#FAFAFA]/80 max-w-md mt-2.5 sm:mt-3 leading-relaxed">
                         {currentHero.subtitle}
                       </p>
                     )}
 
-                    <div className="hero-stagger-4 mt-4 sm:mt-6 flex flex-wrap items-center gap-3">
+                    <div className="hero-stagger-4 mt-4 sm:mt-6 flex flex-wrap items-center gap-2.5 sm:gap-3">
                       <Link
                         to={currentHero.ctaLink || '/shop'}
                         className="group inline-flex items-center gap-2 bg-[#FAFAFA] text-[#0E0E0E] px-5 sm:px-6 py-3 text-[11px] font-mono font-bold uppercase tracking-[0.18em] hover:bg-[#8B0E18] hover:text-[#FAFAFA] transition-colors duration-300"
@@ -254,7 +277,7 @@ export default function HomePage() {
 
                   {/* Campaign Slide Progress + Arrows */}
                   {heroBanners.length > 1 && (
-                    <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-2 sm:pt-0">
+                    <div className="flex items-center justify-between md:justify-end gap-3 shrink-0 pt-2 md:pt-0">
                       <div className="flex items-center gap-1.5 w-28 sm:w-32">
                         {heroBanners.map((b, i) => {
                           const active = i === heroIdx;
@@ -308,54 +331,58 @@ export default function HomePage() {
               </div>
 
               {/* Right 4 Columns: Dual Quick-Shop Men & Women Mosaic Tiles */}
-              <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3 sm:gap-4 lg:h-[580px] xl:h-[620px]">
+              <div className="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 lg:grid-rows-2 gap-3 sm:gap-4 lg:h-[580px] xl:h-[620px]">
                 {[
                   {
                     to: '/men',
                     kicker: 'Men // Archive',
                     title: 'Shop Men',
-                    sub: 'Tees, Overshirts & Wide Cargos',
-                    img: '/uploads/catalog/hero-minimal-overshirt.jpg',
-                    pos: 'object-[70%_14%]',
+                    sub: 'Heavyweight Tees, Overshirts & Utility Cargos',
+                    imgMobile: '/uploads/catalog/shirt-olive.jpg',
+                    imgDesktop: '/uploads/catalog/hero-minimal-overshirt.jpg',
+                    pos: 'object-top lg:object-[70%_14%]',
                   },
                   {
                     to: '/women',
                     kicker: 'Women // Archive',
                     title: 'Shop Women',
-                    sub: 'Boxy Crops, Oversized Tees & Layers',
-                    img: '/catalog/women/women-utility-overshirt.jpg',
+                    sub: 'Boxy Crops, Oversized Tees & Wide Bottoms',
+                    imgMobile: '/catalog/women/women-utility-overshirt.jpg',
+                    imgDesktop: '/catalog/women/women-utility-overshirt.jpg',
                     pos: 'object-top',
                   },
                 ].map((tile) => (
                   <Link
                     key={tile.to}
                     to={tile.to}
-                    className="group relative overflow-hidden bg-[#141414] border border-white/15 border-l-[3px] border-l-[#8B0E18] aspect-[4/5] sm:aspect-[16/10] lg:aspect-auto lg:h-full flex flex-col justify-end"
+                    className="group overflow-hidden bg-[#141414] border border-white/15 border-l-[3px] border-l-[#8B0E18] flex flex-col lg:h-full"
                   >
-                    <img
-                      src={resolveImageUrl(tile.img)}
-                      alt={`${tile.title} — REDVEIN Collection`}
-                      fetchPriority="high"
-                      decoding="async"
-                      className={`absolute inset-0 w-full h-full object-cover ${tile.pos} opacity-85 group-hover:scale-105 transition-transform duration-700`}
-                    />
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/95 via-[#0E0E0E]/35 to-transparent"
-                    />
-                    <div className="relative z-10 p-3.5 sm:p-5 flex items-end justify-between gap-2">
-                      <div className="min-w-0">
-                        <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.2em] text-[#E04B56] font-bold truncate">
-                          {tile.kicker}
-                        </p>
-                        <h2 className="font-display text-base sm:text-xl lg:text-2xl font-extrabold uppercase tracking-tight text-[#FAFAFA] mt-0.5 flex items-center gap-1.5">
-                          <span>{tile.title}</span>
-                          <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FAFAFA] group-hover:translate-x-1 transition-transform shrink-0" />
-                        </h2>
-                        <p className="hidden sm:block text-xs text-[#FAFAFA]/70 mt-1 truncate">
-                          {tile.sub}
-                        </p>
-                      </div>
+                    <div className="relative aspect-[3/4] lg:aspect-auto lg:flex-1 lg:min-h-0 overflow-hidden bg-[#1A1A1A]">
+                      <picture className="block w-full h-full">
+                        <source
+                          media="(min-width: 1024px)"
+                          srcSet={resolveImageUrl(tile.imgDesktop)}
+                        />
+                        <img
+                          src={resolveImageUrl(tile.imgMobile)}
+                          alt={`${tile.title} — REDVEIN Collection`}
+                          fetchPriority="high"
+                          decoding="async"
+                          className={`w-full h-full object-cover ${tile.pos} group-hover:scale-105 transition-transform duration-700`}
+                        />
+                      </picture>
+                    </div>
+                    <div className="p-3 sm:p-4 bg-[#141414] border-t border-white/10 shrink-0">
+                      <p className="text-[9px] sm:text-[10px] font-mono uppercase tracking-[0.2em] text-[#E04B56] font-bold truncate">
+                        {tile.kicker}
+                      </p>
+                      <h2 className="font-display text-sm sm:text-lg lg:text-xl font-extrabold uppercase tracking-tight text-[#FAFAFA] mt-0.5 flex items-center justify-between gap-1.5">
+                        <span className="truncate">{tile.title}</span>
+                        <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FAFAFA] group-hover:translate-x-1 transition-transform shrink-0" />
+                      </h2>
+                      <p className="hidden lg:block text-[11px] text-[#FAFAFA]/70 mt-0.5 truncate">
+                        {tile.sub}
+                      </p>
                     </div>
                   </Link>
                 ))}
@@ -407,37 +434,32 @@ export default function HomePage() {
                   <Link
                     key={cat._id}
                     to={`/category/${cat.slug}`}
-                    className="group relative aspect-[3/4] overflow-hidden border border-black/15 bg-neutral-200"
+                    className="group flex flex-col overflow-hidden border border-black/15 bg-[#0E0E0E]"
                   >
-                    <img
-                      src={resolveImageUrl(cat.image)}
-                      alt={`${cat.name} Unisex Streetwear Collection`}
-                      loading="lazy"
-                      decoding="async"
-                      className={`w-full h-full object-cover transition-transform duration-500 ${
-                        isSoon ? 'grayscale-[25%] group-hover:scale-105' : 'group-hover:scale-105'
-                      }`}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                    <div className="aspect-[3/4] overflow-hidden bg-neutral-200">
+                      <img
+                        src={resolveImageUrl(cat.image)}
+                        alt={`${cat.name} Unisex Streetwear Collection`}
+                        loading="lazy"
+                        decoding="async"
+                        className={`w-full h-full object-cover object-top transition-transform duration-500 ${
+                          isSoon ? 'grayscale-[25%] group-hover:scale-105' : 'group-hover:scale-105'
+                        }`}
+                      />
+                    </div>
 
-                    {isSoon && (
-                      <span className="absolute top-2.5 left-2.5 bg-[#8B0E18] text-[#FAFAFA] border border-[#8B0E18]/50 text-[9px] sm:text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 shadow-md">
-                        Coming Soon
-                      </span>
-                    )}
-
-                    <div className="absolute bottom-0 inset-x-0 p-3 sm:p-4 flex items-end justify-between gap-2 text-white">
+                    <div className="p-2.5 sm:p-3.5 flex items-center justify-between gap-2 text-white border-t border-white/10">
                       <div className="min-w-0">
-                        <h3 className="font-display font-bold text-xs sm:text-sm lg:text-base uppercase tracking-tight truncate">
+                        <h3 className="font-display font-bold text-xs sm:text-sm uppercase tracking-tight truncate">
                           {cat.name}
                         </h3>
                         {isSoon && (
-                          <p className="text-[10px] text-[#E04B56] font-medium uppercase tracking-wider mt-0.5">
-                            Upcoming Drop
+                          <p className="text-[9px] sm:text-[10px] text-[#E04B56] font-bold uppercase tracking-wider mt-0.5">
+                            Coming Soon
                           </p>
                         )}
                       </div>
-                      <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform shrink-0" />
+                      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white group-hover:translate-x-1 transition-transform shrink-0" />
                     </div>
                   </Link>
                 );
@@ -630,15 +652,17 @@ export default function HomePage() {
       {/* 7. MID PROMO BANNER */}
       {midBanners[0] && (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="relative min-h-[280px] sm:h-96 bg-[#0E0E0E] border border-black/15 overflow-hidden flex items-center">
-            <img
-              src={resolveImageUrl(midBanners[0].imageDesktop)}
-              alt={midBanners[0].title}
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 w-full h-full object-cover opacity-55"
-            />
-            <div className="relative z-10 p-6 sm:p-12 lg:p-14 max-w-2xl text-white">
+          <div className="relative sm:h-96 bg-[#0E0E0E] border border-black/15 overflow-hidden flex flex-col sm:flex-row sm:items-center">
+            <div className="relative w-full aspect-video sm:aspect-auto sm:absolute sm:inset-0 overflow-hidden bg-[#0E0E0E]">
+              <img
+                src={resolveImageUrl(midBanners[0].imageDesktop)}
+                alt={midBanners[0].title}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-full object-cover object-center sm:opacity-55"
+              />
+            </div>
+            <div className="relative z-10 p-5 sm:p-12 lg:p-14 max-w-2xl text-white border-t border-white/10 sm:border-t-0">
               {midBanners[0].badgeText && (
                 <span className="bg-white text-[#0E0E0E] text-[10px] font-mono font-bold px-2.5 py-1 uppercase tracking-widest">
                   {midBanners[0].badgeText}
@@ -665,13 +689,13 @@ export default function HomePage() {
       {sections.showEditorial !== false && (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <div className="grid grid-cols-1 lg:grid-cols-2 border border-black/15 bg-white">
-            <div className="aspect-[16/10] lg:aspect-auto bg-neutral-200 overflow-hidden">
+            <div className="aspect-video lg:aspect-auto bg-neutral-200 overflow-hidden">
               <img
                 src={resolveImageUrl(sections.editorialImage || '/hero/hero-unisex-4.jpg')}
                 alt={sections.editorialTitle || 'REDVEIN Editorial Lookbook'}
                 loading="lazy"
                 decoding="async"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-top"
               />
             </div>
             <div className="p-6 sm:p-12 lg:p-14 flex flex-col justify-center">
@@ -708,10 +732,10 @@ export default function HomePage() {
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-6 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-black/15 bg-white divide-y sm:divide-y-0 sm:divide-x divide-black/10">
           {[
-            { icon: Truck, title: '24-HR DISPATCH', desc: 'Free express shipping ₹1,999+' },
-            { icon: ShieldCheck, title: 'PREPAID RAZORPAY', desc: 'Encrypted UPI, Cards & Netbanking (No COD)' },
-            { icon: RefreshCw, title: 'EXCHANGE ONLY', desc: 'No returns — size exchanges available' },
-            { icon: Zap, title: '240–420 GSM', desc: 'Heavyweight custom-milled cotton' },
+            { icon: Truck, title: '24-Hour Dispatch', desc: 'Complimentary express shipping on orders ₹1,999+' },
+            { icon: ShieldCheck, title: 'Secure Online Payments', desc: 'Encrypted UPI, cards & netbanking via Razorpay' },
+            { icon: RefreshCw, title: '7-Day Size Exchange', desc: 'Hassle-free size exchanges on eligible items' },
+            { icon: Zap, title: '240–420 GSM Cotton', desc: 'Custom-milled heavyweight fabrics built to last' },
           ].map((item) => (
             <div key={item.title} className="p-5 sm:p-6 flex items-start gap-3.5">
               <item.icon className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 mt-0.5 text-[#0E0E0E]" />

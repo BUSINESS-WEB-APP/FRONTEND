@@ -48,9 +48,10 @@ export default function Footer() {
               className="text-sm sm:text-base tracking-[0.24em]"
             />
           </div>
-          <p className="text-xs text-white/70 leading-relaxed max-w-xs">
+          <p className="text-xs text-white/75 leading-relaxed max-w-xs">
             {settings?.tagline || 'ENGINEERED STREETWEAR & UTILITY APPAREL.'} Heavyweight fabrics,
-            architectural cuts, and small-batch drops built in India.
+            architectural silhouettes, and limited-batch essentials crafted in India for men and
+            women.
           </p>
 
           <div className="mt-5">
@@ -142,11 +143,11 @@ export default function Footer() {
 
           <div className="mt-5 p-3.5 border border-white/15 bg-white/5 text-[11px]">
             <p className="font-bold uppercase text-[#E04B56]">
-              {policy.headline || 'NO RETURNS – ONLY EXCHANGE'}
+              {policy.headline || '7-DAY SIZE EXCHANGE POLICY'}
             </p>
-            <p className="text-white/70 mt-1 leading-relaxed">
+            <p className="text-white/75 mt-1 leading-relaxed">
               {policy.shortNotice ||
-                'All sales are final. Returns are not accepted. Exchanges are available subject to our exchange policy.'}
+                'All items are crafted in limited batches. Returns are not accepted; complimentary size exchanges are available within 7 days of delivery.'}
             </p>
           </div>
         </div>
@@ -154,20 +155,19 @@ export default function Footer() {
         {/* Studio Contact (No Admin links) */}
         <div>
           <h4 className="text-xs font-semibold uppercase tracking-widest text-[#E04B56] mb-4">
-            Studio &amp; Dispatch
+            Studio &amp; Client Care
           </h4>
-          <div className="space-y-2 text-xs text-white/75 leading-relaxed">
-            <p>{contact.address || 'Unit 14, Lower Parel Creative District, Mumbai 400013'}</p>
-            <p>Email: {contact.email || 'support@redvein.in'}</p>
-            <p>Phone: {contact.phone || '+91 98200 44120'}</p>
-            <p>{contact.hours || 'Mon – Sat, 10:00 AM – 7:00 PM IST'}</p>
+          <div className="space-y-2 text-xs text-white/80 leading-relaxed">
+            <p>{contact.address || 'Pudukkottai, Tamil Nadu, India'}</p>
+            <p>Email: {contact.email || 'redvein.co@gmail.com'}</p>
+            <p>Phone: {contact.phone || '+91 9677493165'}</p>
           </div>
         </div>
       </div>
 
-      <div className="border-t border-white/10 py-4 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/55 text-center sm:text-left">
-        <p>© {new Date().getFullYear()} {brandName}. ALL RIGHTS RESERVED.</p>
-        <p>PREPAID ONLINE PAYMENTS VIA RAZORPAY • CASH ON DELIVERY NOT AVAILABLE</p>
+      <div className="border-t border-white/10 py-4 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/60 text-center sm:text-left">
+        <p>© {new Date().getFullYear()} {brandName}. All Rights Reserved.</p>
+        <p>Secure Online Payments via Razorpay • Exchange Only Policy</p>
       </div>
     </footer>
   );

@@ -331,7 +331,7 @@ export default function ProductDetailPage() {
                   <img
                     src={resolveImageUrl(img.url)}
                     alt={img.alt || `${product.name} thumbnail ${idx + 1}`}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-top"
                   />
                 </button>
               ))}
@@ -347,7 +347,7 @@ export default function ProductDetailPage() {
               src={resolveImageUrl(currentImgUrl)}
               alt={product.images?.[activeImg]?.alt || `${product.name} - REDVEIN Unisex Streetwear`}
               fetchPriority="high"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
             />
             <span className="absolute bottom-3 right-3 bg-white/95 border border-black/25 px-2.5 py-1.5 text-[10px] font-mono uppercase flex items-center gap-1.5">
               <ZoomIn className="w-3.5 h-3.5" /> Click to Zoom
@@ -568,14 +568,14 @@ export default function ProductDetailPage() {
                 Shipping, Payment &amp; Exchange Info <ChevronDown className="w-4 h-4 group-open:rotate-180 transition-transform" />
               </summary>
               <div className="mt-2.5 text-black/75 space-y-2 leading-relaxed font-sans">
-                <p className="flex items-center gap-2"><Truck className="w-3.5 h-3.5 shrink-0" /> Free Express Delivery on orders ₹1,999+.</p>
-                <p className="flex items-center gap-2"><ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Prepaid Razorpay (UPI / Cards / Netbanking). <strong>Cash on Delivery Not Available.</strong></p>
+                <p className="flex items-center gap-2"><Truck className="w-3.5 h-3.5 shrink-0" /> Complimentary express delivery on orders ₹1,999+ across India.</p>
+                <p className="flex items-center gap-2"><ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Secure online payments via Razorpay (UPI, Cards &amp; Netbanking). <strong>Prepaid orders only.</strong></p>
                 <p className="flex items-start gap-2">
                   <RefreshCw className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                   <span>
-                    <strong>{policy.headline || 'NO RETURNS – ONLY EXCHANGE'}:</strong>{' '}
+                    <strong>{policy.headline || '7-DAY SIZE EXCHANGE POLICY'}:</strong>{' '}
                     {policy.shortNotice ||
-                      'All sales are final. Returns are not accepted. Exchanges are available subject to our exchange policy.'}{' '}
+                      'Every piece is produced in limited batches. Returns are not accepted; complimentary size exchanges are available within 7 days of delivery.'}{' '}
                     ({policy.eligibilityWindowDays || 7}-day exchange window).
                   </span>
                 </p>

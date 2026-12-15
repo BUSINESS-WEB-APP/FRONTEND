@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Mail, Phone, MapPin, Clock, Send, RefreshCw, ShieldAlert } from 'lucide-react';
+import { Mail, Phone, MapPin, Send, RefreshCw, ShieldAlert } from 'lucide-react';
 import api, { resolveImageUrl, setPageSEO } from '../api/client';
 import { useStore } from '../context/StoreContext';
 import { useToast } from '../context/ToastContext';
@@ -109,19 +109,15 @@ export function ContactPage() {
             <h2 className="font-display text-xl font-bold uppercase">Studio Desk</h2>
             <div className="flex items-start gap-3">
               <MapPin className="w-4 h-4 text-white/80 shrink-0 mt-0.5" />
-              <span>{contact.address || 'Unit 14, Lower Parel Creative District, Mumbai 400013'}</span>
+              <span>{contact.address || 'Pudukkottai, Tamil Nadu, India'}</span>
             </div>
             <div className="flex items-center gap-3">
               <Mail className="w-4 h-4 text-white/80 shrink-0" />
-              <span>{contact.email || 'support@redvein.in'}</span>
+              <span>{contact.email || 'redvein.co@gmail.com'}</span>
             </div>
             <div className="flex items-center gap-3">
               <Phone className="w-4 h-4 text-white/80 shrink-0" />
-              <span>{contact.phone || '+91 98200 44120'}</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <Clock className="w-4 h-4 text-white/80 shrink-0" />
-              <span>{contact.hours || 'Mon – Sat, 10:00 AM – 7:00 PM IST'}</span>
+              <span>{contact.phone || '+91 9677493165'}</span>
             </div>
           </div>
 
@@ -231,12 +227,12 @@ export function PolicyPage({ type }) {
               <div className="flex items-center gap-2.5">
                 <RefreshCw className="w-5 h-5" />
                 <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase">
-                  {exchange.headline || 'NO RETURNS – ONLY EXCHANGE'}
+                  {exchange.headline || '7-DAY SIZE EXCHANGE POLICY'}
                 </h2>
               </div>
               <p className="text-sm text-white/85 leading-relaxed">
                 {exchange.shortNotice ||
-                  'All sales are final. Returns are not accepted. Exchanges are available subject to our exchange policy.'}
+                  'Every piece is crafted in limited batches. Returns are not accepted; complimentary size exchanges are available within 7 days of delivery.'}
               </p>
             </div>
 

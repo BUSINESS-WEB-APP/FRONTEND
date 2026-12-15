@@ -157,7 +157,7 @@ export default function CartDrawer() {
               <span className="font-bold text-base">{formatINR(subtotal)}</span>
             </div>
             <p className="text-[10px] font-mono text-black/60 uppercase">
-              Cash on Delivery Not Available • No Returns – Only Exchange
+              Prepaid Online Orders Only • 7-Day Size Exchange Policy
             </p>
             <div className="grid grid-cols-2 gap-2.5 pt-1">
               <Link

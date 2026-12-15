@@ -561,7 +561,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   Your Orders ({orders.length})
                 </h2>
                 <span className="text-[11px] font-semibold bg-[#FAFAFA] border border-[#8B0E18]/40 px-3 py-1 text-[#3A3A3A]">
-                  NO RETURNS – ONLY EXCHANGE
+                  7-DAY SIZE EXCHANGE POLICY
                 </span>
               </div>
               {orders.length === 0 ? (

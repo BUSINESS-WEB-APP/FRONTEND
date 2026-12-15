@@ -5,10 +5,10 @@ import { useStore } from '../context/StoreContext';
 export default function ExchangePolicyNotice({ variant = 'compact', showLink = true, className = '' }) {
   const { settings } = useStore();
   const policy = settings?.exchangePolicy || {};
-  const headline = policy.headline || 'NO RETURNS – ONLY EXCHANGE';
+  const headline = policy.headline || '7-DAY SIZE EXCHANGE POLICY';
   const shortNotice =
     policy.shortNotice ||
-    'All sales are final. Returns are not accepted. Exchanges are available subject to our exchange policy.';
+    'Every piece is produced in limited batches. Returns are not accepted; complimentary size exchanges are available within 7 days of delivery.';
 
   if (variant === 'banner') {
     return (

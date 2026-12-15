@@ -313,7 +313,7 @@ export default function AdminSettingsPage() {
                 ['instagram', 'Instagram URL', 'https://www.instagram.com/yourhandle'],
                 ['facebook', 'Facebook URL', 'https://facebook.com/yourpage'],
                 ['youtube', 'YouTube URL', 'https://youtube.com/@yourchannel'],
-                ['whatsapp', 'WhatsApp URL (e.g. https://wa.me/919820044120)', 'https://wa.me/919820044120'],
+                ['whatsapp', 'WhatsApp URL (e.g. https://wa.me/919677493165)', 'https://wa.me/919677493165'],
               ].map(([key, label, placeholder]) => (
                 <div key={key}>
                   <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">{label}</label>
@@ -411,7 +411,7 @@ export default function AdminSettingsPage() {
                 </p>
                 <p className="flex items-center gap-2.5">
                   <Mail className="w-4 h-4 text-[#E04B56] shrink-0" />
-                  <span>{storeForm.contactInfo?.email || 'support@redvein.in'}</span>
+                  <span>{storeForm.contactInfo?.email || 'redvein.co@gmail.com'}</span>
                 </p>
               </div>
               <div className="pt-3 border-t border-white/15 flex flex-wrap gap-2 text-[11px] uppercase font-semibold">

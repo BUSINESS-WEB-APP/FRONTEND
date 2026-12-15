@@ -67,7 +67,7 @@ const ProductCard = memo(function ProductCard({ product }) {
             alt={product.images?.[0]?.alt || `${product.name} - REDVEIN Unisex Streetwear`}
             loading="lazy"
             decoding="async"
-            className={`w-full h-full object-cover transition-all duration-500 ${
+            className={`w-full h-full object-cover object-top transition-all duration-500 ${
               hasSecondary ? 'group-hover:opacity-0' : 'group-hover:scale-105'
             }`}
           />
@@ -77,53 +77,22 @@ const ProductCard = memo(function ProductCard({ product }) {
               src={secondaryImg}
               alt={product.images?.[1]?.alt || `${product.name} alternate view`}
               decoding="async"
-              className="w-full h-full object-cover absolute inset-0 opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
+              className="w-full h-full object-cover object-top absolute inset-0 opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
             />
           )}
         </Link>
 
-        {/* Badges */}
-        <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 flex flex-col gap-1 pointer-events-none z-10">
-          {isComingSoon ? (
-            <span className="bg-[#8B0E18] text-[#FAFAFA] border border-[#8B0E18]/50 text-[9px] sm:text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider">
-              Coming Soon
-            </span>
-          ) : product.totalStock <= 0 ? (
-            <span className="bg-[#0E0E0E] text-white text-[10px] font-mono px-2 py-0.5 uppercase tracking-wider">
-              Sold Out
-            </span>
-          ) : (
-            <>
-              {product.isNewArrival && (
-                <span className="bg-[#FAFAFA] text-[#0E0E0E] border border-black/20 text-[9px] sm:text-[10px] font-mono font-bold px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
-                  New Drop
-                </span>
-              )}
-              {product.isBestSeller && (
-                <span className="bg-[#0E0E0E] text-white text-[9px] sm:text-[10px] font-mono px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
-                  Best Seller
-                </span>
-              )}
-              {discountPct > 0 && (
-                <span className="bg-[#8B0E18] text-white text-[9px] sm:text-[10px] font-mono font-bold px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
-                  -{discountPct}%
-                </span>
-              )}
-            </>
-          )}
-        </div>
-
-        {/* Wishlist button */}
+        {/* Wishlist button (top-right only so garment remains 100% visible on mobile & desktop) */}
         <button
           onClick={handleWishlist}
           aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-          className={`absolute top-2 right-2 sm:top-2.5 sm:right-2.5 p-2 border transition-colors z-10 ${
+          className={`absolute top-2 right-2 sm:top-2.5 sm:right-2.5 p-1.5 sm:p-2 border transition-colors z-10 ${
             wishlisted
               ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
               : 'bg-white/90 text-[#0E0E0E] border-black/15 hover:bg-[#0E0E0E] hover:text-white'
           }`}
         >
-          <Heart className={`w-4 h-4 ${wishlisted ? 'fill-current' : ''}`} />
+          <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4" style={wishlisted ? { fill: 'currentColor' } : undefined} />
         </button>
 
         {/* Quick Size Add Bar on Desktop Hover (hidden for Coming Soon drops) */}
@@ -148,8 +117,35 @@ const ProductCard = memo(function ProductCard({ product }) {
       </div>
 
       {/* Info */}
-      <div className="p-3 sm:p-3.5 flex-1 flex flex-col justify-between gap-2 min-w-0">
+      <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2 min-w-0">
         <div className="min-w-0">
+          {(isComingSoon || product.totalStock <= 0 || product.isNewArrival || product.isBestSeller) && (
+            <div className="flex flex-wrap items-center gap-1 mb-1.5">
+              {isComingSoon ? (
+                <span className="bg-[#8B0E18] text-[#FAFAFA] text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 uppercase tracking-wider">
+                  Coming Soon
+                </span>
+              ) : product.totalStock <= 0 ? (
+                <span className="bg-[#0E0E0E] text-white text-[8px] sm:text-[9px] font-mono font-bold px-1.5 py-0.5 uppercase tracking-wider">
+                  Sold Out
+                </span>
+              ) : (
+                <>
+                  {product.isNewArrival && (
+                    <span className="bg-[#FAFAFA] text-[#0E0E0E] border border-black/20 text-[8px] sm:text-[9px] font-mono font-bold px-1.5 py-0.5 uppercase tracking-wider">
+                      New Drop
+                    </span>
+                  )}
+                  {product.isBestSeller && (
+                    <span className="bg-[#0E0E0E] text-white text-[8px] sm:text-[9px] font-mono font-semibold px-1.5 py-0.5 uppercase tracking-wider">
+                      Best Seller
+                    </span>
+                  )}
+                </>
+              )}
+            </div>
+          )}
+
           <p className="text-[10px] font-mono uppercase tracking-widest text-black/50 truncate">
             {product.category?.name || 'Streetwear'}
           </p>
@@ -163,11 +159,18 @@ const ProductCard = memo(function ProductCard({ product }) {
           </h3>
         </div>
 
-        <div className="flex items-center justify-between gap-2 pt-1">
-          <div className="flex items-baseline gap-1.5 sm:gap-2 font-mono min-w-0">
+        <div className="flex items-center justify-between gap-1.5 pt-1">
+          <div className="flex flex-wrap items-baseline gap-1 sm:gap-1.5 font-mono min-w-0">
             <span className="text-xs sm:text-sm font-bold">{formatINR(effectivePrice)}</span>
             {discountPct > 0 && (
-              <span className="text-[11px] text-black/45 line-through">{formatINR(product.price)}</span>
+              <>
+                <span className="text-[10px] sm:text-[11px] text-black/45 line-through">
+                  {formatINR(product.price)}
+                </span>
+                <span className="text-[9px] sm:text-[10px] font-bold text-[#8B0E18] bg-[#8B0E18]/10 px-1 py-0.5 leading-none">
+                  -{discountPct}%
+                </span>
+              </>
             )}
           </div>
 
