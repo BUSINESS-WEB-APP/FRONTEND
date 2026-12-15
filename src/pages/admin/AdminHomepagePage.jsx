@@ -19,6 +19,7 @@ import api, { resolveImageUrl, setPageSEO } from '../../api/client';
 import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
 import RichTextEditor from '../../components/RichTextEditor';
+import ToggleSwitch from '../../components/ToggleSwitch';
 import { normalizeToHtml } from '../../utils/richText';
 
 const CMS_TABS = [
@@ -265,12 +266,34 @@ export default function AdminHomepagePage() {
   }, []);
 
   useEffect(() => {
-    if (settings && !initializedRef.current) {
+    if (!settings) return;
+    if (!initializedRef.current) {
       const nextMarquee = (settings.marqueeItems || []).join('\n');
       setForm(settings);
       setMarqueeText(nextMarquee);
       setSavedSnapshot(serializeSnapshot(settings, nextMarquee));
       initializedRef.current = true;
+      return;
+    }
+    // Keep section visibility flags synced if toggled elsewhere (e.g. Banners or Offers pages)
+    if (settings.homepageSections) {
+      setForm((prev) =>
+        prev
+          ? {
+              ...prev,
+              homepageSections: {
+                ...(prev.homepageSections || {}),
+                showHero: settings.homepageSections.showHero,
+                showCategories: settings.homepageSections.showCategories,
+                showNewArrivals: settings.homepageSections.showNewArrivals,
+                showOffers: settings.homepageSections.showOffers,
+                showBestSellers: settings.homepageSections.showBestSellers,
+                showMidBanner: settings.homepageSections.showMidBanner,
+                showEditorial: settings.homepageSections.showEditorial,
+              },
+            }
+          : prev
+      );
     }
   }, [settings]);
 
@@ -686,17 +709,13 @@ export default function AdminHomepagePage() {
                       Top header promo strip and scrolling homepage ticker.
                     </p>
                   </div>
-                  <label className="inline-flex items-center gap-2 cursor-pointer bg-neutral-50 border border-black/10 rounded-lg px-3 py-1.5">
-                    <input
-                      type="checkbox"
-                      checked={form.announcementEnabled}
-                      onChange={(e) =>
-                        setForm({ ...form, announcementEnabled: e.target.checked })
-                      }
-                      className="w-4 h-4 accent-[#0E0E0E]"
+                  <div className="bg-neutral-50 border border-black/10 rounded-lg px-3 py-1.5">
+                    <ToggleSwitch
+                      checked={Boolean(form.announcementEnabled)}
+                      onChange={(val) => setForm({ ...form, announcementEnabled: val })}
+                      label="Show Top Bar"
                     />
-                    <span className="font-semibold text-[#0E0E0E]">Show Top Bar</span>
-                  </label>
+                  </div>
                 </div>
 
                 <div>
@@ -744,26 +763,25 @@ export default function AdminHomepagePage() {
                     ['showMidBanner', 'Mid-Page Promo Banner'],
                     ['showEditorial', 'Our Story Section'],
                   ].map(([key, label]) => (
-                    <label
+                    <div
                       key={key}
-                      className="flex items-center gap-2.5 p-3 rounded-lg border border-black/10 bg-neutral-50/70 hover:bg-neutral-100/70 cursor-pointer transition-colors"
+                      className="flex items-center justify-between gap-2.5 p-3 rounded-lg border border-black/10 bg-neutral-50/70"
                     >
-                      <input
-                        type="checkbox"
+                      <span className="font-semibold text-[#0E0E0E]">{label}</span>
+                      <ToggleSwitch
                         checked={form.homepageSections?.[key] !== false}
-                        onChange={(e) =>
+                        ariaLabel={label}
+                        onChange={(val) =>
                           setForm({
                             ...form,
                             homepageSections: {
                               ...form.homepageSections,
-                              [key]: e.target.checked,
+                              [key]: val,
                             },
                           })
                         }
-                        className="w-4 h-4 accent-[#0E0E0E]"
                       />
-                      <span className="font-semibold text-[#0E0E0E]">{label}</span>
-                    </label>
+                    </div>
                   ))}
                 </div>
 

@@ -261,7 +261,7 @@ export default function HomePage() {
               <div className="hero-stagger-4 mt-3.5 sm:mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
                 <Link
                   to={currentHero.ctaLink || '/shop'}
-                  className="group inline-flex items-center gap-1.5 sm:gap-2 bg-[#8B0E18] border border-[#8B0E18] text-[#FAFAFA] px-4 sm:px-7 py-2.5 sm:py-3.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.16em] sm:tracking-[0.18em] hover:bg-[#A8111D] hover:border-[#A8111D] transition-colors duration-300"
+                  className="group inline-flex items-center gap-1.5 sm:gap-2 bg-[#0E0E0E] border border-white/25 text-[#E04B56] px-4 sm:px-7 py-2.5 sm:py-3.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.16em] sm:tracking-[0.18em] hover:bg-[#8B0E18] hover:border-[#8B0E18] hover:text-[#FAFAFA] transition-colors duration-300"
                 >
                   <span>{currentHero.ctaText || 'Shop Collection'}</span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />

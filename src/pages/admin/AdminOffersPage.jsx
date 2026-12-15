@@ -5,6 +5,7 @@ import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import WebsitePreviewModal from '../../components/WebsitePreviewModal';
+import ToggleSwitch from '../../components/ToggleSwitch';
 
 const OFFERS_URL = '/offers?all=true';
 
@@ -20,7 +21,7 @@ const emptyOfferForm = () => ({
 });
 
 export default function AdminOffersPage() {
-  const { settings, refreshStore, updateSettings } = useStore();
+  const { settings, refreshStore, updateSettings, updateStoreData } = useStore();
   const { showToast } = useToast();
   const [togglingSection, setTogglingSection] = useState(false);
   const [offers, setOffers] = useState(
@@ -120,11 +121,17 @@ export default function AdminOffersPage() {
   };
 
   const toggleActive = async (o) => {
+    const nextOffers = offers.map((item) =>
+      item._id === o._id ? { ...item, isActive: !o.isActive } : item
+    );
+    setOffers(nextOffers);
     await api.put(`/offers/${o._id}`, { isActive: !o.isActive });
+    updateStoreData({ offers: nextOffers.filter((item) => item.isActive) });
     invalidateApiCache('/offers');
     invalidateApiCache('/storefront/bootstrap');
     await load(true);
-    refreshStore();
+    await refreshStore();
+    showToast(!o.isActive ? 'Offer shown on website' : 'Offer hidden');
   };
 
   const toggleSectionVisibility = async () => {
@@ -198,18 +205,17 @@ export default function AdminOffersPage() {
             Turn this off to hide all offer cards from the homepage without deleting them.
           </p>
         </div>
-        <button
-          type="button"
+        <ToggleSwitch
+          checked={settings?.homepageSections?.showOffers !== false}
           disabled={togglingSection}
-          onClick={toggleSectionVisibility}
-          className={`min-h-[38px] px-4 py-2 font-bold uppercase tracking-wider border transition-colors cursor-pointer shrink-0 ${
+          ariaLabel="Show Offers Section on Website"
+          label={
             settings?.homepageSections?.showOffers !== false
-              ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
-              : 'bg-[#FAFAFA] text-[#52525B] border-black/25 hover:border-[#0E0E0E]'
-          }`}
-        >
-          {settings?.homepageSections?.showOffers !== false ? 'Showing on Website (ON)' : 'Hidden from Website (OFF)'}
-        </button>
+              ? 'Showing on Website'
+              : 'Hidden from Website'
+          }
+          onChange={toggleSectionVisibility}
+        />
       </div>
 
       {loading && offers.length === 0 && (
@@ -227,15 +233,12 @@ export default function AdminOffersPage() {
                 <span className="bg-[#8B0E18] text-[#FAFAFA] px-2.5 py-0.5 font-bold uppercase text-[10px]">
                   {o.badge}
                 </span>
-                <label className="flex items-center gap-1.5 cursor-pointer font-medium">
-                  <input
-                    type="checkbox"
-                    checked={o.isActive}
-                    onChange={() => toggleActive(o)}
-                    className="w-4 h-4 accent-[#0E0E0E]"
-                  />
-                  <span>Active</span>
-                </label>
+                <ToggleSwitch
+                  checked={Boolean(o.isActive)}
+                  onChange={() => toggleActive(o)}
+                  label={o.isActive ? 'Showing on Website' : 'Hidden'}
+                  ariaLabel={`Show ${o.title} on website`}
+                />
               </div>
               <h3 className="font-display text-lg sm:text-xl font-extrabold uppercase text-[#0E0E0E]">{o.title}</h3>
               <p className="text-[#52525B] mt-1">{o.subtitle}</p>

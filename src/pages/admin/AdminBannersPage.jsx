@@ -5,6 +5,7 @@ import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import WebsitePreviewModal from '../../components/WebsitePreviewModal';
+import ToggleSwitch from '../../components/ToggleSwitch';
 
 const BANNERS_URL = '/banners?all=true';
 
@@ -21,7 +22,7 @@ const emptyBanner = {
 };
 
 export default function AdminBannersPage() {
-  const { settings, refreshStore, updateSettings } = useStore();
+  const { settings, refreshStore, updateStoreData } = useStore();
   const { showToast } = useToast();
   const [savingSectionKey, setSavingSectionKey] = useState('');
   const [banners, setBanners] = useState(
@@ -101,21 +102,30 @@ export default function AdminBannersPage() {
     setSavingSectionKey(key);
     try {
       const { data } = await api.put('/settings', { homepageSections: { [key]: nextVal } });
+      let updatedBannersList = banners;
       if (key === 'showMidBanner' && midBannersList.length > 0) {
         await Promise.all(
           midBannersList.map((mb) => api.put(`/banners/${mb._id}`, { isActive: nextVal }))
         );
+        updatedBannersList = banners.map((b) =>
+          b.placement === 'mid_banner' ? { ...b, isActive: nextVal } : b
+        );
+        setBanners(updatedBannersList);
         invalidateApiCache('/banners');
-        await load(true);
       }
       if (data?.settings) {
-        updateSettings({
+        const nextSettingsObj = {
           ...data.settings,
           homepageSections: { ...(data.settings.homepageSections || {}), [key]: nextVal },
+        };
+        updateStoreData({
+          settings: nextSettingsObj,
+          banners: updatedBannersList.filter((b) => b.isActive !== false),
         });
       }
       invalidateApiCache('/settings');
       invalidateApiCache('/storefront/bootstrap');
+      await load(true);
       await refreshStore();
       showToast(nextVal ? `${label} shown on website` : `${label} hidden from website`);
     } catch {
@@ -129,15 +139,26 @@ export default function AdminBannersPage() {
     const nextActive = !(banner.isActive !== false);
     try {
       await api.put(`/banners/${banner._id}`, { isActive: nextActive });
+      const nextBanners = banners.map((b) =>
+        b._id === banner._id ? { ...b, isActive: nextActive } : b
+      );
+      setBanners(nextBanners);
       if (banner.placement === 'mid_banner') {
-        const nextMidAnyActive = nextActive || banners.some((b) => b.placement === 'mid_banner' && b._id !== banner._id && b.isActive !== false);
+        const nextMidAnyActive = nextBanners.some(
+          (b) => b.placement === 'mid_banner' && b.isActive !== false
+        );
         const { data } = await api.put('/settings', { homepageSections: { showMidBanner: nextMidAnyActive } });
         if (data?.settings) {
-          updateSettings({
-            ...data.settings,
-            homepageSections: { ...(data.settings.homepageSections || {}), showMidBanner: nextMidAnyActive },
+          updateStoreData({
+            settings: {
+              ...data.settings,
+              homepageSections: { ...(data.settings.homepageSections || {}), showMidBanner: nextMidAnyActive },
+            },
+            banners: nextBanners.filter((b) => b.isActive !== false),
           });
         }
+      } else {
+        updateStoreData({ banners: nextBanners.filter((b) => b.isActive !== false) });
       }
       invalidateApiCache('/banners');
       invalidateApiCache('/storefront/bootstrap');
@@ -207,26 +228,25 @@ export default function AdminBannersPage() {
           ].map(([key, label]) => {
             const isOn = isSectionShown(key);
             return (
-              <button
+              <div
                 key={key}
-                type="button"
-                disabled={savingSectionKey === key}
-                onClick={() => toggleSectionVisibility(key, label)}
-                className={`p-3 border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
-                  isOn
-                    ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
-                    : 'bg-[#FAFAFA] text-[#52525B] border-black/20 hover:border-[#0E0E0E]'
-                }`}
+                className="p-3 border border-black/15 bg-[#FAFAFA] flex items-center justify-between gap-3"
               >
-                <span className="font-bold uppercase tracking-wider text-[11px]">{label}</span>
-                <span
-                  className={`px-2 py-0.5 text-[10px] font-bold uppercase shrink-0 ${
-                    isOn ? 'bg-[#8B0E18] text-white' : 'bg-black/10 text-black/60'
-                  }`}
-                >
-                  {isOn ? 'Shown' : 'Hidden'}
-                </span>
-              </button>
+                <div className="min-w-0">
+                  <p className="font-bold uppercase tracking-wider text-[11px] text-[#0E0E0E]">
+                    {label}
+                  </p>
+                  <p className="text-[10px] text-[#52525B] mt-0.5">
+                    {isOn ? 'Shown on website' : 'Hidden from website'}
+                  </p>
+                </div>
+                <ToggleSwitch
+                  checked={isOn}
+                  disabled={savingSectionKey === key}
+                  ariaLabel={label}
+                  onChange={() => toggleSectionVisibility(key, label)}
+                />
+              </div>
             );
           })}
         </div>
@@ -250,16 +270,13 @@ export default function AdminBannersPage() {
             </div>
             <div className="p-4 text-xs flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="flex items-center gap-2 mb-1">
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-[#0E0E0E]">
-                    <input
-                      type="checkbox"
-                      checked={b.isActive !== false}
-                      onChange={() => toggleBannerActive(b)}
-                      className="w-4 h-4 accent-[#0E0E0E]"
-                    />
-                    <span>{b.isActive !== false ? 'Showing on Website' : 'Hidden'}</span>
-                  </label>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <ToggleSwitch
+                    checked={b.isActive !== false}
+                    onChange={() => toggleBannerActive(b)}
+                    label={b.isActive !== false ? 'Showing on Website' : 'Hidden'}
+                    ariaLabel={`Show ${b.title} on website`}
+                  />
                 </div>
                 <h3 className="font-display font-extrabold text-base uppercase text-[#0E0E0E]">{b.title}</h3>
                 <p className="text-[#52525B] mt-1">{b.subtitle}</p>
