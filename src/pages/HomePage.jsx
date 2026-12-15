@@ -162,12 +162,18 @@ export default function HomePage() {
                 : (i + 1) % heroBanners.length
             );
           }}
-          className="relative w-full overflow-hidden bg-[#0E0E0E] text-[#FAFAFA] border-b border-[#3A3A3A]/50 select-none min-h-[540px] sm:min-h-[580px] lg:h-[620px] xl:h-[660px] flex flex-col justify-end md:justify-center"
+          className="relative w-full overflow-hidden bg-[#0E0E0E] text-[#FAFAFA] border-b border-[#3A3A3A]/50 select-none min-h-[370px] sm:min-h-[440px] md:min-h-[540px] lg:h-[620px] xl:h-[660px] flex flex-col justify-end md:justify-center"
         >
           {/* Full-Bleed Background Media Frame on Mobile & Desktop */}
           <div className="absolute inset-0 overflow-hidden bg-[#0E0E0E]">
             {heroBanners.map((banner, idx) => {
               const isActive = idx === heroIdx;
+              const srcDesk = String(banner.imageDesktop || '');
+              const mobilePosClass = srcDesk.includes('Concrete Duo-1')
+                ? 'object-[95%_12%]'
+                : srcDesk.includes('Archway Fashion Editorial-2')
+                ? 'object-[64%_10%]'
+                : 'object-[50%_10%]';
               return (
                 <picture
                   key={banner._id}
@@ -186,7 +192,7 @@ export default function HomePage() {
                       fetchPriority={idx === 0 ? 'high' : 'auto'}
                       loading={idx === 0 ? 'eager' : 'lazy'}
                       decoding="async"
-                      className={`w-full h-full object-cover object-[72%_10%] md:object-[center_18%] grayscale contrast-[1.06] ${
+                      className={`w-full h-full object-cover ${mobilePosClass} md:object-[center_18%] grayscale contrast-[1.06] ${
                         isActive ? 'md:animate-hero-kenburns' : ''
                       }`}
                     />
@@ -197,7 +203,7 @@ export default function HomePage() {
             {/* Mobile bottom-up & Desktop left-to-right contrast scrims */}
             <div
               aria-hidden="true"
-              className="md:hidden absolute inset-0 bg-gradient-to-t from-[#0E0E0E] via-[#0E0E0E]/70 via-48% to-transparent z-[1]"
+              className="md:hidden absolute inset-0 bg-gradient-to-t from-[#0E0E0E] via-[#0E0E0E]/60 via-42% to-transparent z-[1]"
             />
             <div
               aria-hidden="true"
@@ -210,20 +216,13 @@ export default function HomePage() {
           </div>
 
           {/* Foreground Container aligned with Navbar max-w-[1440px] */}
-          <div className="relative z-10 max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-44 sm:pt-52 pb-6 sm:pb-8 md:py-12 flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-5">
-            {/* Mobile-only Meta Row */}
-            <div className="flex md:hidden items-center justify-between gap-2 pb-1">
-              <div className="inline-flex items-center gap-2 min-w-0">
-                <span className="w-5 h-[1px] bg-[#FAFAFA]/80 shrink-0" />
-                <span className="text-[10px] font-mono font-semibold uppercase tracking-[0.2em] text-[#FAFAFA]/85 truncate">
-                  {heroTitleParts.kicker || currentHero.badgeText || 'PREMIUM STREETWEAR'}
-                </span>
-              </div>
-              {heroBanners.length > 1 && (
-                <span className="text-[10px] font-mono uppercase tracking-[0.16em] text-[#FAFAFA]/80 bg-black/50 px-2 py-0.5 border border-white/15 tabular-nums whitespace-nowrap shrink-0">
-                  {String(heroIdx + 1).padStart(2, '0')} / {String(heroBanners.length).padStart(2, '0')}
-                </span>
-              )}
+          <div className="relative z-10 max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-36 sm:pt-44 pb-4 sm:pb-6 md:py-12 flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-5">
+            {/* Mobile-only Meta Row (without slide counter box) */}
+            <div className="flex md:hidden items-center gap-2">
+              <span className="w-4 h-[1px] bg-[#FAFAFA]/80 shrink-0" />
+              <span className="text-[9px] font-mono font-semibold uppercase tracking-[0.2em] text-[#FAFAFA]/85 truncate">
+                {heroTitleParts.kicker || currentHero.badgeText || 'PREMIUM STREETWEAR'}
+              </span>
             </div>
 
             <div key={currentHero._id} className="max-w-xl">
@@ -235,27 +234,27 @@ export default function HomePage() {
                 </span>
               </div>
 
-              <h1 className="hero-stagger-2 font-display text-[1.75rem] sm:text-4xl lg:text-5xl xl:text-[3.35rem] font-extrabold text-[#FAFAFA] uppercase tracking-[-0.025em] leading-[0.95] whitespace-pre-line">
+              <h1 className="hero-stagger-2 font-display text-2xl sm:text-4xl lg:text-5xl xl:text-[3.35rem] font-extrabold text-[#FAFAFA] uppercase tracking-[-0.025em] leading-[0.95] whitespace-pre-line">
                 {heroTitleParts.headline}
               </h1>
 
               {currentHero.subtitle && (
-                <p className="hero-stagger-3 text-xs sm:text-sm md:text-[15px] text-[#FAFAFA]/80 max-w-md mt-3 sm:mt-4 leading-relaxed whitespace-pre-line">
+                <p className="hero-stagger-3 text-[11px] sm:text-sm md:text-[15px] text-[#FAFAFA]/80 max-w-md mt-2 sm:mt-3.5 leading-snug sm:leading-relaxed whitespace-pre-line">
                   {currentHero.subtitle}
                 </p>
               )}
 
-              <div className="hero-stagger-4 mt-5 sm:mt-7 flex flex-wrap items-center gap-3">
+              <div className="hero-stagger-4 mt-3.5 sm:mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
                 <Link
                   to={currentHero.ctaLink || '/shop'}
-                  className="group inline-flex items-center gap-2 bg-[#FAFAFA] text-[#0E0E0E] px-5 sm:px-7 py-3 sm:py-3.5 text-[11px] font-mono font-bold uppercase tracking-[0.18em] hover:bg-[#8B0E18] hover:text-[#FAFAFA] transition-colors duration-300"
+                  className="group inline-flex items-center gap-1.5 sm:gap-2 bg-[#FAFAFA] text-[#0E0E0E] px-4 sm:px-7 py-2.5 sm:py-3.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.16em] sm:tracking-[0.18em] hover:bg-[#8B0E18] hover:text-[#FAFAFA] transition-colors duration-300"
                 >
                   <span>{currentHero.ctaText || 'Shop Collection'}</span>
                   <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
                 <Link
                   to="/new-arrivals"
-                  className="inline-flex items-center gap-1.5 border border-white/35 bg-black/40 backdrop-blur-sm text-[#FAFAFA] px-5 sm:px-6 py-3 sm:py-3.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#FAFAFA] hover:text-[#0E0E0E] transition-colors"
+                  className="inline-flex items-center gap-1.5 border border-white/35 bg-black/40 backdrop-blur-sm text-[#FAFAFA] px-4 sm:px-6 py-2.5 sm:py-3.5 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-[0.15em] sm:tracking-[0.16em] hover:bg-[#FAFAFA] hover:text-[#0E0E0E] transition-colors"
                 >
                   New Arrivals
                 </Link>
