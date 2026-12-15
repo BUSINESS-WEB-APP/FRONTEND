@@ -27,10 +27,19 @@ import {
   PanelLeftOpen,
   Bot,
   Eye,
+  Check,
+  CheckCheck,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import WebsitePreviewModal from '../../components/WebsitePreviewModal';
 import { prefetchAdminRouteForPath, prefetchAdminRoutes } from '../../utils/prefetch';
+import {
+  ADMIN_ALERTS_EVENT,
+  getReadAlertMap,
+  isAlertRead,
+  markAlertAsRead,
+  markAllAlertsAsRead,
+} from '../../utils/adminAlerts';
 
 const NAV_ITEMS = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -51,15 +60,15 @@ const NAV_ITEMS = [
 ];
 
 function SidebarBrandLogo() {
-  return <BrandLogo variant="dark" className="w-7 h-7" alt="REDVEIN" />;
+  return <BrandLogo variant="light" className="w-7 h-7" alt="REDVEIN" />;
 }
 
 function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onCloseMobile }) {
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-white text-[#3A3A3A] border-r border-black/10">
+    <div className="flex flex-col h-full overflow-hidden bg-[#0E0E0E] text-white/80 border-r border-white/10">
       {/* Aligned Brand Header matching Topbar h-14 */}
       <div
-        className={`h-14 border-b border-black/10 flex items-center shrink-0 ${
+        className={`h-14 border-b border-white/10 flex items-center shrink-0 ${
           compact ? 'justify-center px-2' : 'justify-between px-4'
         }`}
       >
@@ -76,10 +85,10 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
             <div className="min-w-0">
               <BrandWordmark
                 name="REDVEIN"
-                variant="dark"
+                variant="light"
                 className="text-xs tracking-[0.18em] block"
               />
-              <span className="text-[10px] font-medium text-[#52525B] tracking-wider uppercase block mt-0.5">
+              <span className="text-[10px] font-medium text-white/55 tracking-wider uppercase block mt-0.5">
                 Admin Console
               </span>
             </div>
@@ -90,7 +99,7 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
           <button
             type="button"
             onClick={() => onCloseMobile?.()}
-            className="text-[#52525B] hover:text-[#0E0E0E] p-2 -mr-1 min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
+            className="text-white/70 hover:text-white p-2 -mr-1 min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
             aria-label="Close sidebar"
           >
             <X className="w-5 h-5" />
@@ -117,19 +126,21 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
               onTouchStart={() => prefetchAdminRouteForPath(item.to)}
               onClick={() => isMobileDrawer && onCloseMobile?.()}
               className={({ isActive }) =>
-                `shrink-0 py-2.5 md:py-0 md:flex-1 md:min-h-[32px] max-h-11 flex items-center rounded-none transition-colors ${
+                `group shrink-0 py-2.5 md:py-0 md:flex-1 md:min-h-[32px] max-h-11 flex items-center rounded-none transition-colors ${
                   compact ? 'justify-center px-0' : 'gap-3 px-3.5'
                 } text-[13px] font-medium ${
                   isActive
-                    ? 'bg-[#0E0E0E] text-white font-semibold'
-                    : 'text-[#3A3A3A] hover:bg-[#FAFAFA] hover:text-[#0E0E0E]'
+                    ? 'bg-[#8B0E18] text-white font-semibold'
+                    : 'text-white/75 hover:bg-white/10 hover:text-white'
                 }`
               }
             >
               {({ isActive }) => (
                 <>
                   <item.icon
-                    className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#E04B56]' : 'text-[#52525B]'}`}
+                    className={`w-4 h-4 shrink-0 ${
+                      isActive ? 'text-white' : 'text-white/55 group-hover:text-white'
+                    }`}
                   />
                   {!compact && <span className="truncate">{item.label}</span>}
                 </>
@@ -139,12 +150,12 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
         </div>
 
         {/* Bottom Storefront & Session Footer */}
-        <div className="pt-2.5 mt-2 border-t border-black/10 shrink-0 space-y-2 bg-white">
+        <div className="pt-2.5 mt-2 border-t border-white/10 shrink-0 space-y-2 bg-[#0E0E0E]">
           {!compact && (
-            <div className="px-2.5 py-1.5 bg-[#FAFAFA]/80 border border-black/5 flex items-center justify-between gap-2">
+            <div className="px-2.5 py-1.5 bg-white/5 border border-white/10 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-[#0E0E0E] truncate">{user.name}</p>
-                <p className="text-[10px] text-[#52525B] truncate">{user.email}</p>
+                <p className="text-[11px] font-semibold text-white truncate">{user.name}</p>
+                <p className="text-[10px] text-white/55 truncate">{user.email}</p>
               </div>
               <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 bg-[#8B0E18] text-[#FAFAFA] shrink-0">
                 Admin
@@ -158,7 +169,7 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
                 to="/"
                 title="View Storefront"
                 aria-label="View Storefront"
-                className="flex items-center justify-center border border-black/15 bg-white py-2 text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white transition-colors"
+                className="flex items-center justify-center border border-white/20 bg-white/5 py-2 text-white hover:bg-white hover:text-[#0E0E0E] transition-colors"
               >
                 <ExternalLink className="w-4 h-4" />
               </Link>
@@ -167,7 +178,7 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
                 onClick={logout}
                 title="Logout"
                 aria-label="Logout"
-                className="flex items-center justify-center border border-red-200 bg-red-50 py-2 text-red-700 hover:bg-red-700 hover:text-white transition-colors cursor-pointer"
+                className="flex items-center justify-center border border-[#8B0E18]/70 bg-[#8B0E18]/20 py-2 text-[#FCA5A5] hover:bg-[#8B0E18] hover:text-white transition-colors cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -176,14 +187,14 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
             <div className="grid grid-cols-2 gap-1.5">
               <Link
                 to="/"
-                className="flex items-center justify-center gap-1.5 border border-black/15 bg-white py-2 px-2 text-xs font-semibold text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white transition-colors"
+                className="flex items-center justify-center gap-1.5 border border-white/20 bg-white/5 py-2 px-2 text-xs font-semibold text-white hover:bg-white hover:text-[#0E0E0E] transition-colors"
               >
                 Store <ExternalLink className="w-3.5 h-3.5" />
               </Link>
               <button
                 type="button"
                 onClick={logout}
-                className="flex items-center justify-center gap-1.5 border border-red-200 bg-red-50 py-2 px-2 text-xs font-semibold text-red-700 hover:bg-red-700 hover:text-white transition-colors cursor-pointer"
+                className="flex items-center justify-center gap-1.5 border border-[#8B0E18]/70 bg-[#8B0E18]/20 py-2 px-2 text-xs font-semibold text-[#FCA5A5] hover:bg-[#8B0E18] hover:text-white transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" /> Logout
               </button>
@@ -218,9 +229,21 @@ export default function AdminLayout() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [sitePreviewOpen, setSitePreviewOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
+  const [readMap, setReadMap] = useState(() => getReadAlertMap());
   const notifRef = useRef(null);
 
   const defaultPreviewPath = PREVIEW_ROUTE_MAP[location.pathname] || '/';
+  const unreadCount = notifications.filter((n) => !isAlertRead(n, readMap)).length;
+
+  useEffect(() => {
+    const syncRead = () => setReadMap(getReadAlertMap());
+    window.addEventListener(ADMIN_ALERTS_EVENT, syncRead);
+    window.addEventListener('storage', syncRead);
+    return () => {
+      window.removeEventListener(ADMIN_ALERTS_EVENT, syncRead);
+      window.removeEventListener('storage', syncRead);
+    };
+  }, []);
 
   useEffect(() => {
     setPageSEO('Admin Console | REDVEIN', 'REDVEIN internal administration dashboard.', {
@@ -392,43 +415,87 @@ export default function AdminLayout() {
                 aria-expanded={notifOpen}
               >
                 <Bell className="w-4 h-4 text-[#0E0E0E]" />
-                {notifications.length > 0 && (
+                {unreadCount > 0 && (
                   <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#8B0E18] text-[#FAFAFA] text-[10px] font-bold flex items-center justify-center">
-                    {notifications.length}
+                    {unreadCount}
                   </span>
                 )}
               </button>
 
               {notifOpen && (
                 <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-16 sm:top-full sm:mt-2 sm:w-80 bg-white border border-black/15 shadow-xl z-50">
-                  <div className="p-3 border-b border-black/10 flex items-center justify-between bg-[#FAFAFA] text-[#0E0E0E]">
+                  <div className="p-3 border-b border-black/10 flex items-center justify-between gap-2 bg-[#FAFAFA] text-[#0E0E0E]">
                     <span className="text-xs font-bold uppercase tracking-wider">
-                      Store Alerts ({notifications.length})
+                      Store Alerts ({unreadCount})
                     </span>
-                    <button
-                      type="button"
-                      onClick={() => setNotifOpen(false)}
-                      aria-label="Close alerts"
-                      className="p-1 text-[#52525B] hover:text-[#0E0E0E] cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
+                    <div className="flex items-center gap-2">
+                      {unreadCount > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setReadMap(markAllAlertsAsRead(notifications))}
+                          className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#8B0E18] hover:text-[#0E0E0E] cursor-pointer"
+                        >
+                          <CheckCheck className="w-3.5 h-3.5" />
+                          Mark all read
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setNotifOpen(false)}
+                        aria-label="Close alerts"
+                        className="p-1 text-[#52525B] hover:text-[#0E0E0E] cursor-pointer"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
                   </div>
                   <div className="divide-y divide-black/10 max-h-72 overflow-y-auto">
                     {notifications.length === 0 ? (
                       <p className="p-4 text-xs text-[#52525B]">All systems caught up.</p>
                     ) : (
-                      notifications.map((n) => (
-                        <Link
-                          key={n.id}
-                          to={n.link}
-                          onClick={() => setNotifOpen(false)}
-                          className="block p-3.5 hover:bg-[#FAFAFA] transition-colors"
-                        >
-                          <p className="text-xs font-bold text-[#0E0E0E]">{n.title}</p>
-                          <p className="text-[11px] text-[#52525B] mt-0.5">{n.detail}</p>
-                        </Link>
-                      ))
+                      notifications.map((n) => {
+                        const isRead = isAlertRead(n, readMap);
+                        return (
+                          <div
+                            key={n.id}
+                            className={`p-3.5 transition-colors flex items-start justify-between gap-2.5 ${
+                              isRead ? 'bg-white opacity-65' : 'bg-[#FAFAFA]/80 hover:bg-[#FAFAFA]'
+                            }`}
+                          >
+                            <Link
+                              to={n.link}
+                              onClick={() => {
+                                setReadMap(markAlertAsRead(n));
+                                setNotifOpen(false);
+                              }}
+                              className="min-w-0 flex-1"
+                            >
+                              <div className="flex items-center gap-1.5">
+                                {!isRead && (
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#8B0E18] shrink-0" />
+                                )}
+                                <p className="text-xs font-bold text-[#0E0E0E]">{n.title}</p>
+                              </div>
+                              <p className="text-[11px] text-[#52525B] mt-0.5">{n.detail}</p>
+                            </Link>
+                            {!isRead ? (
+                              <button
+                                type="button"
+                                onClick={() => setReadMap(markAlertAsRead(n))}
+                                title="Mark as read"
+                                aria-label={`Mark ${n.title} as read`}
+                                className="shrink-0 inline-flex items-center gap-1 border border-black/15 bg-white px-2 py-1 text-[10px] font-semibold text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
+                              >
+                                <Check className="w-3 h-3" /> Read
+                              </button>
+                            ) : (
+                              <span className="shrink-0 text-[10px] font-medium text-[#52525B] px-1.5 py-0.5">
+                                Read
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })
                     )}
                   </div>
                 </div>

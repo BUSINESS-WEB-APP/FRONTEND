@@ -15,6 +15,8 @@ import {
   BarChart3,
   Boxes,
   RefreshCw,
+  Check,
+  CheckCheck,
 } from 'lucide-react';
 import {
   cachedGet,
@@ -24,6 +26,13 @@ import {
   resolveImageUrl,
   setPageSEO,
 } from '../../api/client';
+import {
+  ADMIN_ALERTS_EVENT,
+  getReadAlertMap,
+  isAlertRead,
+  markAlertAsRead,
+  markAllAlertsAsRead,
+} from '../../utils/adminAlerts';
 
 const DASHBOARD_URL = '/admin/dashboard';
 
@@ -35,6 +44,17 @@ export default function AdminDashboardPage() {
   const [salesRange, setSalesRange] = useState('daily'); // 'daily' | 'weekly' | 'monthly'
   const [activeBarKey, setActiveBarKey] = useState(null);
   const [activeCustKey, setActiveCustKey] = useState(null);
+  const [readMap, setReadMap] = useState(() => getReadAlertMap());
+
+  useEffect(() => {
+    const syncRead = () => setReadMap(getReadAlertMap());
+    window.addEventListener(ADMIN_ALERTS_EVENT, syncRead);
+    window.addEventListener('storage', syncRead);
+    return () => {
+      window.removeEventListener(ADMIN_ALERTS_EVENT, syncRead);
+      window.removeEventListener('storage', syncRead);
+    };
+  }, []);
 
   const loadDashboard = async (force = false) => {
     if (force) {
@@ -125,6 +145,7 @@ export default function AdminDashboardPage() {
     customerGrowth[customerGrowth.length - 1] ||
     null;
   const notifications = data?.notifications || [];
+  const unreadAlerts = notifications.filter((n) => !isAlertRead(n, readMap)).length;
 
   const totalCategoryRev = Math.max(
     1,
@@ -402,9 +423,20 @@ export default function AdminDashboardPage() {
             <h2 className="font-display text-base sm:text-lg font-bold text-[#0E0E0E] flex items-center gap-2">
               <Bell className="w-4 h-4 text-[#0E0E0E] shrink-0" /> Action Alerts
             </h2>
-            <span className="text-[11px] font-semibold bg-[#FAFAFA] px-2.5 py-0.5 text-[#3A3A3A] shrink-0">
-              {notifications.length} Active
-            </span>
+            <div className="flex items-center gap-2 shrink-0">
+              {unreadAlerts > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setReadMap(markAllAlertsAsRead(notifications))}
+                  className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#8B0E18] hover:text-[#0E0E0E] cursor-pointer"
+                >
+                  <CheckCheck className="w-3.5 h-3.5" /> Mark all read
+                </button>
+              )}
+              <span className="text-[11px] font-semibold bg-[#FAFAFA] px-2.5 py-0.5 text-[#3A3A3A] shrink-0">
+                {unreadAlerts} Unread
+              </span>
+            </div>
           </div>
 
           <div className="space-y-3 flex-1 overflow-y-auto">
@@ -413,19 +445,50 @@ export default function AdminDashboardPage() {
                 No pending operational alerts.
               </div>
             ) : (
-              notifications.map((n) => (
-                <Link
-                  key={n.id}
-                  to={n.link}
-                  className="block p-3.5 border border-black/10 bg-[#FAFAFA]/50 hover:border-[#0E0E0E] transition-colors"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs font-bold text-[#0E0E0E]">{n.title}</p>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#52525B] shrink-0" />
+              notifications.map((n) => {
+                const isRead = isAlertRead(n, readMap);
+                return (
+                  <div
+                    key={n.id}
+                    className={`p-3.5 border transition-colors ${
+                      isRead
+                        ? 'border-black/10 bg-white opacity-65'
+                        : 'border-black/15 bg-[#FAFAFA]/70 hover:border-[#0E0E0E]'
+                    }`}
+                  >
+                    <Link
+                      to={n.link}
+                      onClick={() => setReadMap(markAlertAsRead(n))}
+                      className="block"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          {!isRead && (
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#8B0E18] shrink-0" />
+                          )}
+                          <p className="text-xs font-bold text-[#0E0E0E]">{n.title}</p>
+                        </div>
+                        <ArrowUpRight className="w-3.5 h-3.5 text-[#52525B] shrink-0" />
+                      </div>
+                      <p className="text-[11px] text-[#52525B] mt-1">{n.detail}</p>
+                    </Link>
+                    <div className="mt-2.5 pt-2 border-t border-black/10 flex items-center justify-between">
+                      <span className="text-[10px] uppercase tracking-wider text-[#52525B]">
+                        {isRead ? 'Read' : 'Unread alert'}
+                      </span>
+                      {!isRead && (
+                        <button
+                          type="button"
+                          onClick={() => setReadMap(markAlertAsRead(n))}
+                          className="inline-flex items-center gap-1 text-[10px] font-semibold border border-black/15 bg-white px-2 py-0.5 text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
+                        >
+                          <Check className="w-3 h-3" /> Mark as read
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <p className="text-[11px] text-[#52525B] mt-1">{n.detail}</p>
-                </Link>
-              ))
+                );
+              })
             )}
           </div>
         </div>

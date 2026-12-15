@@ -537,10 +537,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
           ].map((tab) => (
             <button
               key={tab.id}
-              onClick={() => {
-                setActiveTab(tab.id);
-                if (tab.id === 'notifications' && unreadNotifs > 0) handleMarkNotificationsRead();
-              }}
+              onClick={() => setActiveTab(tab.id)}
               className={`w-full flex items-center gap-3 px-4 py-3 border uppercase font-semibold text-left transition-colors ${
                 activeTab === tab.id
                   ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
@@ -795,17 +792,42 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
 
           {activeTab === 'notifications' && (
             <div className="space-y-3">
-              <h2 className="font-display text-xl font-extrabold uppercase text-[#0E0E0E]">
-                Notifications
-              </h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="font-display text-xl font-extrabold uppercase text-[#0E0E0E]">
+                  Notifications
+                </h2>
+                {unreadNotifs > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleMarkNotificationsRead}
+                    className="border border-[#0E0E0E] bg-[#0E0E0E] text-white px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider hover:bg-[#8B0E18] hover:border-[#8B0E18] transition-colors cursor-pointer"
+                  >
+                    Mark All as Read ({unreadNotifs})
+                  </button>
+                )}
+              </div>
               {(user.notifications || []).length === 0 ? (
                 <div className="bg-white border border-black/10 p-8 text-xs text-[#52525B]">
                   No notifications yet.
                 </div>
               ) : (
                 user.notifications.map((n, idx) => (
-                  <div key={idx} className="bg-white border border-black/10 p-4 text-xs">
-                    <p className="font-bold uppercase text-[#0E0E0E]">{n.title}</p>
+                  <div
+                    key={idx}
+                    className={`bg-white border p-4 text-xs ${
+                      n.isRead ? 'border-black/10 opacity-75' : 'border-[#8B0E18]/40'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-bold uppercase text-[#0E0E0E]">{n.title}</p>
+                      <span
+                        className={`text-[10px] font-semibold uppercase tracking-wider ${
+                          n.isRead ? 'text-[#52525B]' : 'text-[#8B0E18]'
+                        }`}
+                      >
+                        {n.isRead ? 'Read' : 'Unread'}
+                      </span>
+                    </div>
                     <p className="text-[#3A3A3A] mt-1">{n.message}</p>
                     <p className="text-[10px] text-[#52525B] mt-1.5">
                       {new Date(n.createdAt).toLocaleString('en-IN')}
