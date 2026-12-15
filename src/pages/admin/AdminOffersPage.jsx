@@ -20,8 +20,9 @@ const emptyOfferForm = () => ({
 });
 
 export default function AdminOffersPage() {
-  const { refreshStore } = useStore();
+  const { settings, refreshStore } = useStore();
   const { showToast } = useToast();
+  const [togglingSection, setTogglingSection] = useState(false);
   const [offers, setOffers] = useState(
     () => getCachedSnapshot(OFFERS_URL)?.offers || []
   );
@@ -126,6 +127,24 @@ export default function AdminOffersPage() {
     refreshStore();
   };
 
+  const toggleSectionVisibility = async () => {
+    const currentlyShown = settings?.homepageSections?.showOffers !== false;
+    setTogglingSection(true);
+    try {
+      await api.put('/settings', { homepageSections: { showOffers: !currentlyShown } });
+      invalidateApiCache('/settings');
+      invalidateApiCache('/storefront/bootstrap');
+      await refreshStore();
+      showToast(
+        !currentlyShown ? 'Offers section shown on website' : 'Offers section hidden from website'
+      );
+    } catch {
+      showToast('Could not update offers visibility', 'error');
+    } finally {
+      setTogglingSection(false);
+    }
+  };
+
   const confirmDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
@@ -159,6 +178,30 @@ export default function AdminOffersPage() {
           className="w-full sm:w-auto min-h-[40px] bg-[#0E0E0E] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#3A3A3A] transition-colors cursor-pointer shrink-0"
         >
           <Plus className="w-4 h-4 text-[#E04B56]" /> New Offer
+        </button>
+      </div>
+
+      {/* Storefront Visibility Toggle for Offers Section */}
+      <div className="bg-white border border-black/15 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+        <div>
+          <p className="font-bold uppercase tracking-wider text-[#0E0E0E]">
+            Show Offers Section on Website
+          </p>
+          <p className="text-[#52525B] mt-0.5">
+            Turn this off to hide all offer cards from the homepage without deleting them.
+          </p>
+        </div>
+        <button
+          type="button"
+          disabled={togglingSection}
+          onClick={toggleSectionVisibility}
+          className={`min-h-[38px] px-4 py-2 font-bold uppercase tracking-wider border transition-colors cursor-pointer shrink-0 ${
+            settings?.homepageSections?.showOffers !== false
+              ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+              : 'bg-[#FAFAFA] text-[#52525B] border-black/25 hover:border-[#0E0E0E]'
+          }`}
+        >
+          {settings?.homepageSections?.showOffers !== false ? 'Showing on Website (ON)' : 'Hidden from Website (OFF)'}
         </button>
       </div>
 

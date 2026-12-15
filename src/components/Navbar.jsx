@@ -491,7 +491,7 @@ export default function Navbar() {
         {settings?.announcementEnabled !== false && (
           <div className="w-full bg-[#0E0E0E] text-[#FAFAFA] text-[10px] sm:text-[11px] font-medium tracking-wider uppercase py-2 px-3 sm:px-6 text-center truncate">
             {settings?.announcementText ||
-              'Complimentary Express Shipping on Orders Above ₹1,999  •  7-Day Size Exchange Policy'}
+              'Free Express Shipping on orders above ₹1,999  •  Easy 7-Day Size Exchange'}
           </div>
         )}
 

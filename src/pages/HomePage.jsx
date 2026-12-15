@@ -11,9 +11,9 @@ const NEW_ARRIVALS_URL = '/products?isNewArrival=true&limit=8';
 const BEST_SELLERS_URL = '/products?isBestSeller=true&limit=8';
 const INITIAL_HERO_PLACEHOLDER = {
   _id: 'initial-hero-placeholder',
-  badgeText: 'PREMIUM STREETWEAR',
-  title: 'PREMIUM STREETWEAR // EVERYDAY\nESSENTIALS.',
-  subtitle: 'Minimal streetwear crafted for everyday expression.',
+  badgeText: 'EVERYDAY WEAR',
+  title: 'EVERYDAY WEAR // EVERYDAY\nESSENTIALS.',
+  subtitle: 'Simple streetwear made for daily comfort.',
   ctaText: 'SHOP COLLECTION',
   ctaLink: '/shop',
   imageDesktop: '/hero/Monochrome Concrete Duo-1.png',
@@ -145,11 +145,11 @@ export default function HomePage() {
       settings?.marqueeItems?.length
         ? settings.marqueeItems
         : [
-            '240–420 GSM Heavyweight Combed Cotton',
-            'Architectural Cuts for Men & Women',
-            'Limited-Batch Streetwear Drops',
-            '7-Day Hassle-Free Size Exchanges',
-            'Dispatched Within 24 Hours Across India',
+            '240–420 GSM Heavyweight Cotton',
+            'Made for Men & Women',
+            'Fresh Streetwear Drops',
+            'Easy 7-Day Size Exchange',
+            'Dispatched Within 24 Hours',
           ],
     [settings]
   );
@@ -355,7 +355,7 @@ export default function HomePage() {
             <div className="flex items-end justify-between gap-4 mb-6 sm:mb-7">
               <div>
                 <p className="text-[11px] font-mono uppercase tracking-widest text-black/50">
-                  CURATED SILHOUETTES
+                  COLLECTIONS
                 </p>
                 <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight">
                   Shop By Category
@@ -426,10 +426,10 @@ export default function HomePage() {
               <div className="flex items-end justify-between gap-4 mb-4 sm:mb-5">
                 <div>
                   <p className="text-[10px] font-mono uppercase tracking-widest text-black/50">
-                    FIT &amp; SILHOUETTE EDIT
+                    MORE FITS
                   </p>
                   <h3 className="font-display text-lg sm:text-xl font-extrabold uppercase tracking-tight">
-                    Specialized Fits &amp; Styles
+                    More Styles
                   </h3>
                 </div>
               </div>
@@ -580,7 +580,7 @@ export default function HomePage() {
           <div className="flex items-end justify-between gap-4 mb-6 sm:mb-7 border-b border-black/15 pb-4">
             <div>
               <p className="text-[11px] font-mono uppercase tracking-widest text-black/50">
-                COMMUNITY FAVORITES
+                MOST LOVED
               </p>
               <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase tracking-tight">
                 Best Sellers
@@ -603,7 +603,7 @@ export default function HomePage() {
       )}
 
       {/* 7. MID PROMO BANNER */}
-      {midBanners[0] && (
+      {sections.showMidBanner !== false && midBanners[0] && (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="relative sm:h-96 bg-[#0E0E0E] border border-black/15 overflow-hidden flex flex-col sm:flex-row sm:items-center">
             <div className="relative w-full aspect-video sm:aspect-auto sm:absolute sm:inset-0 overflow-hidden bg-[#0E0E0E]">
@@ -653,21 +653,21 @@ export default function HomePage() {
             </div>
             <div className="p-6 sm:p-12 lg:p-14 flex flex-col justify-center">
               <span className="text-[11px] font-mono uppercase tracking-widest text-[#8B0E18] font-bold mb-2">
-                REDVEIN MANIFESTO
+                OUR STORY
               </span>
               <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase leading-tight">
-                {sections.editorialTitle || 'BUILT FOR THE CONCRETE ARCHIVE'}
+                {sections.editorialTitle || 'MADE FOR EVERYDAY STREETWEAR'}
               </h2>
               <p className="text-sm text-black/75 mt-4 leading-relaxed">
                 {sections.editorialSubtitle ||
-                  'Cut from custom-milled 240–420 GSM organic cottons, garment-washed for lived-in structure and architectural drape.'}
+                  'Made with thick 240–420 GSM soft cotton for a clean look and lasting comfort all day.'}
               </p>
               <div className="mt-6 sm:mt-7 flex flex-wrap gap-3">
                 <Link
                   to={sections.editorialCtaLink || '/shop'}
                   className="bg-[#0E0E0E] text-white px-6 py-3.5 text-xs font-mono font-bold uppercase tracking-widest hover:bg-black/85"
                 >
-                  {sections.editorialCtaText || 'EXPLORE THE ARCHIVE'}
+                  {sections.editorialCtaText || 'SHOP NOW'}
                 </Link>
                 <Link
                   to="/about"
@@ -685,10 +685,10 @@ export default function HomePage() {
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-6 space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-black/15 bg-white divide-y sm:divide-y-0 sm:divide-x divide-black/10">
           {[
-            { icon: Truck, title: '24-Hour Dispatch', desc: 'Complimentary express shipping on orders ₹1,999+' },
-            { icon: ShieldCheck, title: 'Secure Online Payments', desc: 'Encrypted UPI, cards & netbanking via Razorpay' },
-            { icon: RefreshCw, title: '7-Day Size Exchange', desc: 'Hassle-free size exchanges on eligible items' },
-            { icon: Zap, title: '240–420 GSM Cotton', desc: 'Custom-milled heavyweight fabrics built to last' },
+            { icon: Truck, title: '24-Hour Dispatch', desc: 'Free express shipping on orders ₹1,999+' },
+            { icon: ShieldCheck, title: 'Safe Online Payment', desc: 'Pay using UPI, cards & netbanking via Razorpay' },
+            { icon: RefreshCw, title: '7-Day Size Exchange', desc: 'Easy size exchange within 7 days of delivery' },
+            { icon: Zap, title: '240–420 GSM Cotton', desc: 'Thick, soft cotton fabric made to last' },
           ].map((item) => (
             <div key={item.title} className="p-5 sm:p-6 flex items-start gap-3.5">
               <item.icon className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 mt-0.5 text-[#0E0E0E]" />

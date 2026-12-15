@@ -232,7 +232,7 @@ export function PolicyPage({ type }) {
               </div>
               <p className="text-sm text-white/85 leading-relaxed">
                 {exchange.shortNotice ||
-                  'Every piece is crafted in limited batches. Returns are not accepted; complimentary size exchanges are available within 7 days of delivery.'}
+                  'We do not accept returns, but you can easily exchange your size within 7 days of delivery.'}
               </p>
             </div>
 

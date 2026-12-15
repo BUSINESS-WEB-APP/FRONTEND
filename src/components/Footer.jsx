@@ -49,9 +49,8 @@ export default function Footer() {
             />
           </div>
           <p className="text-xs text-white/75 leading-relaxed max-w-xs">
-            {settings?.tagline || 'ENGINEERED STREETWEAR & UTILITY APPAREL.'} Heavyweight fabrics,
-            architectural silhouettes, and limited-batch essentials crafted in India for men and
-            women.
+            {settings?.tagline || 'EVERYDAY STREETWEAR FOR MEN & WOMEN.'} Heavyweight fabrics, clean
+            fits, and fresh drops made in India.
           </p>
 
           <div className="mt-5">
@@ -147,15 +146,15 @@ export default function Footer() {
             </p>
             <p className="text-white/75 mt-1 leading-relaxed">
               {policy.shortNotice ||
-                'All items are crafted in limited batches. Returns are not accepted; complimentary size exchanges are available within 7 days of delivery.'}
+                'No returns — easy size exchange is available within 7 days of delivery.'}
             </p>
           </div>
         </div>
 
-        {/* Studio Contact (No Admin links) */}
+        {/* Contact Info (No Admin links) */}
         <div>
           <h4 className="text-xs font-semibold uppercase tracking-widest text-[#E04B56] mb-4">
-            Studio &amp; Client Care
+            Get in Touch
           </h4>
           <div className="space-y-2 text-xs text-white/80 leading-relaxed">
             <p>{contact.address || 'Pudukkottai, Tamil Nadu, India'}</p>
@@ -167,7 +166,7 @@ export default function Footer() {
 
       <div className="border-t border-white/10 py-4 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/60 text-center sm:text-left">
         <p>© {new Date().getFullYear()} {brandName}. All Rights Reserved.</p>
-        <p>Secure Online Payments via Razorpay • Exchange Only Policy</p>
+        <p>Safe Online Payments via Razorpay • Exchange Only</p>
       </div>
     </footer>
   );

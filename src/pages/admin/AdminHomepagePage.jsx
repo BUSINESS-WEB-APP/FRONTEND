@@ -736,12 +736,13 @@ export default function AdminHomepagePage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
                   {[
-                    ['showHero', 'Hero Carousel'],
+                    ['showHero', 'Hero Banner'],
                     ['showCategories', 'Categories Grid'],
                     ['showNewArrivals', 'New Arrivals'],
                     ['showOffers', 'Active Offers'],
                     ['showBestSellers', 'Best Sellers'],
-                    ['showEditorial', 'Editorial Lookbook'],
+                    ['showMidBanner', 'Mid-Page Promo Banner'],
+                    ['showEditorial', 'Our Story Section'],
                   ].map(([key, label]) => (
                     <label
                       key={key}

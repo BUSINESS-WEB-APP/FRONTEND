@@ -863,7 +863,7 @@ export default function CatalogPage({ mode = 'all' }) {
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-black/50">
-              <span>REDVEIN ARCHIVE</span>
+              <span>REDVEIN</span>
               {routeGender && (
                 <>
                   <span>/</span>

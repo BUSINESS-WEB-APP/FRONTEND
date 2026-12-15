@@ -21,8 +21,9 @@ const emptyBanner = {
 };
 
 export default function AdminBannersPage() {
-  const { refreshStore } = useStore();
+  const { settings, refreshStore } = useStore();
   const { showToast } = useToast();
+  const [savingSectionKey, setSavingSectionKey] = useState('');
   const [banners, setBanners] = useState(
     () => getCachedSnapshot(BANNERS_URL)?.banners || []
   );
@@ -85,6 +86,35 @@ export default function AdminBannersPage() {
     }
   };
 
+  const toggleSectionVisibility = async (key, label) => {
+    const current = settings?.homepageSections?.[key] !== false;
+    setSavingSectionKey(key);
+    try {
+      await api.put('/settings', { homepageSections: { [key]: !current } });
+      invalidateApiCache('/settings');
+      invalidateApiCache('/storefront/bootstrap');
+      await refreshStore();
+      showToast(!current ? `${label} shown on website` : `${label} hidden from website`);
+    } catch {
+      showToast('Failed to update section visibility', 'error');
+    } finally {
+      setSavingSectionKey('');
+    }
+  };
+
+  const toggleBannerActive = async (banner) => {
+    try {
+      await api.put(`/banners/${banner._id}`, { isActive: !banner.isActive });
+      invalidateApiCache('/banners');
+      invalidateApiCache('/storefront/bootstrap');
+      await load(true);
+      refreshStore();
+      showToast(!banner.isActive ? 'Banner shown on website' : 'Banner hidden');
+    } catch {
+      showToast('Failed to update banner', 'error');
+    }
+  };
+
   const confirmDelete = async () => {
     if (!deleteTarget) return;
     setDeleting(true);
@@ -125,6 +155,49 @@ export default function AdminBannersPage() {
         </button>
       </div>
 
+      {/* Homepage Section Visibility Controls */}
+      <div className="bg-white border border-black/15 p-4 space-y-3 text-xs">
+        <div>
+          <p className="font-bold uppercase tracking-wider text-[#0E0E0E]">
+            Show / Hide Sections on Website
+          </p>
+          <p className="text-[#52525B] mt-0.5">
+            Choose whether each homepage banner or story section is visible to customers.
+          </p>
+        </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          {[
+            ['showHero', 'Hero Banner Section'],
+            ['showMidBanner', 'Mid-Page Bottom Wear Banner'],
+            ['showEditorial', 'Our Story / Brand Section'],
+          ].map(([key, label]) => {
+            const isOn = settings?.homepageSections?.[key] !== false;
+            return (
+              <button
+                key={key}
+                type="button"
+                disabled={savingSectionKey === key}
+                onClick={() => toggleSectionVisibility(key, label)}
+                className={`p-3 border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  isOn
+                    ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+                    : 'bg-[#FAFAFA] text-[#52525B] border-black/20 hover:border-[#0E0E0E]'
+                }`}
+              >
+                <span className="font-bold uppercase tracking-wider text-[11px]">{label}</span>
+                <span
+                  className={`px-2 py-0.5 text-[10px] font-bold uppercase shrink-0 ${
+                    isOn ? 'bg-[#8B0E18] text-white' : 'bg-black/10 text-black/60'
+                  }`}
+                >
+                  {isOn ? 'Shown' : 'Hidden'}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {loading && banners.length === 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5 animate-pulse">
           <div className="h-64 bg-white border border-black/10" />
@@ -143,6 +216,17 @@ export default function AdminBannersPage() {
             </div>
             <div className="p-4 text-xs flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div className="min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <label className="inline-flex items-center gap-1.5 cursor-pointer font-semibold text-[#0E0E0E]">
+                    <input
+                      type="checkbox"
+                      checked={b.isActive !== false}
+                      onChange={() => toggleBannerActive(b)}
+                      className="w-4 h-4 accent-[#0E0E0E]"
+                    />
+                    <span>{b.isActive !== false ? 'Showing on Website' : 'Hidden'}</span>
+                  </label>
+                </div>
                 <h3 className="font-display font-extrabold text-base uppercase text-[#0E0E0E]">{b.title}</h3>
                 <p className="text-[#52525B] mt-1">{b.subtitle}</p>
                 <p className="text-[11px] text-[#52525B] mt-1">CTA: {b.ctaText} → {b.ctaLink}</p>

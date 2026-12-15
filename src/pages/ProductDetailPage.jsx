@@ -568,14 +568,14 @@ export default function ProductDetailPage() {
                 Shipping, Payment &amp; Exchange Info <ChevronDown className="w-4 h-4 group-open:rotate-180 transition-transform" />
               </summary>
               <div className="mt-2.5 text-black/75 space-y-2 leading-relaxed font-sans">
-                <p className="flex items-center gap-2"><Truck className="w-3.5 h-3.5 shrink-0" /> Complimentary express delivery on orders ₹1,999+ across India.</p>
-                <p className="flex items-center gap-2"><ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Secure online payments via Razorpay (UPI, Cards &amp; Netbanking). <strong>Prepaid orders only.</strong></p>
+                <p className="flex items-center gap-2"><Truck className="w-3.5 h-3.5 shrink-0" /> Free express delivery on orders ₹1,999+ across India.</p>
+                <p className="flex items-center gap-2"><ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Pay safely online via Razorpay (UPI, Cards &amp; Netbanking). <strong>Prepaid orders only.</strong></p>
                 <p className="flex items-start gap-2">
                   <RefreshCw className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                   <span>
                     <strong>{policy.headline || '7-DAY SIZE EXCHANGE POLICY'}:</strong>{' '}
                     {policy.shortNotice ||
-                      'Every piece is produced in limited batches. Returns are not accepted; complimentary size exchanges are available within 7 days of delivery.'}{' '}
+                      'We do not accept returns, but you can easily exchange your size within 7 days of delivery.'}{' '}
                     ({policy.eligibilityWindowDays || 7}-day exchange window).
                   </span>
                 </p>

@@ -8,7 +8,7 @@ export default function ExchangePolicyNotice({ variant = 'compact', showLink = t
   const headline = policy.headline || '7-DAY SIZE EXCHANGE POLICY';
   const shortNotice =
     policy.shortNotice ||
-    'Every piece is produced in limited batches. Returns are not accepted; complimentary size exchanges are available within 7 days of delivery.';
+    'We do not accept returns, but you can easily exchange your size within 7 days of delivery.';
 
   if (variant === 'banner') {
     return (
