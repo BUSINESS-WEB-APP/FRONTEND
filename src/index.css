@@ -76,7 +76,7 @@
 
 @keyframes heroKenBurns {
   0% {
-    transform: scale(1.06);
+    transform: scale(1.045);
   }
   100% {
     transform: scale(1);
