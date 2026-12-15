@@ -7,7 +7,9 @@ const BOOTSTRAP_STORAGE_KEY = 'redvein_store_bootstrap_v1';
 
 function readCachedBootstrap() {
   try {
-    const raw = sessionStorage.getItem(BOOTSTRAP_STORAGE_KEY);
+    const raw =
+      sessionStorage.getItem(BOOTSTRAP_STORAGE_KEY) ||
+      localStorage.getItem(BOOTSTRAP_STORAGE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (parsed && typeof parsed === 'object') return parsed;
@@ -37,7 +39,9 @@ export const StoreProvider = ({ children }) => {
     setBanners(next.banners);
     setOffers(next.offers);
     try {
-      sessionStorage.setItem(BOOTSTRAP_STORAGE_KEY, JSON.stringify(next));
+      const serialized = JSON.stringify(next);
+      sessionStorage.setItem(BOOTSTRAP_STORAGE_KEY, serialized);
+      localStorage.setItem(BOOTSTRAP_STORAGE_KEY, serialized);
     } catch {
       // ignore storage quota errors
     }

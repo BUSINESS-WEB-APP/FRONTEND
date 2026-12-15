@@ -556,7 +556,7 @@ export default function CatalogPage({ mode = 'all' }) {
       `Browse ${pageTitle} at REDVEIN. Heavyweight 240–260 GSM unisex streetwear for men & women — oversized tees, shirts & utility bottoms.`;
 
     setPageSEO(seoTitle, seoDesc, {
-      image: activeCategoryDoc?.image || '/uploads/catalog/hero-2.jpg',
+      image: activeCategoryDoc?.image || '/redvein-share-logo.jpg',
     });
 
     const origin = window.location.origin;

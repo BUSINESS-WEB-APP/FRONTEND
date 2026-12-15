@@ -9,9 +9,19 @@ import { useToast } from '../context/ToastContext';
 
 const NEW_ARRIVALS_URL = '/products?isNewArrival=true&limit=8';
 const BEST_SELLERS_URL = '/products?isBestSeller=true&limit=8';
+const INITIAL_HERO_PLACEHOLDER = {
+  _id: 'initial-hero-placeholder',
+  badgeText: 'PREMIUM STREETWEAR',
+  title: 'PREMIUM STREETWEAR // EVERYDAY\nESSENTIALS.',
+  subtitle: 'Minimal streetwear crafted for everyday expression.',
+  ctaText: 'SHOP COLLECTION',
+  ctaLink: '/shop',
+  imageDesktop: '/hero/Monochrome Concrete Duo-1.png',
+  imageMobile: '/hero/Monochrome Concrete Duo-1.png',
+};
 
 export default function HomePage() {
-  const { settings, categories, banners, offers } = useStore();
+  const { settings, categories, banners, offers, loading: storeLoading } = useStore();
   const { showToast } = useToast();
   const [heroIdx, setHeroIdx] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
@@ -26,10 +36,14 @@ export default function HomePage() {
     () => !getCachedSnapshot(NEW_ARRIVALS_URL) && !getCachedSnapshot(BEST_SELLERS_URL)
   );
 
-  const heroBanners = useMemo(
-    () => banners.filter((b) => b.placement === 'hero' && b.isActive),
-    [banners]
-  );
+  const heroBanners = useMemo(() => {
+    const live = banners.filter((b) => b.placement === 'hero' && b.isActive);
+    if (live.length > 0) return live;
+    if (storeLoading && settings?.homepageSections?.showHero !== false) {
+      return [INITIAL_HERO_PLACEHOLDER];
+    }
+    return [];
+  }, [banners, storeLoading, settings]);
   const midBanners = useMemo(
     () => banners.filter((b) => b.placement === 'mid_banner' && b.isActive),
     [banners]
@@ -52,7 +66,7 @@ export default function HomePage() {
     setPageSEO(
       settings?.seoDefaults?.title || 'REDVEIN | Unisex Streetwear, Oversized Tees & Utility Apparel',
       settings?.seoDefaults?.description,
-      { canonicalPath: '/', image: '/hero/hero-unisex-1.jpg' }
+      { canonicalPath: '/', image: '/redvein-share-logo.jpg' }
     );
 
     const origin = window.location.origin;
@@ -61,7 +75,7 @@ export default function HomePage() {
       '@type': 'Organization',
       name: settings?.storeName || 'REDVEIN',
       url: origin,
-      logo: `${origin}/favicon.svg`,
+      logo: `${origin}/redvein-share-logo.jpg`,
       sameAs: [
         settings?.contactInfo?.instagram,
         settings?.contactInfo?.facebook,
@@ -335,7 +349,7 @@ export default function HomePage() {
       </div>
 
       {/* 3. CATEGORIES GRID */}
-      {sections.showCategories !== false && topHomeCategories.length > 0 && (
+      {sections.showCategories !== false && (topHomeCategories.length > 0 || storeLoading) && (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
           <div>
             <div className="flex items-end justify-between gap-4 mb-6 sm:mb-7">
@@ -355,6 +369,16 @@ export default function HomePage() {
               </Link>
             </div>
 
+            {topHomeCategories.length === 0 && storeLoading ? (
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+                {[...Array(6)].map((_, idx) => (
+                  <div key={idx} className="border border-black/10 bg-white">
+                    <div className="aspect-[3/4] bg-neutral-200 animate-pulse" />
+                    <div className="h-11 bg-[#0E0E0E]/90" />
+                  </div>
+                ))}
+              </div>
+            ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
               {topHomeCategories.map((cat) => {
                 const isSoon = cat.status === 'coming_soon';
@@ -393,6 +417,7 @@ export default function HomePage() {
                 );
               })}
             </div>
+            )}
           </div>
 
           {/* Dynamic Sub-Collections (e.g. Track Pants, Cargo Pants, Baggy Jeans, etc.) */}

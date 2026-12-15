@@ -136,17 +136,16 @@ export const setPageSEO = (
   if (description) upsertMeta('property', 'og:description', description);
   upsertMeta('property', 'og:url', canonicalUrl);
   upsertMeta('property', 'og:type', type);
-  if (image) {
-    const resolved = resolveImageUrl(image);
-    const absImg =
-      resolved.startsWith('http://') || resolved.startsWith('https://')
-        ? resolved
-        : `${origin}${resolved}`;
-    upsertMeta('property', 'og:image', absImg);
-  }
+  const resolved = image ? resolveImageUrl(image) : '/redvein-share-logo.jpg';
+  const absImg =
+    resolved.startsWith('http://') || resolved.startsWith('https://')
+      ? resolved
+      : `${origin}${resolved}`;
+  upsertMeta('property', 'og:image', absImg);
 
   upsertMeta('name', 'twitter:title', title || document.title);
   if (description) upsertMeta('name', 'twitter:description', description);
+  upsertMeta('name', 'twitter:image', absImg);
 };
 
 export const setStructuredData = (id, schemaObj) => {
