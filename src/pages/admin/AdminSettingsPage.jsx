@@ -144,8 +144,8 @@ export default function AdminSettingsPage() {
     <div className="space-y-6 sm:space-y-8 text-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">Configuration</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Configuration</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
             Admin Profile &amp; Store Settings
           </h1>
         </div>
@@ -153,7 +153,7 @@ export default function AdminSettingsPage() {
           <button
             type="button"
             onClick={() => setPreviewOpen(true)}
-            className="w-full sm:w-auto min-h-[40px] border border-[#171717] bg-white text-[#171717] px-4 py-2 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer shrink-0"
+            className="w-full sm:w-auto min-h-[40px] border border-[#0E0E0E] bg-white text-[#0E0E0E] px-4 py-2 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer shrink-0"
           >
             <Eye className="w-4 h-4" /> Website Preview
           </button>
@@ -162,11 +162,11 @@ export default function AdminSettingsPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
         <form onSubmit={handleSaveProfile} className="lg:col-span-5 bg-white border border-black/10 p-4 sm:p-6 space-y-4 h-fit">
-          <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#171717]">
+          <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#0E0E0E]">
             Admin Profile
           </h2>
           <div>
-            <label className="block font-semibold uppercase mb-1 text-[#333333]">Admin Name</label>
+            <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Admin Name</label>
             <input
               value={profile.name}
               onChange={(e) => setProfile({ ...profile, name: e.target.value })}
@@ -174,7 +174,7 @@ export default function AdminSettingsPage() {
             />
           </div>
           <div>
-            <label className="block font-semibold uppercase mb-1 text-[#333333]">Phone</label>
+            <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Phone</label>
             <input
               value={profile.phone}
               onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
@@ -182,7 +182,7 @@ export default function AdminSettingsPage() {
             />
           </div>
           <div className="pt-3 border-t border-black/10 space-y-2.5">
-            <p className="font-bold uppercase text-[#171717]">Update Password</p>
+            <p className="font-bold uppercase text-[#0E0E0E]">Update Password</p>
             <input
               type="password"
               placeholder="Current Password"
@@ -201,7 +201,7 @@ export default function AdminSettingsPage() {
           <button
             type="submit"
             disabled={savingProfile}
-            className="w-full sm:w-auto min-h-[42px] bg-[#171717] text-white px-5 py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] disabled:opacity-60 transition-colors cursor-pointer"
+            className="w-full sm:w-auto min-h-[42px] bg-[#0E0E0E] text-white px-5 py-3 font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] disabled:opacity-60 transition-colors cursor-pointer"
           >
             {savingProfile ? 'Updating Profile...' : 'Update Admin Profile'}
           </button>
@@ -209,12 +209,12 @@ export default function AdminSettingsPage() {
 
         {storeForm && (
           <form onSubmit={handleSaveStore} className="lg:col-span-7 bg-white border border-black/10 p-4 sm:p-6 space-y-4">
-            <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#171717]">
+            <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#0E0E0E]">
               Store, Shipping &amp; Payment Settings
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block font-semibold uppercase mb-1 text-[#333333]">Brand / Store Name</label>
+                <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Brand / Store Name</label>
                 <input
                   value={storeForm.storeName || ''}
                   onChange={(e) => setStoreForm({ ...storeForm, storeName: e.target.value })}
@@ -222,7 +222,7 @@ export default function AdminSettingsPage() {
                 />
               </div>
               <div>
-                <label className="block font-semibold uppercase mb-1 text-[#333333]">Support Email</label>
+                <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Support Email</label>
                 <input
                   value={storeForm.contactInfo?.email || ''}
                   onChange={(e) =>
@@ -235,7 +235,7 @@ export default function AdminSettingsPage() {
                 />
               </div>
               <div>
-                <label className="block font-semibold uppercase mb-1 text-[#333333]">
+                <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">
                   Free Shipping Threshold (₹)
                 </label>
                 <input
@@ -254,7 +254,7 @@ export default function AdminSettingsPage() {
                 />
               </div>
               <div>
-                <label className="block font-semibold uppercase mb-1 text-[#333333]">
+                <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">
                   Standard Shipping Fee (₹)
                 </label>
                 <input
@@ -285,17 +285,17 @@ export default function AdminSettingsPage() {
                       paymentConfig: { ...storeForm.paymentConfig, razorpayEnabled: e.target.checked },
                     })
                   }
-                  className="w-4 h-4 accent-[#171717]"
+                  className="w-4 h-4 accent-[#0E0E0E]"
                 />
-                <span className="font-semibold uppercase text-[#333333]">Enable Razorpay Online Payments</span>
+                <span className="font-semibold uppercase text-[#3A3A3A]">Enable Razorpay Online Payments</span>
               </label>
-              <span className="bg-[#F5F5F0] border border-[#C6B69A] px-3 py-1.5 font-semibold uppercase text-[11px] text-[#171717]">
+              <span className="bg-[#F5EDE3] border border-[#8B0E18]/40 px-3 py-1.5 font-semibold uppercase text-[11px] text-[#0E0E0E]">
                 Cash on Delivery: Disabled Storewide
               </span>
             </div>
 
             <div>
-              <label className="block font-semibold uppercase mb-1 text-[#333333]">Studio Address</label>
+              <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Studio Address</label>
               <input
                 value={storeForm.contactInfo?.address || ''}
                 onChange={(e) =>
@@ -316,7 +316,7 @@ export default function AdminSettingsPage() {
                 ['whatsapp', 'WhatsApp URL (e.g. https://wa.me/919820044120)', 'https://wa.me/919820044120'],
               ].map(([key, label, placeholder]) => (
                 <div key={key}>
-                  <label className="block font-semibold uppercase mb-1 text-[#333333]">{label}</label>
+                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">{label}</label>
                   <div className="relative">
                     <input
                       type="text"
@@ -341,7 +341,7 @@ export default function AdminSettingsPage() {
                         }
                         aria-label={`Clear ${label}`}
                         title="Clear URL"
-                        className="absolute right-2 top-1/2 -translate-y-1/2 text-[#777777] hover:text-[#171717] p-1 cursor-pointer"
+                        className="absolute right-2 top-1/2 -translate-y-1/2 text-[#5C5753] hover:text-[#0E0E0E] p-1 cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -354,9 +354,9 @@ export default function AdminSettingsPage() {
             <button
               type="submit"
               disabled={savingStore}
-              className="w-full sm:w-auto min-h-[42px] bg-[#171717] text-white px-6 py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#333333] disabled:opacity-60 transition-colors cursor-pointer"
+              className="w-full sm:w-auto min-h-[42px] bg-[#0E0E0E] text-white px-6 py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#3A3A3A] disabled:opacity-60 transition-colors cursor-pointer"
             >
-              <Save className="w-4 h-4 text-[#C6B69A]" />{' '}
+              <Save className="w-4 h-4 text-[#E04B56]" />{' '}
               {savingStore ? 'Saving Settings...' : 'Save Store Configuration'}
             </button>
           </form>
@@ -374,9 +374,9 @@ export default function AdminSettingsPage() {
           <div className="p-5 sm:p-10 max-w-3xl mx-auto space-y-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="bg-white border border-black/15 p-5 flex items-start gap-3">
-                <Truck className="w-5 h-5 text-[#111111] shrink-0 mt-0.5" />
+                <Truck className="w-5 h-5 text-[#0E0E0E] shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-xs font-bold uppercase text-[#111111]">Shipping Rule Preview</p>
+                  <p className="text-xs font-bold uppercase text-[#0E0E0E]">Shipping Rule Preview</p>
                   <p className="text-xs text-neutral-600 mt-1">
                     Free shipping on orders above{' '}
                     <strong>{formatINR(storeForm.shippingConfig?.freeShippingThreshold ?? 1999)}</strong>.
@@ -386,9 +386,9 @@ export default function AdminSettingsPage() {
                 </div>
               </div>
               <div className="bg-white border border-black/15 p-5 flex items-start gap-3">
-                <ShieldCheck className="w-5 h-5 text-[#111111] shrink-0 mt-0.5" />
+                <ShieldCheck className="w-5 h-5 text-[#0E0E0E] shrink-0 mt-0.5" />
                 <div>
-                  <p className="text-xs font-bold uppercase text-[#111111]">Payment Checkout Preview</p>
+                  <p className="text-xs font-bold uppercase text-[#0E0E0E]">Payment Checkout Preview</p>
                   <p className="text-xs text-neutral-600 mt-1">
                     Razorpay Prepaid Online:{' '}
                     <strong>
@@ -400,17 +400,17 @@ export default function AdminSettingsPage() {
               </div>
             </div>
 
-            <div className="bg-[#111111] text-white p-6 sm:p-8 space-y-4">
+            <div className="bg-[#0E0E0E] text-white p-6 sm:p-8 space-y-4">
               <p className="font-display text-xl font-extrabold uppercase">
                 {storeForm.storeName || 'REDVEIN'} — Footer &amp; Studio Desk
               </p>
               <div className="space-y-2 text-xs text-white/80">
                 <p className="flex items-start gap-2.5">
-                  <MapPin className="w-4 h-4 text-[#C6B69A] shrink-0 mt-0.5" />
+                  <MapPin className="w-4 h-4 text-[#E04B56] shrink-0 mt-0.5" />
                   <span>{storeForm.contactInfo?.address || 'Studio address not set'}</span>
                 </p>
                 <p className="flex items-center gap-2.5">
-                  <Mail className="w-4 h-4 text-[#C6B69A] shrink-0" />
+                  <Mail className="w-4 h-4 text-[#E04B56] shrink-0" />
                   <span>{storeForm.contactInfo?.email || 'support@redvein.in'}</span>
                 </p>
               </div>

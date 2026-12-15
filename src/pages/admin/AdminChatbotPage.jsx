@@ -201,7 +201,7 @@ export default function AdminChatbotPage() {
 
   if (loading) {
     return (
-      <div className="p-8 text-xs uppercase tracking-widest text-[#777777]">
+      <div className="p-8 text-xs uppercase tracking-widest text-[#5C5753]">
         Loading chatbot configuration...
       </div>
     );
@@ -211,10 +211,10 @@ export default function AdminChatbotPage() {
     <div className="space-y-6 sm:space-y-8 text-xs">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">
             Storefront Concierge
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
             Chatbot Manager
           </h1>
         </div>
@@ -222,7 +222,7 @@ export default function AdminChatbotPage() {
           <button
             type="button"
             onClick={() => setPreviewOpen(true)}
-            className="min-h-[42px] border border-[#171717] bg-white text-[#171717] px-4 py-2.5 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+            className="min-h-[42px] border border-[#0E0E0E] bg-white text-[#0E0E0E] px-4 py-2.5 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
           >
             <Eye className="w-4 h-4" /> Website Preview
           </button>
@@ -230,9 +230,9 @@ export default function AdminChatbotPage() {
             type="button"
             disabled={saving}
             onClick={() => saveConfig(config)}
-            className="min-h-[42px] bg-[#171717] text-white px-5 py-2.5 font-semibold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors cursor-pointer disabled:opacity-50"
+            className="min-h-[42px] bg-[#0E0E0E] text-white px-5 py-2.5 font-semibold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#3A3A3A] transition-colors cursor-pointer disabled:opacity-50"
           >
-            <Save className="w-4 h-4 text-[#C6B69A]" />
+            <Save className="w-4 h-4 text-[#E04B56]" />
             {saving ? 'Saving...' : 'Save All Changes'}
           </button>
         </div>
@@ -249,8 +249,8 @@ export default function AdminChatbotPage() {
         <div className="lg:col-span-6 bg-white border border-black/10 p-4 sm:p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-black/10 pb-3">
             <div className="flex items-center gap-2">
-              <Bot className="w-4 h-4 text-[#171717]" />
-              <h2 className="font-display text-base font-extrabold uppercase text-[#171717]">
+              <Bot className="w-4 h-4 text-[#0E0E0E]" />
+              <h2 className="font-display text-base font-extrabold uppercase text-[#0E0E0E]">
                 Widget Configuration
               </h2>
             </div>
@@ -259,16 +259,16 @@ export default function AdminChatbotPage() {
                 type="checkbox"
                 checked={config.enabled !== false}
                 onChange={(e) => setConfig({ ...config, enabled: e.target.checked })}
-                className="w-4 h-4 accent-[#171717]"
+                className="w-4 h-4 accent-[#0E0E0E]"
               />
-              <span className="font-bold uppercase text-[#171717]">
+              <span className="font-bold uppercase text-[#0E0E0E]">
                 {config.enabled !== false ? 'Active' : 'Hidden'}
               </span>
             </label>
           </div>
 
           <div>
-            <label className="block font-semibold uppercase mb-1 text-[#333333]">
+            <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">
               Assistant Name
             </label>
             <input
@@ -279,7 +279,7 @@ export default function AdminChatbotPage() {
           </div>
 
           <div>
-            <label className="block font-semibold uppercase mb-1 text-[#333333]">
+            <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">
               Welcome Message
             </label>
             <textarea
@@ -292,14 +292,14 @@ export default function AdminChatbotPage() {
 
           {/* Quick Prompts */}
           <div className="pt-2 border-t border-black/10 space-y-2.5">
-            <label className="block font-semibold uppercase text-[#333333]">
+            <label className="block font-semibold uppercase text-[#3A3A3A]">
               Quick-Reply Chips
             </label>
             <div className="flex flex-wrap gap-2">
               {config.quickPrompts.map((chip) => (
                 <span
                   key={chip}
-                  className="inline-flex items-center gap-1.5 bg-[#F5F5F0] border border-black/20 px-2.5 py-1 text-[11px] font-semibold uppercase text-[#171717]"
+                  className="inline-flex items-center gap-1.5 bg-[#F5EDE3] border border-black/20 px-2.5 py-1 text-[11px] font-semibold uppercase text-[#0E0E0E]"
                 >
                   {chip}
                   <button
@@ -329,7 +329,7 @@ export default function AdminChatbotPage() {
               <button
                 type="button"
                 onClick={handleAddPrompt}
-                className="min-h-[38px] bg-[#171717] text-white px-3.5 font-semibold uppercase hover:bg-[#333333] cursor-pointer flex items-center gap-1"
+                className="min-h-[38px] bg-[#0E0E0E] text-white px-3.5 font-semibold uppercase hover:bg-[#3A3A3A] cursor-pointer flex items-center gap-1"
               >
                 <Plus className="w-3.5 h-3.5" /> Add
               </button>
@@ -341,21 +341,21 @@ export default function AdminChatbotPage() {
         <div className="lg:col-span-6 bg-white border border-black/10 p-4 sm:p-6 space-y-4">
           <div className="flex items-center justify-between border-b border-black/10 pb-3">
             <div className="flex items-center gap-2">
-              <Mail className="w-4 h-4 text-[#171717]" />
-              <h2 className="font-display text-base font-extrabold uppercase text-[#171717]">
+              <Mail className="w-4 h-4 text-[#0E0E0E]" />
+              <h2 className="font-display text-base font-extrabold uppercase text-[#0E0E0E]">
                 Chatbot Escalations ({stats.count})
               </h2>
             </div>
             <Link
               to="/admin/enquiries"
-              className="inline-flex items-center gap-1 font-bold uppercase text-[#171717] hover:underline"
+              className="inline-flex items-center gap-1 font-bold uppercase text-[#0E0E0E] hover:underline"
             >
               Open Inbox <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
           {stats.recent.length === 0 ? (
-            <p className="text-[#777777] py-6 text-center bg-[#F5F5F0] border border-black/10">
+            <p className="text-[#5C5753] py-6 text-center bg-[#F5EDE3] border border-black/10">
               No support tickets escalated from the chatbot yet.
             </p>
           ) : (
@@ -363,20 +363,20 @@ export default function AdminChatbotPage() {
               {stats.recent.map((enq) => (
                 <div
                   key={enq._id}
-                  className="bg-[#F5F5F0] border border-black/10 p-3 space-y-1"
+                  className="bg-[#F5EDE3] border border-black/10 p-3 space-y-1"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold uppercase text-[#171717] truncate">
+                    <span className="font-bold uppercase text-[#0E0E0E] truncate">
                       {enq.subject}
                     </span>
-                    <span className="bg-[#171717] text-[#C6B69A] px-2 py-0.5 text-[10px] font-bold uppercase shrink-0">
+                    <span className="bg-[#8B0E18] text-[#F5EDE3] px-2 py-0.5 text-[10px] font-bold uppercase shrink-0">
                       {enq.status}
                     </span>
                   </div>
                   <p className="text-[#666666]">
                     {enq.name} ({enq.email})
                   </p>
-                  <p className="text-[#333333] line-clamp-2">{enq.message}</p>
+                  <p className="text-[#3A3A3A] line-clamp-2">{enq.message}</p>
                 </div>
               ))}
             </div>
@@ -387,10 +387,10 @@ export default function AdminChatbotPage() {
       {/* Custom FAQs Manager */}
       <div className="bg-white border border-black/10 p-4 sm:p-6 space-y-5">
         <div className="border-b border-black/10 pb-3">
-          <h2 className="font-display text-base font-extrabold uppercase text-[#171717]">
+          <h2 className="font-display text-base font-extrabold uppercase text-[#0E0E0E]">
             Custom FAQ Rules
           </h2>
-          <p className="text-[#777777] mt-0.5">
+          <p className="text-[#5C5753] mt-0.5">
             Define custom question/keyword answers. Matched automatically before general fallback.
           </p>
         </div>
@@ -399,11 +399,11 @@ export default function AdminChatbotPage() {
           {(config.customFaqs || []).map((faq, idx) => (
             <div
               key={`${faq.question}-${idx}`}
-              className="border border-black/15 bg-[#F5F5F0] p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
+              className="border border-black/15 bg-[#F5EDE3] p-3.5 flex flex-col sm:flex-row sm:items-start justify-between gap-3"
             >
               <div className="space-y-1 flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-bold uppercase text-[#171717]">{faq.question}</span>
+                  <span className="font-bold uppercase text-[#0E0E0E]">{faq.question}</span>
                   <span
                     className={`px-2 py-0.5 text-[10px] font-bold uppercase ${
                       faq.isActive !== false
@@ -414,9 +414,9 @@ export default function AdminChatbotPage() {
                     {faq.isActive !== false ? 'Active' : 'Paused'}
                   </span>
                 </div>
-                <p className="text-[#333333] leading-relaxed">{faq.answer}</p>
+                <p className="text-[#3A3A3A] leading-relaxed">{faq.answer}</p>
                 {Array.isArray(faq.keywords) && faq.keywords.length > 0 && (
-                  <p className="text-[11px] text-[#777777]">
+                  <p className="text-[11px] text-[#5C5753]">
                     Keywords: {faq.keywords.join(', ')}
                   </p>
                 )}
@@ -444,7 +444,7 @@ export default function AdminChatbotPage() {
 
         {/* Add FAQ Form */}
         <form onSubmit={handleAddFaq} className="border-t border-black/10 pt-4 space-y-3">
-          <p className="font-bold uppercase text-[#171717]">Add New FAQ Rule</p>
+          <p className="font-bold uppercase text-[#0E0E0E]">Add New FAQ Rule</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
               required
@@ -471,11 +471,11 @@ export default function AdminChatbotPage() {
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <button
               type="submit"
-              className="min-h-[38px] bg-[#171717] text-white px-4 py-2 font-semibold uppercase hover:bg-[#333333] cursor-pointer inline-flex items-center gap-1.5"
+              className="min-h-[38px] bg-[#0E0E0E] text-white px-4 py-2 font-semibold uppercase hover:bg-[#3A3A3A] cursor-pointer inline-flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" /> Add FAQ to Draft
             </button>
-            <span className="text-[11px] text-[#777777]">
+            <span className="text-[11px] text-[#5C5753]">
               Remember to click &ldquo;Save All Changes&rdquo; above to publish updates.
             </span>
           </div>
@@ -498,22 +498,22 @@ export default function AdminChatbotPage() {
             )}
 
             <div className="max-w-sm mx-auto bg-white border border-black/20 shadow-2xl overflow-hidden flex flex-col">
-              <div className="bg-[#171717] text-white px-4 py-3 flex items-center justify-between">
+              <div className="bg-[#0E0E0E] text-white px-4 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-7 h-7 bg-[#C6B69A] text-[#171717] flex items-center justify-center">
+                  <div className="w-7 h-7 bg-[#8B0E18] text-[#F5EDE3] flex items-center justify-center">
                     <Bot className="w-4 h-4" />
                   </div>
                   <div>
                     <p className="font-display text-xs font-extrabold uppercase tracking-wider text-white">
                       {config.botName || 'REDVEIN CONCIERGE'}
                     </p>
-                    <p className="text-[10px] text-[#C6B69A]">Online • Store Assistant</p>
+                    <p className="text-[10px] text-[#E04B56]">Online • Store Assistant</p>
                   </div>
                 </div>
               </div>
 
-              <div className="p-4 bg-[#F5F5F0] space-y-3 text-xs">
-                <div className="bg-white border border-black/10 p-3 text-[#171717] leading-relaxed">
+              <div className="p-4 bg-[#F5EDE3] space-y-3 text-xs">
+                <div className="bg-white border border-black/10 p-3 text-[#0E0E0E] leading-relaxed">
                   {config.welcomeMessage || DEFAULT_CHATBOT_CONFIG.welcomeMessage}
                 </div>
 
@@ -522,7 +522,7 @@ export default function AdminChatbotPage() {
                     {config.quickPrompts.map((chip) => (
                       <span
                         key={chip}
-                        className="bg-white border border-black/20 px-2.5 py-1 text-[10px] font-semibold uppercase text-[#171717]"
+                        className="bg-white border border-black/20 px-2.5 py-1 text-[10px] font-semibold uppercase text-[#0E0E0E]"
                       >
                         {chip}
                       </span>
@@ -539,15 +539,15 @@ export default function AdminChatbotPage() {
                 <div className="flex-1 border border-black/15 px-3 py-2 text-[11px] text-neutral-400">
                   Ask about drops, sizing, orders...
                 </div>
-                <span className="bg-[#171717] text-white p-2">
+                <span className="bg-[#0E0E0E] text-white p-2">
                   <Send className="w-3.5 h-3.5" />
                 </span>
               </div>
             </div>
 
             <div className="flex justify-center">
-              <span className="inline-flex items-center gap-2 bg-[#171717] text-white border border-[#C6B69A]/40 px-4 py-2.5 text-xs font-bold uppercase tracking-wider shadow-lg">
-                <MessageCircle className="w-4 h-4 text-[#C6B69A]" />
+              <span className="inline-flex items-center gap-2 bg-[#0E0E0E] text-white border border-[#8B0E18]/40/40 px-4 py-2.5 text-xs font-bold uppercase tracking-wider shadow-lg">
+                <MessageCircle className="w-4 h-4 text-[#E04B56]" />
                 Need Help?
               </span>
             </div>

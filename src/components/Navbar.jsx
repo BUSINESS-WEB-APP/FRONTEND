@@ -16,7 +16,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { cachedGet, getCachedSnapshot, resolveImageUrl, formatINR } from '../api/client';
 import { prefetchCatalog, prefetchProduct, prefetchRouteForPath } from '../utils/prefetch';
-import BrandLogo from './BrandLogo';
+import BrandLogo, { BrandWordmark } from './BrandLogo';
 
 const TEE_CHILD_SLUGS = new Set(['oversized-t-shirts', 'full-sleeve-t-shirts']);
 
@@ -209,11 +209,11 @@ export default function Navbar() {
               role="dialog"
               aria-modal="true"
               aria-label="Mobile Navigation"
-              className={`fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-[#FFFFFF] text-[#333333] border-r border-[#171717]/15 shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${
+              className={`fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-[#FFFFFF] text-[#3A3A3A] border-r border-[#0E0E0E]/15 shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${
                 mobileOpen ? 'translate-x-0' : '-translate-x-full'
               }`}
             >
-              <div className="p-4 border-b border-black/10 flex items-center justify-between bg-[#171717] text-white shrink-0">
+              <div className="p-4 border-b border-black/10 flex items-center justify-between bg-[#0E0E0E] text-white shrink-0">
                 <div className="flex items-center gap-2">
                   <BrandLogo
                     src={settings?.logoUrl}
@@ -221,9 +221,11 @@ export default function Navbar() {
                     className="w-7 h-7"
                     alt={rawBrand}
                   />
-                  <span className="font-display font-extrabold tracking-tight text-lg uppercase">
-                    {rawBrand}
-                  </span>
+                  <BrandWordmark
+                    name={rawBrand}
+                    variant="light"
+                    className="text-xs sm:text-sm tracking-[0.2em]"
+                  />
                 </div>
                 <button
                   type="button"
@@ -239,27 +241,27 @@ export default function Navbar() {
                 <Link
                   to="/shop"
                   onClick={() => setMobileOpen(false)}
-                  className="py-3 border-b border-black/10 text-[#171717] hover:pl-1.5 transition-all"
+                  className="py-3 border-b border-black/10 text-[#0E0E0E] hover:pl-1.5 transition-all"
                 >
                   Shop All
                 </Link>
                 <Link
                   to="/new-arrivals"
                   onClick={() => setMobileOpen(false)}
-                  className="py-3 border-b border-black/10 text-[#171717] flex items-center gap-2 hover:pl-1.5 transition-all"
+                  className="py-3 border-b border-black/10 text-[#0E0E0E] flex items-center gap-2 hover:pl-1.5 transition-all"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#8B1A1A]" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#8B0E18]" />
                   New Arrivals
                 </Link>
                 <Link
                   to="/best-sellers"
                   onClick={() => setMobileOpen(false)}
-                  className="py-3 border-b border-black/10 text-[#171717] hover:pl-1.5 transition-all"
+                  className="py-3 border-b border-black/10 text-[#0E0E0E] hover:pl-1.5 transition-all"
                 >
                   Best Sellers
                 </Link>
 
-                <p className="pt-4 pb-1 text-[10px] font-semibold text-[#777777] tracking-widest">
+                <p className="pt-4 pb-1 text-[10px] font-semibold text-[#5C5753] tracking-widest">
                   Collections
                 </p>
                 {topCategories.map((cat) => {
@@ -269,11 +271,11 @@ export default function Navbar() {
                       <Link
                         to={`/category/${cat.slug}`}
                         onClick={() => setMobileOpen(false)}
-                        className="py-2.5 text-xs text-[#171717] flex items-center justify-between hover:pl-1.5 transition-all"
+                        className="py-2.5 text-xs text-[#0E0E0E] flex items-center justify-between hover:pl-1.5 transition-all"
                       >
                         <span>{cat.name}</span>
                         {cat.status === 'coming_soon' && (
-                          <span className="bg-[#171717] text-[#C6B69A] text-[9px] px-1.5 py-0.5 font-bold">
+                          <span className="bg-[#8B0E18] text-[#F5EDE3] text-[9px] px-1.5 py-0.5 font-bold">
                             Soon
                           </span>
                         )}
@@ -285,11 +287,11 @@ export default function Navbar() {
                               key={sub._id}
                               to={`/category/${sub.slug}`}
                               onClick={() => setMobileOpen(false)}
-                              className="flex items-center justify-between py-1 text-[11px] font-medium text-[#777777] hover:text-[#171717]"
+                              className="flex items-center justify-between py-1 text-[11px] font-medium text-[#5C5753] hover:text-[#0E0E0E]"
                             >
                               <span>— {sub.name}</span>
                               {sub.status === 'coming_soon' && (
-                                <span className="bg-[#171717] text-[#C6B69A] text-[8px] px-1 py-0.5 font-bold uppercase">
+                                <span className="bg-[#8B0E18] text-[#F5EDE3] text-[8px] px-1 py-0.5 font-bold uppercase">
                                   Soon
                                 </span>
                               )}
@@ -301,48 +303,48 @@ export default function Navbar() {
                   );
                 })}
 
-                <p className="pt-4 pb-1 text-[10px] font-semibold text-[#777777] tracking-widest">
+                <p className="pt-4 pb-1 text-[10px] font-semibold text-[#5C5753] tracking-widest">
                   Account &amp; Care
                 </p>
                 <Link
                   to="/track-order"
                   onClick={() => setMobileOpen(false)}
-                  className="py-2.5 border-b border-black/10 text-xs text-[#333333]"
+                  className="py-2.5 border-b border-black/10 text-xs text-[#3A3A3A]"
                 >
                   Track Order
                 </Link>
                 <Link
                   to="/account"
                   onClick={() => setMobileOpen(false)}
-                  className="py-2.5 border-b border-black/10 text-xs text-[#333333]"
+                  className="py-2.5 border-b border-black/10 text-xs text-[#3A3A3A]"
                 >
                   My Account
                 </Link>
                 <Link
                   to="/wishlist"
                   onClick={() => setMobileOpen(false)}
-                  className="py-2.5 border-b border-black/10 text-xs text-[#333333]"
+                  className="py-2.5 border-b border-black/10 text-xs text-[#3A3A3A]"
                 >
                   Wishlist ({wishlistItems.length})
                 </Link>
                 <Link
                   to="/return-refund-policy"
                   onClick={() => setMobileOpen(false)}
-                  className="py-2.5 border-b border-black/10 text-xs text-[#333333]"
+                  className="py-2.5 border-b border-black/10 text-xs text-[#3A3A3A]"
                 >
                   Exchange Policy
                 </Link>
                 <Link
                   to="/about"
                   onClick={() => setMobileOpen(false)}
-                  className="py-2.5 border-b border-black/10 text-xs text-[#333333]"
+                  className="py-2.5 border-b border-black/10 text-xs text-[#3A3A3A]"
                 >
                   About Us
                 </Link>
                 <Link
                   to="/contact"
                   onClick={() => setMobileOpen(false)}
-                  className="py-2.5 border-b border-black/10 text-xs text-[#333333]"
+                  className="py-2.5 border-b border-black/10 text-xs text-[#3A3A3A]"
                 >
                   Contact Us
                 </Link>
@@ -362,7 +364,7 @@ export default function Navbar() {
       >
         {/* Dynamic Announcement Bar */}
         {settings?.announcementEnabled !== false && (
-          <div className="w-full bg-[#171717] text-[#F5F5F0] text-[10px] sm:text-[11px] font-medium tracking-wider uppercase py-2 px-3 sm:px-6 text-center truncate">
+          <div className="w-full bg-[#0E0E0E] text-[#F5EDE3] text-[10px] sm:text-[11px] font-medium tracking-wider uppercase py-2 px-3 sm:px-6 text-center truncate">
             {settings?.announcementText ||
               'FREE EXPRESS SHIPPING ON ORDERS ABOVE ₹1,999 | NO RETURNS – ONLY EXCHANGE'}
           </div>
@@ -374,7 +376,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-1.5 -ml-1 text-[#171717] hover:bg-[#F5F5F0] transition-colors cursor-pointer shrink-0"
+              className="lg:hidden p-1.5 -ml-1 text-[#0E0E0E] hover:bg-[#F5EDE3] transition-colors cursor-pointer shrink-0"
               aria-label="Open navigation menu"
               aria-expanded={mobileOpen}
             >
@@ -385,26 +387,28 @@ export default function Navbar() {
               <BrandLogo
                 src={settings?.logoUrl}
                 variant="dark"
-                className="w-6 h-6 sm:w-8 sm:h-8"
+                className="w-7 h-7 sm:w-8 sm:h-8"
                 alt={rawBrand}
               />
-              <span className="font-display font-extrabold text-sm sm:text-lg tracking-tight uppercase leading-none whitespace-nowrap text-[#171717]">
-                {rawBrand}
-              </span>
+              <BrandWordmark
+                name={rawBrand}
+                variant="dark"
+                className="text-xs sm:text-sm md:text-base tracking-[0.18em] sm:tracking-[0.24em]"
+              />
             </Link>
           </div>
 
           {/* Center: Desktop Nav (spaced cleanly so zero overlap occurs at any width) */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex flex-1 items-center justify-center gap-5 xl:gap-6 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#333333] min-w-0 px-2"
+            className="hidden lg:flex flex-1 items-center justify-center gap-5 xl:gap-6 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#3A3A3A] min-w-0 px-2"
           >
             <Link
               to="/shop"
               className={`py-1 border-b-2 transition-colors whitespace-nowrap ${
                 location.pathname === '/shop'
-                  ? 'border-[#171717] text-[#171717]'
-                  : 'border-transparent hover:text-[#171717]'
+                  ? 'border-[#0E0E0E] text-[#0E0E0E]'
+                  : 'border-transparent hover:text-[#0E0E0E]'
               }`}
             >
               Shop All
@@ -413,19 +417,19 @@ export default function Navbar() {
               to="/new-arrivals"
               className={`py-1 border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${
                 location.pathname === '/new-arrivals'
-                  ? 'border-[#171717] text-[#171717]'
-                  : 'border-transparent hover:text-[#171717]'
+                  ? 'border-[#0E0E0E] text-[#0E0E0E]'
+                  : 'border-transparent hover:text-[#0E0E0E]'
               }`}
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#8B1A1A] shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#8B0E18] shrink-0" />
               New Arrivals
             </Link>
             <Link
               to="/best-sellers"
               className={`py-1 border-b-2 transition-colors whitespace-nowrap ${
                 location.pathname === '/best-sellers'
-                  ? 'border-[#171717] text-[#171717]'
-                  : 'border-transparent hover:text-[#171717]'
+                  ? 'border-[#0E0E0E] text-[#0E0E0E]'
+                  : 'border-transparent hover:text-[#0E0E0E]'
               }`}
             >
               Best Sellers
@@ -453,7 +457,7 @@ export default function Navbar() {
                   }
                 }}
                 aria-expanded={collectionsOpen}
-                className="py-1 border-b-2 border-transparent flex items-center gap-1 hover:text-[#171717] transition-colors whitespace-nowrap uppercase cursor-pointer"
+                className="py-1 border-b-2 border-transparent flex items-center gap-1 hover:text-[#0E0E0E] transition-colors whitespace-nowrap uppercase cursor-pointer"
               >
                 Collections <ChevronDown className="w-3.5 h-3.5" />
               </button>
@@ -466,26 +470,26 @@ export default function Navbar() {
                         <div key={cat._id} className="border-b border-black/5 last:border-0">
                           <Link
                             to={`/category/${cat.slug}`}
-                            className="px-4 py-2.5 text-xs font-semibold uppercase hover:bg-[#F5F5F0] text-[#171717] flex items-center justify-between transition-colors"
+                            className="px-4 py-2.5 text-xs font-semibold uppercase hover:bg-[#F5EDE3] text-[#0E0E0E] flex items-center justify-between transition-colors"
                           >
                             <span>{cat.name}</span>
                             {cat.status === 'coming_soon' && (
-                              <span className="bg-[#171717] text-[#C6B69A] text-[9px] px-1.5 py-0.5 font-bold">
+                              <span className="bg-[#8B0E18] text-[#F5EDE3] text-[9px] px-1.5 py-0.5 font-bold">
                                 Soon
                               </span>
                             )}
                           </Link>
                           {children.length > 0 && (
-                            <div className="bg-[#F5F5F0]/50 pb-1.5">
+                            <div className="bg-[#F5EDE3]/50 pb-1.5">
                               {children.map((sub) => (
                                 <Link
                                   key={sub._id}
                                   to={`/category/${sub.slug}`}
-                                  className="flex items-center justify-between pl-7 pr-4 py-1.5 text-[11px] font-medium uppercase text-[#555555] hover:text-[#171717] hover:bg-[#F5F5F0]"
+                                  className="flex items-center justify-between pl-7 pr-4 py-1.5 text-[11px] font-medium uppercase text-[#555555] hover:text-[#0E0E0E] hover:bg-[#F5EDE3]"
                                 >
                                   <span>— {sub.name}</span>
                                   {sub.status === 'coming_soon' && (
-                                    <span className="bg-[#171717] text-[#C6B69A] text-[8px] px-1 py-0.5 font-bold leading-none">
+                                    <span className="bg-[#8B0E18] text-[#F5EDE3] text-[8px] px-1 py-0.5 font-bold leading-none">
                                       SOON
                                     </span>
                                   )}
@@ -511,13 +515,13 @@ export default function Navbar() {
                       to={`/category/${cat.slug}`}
                       className={`py-1 border-b-2 transition-colors whitespace-nowrap flex items-center gap-1 ${
                         location.pathname === `/category/${cat.slug}`
-                          ? 'border-[#171717] text-[#171717]'
-                          : 'border-transparent hover:text-[#171717]'
+                          ? 'border-[#0E0E0E] text-[#0E0E0E]'
+                          : 'border-transparent hover:text-[#0E0E0E]'
                       }`}
                     >
                       <span>{cat.name}</span>
                       {cat.status === 'coming_soon' && (
-                        <span className="bg-[#171717] text-[#C6B69A] text-[8px] px-1 py-0.5 font-bold leading-none">
+                        <span className="bg-[#8B0E18] text-[#F5EDE3] text-[8px] px-1 py-0.5 font-bold leading-none">
                           SOON
                         </span>
                       )}
@@ -529,7 +533,7 @@ export default function Navbar() {
                         <div className="bg-white border border-black/15 shadow-xl py-1.5">
                           <Link
                             to={`/category/${cat.slug}`}
-                            className="block px-4 py-2 text-[11px] font-bold uppercase text-[#171717] border-b border-black/10 hover:bg-[#F5F5F0]"
+                            className="block px-4 py-2 text-[11px] font-bold uppercase text-[#0E0E0E] border-b border-black/10 hover:bg-[#F5EDE3]"
                           >
                             All {cat.name}
                           </Link>
@@ -537,11 +541,11 @@ export default function Navbar() {
                             <Link
                               key={sub._id}
                               to={`/category/${sub.slug}`}
-                              className="flex items-center justify-between gap-2 px-4 py-2 text-xs font-medium uppercase text-[#333333] hover:bg-[#F5F5F0] hover:text-[#171717]"
+                              className="flex items-center justify-between gap-2 px-4 py-2 text-xs font-medium uppercase text-[#3A3A3A] hover:bg-[#F5EDE3] hover:text-[#0E0E0E]"
                             >
                               <span>{sub.name}</span>
                               {sub.status === 'coming_soon' && (
-                                <span className="bg-[#171717] text-[#C6B69A] text-[8px] px-1 py-0.5 font-bold leading-none shrink-0">
+                                <span className="bg-[#8B0E18] text-[#F5EDE3] text-[8px] px-1 py-0.5 font-bold leading-none shrink-0">
                                   SOON
                                 </span>
                               )}
@@ -557,7 +561,7 @@ export default function Navbar() {
                 <div className="relative group">
                   <button
                     type="button"
-                    className="py-1 flex items-center gap-0.5 hover:text-[#171717] transition-colors whitespace-nowrap uppercase cursor-pointer"
+                    className="py-1 flex items-center gap-0.5 hover:text-[#0E0E0E] transition-colors whitespace-nowrap uppercase cursor-pointer"
                   >
                     More <ChevronDown className="w-3.5 h-3.5" />
                   </button>
@@ -567,7 +571,7 @@ export default function Navbar() {
                         <Link
                           key={cat._id}
                           to={`/category/${cat.slug}`}
-                          className="block px-4 py-2 text-xs font-semibold uppercase hover:bg-[#F5F5F0]"
+                          className="block px-4 py-2 text-xs font-semibold uppercase hover:bg-[#F5EDE3]"
                         >
                           {cat.name}
                         </Link>
@@ -580,11 +584,11 @@ export default function Navbar() {
           </nav>
 
           {/* Right: Customer Actions ONLY (Zero Admin button) */}
-          <div className="flex items-center gap-0.5 sm:gap-2 shrink-0 text-[#171717]">
+          <div className="flex items-center gap-0.5 sm:gap-2 shrink-0 text-[#0E0E0E]">
             <button
               type="button"
               onClick={() => setSearchOpen((s) => !s)}
-              className="p-1.5 sm:p-2 hover:bg-[#F5F5F0] transition-colors cursor-pointer"
+              className="p-1.5 sm:p-2 hover:bg-[#F5EDE3] transition-colors cursor-pointer"
               aria-label="Search products"
             >
               <Search className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
@@ -592,7 +596,7 @@ export default function Navbar() {
 
             <Link
               to="/track-order"
-              className="hidden sm:flex p-2 hover:bg-[#F5F5F0] transition-colors"
+              className="hidden sm:flex p-2 hover:bg-[#F5EDE3] transition-colors"
               title="Track Order"
               aria-label="Track Order"
             >
@@ -601,12 +605,12 @@ export default function Navbar() {
 
             <Link
               to="/wishlist"
-              className="relative p-1.5 sm:p-2 hover:bg-[#F5F5F0] transition-colors"
+              className="relative p-1.5 sm:p-2 hover:bg-[#F5EDE3] transition-colors"
               aria-label="Wishlist"
             >
               <Heart className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
               {wishlistItems.length > 0 && (
-                <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#171717] text-white text-[9px] sm:text-[10px] font-semibold flex items-center justify-center">
+                <span className="absolute top-0.5 right-0.5 w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full bg-[#0E0E0E] text-white text-[9px] sm:text-[10px] font-semibold flex items-center justify-center">
                   {wishlistItems.length}
                 </span>
               )}
@@ -614,7 +618,7 @@ export default function Navbar() {
 
             <Link
               to="/account"
-              className="p-1.5 sm:p-2 hover:bg-[#F5F5F0] transition-colors"
+              className="p-1.5 sm:p-2 hover:bg-[#F5EDE3] transition-colors"
               aria-label="My Account"
             >
               <User className="w-[18px] h-[18px] sm:w-5 sm:h-5" />
@@ -623,7 +627,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="relative ml-0.5 flex items-center justify-center gap-1 sm:gap-1.5 bg-[#171717] text-white px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] font-semibold uppercase tracking-wider leading-none hover:bg-[#333333] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="relative ml-0.5 flex items-center justify-center gap-1 sm:gap-1.5 bg-[#0E0E0E] text-white px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] font-semibold uppercase tracking-wider leading-none hover:bg-[#3A3A3A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               aria-label="Open Shopping Bag"
             >
               <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -637,8 +641,8 @@ export default function Navbar() {
         {searchOpen && (
           <div className="border-t border-black/10 bg-white px-3 sm:px-6 lg:px-8 py-4 shadow-lg">
             <form onSubmit={handleSearchSubmit} className="max-w-3xl mx-auto relative">
-              <div className="flex items-center border border-[#171717]/25 bg-[#F5F5F0] focus-within:border-[#171717] transition-colors">
-                <Search className="w-4 h-4 ml-3 text-[#777777] shrink-0" />
+              <div className="flex items-center border border-[#0E0E0E]/25 bg-[#F5EDE3] focus-within:border-[#0E0E0E] transition-colors">
+                <Search className="w-4 h-4 ml-3 text-[#5C5753] shrink-0" />
                 <input
                   ref={searchInputRef}
                   type="text"
@@ -647,7 +651,7 @@ export default function Navbar() {
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="Search Black T-shirts, Track Pants, size, SKU..."
                   aria-label="Search products by name, category, colour, size, or SKU"
-                  className="w-full min-w-0 bg-transparent px-3 py-2.5 text-xs sm:text-sm focus:outline-none text-[#171717]"
+                  className="w-full min-w-0 bg-transparent px-3 py-2.5 text-xs sm:text-sm focus:outline-none text-[#0E0E0E]"
                 />
                 {searchTerm && (
                   <button
@@ -659,14 +663,14 @@ export default function Navbar() {
                       searchInputRef.current?.focus();
                     }}
                     aria-label="Clear search query"
-                    className="p-2 text-[#777777] hover:text-[#171717] transition-colors shrink-0 cursor-pointer"
+                    className="p-2 text-[#5C5753] hover:text-[#0E0E0E] transition-colors shrink-0 cursor-pointer"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 )}
                 <button
                   type="submit"
-                  className="bg-[#171717] text-white px-3.5 sm:px-5 py-2.5 text-xs font-semibold uppercase tracking-wider hover:bg-[#333333] shrink-0 cursor-pointer"
+                  className="bg-[#0E0E0E] text-white px-3.5 sm:px-5 py-2.5 text-xs font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] shrink-0 cursor-pointer"
                 >
                   Search
                 </button>
@@ -674,7 +678,7 @@ export default function Navbar() {
                   type="button"
                   onClick={() => setSearchOpen(false)}
                   aria-label="Close search bar"
-                  className="p-2.5 text-[#555555] hover:text-[#171717] border-l border-black/10 bg-white shrink-0 cursor-pointer"
+                  className="p-2.5 text-[#555555] hover:text-[#0E0E0E] border-l border-black/10 bg-white shrink-0 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -683,8 +687,8 @@ export default function Navbar() {
               {searchTerm.trim().length >= 2 && (
                 <div className="mt-3 border border-black/10 bg-white shadow-sm overflow-hidden">
                   {quickLoading && quickResults.length === 0 ? (
-                    <div className="p-4 text-xs font-mono text-[#777777] flex items-center gap-2">
-                      <span className="w-3.5 h-3.5 border-2 border-[#171717] border-t-transparent rounded-full animate-spin shrink-0" />
+                    <div className="p-4 text-xs font-mono text-[#5C5753] flex items-center gap-2">
+                      <span className="w-3.5 h-3.5 border-2 border-[#0E0E0E] border-t-transparent rounded-full animate-spin shrink-0" />
                       <span>Searching REDVEIN catalog...</span>
                     </div>
                   ) : quickResults.length > 0 ? (
@@ -699,19 +703,19 @@ export default function Navbar() {
                               to={`/product/${prod.slug}`}
                               onClick={() => setSearchOpen(false)}
                               onMouseEnter={() => prefetchProduct(prod.slug)}
-                              className="flex items-center gap-3 p-2.5 sm:p-3 hover:bg-[#F5F5F0] transition-colors"
+                              className="flex items-center gap-3 p-2.5 sm:p-3 hover:bg-[#F5EDE3] transition-colors"
                             >
                               <img
                                 src={resolveImageUrl(prod.images?.[0]?.url)}
                                 alt={prod.name}
                                 loading="lazy"
-                                className="w-11 h-14 object-cover bg-[#F5F5F0] shrink-0 border border-black/10"
+                                className="w-11 h-14 object-cover bg-[#F5EDE3] shrink-0 border border-black/10"
                               />
                               <div className="flex-1 min-w-0">
-                                <p className="text-xs font-bold uppercase truncate text-[#171717]">
+                                <p className="text-xs font-bold uppercase truncate text-[#0E0E0E]">
                                   {prod.name}
                                 </p>
-                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[11px] text-[#777777]">
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5 text-[11px] text-[#5C5753]">
                                   <span>{prod.category?.name || 'Streetwear'}</span>
                                   {prod.sku && (
                                     <span className="font-mono text-[10px] text-[#888888]">
@@ -719,7 +723,7 @@ export default function Navbar() {
                                     </span>
                                   )}
                                   {prod.category?.status === 'coming_soon' && (
-                                    <span className="bg-[#171717] text-[#C6B69A] text-[9px] px-1.5 py-0.5 font-bold uppercase">
+                                    <span className="bg-[#8B0E18] text-[#F5EDE3] text-[9px] px-1.5 py-0.5 font-bold uppercase">
                                       Soon
                                     </span>
                                   )}
@@ -731,7 +735,7 @@ export default function Navbar() {
                                 </div>
                               </div>
                               <div className="text-right shrink-0">
-                                <span className="text-xs font-bold text-[#171717] block">
+                                <span className="text-xs font-bold text-[#0E0E0E] block">
                                   {formatINR(effectivePrice)}
                                 </span>
                                 {hasDiscount && (
@@ -747,15 +751,15 @@ export default function Navbar() {
                       <Link
                         to={`/shop?search=${encodeURIComponent(searchTerm.trim())}`}
                         onClick={() => setSearchOpen(false)}
-                        className="block w-full text-center py-2.5 px-4 bg-[#F5F5F0] hover:bg-[#171717] hover:text-white text-[11px] font-mono font-bold uppercase tracking-wider transition-colors border-t border-black/10"
+                        className="block w-full text-center py-2.5 px-4 bg-[#F5EDE3] hover:bg-[#0E0E0E] hover:text-white text-[11px] font-mono font-bold uppercase tracking-wider transition-colors border-t border-black/10"
                       >
                         View all results for &ldquo;{searchTerm.trim()}&rdquo; →
                       </Link>
                     </>
                   ) : hasSearchedQuick ? (
                     <div className="p-5 text-center">
-                      <p className="text-xs font-bold uppercase text-[#171717]">No products found</p>
-                      <p className="text-[11px] font-mono text-[#777777] mt-1">
+                      <p className="text-xs font-bold uppercase text-[#0E0E0E]">No products found</p>
+                      <p className="text-[11px] font-mono text-[#5C5753] mt-1">
                         No matches for &ldquo;{searchTerm.trim()}&rdquo;. Try searching by product name,
                         category, keyword, or SKU.
                       </p>

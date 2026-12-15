@@ -215,7 +215,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
 
   if (loading) {
     return (
-      <div className="py-24 text-center text-xs uppercase tracking-widest text-[#777777]">
+      <div className="py-24 text-center text-xs uppercase tracking-widest text-[#5C5753]">
         Loading account...
       </div>
     );
@@ -226,14 +226,14 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
         <div className="bg-white border border-black/15 shadow-sm grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
           {/* Editorial Left Column (Desktop) */}
-          <div className="hidden lg:flex lg:col-span-5 bg-[#171717] text-white relative flex-col justify-between p-10">
+          <div className="hidden lg:flex lg:col-span-5 bg-[#0E0E0E] text-white relative flex-col justify-between p-10">
             <img
               src={resolveImageUrl('/uploads/catalog/hero-2.jpg')}
               alt="REDVEIN Member Archive"
               className="absolute inset-0 w-full h-full object-cover opacity-35"
             />
             <div className="relative z-10">
-              <span className="inline-block bg-[#C6B69A] text-[#171717] text-[10px] font-bold uppercase tracking-widest px-2.5 py-1">
+              <span className="inline-block bg-[#8B0E18] text-[#F5EDE3] text-[10px] font-bold uppercase tracking-widest px-2.5 py-1">
                 Member Access
               </span>
               <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight mt-4 leading-tight">
@@ -247,11 +247,11 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
 
             <div className="relative z-10 space-y-3 pt-8 border-t border-white/15 text-xs text-white/80">
               <p className="flex items-center gap-2.5">
-                <Sparkles className="w-4 h-4 text-[#C6B69A] shrink-0" />
+                <Sparkles className="w-4 h-4 text-[#E04B56] shrink-0" />
                 Early access to limited small-batch streetwear drops
               </p>
               <p className="flex items-center gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-[#C6B69A] shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-[#E04B56] shrink-0" />
                 100% secure Razorpay prepaid checkout &amp; order history
               </p>
             </div>
@@ -262,23 +262,23 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
             {authTab !== 'forgot' ? (
               <>
                 <div className="mb-6">
-                  <p className="text-[11px] uppercase tracking-widest text-[#777777] font-semibold">
+                  <p className="text-[11px] uppercase tracking-widest text-[#5C5753] font-semibold">
                     Customer Portal
                   </p>
-                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#171717] mt-1">
+                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0E0E0E] mt-1">
                     {authTab === 'login' ? 'Sign In to Your Account' : 'Create Your Account'}
                   </h2>
                 </div>
 
                 {/* Tabs */}
-                <div className="grid grid-cols-2 bg-[#F5F5F0] p-1 border border-black/10 mb-7">
+                <div className="grid grid-cols-2 bg-[#F5EDE3] p-1 border border-black/10 mb-7">
                   <button
                     type="button"
                     onClick={() => setAuthTab('login')}
                     className={`py-2.5 text-xs font-semibold uppercase tracking-wider transition-all ${
                       authTab === 'login'
-                        ? 'bg-[#171717] text-white shadow-sm'
-                        : 'text-[#777777] hover:text-[#171717]'
+                        ? 'bg-[#0E0E0E] text-white shadow-sm'
+                        : 'text-[#5C5753] hover:text-[#0E0E0E]'
                     }`}
                   >
                     Sign In
@@ -288,8 +288,8 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                     onClick={() => setAuthTab('register')}
                     className={`py-2.5 text-xs font-semibold uppercase tracking-wider transition-all ${
                       authTab === 'register'
-                        ? 'bg-[#171717] text-white shadow-sm'
-                        : 'text-[#777777] hover:text-[#171717]'
+                        ? 'bg-[#0E0E0E] text-white shadow-sm'
+                        : 'text-[#5C5753] hover:text-[#0E0E0E]'
                     }`}
                   >
                     Create Account
@@ -300,7 +300,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   {authTab === 'register' && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333] mb-1.5">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
                           Full Name *
                         </label>
                         <input
@@ -308,25 +308,25 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                           placeholder="Arjun Mehta"
                           value={authForm.name}
                           onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
-                          className="w-full bg-[#F5F5F0]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#171717] focus:outline-none transition-colors"
+                          className="w-full bg-[#F5EDE3]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333] mb-1.5">
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
                           Phone Number
                         </label>
                         <input
                           placeholder="+91 98XXXXXXXX"
                           value={authForm.phone}
                           onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })}
-                          className="w-full bg-[#F5F5F0]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#171717] focus:outline-none transition-colors"
+                          className="w-full bg-[#F5EDE3]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
                         />
                       </div>
                     </div>
                   )}
 
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333] mb-1.5">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
                       Email Address *
                     </label>
                     <input
@@ -335,13 +335,13 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                       placeholder="you@example.com"
                       value={authForm.email}
                       onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
-                      className="w-full bg-[#F5F5F0]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#171717] focus:outline-none transition-colors"
+                      className="w-full bg-[#F5EDE3]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
                     />
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-semibold uppercase tracking-wider text-[#333333]">
+                      <label className="text-xs font-semibold uppercase tracking-wider text-[#3A3A3A]">
                         Password *
                       </label>
                       {authTab === 'login' && (
@@ -352,7 +352,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                             setForgotEmail(authForm.email);
                             setForgotStep(1);
                           }}
-                          className="text-xs font-medium text-[#777777] hover:text-[#171717] underline underline-offset-2"
+                          className="text-xs font-medium text-[#5C5753] hover:text-[#0E0E0E] underline underline-offset-2"
                         >
                           Forgot password?
                         </button>
@@ -366,13 +366,13 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         placeholder="Minimum 6 characters"
                         value={authForm.password}
                         onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-                        className="w-full bg-[#F5F5F0]/60 border border-black/15 px-3.5 py-2.5 pr-11 text-sm text-[#171717] focus:bg-white focus:border-[#171717] focus:outline-none transition-colors"
+                        className="w-full bg-[#F5EDE3]/60 border border-black/15 px-3.5 py-2.5 pr-11 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((s) => !s)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#777777] hover:text-[#171717] p-1"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5C5753] hover:text-[#0E0E0E] p-1"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -382,7 +382,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   <button
                     type="submit"
                     disabled={authSubmitting}
-                    className="w-full bg-[#171717] text-white py-3.5 text-xs font-semibold uppercase tracking-widest hover:bg-[#333333] disabled:opacity-50 transition-colors mt-2"
+                    className="w-full bg-[#0E0E0E] text-white py-3.5 text-xs font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] disabled:opacity-50 transition-colors mt-2"
                   >
                     {authSubmitting
                       ? 'Please wait...'
@@ -402,19 +402,19 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                     setForgotStep(1);
                     setDevResetHint('');
                   }}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#777777] hover:text-[#171717]"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5C5753] hover:text-[#0E0E0E]"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" /> Back to Sign In
                 </button>
 
                 <div>
-                  <div className="w-10 h-10 bg-[#F5F5F0] border border-black/10 flex items-center justify-center mb-3">
-                    <KeyRound className="w-5 h-5 text-[#171717]" />
+                  <div className="w-10 h-10 bg-[#F5EDE3] border border-black/10 flex items-center justify-center mb-3">
+                    <KeyRound className="w-5 h-5 text-[#0E0E0E]" />
                   </div>
-                  <h2 className="font-display text-2xl font-extrabold text-[#171717]">
+                  <h2 className="font-display text-2xl font-extrabold text-[#0E0E0E]">
                     Reset Your Password
                   </h2>
-                  <p className="text-xs text-[#777777] mt-1">
+                  <p className="text-xs text-[#5C5753] mt-1">
                     {forgotStep === 1
                       ? 'Enter your registered email address to receive a 6-digit verification code.'
                       : `Enter the 6-digit code generated for ${forgotEmail} and choose a new password.`}
@@ -424,7 +424,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 {forgotStep === 1 ? (
                   <form onSubmit={handleRequestResetCode} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333] mb-1.5">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
                         Registered Email *
                       </label>
                       <input
@@ -433,13 +433,13 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         placeholder="you@example.com"
                         value={forgotEmail}
                         onChange={(e) => setForgotEmail(e.target.value)}
-                        className="w-full bg-[#F5F5F0]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#171717] focus:outline-none"
+                        className="w-full bg-[#F5EDE3]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={authSubmitting}
-                      className="w-full bg-[#171717] text-white py-3.5 text-xs font-semibold uppercase tracking-widest hover:bg-[#333333]"
+                      className="w-full bg-[#0E0E0E] text-white py-3.5 text-xs font-semibold uppercase tracking-widest hover:bg-[#3A3A3A]"
                     >
                       {authSubmitting ? 'Sending Code...' : 'Send Reset Code'}
                     </button>
@@ -447,13 +447,13 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 ) : (
                   <form onSubmit={handleConfirmResetPassword} className="space-y-4">
                     {devResetHint && (
-                      <div className="bg-[#F5F5F0] border border-[#C6B69A] p-3 text-xs text-[#333333]">
+                      <div className="bg-[#F5EDE3] border border-[#8B0E18]/40 p-3 text-xs text-[#3A3A3A]">
                         <span className="font-semibold">Verification Code: </span>
-                        <span className="font-bold tracking-widest text-[#171717]">{devResetHint}</span>
+                        <span className="font-bold tracking-widest text-[#0E0E0E]">{devResetHint}</span>
                       </div>
                     )}
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333] mb-1.5">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
                         6-Digit Reset Code *
                       </label>
                       <input
@@ -461,11 +461,11 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         placeholder="123456"
                         value={resetCode}
                         onChange={(e) => setResetCode(e.target.value)}
-                        className="w-full bg-[#F5F5F0]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#171717] tracking-widest focus:bg-white focus:border-[#171717] focus:outline-none"
+                        className="w-full bg-[#F5EDE3]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] tracking-widest focus:bg-white focus:border-[#0E0E0E] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333] mb-1.5">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
                         New Password *
                       </label>
                       <div className="relative">
@@ -476,13 +476,13 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                           placeholder="Minimum 6 characters"
                           value={newForgotPassword}
                           onChange={(e) => setNewForgotPassword(e.target.value)}
-                          className="w-full bg-[#F5F5F0]/60 border border-black/15 px-3.5 py-2.5 pr-11 text-sm text-[#171717] focus:bg-white focus:border-[#171717] focus:outline-none"
+                          className="w-full bg-[#F5EDE3]/60 border border-black/15 px-3.5 py-2.5 pr-11 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={() => setShowNewForgotPassword((s) => !s)}
                           aria-label={showNewForgotPassword ? 'Hide password' : 'Show password'}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#777777] hover:text-[#171717] p-1"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5C5753] hover:text-[#0E0E0E] p-1"
                         >
                           {showNewForgotPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -491,7 +491,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                     <button
                       type="submit"
                       disabled={authSubmitting}
-                      className="w-full bg-[#171717] text-white py-3.5 text-xs font-semibold uppercase tracking-widest hover:bg-[#333333]"
+                      className="w-full bg-[#0E0E0E] text-white py-3.5 text-xs font-semibold uppercase tracking-widest hover:bg-[#3A3A3A]"
                     >
                       {authSubmitting ? 'Updating...' : 'Reset Password'}
                     </button>
@@ -511,16 +511,16 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-5 mb-8">
         <div>
-          <p className="text-[11px] uppercase tracking-widest text-[#777777] font-semibold">
+          <p className="text-[11px] uppercase tracking-widest text-[#5C5753] font-semibold">
             MEMBER ARCHIVE • {user.email}
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase mt-1 text-[#171717]">
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase mt-1 text-[#0E0E0E]">
             Hello, {user.name}
           </h1>
         </div>
         <button
           onClick={logout}
-          className="flex items-center gap-2 border border-black/25 bg-white px-4 py-2 text-xs font-semibold uppercase hover:bg-[#171717] hover:text-white transition-colors"
+          className="flex items-center gap-2 border border-black/25 bg-white px-4 py-2 text-xs font-semibold uppercase hover:bg-[#0E0E0E] hover:text-white transition-colors"
         >
           <LogOut className="w-4 h-4" /> Sign Out
         </button>
@@ -543,8 +543,8 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
               }}
               className={`w-full flex items-center gap-3 px-4 py-3 border uppercase font-semibold text-left transition-colors ${
                 activeTab === tab.id
-                  ? 'bg-[#171717] text-white border-[#171717]'
-                  : 'bg-white text-[#333333] border-black/10 hover:border-[#171717]'
+                  ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+                  : 'bg-white text-[#3A3A3A] border-black/10 hover:border-[#0E0E0E]'
               }`}
             >
               <tab.icon className="w-4 h-4" /> {tab.label}
@@ -557,17 +557,17 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
           {activeTab === 'orders' && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-xl font-extrabold uppercase text-[#171717]">
+                <h2 className="font-display text-xl font-extrabold uppercase text-[#0E0E0E]">
                   Your Orders ({orders.length})
                 </h2>
-                <span className="text-[11px] font-semibold bg-[#F5F5F0] border border-[#C6B69A] px-3 py-1 text-[#333333]">
+                <span className="text-[11px] font-semibold bg-[#F5EDE3] border border-[#8B0E18]/40 px-3 py-1 text-[#3A3A3A]">
                   NO RETURNS – ONLY EXCHANGE
                 </span>
               </div>
               {orders.length === 0 ? (
-                <div className="bg-white border border-black/10 p-10 text-center text-xs text-[#777777]">
+                <div className="bg-white border border-black/10 p-10 text-center text-xs text-[#5C5753]">
                   No orders yet.{' '}
-                  <Link to="/shop" className="underline font-semibold text-[#171717]">
+                  <Link to="/shop" className="underline font-semibold text-[#0E0E0E]">
                     Start Shopping
                   </Link>
                 </div>
@@ -576,16 +576,16 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   <div key={ord._id} className="bg-white border border-black/10 p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-3">
                       <div className="text-xs">
-                        <span className="font-bold text-[#171717]">#{ord.orderNumber}</span>
-                        <span className="text-[#777777] ml-3">
+                        <span className="font-bold text-[#0E0E0E]">#{ord.orderNumber}</span>
+                        <span className="text-[#5C5753] ml-3">
                           {new Date(ord.createdAt).toLocaleDateString('en-IN')}
                         </span>
                       </div>
                       <div className="flex items-center gap-2 text-[11px] uppercase">
-                        <span className="bg-[#171717] text-white px-2.5 py-0.5 font-bold">
+                        <span className="bg-[#0E0E0E] text-white px-2.5 py-0.5 font-bold">
                           {ord.orderStatus.replace(/_/g, ' ')}
                         </span>
-                        <span className="border border-black/15 px-2.5 py-0.5 text-[#333333]">
+                        <span className="border border-black/15 px-2.5 py-0.5 text-[#3A3A3A]">
                           {ord.paymentMethod} • {ord.paymentStatus}
                         </span>
                       </div>
@@ -597,15 +597,15 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                           <img
                             src={resolveImageUrl(it.image)}
                             alt={it.name}
-                            className="w-12 h-14 object-cover bg-[#F5F5F0]"
+                            className="w-12 h-14 object-cover bg-[#F5EDE3]"
                           />
                           <div className="flex-1 text-xs">
-                            <p className="font-bold uppercase text-[#171717]">{it.name}</p>
-                            <p className="text-[11px] text-[#777777]">
+                            <p className="font-bold uppercase text-[#0E0E0E]">{it.name}</p>
+                            <p className="text-[11px] text-[#5C5753]">
                               {it.size} / {it.color} × {it.quantity}
                             </p>
                           </div>
-                          <span className="text-xs font-bold text-[#171717]">
+                          <span className="text-xs font-bold text-[#0E0E0E]">
                             {formatINR(it.price * it.quantity)}
                           </span>
                         </div>
@@ -613,13 +613,13 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 pt-3 text-xs">
-                      <span className="font-bold text-sm text-[#171717]">
+                      <span className="font-bold text-sm text-[#0E0E0E]">
                         TOTAL: {formatINR(ord.totalAmount)}
                       </span>
                       <div className="flex flex-wrap gap-2">
                         <Link
                           to={`/track-order?orderNumber=${ord.orderNumber}&email=${encodeURIComponent(ord.customerEmail)}`}
-                          className="border border-black/25 px-3 py-1.5 uppercase font-semibold hover:bg-[#171717] hover:text-white transition-colors"
+                          className="border border-black/25 px-3 py-1.5 uppercase font-semibold hover:bg-[#0E0E0E] hover:text-white transition-colors"
                         >
                           Track Order
                         </Link>
@@ -634,7 +634,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         {ord.orderStatus === 'delivered' && (
                           <button
                             onClick={() => handleRequestExchange(ord._id)}
-                            className="border border-black/25 px-3 py-1.5 uppercase font-semibold flex items-center gap-1 hover:bg-[#171717] hover:text-white transition-colors"
+                            className="border border-black/25 px-3 py-1.5 uppercase font-semibold flex items-center gap-1 hover:bg-[#0E0E0E] hover:text-white transition-colors"
                           >
                             <RotateCcw className="w-3.5 h-3.5" /> Request Exchange
                           </button>
@@ -650,30 +650,30 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
           {activeTab === 'addresses' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-3">
-                <h2 className="font-display text-xl font-extrabold uppercase text-[#171717]">
+                <h2 className="font-display text-xl font-extrabold uppercase text-[#0E0E0E]">
                   Saved Addresses
                 </h2>
                 {(user.addresses || []).map((a) => (
                   <div key={a._id} className="bg-white border border-black/10 p-4 text-xs relative">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="font-bold uppercase text-[#171717]">
+                      <span className="font-bold uppercase text-[#0E0E0E]">
                         {a.label}{' '}
                         {a.isDefault && (
-                          <span className="bg-[#F5F5F0] border border-[#C6B69A] px-1.5 py-0.5 ml-1 text-[10px]">
+                          <span className="bg-[#F5EDE3] border border-[#8B0E18]/40 px-1.5 py-0.5 ml-1 text-[10px]">
                             DEFAULT
                           </span>
                         )}
                       </span>
                       <button
                         onClick={() => handleDeleteAddress(a._id)}
-                        className="text-[#777777] hover:text-red-700"
+                        className="text-[#5C5753] hover:text-red-700"
                         aria-label="Delete address"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
-                    <p className="font-semibold text-[#333333]">{a.fullName} • {a.phone}</p>
-                    <p className="text-[#777777] mt-1">
+                    <p className="font-semibold text-[#3A3A3A]">{a.fullName} • {a.phone}</p>
+                    <p className="text-[#5C5753] mt-1">
                       {a.line1}{a.line2 ? `, ${a.line2}` : ''}, {a.city}, {a.state} - {a.pincode}
                     </p>
                   </div>
@@ -681,7 +681,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
               </div>
 
               <form onSubmit={handleAddAddress} className="bg-white border border-black/15 p-5 space-y-3 text-xs">
-                <h3 className="font-bold uppercase tracking-wider flex items-center gap-1.5 text-[#171717]">
+                <h3 className="font-bold uppercase tracking-wider flex items-center gap-1.5 text-[#0E0E0E]">
                   <Plus className="w-4 h-4" /> Add New Address
                 </h3>
                 <div className="grid grid-cols-2 gap-2.5">
@@ -738,7 +738,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 </div>
                 <button
                   type="submit"
-                  className="w-full bg-[#171717] text-white py-2.5 font-bold uppercase tracking-wider hover:bg-[#333333]"
+                  className="w-full bg-[#0E0E0E] text-white py-2.5 font-bold uppercase tracking-wider hover:bg-[#3A3A3A]"
                 >
                   Save Address
                 </button>
@@ -748,7 +748,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
 
           {activeTab === 'profile' && (
             <form onSubmit={handleProfileUpdate} className="bg-white border border-black/15 p-6 max-w-lg space-y-4 text-xs">
-              <h2 className="font-display text-xl font-extrabold uppercase text-[#171717]">
+              <h2 className="font-display text-xl font-extrabold uppercase text-[#0E0E0E]">
                 Profile &amp; Password
               </h2>
               <div>
@@ -786,7 +786,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
               </div>
               <button
                 type="submit"
-                className="bg-[#171717] text-white px-6 py-3 font-bold uppercase tracking-wider hover:bg-[#333333]"
+                className="bg-[#0E0E0E] text-white px-6 py-3 font-bold uppercase tracking-wider hover:bg-[#3A3A3A]"
               >
                 Update Profile
               </button>
@@ -795,19 +795,19 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
 
           {activeTab === 'notifications' && (
             <div className="space-y-3">
-              <h2 className="font-display text-xl font-extrabold uppercase text-[#171717]">
+              <h2 className="font-display text-xl font-extrabold uppercase text-[#0E0E0E]">
                 Notifications
               </h2>
               {(user.notifications || []).length === 0 ? (
-                <div className="bg-white border border-black/10 p-8 text-xs text-[#777777]">
+                <div className="bg-white border border-black/10 p-8 text-xs text-[#5C5753]">
                   No notifications yet.
                 </div>
               ) : (
                 user.notifications.map((n, idx) => (
                   <div key={idx} className="bg-white border border-black/10 p-4 text-xs">
-                    <p className="font-bold uppercase text-[#171717]">{n.title}</p>
-                    <p className="text-[#333333] mt-1">{n.message}</p>
-                    <p className="text-[10px] text-[#777777] mt-1.5">
+                    <p className="font-bold uppercase text-[#0E0E0E]">{n.title}</p>
+                    <p className="text-[#3A3A3A] mt-1">{n.message}</p>
+                    <p className="text-[10px] text-[#5C5753] mt-1.5">
                       {new Date(n.createdAt).toLocaleString('en-IN')}
                     </p>
                   </div>

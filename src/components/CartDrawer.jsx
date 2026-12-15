@@ -29,9 +29,9 @@ export default function CartDrawer() {
     <div className="fixed inset-0 z-[90] flex justify-end">
       <div className="fixed inset-0 bg-black/55 backdrop-blur-[2px]" onClick={() => setDrawerOpen(false)} />
 
-      <aside className="relative z-10 w-full max-w-md bg-[#FAF9F6] h-full flex flex-col border-l border-black/20 shadow-2xl">
+      <aside className="relative z-10 w-full max-w-md bg-[#F5EDE3] h-full flex flex-col border-l border-black/20 shadow-2xl">
         {/* Header */}
-        <div className="p-5 border-b border-black/15 flex items-center justify-between bg-[#111111] text-white">
+        <div className="p-5 border-b border-black/15 flex items-center justify-between bg-[#0E0E0E] text-white">
           <div className="flex items-center gap-2">
             <ShoppingBag className="w-4 h-4 text-white" />
             <span className="font-mono text-xs uppercase tracking-widest font-semibold">
@@ -56,7 +56,7 @@ export default function CartDrawer() {
           </p>
           <div className="w-full h-1.5 bg-neutral-200 overflow-hidden">
             <div
-              className="h-full bg-[#111111] transition-all duration-300"
+              className="h-full bg-[#0E0E0E] transition-all duration-300"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -74,7 +74,7 @@ export default function CartDrawer() {
               <Link
                 to="/shop"
                 onClick={() => setDrawerOpen(false)}
-                className="bg-[#111111] text-white px-6 py-3 text-xs font-mono uppercase tracking-widest hover:bg-black/85"
+                className="bg-[#0E0E0E] text-white px-6 py-3 text-xs font-mono uppercase tracking-widest hover:bg-black/85"
               >
                 Shop All Drops
               </Link>
@@ -108,7 +108,7 @@ export default function CartDrawer() {
                       </Link>
                       <button
                         onClick={() => removeItem(item.productId, item.size, item.color)}
-                        className="text-black/40 hover:text-[#991B1B]"
+                        className="text-black/40 hover:text-[#8B0E18]"
                         aria-label="Remove item"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -125,7 +125,7 @@ export default function CartDrawer() {
                         onClick={() =>
                           updateQuantity(item.productId, item.size, item.color, item.quantity - 1)
                         }
-                        className="p-1.5 hover:bg-[#111111] hover:text-white transition-colors"
+                        className="p-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
@@ -134,7 +134,7 @@ export default function CartDrawer() {
                         onClick={() =>
                           updateQuantity(item.productId, item.size, item.color, item.quantity + 1)
                         }
-                        className="p-1.5 hover:bg-[#111111] hover:text-white transition-colors"
+                        className="p-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
@@ -170,7 +170,7 @@ export default function CartDrawer() {
               <Link
                 to="/checkout"
                 onClick={() => setDrawerOpen(false)}
-                className="bg-[#111111] text-white py-3 text-center text-xs font-mono font-semibold uppercase tracking-wider hover:bg-black/85 flex items-center justify-center gap-1.5"
+                className="bg-[#0E0E0E] text-white py-3 text-center text-xs font-mono font-semibold uppercase tracking-wider hover:bg-black/85 flex items-center justify-center gap-1.5"
               >
                 Checkout <ArrowRight className="w-3.5 h-3.5" />
               </Link>

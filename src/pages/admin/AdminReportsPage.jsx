@@ -68,32 +68,32 @@ export default function AdminReportsPage() {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">Intelligence</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Intelligence</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
             Reports &amp; Analytics
           </h1>
         </div>
         <button
           type="button"
           onClick={exportCSV}
-          className="w-full sm:w-auto min-h-[40px] bg-[#171717] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors cursor-pointer shrink-0"
+          className="w-full sm:w-auto min-h-[40px] bg-[#0E0E0E] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#3A3A3A] transition-colors cursor-pointer shrink-0"
         >
-          <Download className="w-4 h-4 text-[#C6B69A]" /> Export Orders CSV
+          <Download className="w-4 h-4 text-[#E04B56]" /> Export Orders CSV
         </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 text-xs">
         <div className="bg-white border border-black/10 p-4 sm:p-6 min-w-0">
-          <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#171717] mb-4">
+          <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#0E0E0E] mb-4">
             Revenue by Category
           </h2>
           <div className="divide-y divide-black/10">
             {(report.categoryRevenue || []).map((c) => (
               <div key={c._id} className="py-2.5 flex items-center justify-between gap-2">
-                <span className="font-semibold uppercase text-[#171717] truncate">
+                <span className="font-semibold uppercase text-[#0E0E0E] truncate">
                   {c._id} ({c.units} units)
                 </span>
-                <span className="font-bold text-[#171717] tabular-nums shrink-0">
+                <span className="font-bold text-[#0E0E0E] tabular-nums shrink-0">
                   {formatINR(c.revenue)}
                 </span>
               </div>
@@ -102,16 +102,16 @@ export default function AdminReportsPage() {
         </div>
 
         <div className="bg-white border border-black/10 p-4 sm:p-6 min-w-0">
-          <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#171717] mb-4">
+          <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#0E0E0E] mb-4">
             Payment Method Split
           </h2>
           <div className="divide-y divide-black/10">
             {(report.paymentBreakdown || []).map((p) => (
               <div key={p._id} className="py-2.5 flex items-center justify-between gap-2">
-                <span className="font-semibold uppercase text-[#171717] truncate">
+                <span className="font-semibold uppercase text-[#0E0E0E] truncate">
                   {p._id} ({p.count} orders)
                 </span>
-                <span className="font-bold text-[#171717] tabular-nums shrink-0">
+                <span className="font-bold text-[#0E0E0E] tabular-nums shrink-0">
                   {formatINR(p.amount)}
                 </span>
               </div>
@@ -120,16 +120,16 @@ export default function AdminReportsPage() {
         </div>
 
         <div className="bg-white border border-black/10 p-4 sm:p-6 min-w-0">
-          <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#171717] mb-4">
+          <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#0E0E0E] mb-4">
             Order Status Breakdown
           </h2>
           <div className="divide-y divide-black/10">
             {(report.statusBreakdown || []).map((s) => (
               <div key={s._id} className="py-2.5 flex items-center justify-between gap-2">
-                <span className="uppercase text-[#333333] truncate">
+                <span className="uppercase text-[#3A3A3A] truncate">
                   {s._id.replace(/_/g, ' ')} ({s.count})
                 </span>
-                <span className="font-bold text-[#171717] tabular-nums shrink-0">
+                <span className="font-bold text-[#0E0E0E] tabular-nums shrink-0">
                   {formatINR(s.amount)}
                 </span>
               </div>
@@ -138,19 +138,19 @@ export default function AdminReportsPage() {
         </div>
 
         <div className="bg-white border border-black/10 p-4 sm:p-6 min-w-0">
-          <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#171717] mb-4">
+          <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#0E0E0E] mb-4">
             Top Customers
           </h2>
           <div className="divide-y divide-black/10">
             {(report.topCustomers || []).map((cu) => (
               <div key={cu._id} className="py-2.5 flex items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="font-bold uppercase text-[#171717] truncate">{cu.name}</p>
-                  <p className="text-[11px] text-[#777777] truncate">
+                  <p className="font-bold uppercase text-[#0E0E0E] truncate">{cu.name}</p>
+                  <p className="text-[11px] text-[#5C5753] truncate">
                     {cu._id} • {cu.orders} orders
                   </p>
                 </div>
-                <span className="font-bold text-[#171717] tabular-nums shrink-0">
+                <span className="font-bold text-[#0E0E0E] tabular-nums shrink-0">
                   {formatINR(cu.spent)}
                 </span>
               </div>

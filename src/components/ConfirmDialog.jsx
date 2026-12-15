@@ -57,31 +57,31 @@ export default function ConfirmDialog({
         className="bg-white border border-black/15 shadow-2xl w-full max-w-md overflow-hidden"
       >
         {/* Top Accent Strip */}
-        <div className="h-1 w-full bg-[#171717]" />
+        <div className="h-1 w-full bg-[#0E0E0E]" />
 
         <div className="p-5 sm:p-6">
           <div className="flex items-start gap-3.5">
             <div
               className={`w-10 h-10 flex items-center justify-center shrink-0 border ${
                 isDanger
-                  ? 'bg-red-50 text-[#991B1B] border-red-200'
-                  : 'bg-[#171717] text-[#C6B69A] border-[#171717]'
+                  ? 'bg-red-50 text-[#8B0E18] border-red-200'
+                  : 'bg-[#8B0E18] text-[#F5EDE3] border-[#0E0E0E]'
               }`}
             >
               {isDanger ? <AlertTriangle className="w-5 h-5" /> : <ShieldAlert className="w-5 h-5" />}
             </div>
 
             <div className="flex-1 min-w-0">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#777777]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5C5753]">
                 {isDanger ? 'Destructive Action' : 'Action Confirmation'}
               </p>
               <h2
                 id="confirm-dialog-title"
-                className="font-display text-lg font-extrabold text-[#171717] mt-0.5"
+                className="font-display text-lg font-extrabold text-[#0E0E0E] mt-0.5"
               >
                 {title}
               </h2>
-              <p className="text-xs sm:text-sm text-[#333333] mt-2 leading-relaxed">{message}</p>
+              <p className="text-xs sm:text-sm text-[#3A3A3A] mt-2 leading-relaxed">{message}</p>
             </div>
 
             <button
@@ -89,7 +89,7 @@ export default function ConfirmDialog({
               onClick={onCancel}
               disabled={loading}
               aria-label="Close dialog"
-              className="text-[#777777] hover:text-[#171717] p-1 -mr-1 -mt-1 min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
+              className="text-[#5C5753] hover:text-[#0E0E0E] p-1 -mr-1 -mt-1 min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -98,7 +98,7 @@ export default function ConfirmDialog({
           {inputConfig && (
             <div className="mt-4 pt-4 border-t border-black/10">
               {inputConfig.label && (
-                <label className="block text-xs font-semibold uppercase tracking-wider text-[#333333] mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
                   {inputConfig.label}
                 </label>
               )}
@@ -109,19 +109,19 @@ export default function ConfirmDialog({
                 placeholder={inputConfig.placeholder || ''}
                 value={inputValue}
                 onChange={(e) => setInputValue(e.target.value)}
-                className="w-full border border-black/20 bg-[#F5F5F0]/50 px-3 py-2 text-xs text-[#171717] focus:bg-white focus:border-[#171717] focus:outline-none"
+                className="w-full border border-black/20 bg-[#F5EDE3]/50 px-3 py-2 text-xs text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none"
               />
             </div>
           )}
         </div>
 
         {/* Footer Actions */}
-        <div className="bg-[#F5F5F0] border-t border-black/10 px-5 sm:px-6 py-3.5 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+        <div className="bg-[#F5EDE3] border-t border-black/10 px-5 sm:px-6 py-3.5 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
           <button
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="min-h-[40px] border border-black/20 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#171717] hover:bg-black/5 transition-colors cursor-pointer"
+            className="min-h-[40px] border border-black/20 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#0E0E0E] hover:bg-black/5 transition-colors cursor-pointer"
           >
             {cancelLabel}
           </button>
@@ -130,8 +130,8 @@ export default function ConfirmDialog({
             disabled={loading}
             className={`min-h-[40px] px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors cursor-pointer disabled:opacity-60 ${
               isDanger
-                ? 'bg-[#991B1B] hover:bg-[#7F1D1D]'
-                : 'bg-[#171717] hover:bg-[#333333]'
+                ? 'bg-[#8B0E18] hover:bg-[#7F1D1D]'
+                : 'bg-[#0E0E0E] hover:bg-[#3A3A3A]'
             }`}
           >
             {loading ? 'Processing...' : confirmLabel}

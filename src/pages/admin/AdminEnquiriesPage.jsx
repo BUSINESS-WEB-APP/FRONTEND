@@ -73,8 +73,8 @@ export default function AdminEnquiriesPage() {
   return (
     <div className="space-y-5 sm:space-y-6">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">Inbox</p>
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Inbox</p>
+        <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
           Contact Enquiries
         </h1>
       </div>
@@ -89,7 +89,7 @@ export default function AdminEnquiriesPage() {
             </div>
           ))
         ) : enquiries.length === 0 ? (
-          <div className="bg-white border border-black/10 p-8 text-center text-xs text-[#777777]">
+          <div className="bg-white border border-black/10 p-8 text-center text-xs text-[#5C5753]">
             No enquiries received yet.
           </div>
         ) : (
@@ -98,14 +98,14 @@ export default function AdminEnquiriesPage() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/10 pb-3">
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-bold text-sm uppercase text-[#171717]">{enq.subject}</span>
+                  <span className="font-bold text-sm uppercase text-[#0E0E0E]">{enq.subject}</span>
                   {enq.source === 'chatbot' && (
-                    <span className="bg-[#171717] text-[#C6B69A] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
+                    <span className="bg-[#8B0E18] text-[#F5EDE3] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider">
                       Chatbot
                     </span>
                   )}
                 </div>
-                <p className="text-[#777777] break-words mt-0.5">
+                <p className="text-[#5C5753] break-words mt-0.5">
                   From: {enq.name} ({enq.email}) {enq.phone && `• ${enq.phone}`}
                 </p>
               </div>
@@ -113,7 +113,7 @@ export default function AdminEnquiriesPage() {
                 <select
                   value={enq.status}
                   onChange={(e) => updateEnquiry(enq._id, { status: e.target.value })}
-                  className="min-h-[38px] border border-black/20 px-2.5 py-1.5 bg-[#F5F5F0] text-[#171717] font-semibold uppercase"
+                  className="min-h-[38px] border border-black/20 px-2.5 py-1.5 bg-[#F5EDE3] text-[#0E0E0E] font-semibold uppercase"
                 >
                   <option value="new">New</option>
                   <option value="in_progress">In Progress</option>
@@ -129,7 +129,7 @@ export default function AdminEnquiriesPage() {
                 </button>
               </div>
             </div>
-            <p className="text-[#333333] leading-relaxed">{enq.message}</p>
+            <p className="text-[#3A3A3A] leading-relaxed">{enq.message}</p>
             <div className="flex flex-col sm:flex-row gap-2 pt-1">
               <input
                 value={notesMap[enq._id] ?? ''}
@@ -146,7 +146,7 @@ export default function AdminEnquiriesPage() {
               <button
                 type="button"
                 onClick={() => updateEnquiry(enq._id, { adminNotes: notesMap[enq._id] ?? '' })}
-                className="min-h-[38px] bg-[#171717] text-white px-4 py-2 font-semibold uppercase hover:bg-[#333333] transition-colors cursor-pointer shrink-0"
+                className="min-h-[38px] bg-[#0E0E0E] text-white px-4 py-2 font-semibold uppercase hover:bg-[#3A3A3A] transition-colors cursor-pointer shrink-0"
               >
                 Save Note
               </button>

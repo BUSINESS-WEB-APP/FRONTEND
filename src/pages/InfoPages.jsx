@@ -20,7 +20,7 @@ export function AboutPage() {
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
       <div className="grid grid-cols-1 lg:grid-cols-2 border border-black/15 bg-white">
         <div className="p-8 sm:p-14 flex flex-col justify-center">
-          <span className="text-[11px] font-mono uppercase tracking-widest text-[#8B1A1A] font-bold mb-2">
+          <span className="text-[11px] font-mono uppercase tracking-widest text-[#8B0E18] font-bold mb-2">
             THE BRAND
           </span>
           <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase leading-none">
@@ -55,7 +55,7 @@ export function AboutPage() {
             label: 'BEYOND TRENDS. BEYOND EXPECTATIONS.',
           },
         ].map((item) => (
-          <div key={item.stat} className="bg-[#111111] text-white p-8 border border-black/20">
+          <div key={item.stat} className="bg-[#0E0E0E] text-white p-8 border border-black/20">
             <p className="font-display text-xl lg:text-2xl font-extrabold tracking-tight">
               {item.stat}
             </p>
@@ -104,7 +104,7 @@ export function ContactPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-5 bg-[#111111] text-white p-7 space-y-5 font-mono text-xs flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-[#0E0E0E] text-white p-7 space-y-5 font-mono text-xs flex flex-col justify-between">
           <div className="space-y-5">
             <h2 className="font-display text-xl font-bold uppercase">Studio Desk</h2>
             <div className="flex items-start gap-3">
@@ -178,7 +178,7 @@ export function ContactPage() {
           <button
             type="submit"
             disabled={sending}
-            className="bg-[#111111] text-white px-7 py-3.5 font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-black/85"
+            className="bg-[#0E0E0E] text-white px-7 py-3.5 font-bold uppercase tracking-widest flex items-center gap-2 hover:bg-black/85"
           >
             <Send className="w-4 h-4" /> {sending ? 'Sending...' : 'Submit Enquiry'}
           </button>
@@ -227,7 +227,7 @@ export function PolicyPage({ type }) {
 
         {type === 'returns' && (
           <div className="space-y-6">
-            <div className="bg-[#111111] text-white p-6 space-y-2">
+            <div className="bg-[#0E0E0E] text-white p-6 space-y-2">
               <div className="flex items-center gap-2.5">
                 <RefreshCw className="w-5 h-5" />
                 <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase">
@@ -241,7 +241,7 @@ export function PolicyPage({ type }) {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
-              <div className="border border-black/15 bg-[#FAF9F6] p-5 space-y-1.5">
+              <div className="border border-black/15 bg-[#F5EDE3] p-5 space-y-1.5">
                 <h3 className="font-mono text-xs font-bold uppercase tracking-wider">
                   Exchange Eligibility Window
                 </h3>
@@ -249,7 +249,7 @@ export function PolicyPage({ type }) {
                   {exchange.eligibilityWindowDays || 7} Days from Delivery
                 </p>
               </div>
-              <div className="border border-black/15 bg-[#FAF9F6] p-5 space-y-1.5">
+              <div className="border border-black/15 bg-[#F5EDE3] p-5 space-y-1.5">
                 <h3 className="font-mono text-xs font-bold uppercase tracking-wider">
                   Payment Policy
                 </h3>
@@ -270,7 +270,7 @@ export function PolicyPage({ type }) {
                 </h3>
                 <p>{exchange.instructions}</p>
               </div>
-              <div className="flex items-start gap-2.5 bg-[#EFECE6] border border-black/15 p-4 text-xs">
+              <div className="flex items-start gap-2.5 bg-[#EDE2D4] border border-black/15 p-4 text-xs">
                 <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
                 <p>{exchange.nonExchangeableNote}</p>
               </div>

@@ -12,14 +12,14 @@ export default function ExchangePolicyNotice({ variant = 'compact', showLink = t
 
   if (variant === 'banner') {
     return (
-      <div className={`bg-[#EFECE6] border border-black/15 p-5 sm:p-6 ${className}`}>
+      <div className={`bg-[#EDE2D4] border border-black/15 p-5 sm:p-6 ${className}`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3">
-            <div className="w-9 h-9 bg-[#111111] text-white flex items-center justify-center shrink-0 mt-0.5">
+            <div className="w-9 h-9 bg-[#0E0E0E] text-white flex items-center justify-center shrink-0 mt-0.5">
               <RefreshCw className="w-4 h-4" />
             </div>
             <div>
-              <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#111111]">
+              <p className="font-mono text-xs font-bold uppercase tracking-widest text-[#0E0E0E]">
                 {headline}
               </p>
               <p className="text-xs sm:text-sm text-black/75 mt-1 leading-relaxed">{shortNotice}</p>
@@ -41,16 +41,16 @@ export default function ExchangePolicyNotice({ variant = 'compact', showLink = t
   return (
     <div className={`bg-[#F3F1EC] border border-black/15 p-3.5 text-xs ${className}`}>
       <div className="flex items-start gap-2.5">
-        <RefreshCw className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
+        <RefreshCw className="w-4 h-4 text-[#0E0E0E] shrink-0 mt-0.5" />
         <div className="space-y-1">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#111111]">
+          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0E0E0E]">
             {headline}
           </p>
           <p className="text-black/75 leading-relaxed">{shortNotice}</p>
           {showLink && (
             <Link
               to="/return-refund-policy"
-              className="inline-block font-mono text-[11px] underline underline-offset-2 text-[#111111] hover:text-black/60 pt-0.5"
+              className="inline-block font-mono text-[11px] underline underline-offset-2 text-[#0E0E0E] hover:text-black/60 pt-0.5"
             >
               View Exchange Terms
             </Link>

@@ -61,7 +61,7 @@ export default function CartPage() {
           </p>
           <Link
             to="/shop"
-            className="inline-block bg-[#111111] text-white px-7 py-3.5 text-xs font-mono font-bold uppercase tracking-widest"
+            className="inline-block bg-[#0E0E0E] text-white px-7 py-3.5 text-xs font-mono font-bold uppercase tracking-widest"
           >
             Continue Shopping
           </Link>
@@ -96,7 +96,7 @@ export default function CartPage() {
                     </div>
                     <button
                       onClick={() => removeItem(item.productId, item.size, item.color)}
-                      className="text-black/40 hover:text-[#991B1B] p-1 shrink-0"
+                      className="text-black/40 hover:text-[#8B0E18] p-1 shrink-0"
                       aria-label="Remove item"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -109,7 +109,7 @@ export default function CartPage() {
                         onClick={() =>
                           updateQuantity(item.productId, item.size, item.color, item.quantity - 1)
                         }
-                        className="p-2 hover:bg-[#111111] hover:text-white transition-colors"
+                        className="p-2 hover:bg-[#0E0E0E] hover:text-white transition-colors"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
@@ -118,7 +118,7 @@ export default function CartPage() {
                         onClick={() =>
                           updateQuantity(item.productId, item.size, item.color, item.quantity + 1)
                         }
-                        className="p-2 hover:bg-[#111111] hover:text-white transition-colors"
+                        className="p-2 hover:bg-[#0E0E0E] hover:text-white transition-colors"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -152,14 +152,14 @@ export default function CartPage() {
                 <button
                   type="submit"
                   disabled={applying}
-                  className="bg-[#111111] text-white px-4 py-2 text-xs font-mono font-bold uppercase shrink-0"
+                  className="bg-[#0E0E0E] text-white px-4 py-2 text-xs font-mono font-bold uppercase shrink-0"
                 >
                   Apply
                 </button>
               </form>
 
               {coupon && (
-                <div className="flex items-center justify-between bg-[#EFECE6] border border-black/20 px-3 py-2 text-xs font-mono">
+                <div className="flex items-center justify-between bg-[#EDE2D4] border border-black/20 px-3 py-2 text-xs font-mono">
                   <span>Applied: {coupon.code}</span>
                   <button
                     onClick={() => {
@@ -194,8 +194,8 @@ export default function CartPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 border border-black/15 bg-[#FAF9F6] px-3 py-2 text-[11px] font-mono">
-                <Ban className="w-3.5 h-3.5 text-[#991B1B] shrink-0" />
+              <div className="flex items-center gap-2 border border-black/15 bg-[#F5EDE3] px-3 py-2 text-[11px] font-mono">
+                <Ban className="w-3.5 h-3.5 text-[#8B0E18] shrink-0" />
                 <span>Cash on Delivery Not Available • Online Payment Only</span>
               </div>
 
@@ -203,7 +203,7 @@ export default function CartPage() {
 
               <Link
                 to="/checkout"
-                className="w-full bg-[#111111] text-white py-4 text-xs font-mono font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black/85"
+                className="w-full bg-[#0E0E0E] text-white py-4 text-xs font-mono font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black/85"
               >
                 Proceed To Checkout <ArrowRight className="w-4 h-4" />
               </Link>

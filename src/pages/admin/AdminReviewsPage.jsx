@@ -76,8 +76,8 @@ export default function AdminReviewsPage() {
   return (
     <div className="space-y-5 sm:space-y-6">
       <div>
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">Moderation</p>
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
+        <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Moderation</p>
+        <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
           Customer Reviews
         </h1>
       </div>
@@ -91,7 +91,7 @@ export default function AdminReviewsPage() {
             </div>
           ))
         ) : reviews.length === 0 ? (
-          <div className="bg-white border border-black/10 p-8 text-center text-xs text-[#777777]">
+          <div className="bg-white border border-black/10 p-8 text-center text-xs text-[#5C5753]">
             No customer reviews submitted yet.
           </div>
         ) : (
@@ -99,30 +99,30 @@ export default function AdminReviewsPage() {
           <div key={r._id} className="bg-white border border-black/10 p-4 sm:p-5 text-xs space-y-2.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="min-w-0">
-                <span className="font-bold uppercase text-[#171717]">{r.userName}</span>{' '}
-                <span className="text-[#777777]">on</span>{' '}
-                <span className="underline text-[#171717] break-words">{r.product?.name || 'Product'}</span>
+                <span className="font-bold uppercase text-[#0E0E0E]">{r.userName}</span>{' '}
+                <span className="text-[#5C5753]">on</span>{' '}
+                <span className="underline text-[#0E0E0E] break-words">{r.product?.name || 'Product'}</span>
               </div>
               <div className="flex items-center gap-4 shrink-0">
-                <span className="flex items-center gap-1 font-bold text-[#171717]">
-                  <Star className="w-3.5 h-3.5 fill-[#171717]" /> {r.rating}/5
+                <span className="flex items-center gap-1 font-bold text-[#0E0E0E]">
+                  <Star className="w-3.5 h-3.5 fill-[#0E0E0E]" /> {r.rating}/5
                 </span>
                 <label className="flex items-center gap-1.5 cursor-pointer font-medium">
                   <input
                     type="checkbox"
                     checked={r.isApproved}
                     onChange={() => toggleApprove(r)}
-                    className="w-4 h-4 accent-[#171717]"
+                    className="w-4 h-4 accent-[#0E0E0E]"
                   />
                   <span>Approved</span>
                 </label>
               </div>
             </div>
-            {r.title && <p className="font-bold text-sm text-[#171717]">{r.title}</p>}
-            <p className="text-[#333333] leading-relaxed">{r.comment}</p>
+            {r.title && <p className="font-bold text-sm text-[#0E0E0E]">{r.title}</p>}
+            <p className="text-[#3A3A3A] leading-relaxed">{r.comment}</p>
             {r.adminReply && (
-              <p className="bg-[#F5F5F0] p-3 border-l-2 border-[#171717] text-[#333333]">
-                <strong className="text-[#171717]">Reply:</strong> {r.adminReply}
+              <p className="bg-[#F5EDE3] p-3 border-l-2 border-[#0E0E0E] text-[#3A3A3A]">
+                <strong className="text-[#0E0E0E]">Reply:</strong> {r.adminReply}
               </p>
             )}
 
@@ -137,7 +137,7 @@ export default function AdminReviewsPage() {
                 <div className="flex gap-2">
                   <button
                     type="submit"
-                    className="min-h-[38px] bg-[#171717] text-white px-4 py-1.5 font-semibold uppercase cursor-pointer"
+                    className="min-h-[38px] bg-[#0E0E0E] text-white px-4 py-1.5 font-semibold uppercase cursor-pointer"
                   >
                     Save Reply
                   </button>
@@ -156,14 +156,14 @@ export default function AdminReviewsPage() {
               <button
                 type="button"
                 onClick={() => setPreviewReview(r)}
-                className="min-h-[36px] border border-black/20 px-3 py-1.5 font-semibold flex items-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                className="min-h-[36px] border border-black/20 px-3 py-1.5 font-semibold flex items-center gap-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
               >
                 <Eye className="w-3.5 h-3.5" /> Preview
               </button>
               <button
                 type="button"
                 onClick={() => openReply(r)}
-                className="min-h-[36px] border border-black/20 px-3 py-1.5 font-semibold flex items-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                className="min-h-[36px] border border-black/20 px-3 py-1.5 font-semibold flex items-center gap-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
               >
                 <MessageSquare className="w-3.5 h-3.5" /> Reply
               </button>
@@ -200,7 +200,7 @@ export default function AdminReviewsPage() {
             <div className="bg-white border border-black/15 p-6 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-xs font-bold uppercase text-[#111111]">
+                  <p className="text-xs font-bold uppercase text-[#0E0E0E]">
                     {previewReview.userName}
                   </p>
                   <p className="text-[10px] uppercase tracking-wider text-neutral-500">
@@ -213,7 +213,7 @@ export default function AdminReviewsPage() {
                       key={n}
                       className={`w-4 h-4 ${
                         n <= previewReview.rating
-                          ? 'fill-[#111111] text-[#111111]'
+                          ? 'fill-[#0E0E0E] text-[#0E0E0E]'
                           : 'text-neutral-300'
                       }`}
                     />
@@ -221,7 +221,7 @@ export default function AdminReviewsPage() {
                 </div>
               </div>
               {previewReview.title && (
-                <h4 className="font-display font-bold text-sm uppercase text-[#111111]">
+                <h4 className="font-display font-bold text-sm uppercase text-[#0E0E0E]">
                   {previewReview.title}
                 </h4>
               )}
@@ -229,8 +229,8 @@ export default function AdminReviewsPage() {
                 {previewReview.comment}
               </p>
               {previewReview.adminReply && (
-                <div className="bg-[#F5F5F0] border-l-2 border-[#171717] p-3.5 text-xs text-neutral-800">
-                  <p className="font-bold uppercase text-[10px] tracking-wider text-[#111111] mb-1">
+                <div className="bg-[#F5EDE3] border-l-2 border-[#0E0E0E] p-3.5 text-xs text-neutral-800">
+                  <p className="font-bold uppercase text-[10px] tracking-wider text-[#0E0E0E] mb-1">
                     REDVEIN Official Response
                   </p>
                   <p>{previewReview.adminReply}</p>

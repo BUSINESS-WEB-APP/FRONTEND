@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import SocialLinks from './SocialLinks';
-import BrandLogo from './BrandLogo';
+import BrandLogo, { BrandWordmark } from './BrandLogo';
 import { prefetchRouteForPath } from '../utils/prefetch';
 
 export default function Footer() {
@@ -35,16 +35,18 @@ export default function Footer() {
       onClick={handleFooterClick}
       onMouseOver={handleFooterPrefetch}
       onFocus={handleFooterPrefetch}
-      className="bg-[#171717] text-white border-t border-black mt-20"
+      className="bg-[#0E0E0E] text-white border-t border-black mt-20"
     >
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
         {/* Brand + Social Media */}
         <div>
-          <div className="flex items-center gap-2.5 mb-4">
+          <div className="flex items-center gap-3 mb-4">
             <BrandLogo src={settings?.logoUrl} variant="light" className="w-8 h-8" alt={brandName} />
-            <span className="font-display font-extrabold text-xl tracking-tight uppercase">
-              {brandName}
-            </span>
+            <BrandWordmark
+              name={brandName}
+              variant="light"
+              className="text-sm sm:text-base tracking-[0.24em]"
+            />
           </div>
           <p className="text-xs text-white/70 leading-relaxed max-w-xs">
             {settings?.tagline || 'ENGINEERED STREETWEAR & UTILITY APPAREL.'} Heavyweight fabrics,
@@ -52,7 +54,7 @@ export default function Footer() {
           </p>
 
           <div className="mt-5">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-[#C6B69A] mb-2.5">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-[#E04B56] mb-2.5">
               Connect With Us
             </p>
             <SocialLinks />
@@ -61,7 +63,7 @@ export default function Footer() {
 
         {/* Collections */}
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-widest text-[#C6B69A] mb-4">
+          <h4 className="text-xs font-semibold uppercase tracking-widest text-[#E04B56] mb-4">
             Collections
           </h4>
           <ul className="space-y-2.5 text-sm text-white/80">
@@ -92,7 +94,7 @@ export default function Footer() {
 
         {/* Customer Care & Policy */}
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-widest text-[#C6B69A] mb-4">
+          <h4 className="text-xs font-semibold uppercase tracking-widest text-[#E04B56] mb-4">
             Support &amp; Policy
           </h4>
           <ul className="space-y-2.5 text-sm text-white/80">
@@ -129,7 +131,7 @@ export default function Footer() {
           </ul>
 
           <div className="mt-5 p-3.5 border border-white/15 bg-white/5 text-[11px]">
-            <p className="font-bold uppercase text-[#C6B69A]">
+            <p className="font-bold uppercase text-[#E04B56]">
               {policy.headline || 'NO RETURNS – ONLY EXCHANGE'}
             </p>
             <p className="text-white/70 mt-1 leading-relaxed">
@@ -141,7 +143,7 @@ export default function Footer() {
 
         {/* Studio Contact (No Admin links) */}
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-widest text-[#C6B69A] mb-4">
+          <h4 className="text-xs font-semibold uppercase tracking-widest text-[#E04B56] mb-4">
             Studio &amp; Dispatch
           </h4>
           <div className="space-y-2 text-xs text-white/75 leading-relaxed">

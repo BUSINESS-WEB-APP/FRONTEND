@@ -90,17 +90,17 @@ export default function AdminCouponsPage() {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">Promotions</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Promotions</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
             Coupon Management
           </h1>
         </div>
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="w-full sm:w-auto min-h-[40px] bg-[#171717] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#333333] transition-colors cursor-pointer shrink-0"
+          className="w-full sm:w-auto min-h-[40px] bg-[#0E0E0E] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#3A3A3A] transition-colors cursor-pointer shrink-0"
         >
-          <Plus className="w-4 h-4 text-[#C6B69A]" /> Create Coupon
+          <Plus className="w-4 h-4 text-[#E04B56]" /> Create Coupon
         </button>
       </div>
 
@@ -118,10 +118,10 @@ export default function AdminCouponsPage() {
           <div key={c._id} className="bg-white border border-black/10 p-4 space-y-3 text-xs">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
-                <p className="font-bold text-sm text-[#171717]">{c.code}</p>
-                <p className="text-[11px] text-[#777777]">{c.description}</p>
+                <p className="font-bold text-sm text-[#0E0E0E]">{c.code}</p>
+                <p className="text-[11px] text-[#5C5753]">{c.description}</p>
               </div>
-              <span className="font-bold text-sm text-[#171717] shrink-0">
+              <span className="font-bold text-sm text-[#0E0E0E] shrink-0">
                 {c.discountType === 'percentage' ? `${c.discountValue}%` : formatINR(c.discountValue)}
               </span>
             </div>
@@ -139,7 +139,7 @@ export default function AdminCouponsPage() {
                   type="checkbox"
                   checked={c.isActive}
                   onChange={() => toggleActive(c)}
-                  className="w-4 h-4 accent-[#171717] cursor-pointer"
+                  className="w-4 h-4 accent-[#0E0E0E] cursor-pointer"
                 />
                 <span>{c.isActive ? 'Active' : 'Inactive'}</span>
               </label>
@@ -147,7 +147,7 @@ export default function AdminCouponsPage() {
                 <button
                   type="button"
                   onClick={() => setPreviewCoupon(c)}
-                  className="min-h-[36px] px-3 border border-black/20 bg-white text-[#171717] font-semibold flex items-center gap-1 cursor-pointer"
+                  className="min-h-[36px] px-3 border border-black/20 bg-white text-[#0E0E0E] font-semibold flex items-center gap-1 cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" /> Preview
                 </button>
@@ -167,7 +167,7 @@ export default function AdminCouponsPage() {
       {/* Desktop & Tablet Table (>= 768px) */}
       <div className="hidden md:block bg-white border border-black/10 overflow-x-auto">
         <table className="w-full text-xs">
-          <thead className="bg-[#F5F5F0] text-[#333333] border-b border-black/10 uppercase">
+          <thead className="bg-[#F5EDE3] text-[#3A3A3A] border-b border-black/10 uppercase">
             <tr>
               <th className="p-3.5 text-left font-semibold">Code</th>
               <th className="p-3.5 text-left font-semibold">Discount</th>
@@ -179,10 +179,10 @@ export default function AdminCouponsPage() {
           </thead>
           <tbody className="divide-y divide-black/10">
             {coupons.map((c) => (
-              <tr key={c._id} className="hover:bg-[#F5F5F0]/50 transition-colors">
+              <tr key={c._id} className="hover:bg-[#F5EDE3]/50 transition-colors">
                 <td className="p-3.5">
-                  <p className="font-bold text-sm text-[#171717]">{c.code}</p>
-                  <p className="text-[11px] text-[#777777]">{c.description}</p>
+                  <p className="font-bold text-sm text-[#0E0E0E]">{c.code}</p>
+                  <p className="text-[11px] text-[#5C5753]">{c.description}</p>
                 </td>
                 <td className="p-3.5 font-bold whitespace-nowrap">
                   {c.discountType === 'percentage' ? `${c.discountValue}%` : formatINR(c.discountValue)}
@@ -196,7 +196,7 @@ export default function AdminCouponsPage() {
                     type="checkbox"
                     checked={c.isActive}
                     onChange={() => toggleActive(c)}
-                    className="w-4 h-4 accent-[#171717] cursor-pointer"
+                    className="w-4 h-4 accent-[#0E0E0E] cursor-pointer"
                   />
                 </td>
                 <td className="p-3.5 text-right whitespace-nowrap">
@@ -205,7 +205,7 @@ export default function AdminCouponsPage() {
                     onClick={() => setPreviewCoupon(c)}
                     aria-label={`Preview coupon ${c.code}`}
                     title="Checkout Preview"
-                    className="text-[#171717] hover:bg-[#171717] hover:text-white border border-black/15 p-1.5 mr-1.5 transition-colors cursor-pointer"
+                    className="text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white border border-black/15 p-1.5 mr-1.5 transition-colors cursor-pointer"
                   >
                     <Eye className="w-3.5 h-3.5 inline" />
                   </button>
@@ -227,13 +227,13 @@ export default function AdminCouponsPage() {
       {modalOpen && (
         <div className="fixed inset-0 z-[90] bg-black/65 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
           <div className="bg-white border border-black/15 max-w-md w-full max-h-[90dvh] flex flex-col shadow-2xl">
-            <div className="p-4 bg-[#171717] text-white flex justify-between items-center shrink-0">
-              <h3 className="font-display font-bold uppercase text-[#C6B69A]">Create Coupon</h3>
+            <div className="p-4 bg-[#0E0E0E] text-white flex justify-between items-center shrink-0">
+              <h3 className="font-display font-bold uppercase text-[#E04B56]">Create Coupon</h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Close modal"
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#C6B69A] cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#F5EDE3] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -290,13 +290,13 @@ export default function AdminCouponsPage() {
                 <button
                   type="button"
                   onClick={() => setPreviewCoupon(form)}
-                  className="min-h-[44px] border border-[#171717] bg-white text-[#171717] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#F5F5F0] cursor-pointer"
+                  className="min-h-[44px] border border-[#0E0E0E] bg-white text-[#0E0E0E] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#F5EDE3] cursor-pointer"
                 >
                   <Eye className="w-4 h-4" /> Website Preview
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[44px] bg-[#171717] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] cursor-pointer"
+                  className="min-h-[44px] bg-[#0E0E0E] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] cursor-pointer"
                 >
                   Save Coupon
                 </button>
@@ -334,11 +334,11 @@ export default function AdminCouponsPage() {
                 </div>
               )}
               <div className="bg-white border border-black/20 p-6 space-y-4">
-                <h4 className="font-display text-lg font-extrabold uppercase text-[#111111]">
+                <h4 className="font-display text-lg font-extrabold uppercase text-[#0E0E0E]">
                   Checkout Promo Applied
                 </h4>
-                <div className="flex items-center justify-between border border-dashed border-black/30 bg-[#FAF9F6] px-3.5 py-2.5 text-xs">
-                  <span className="inline-flex items-center gap-1.5 font-mono font-bold uppercase text-[#111111]">
+                <div className="flex items-center justify-between border border-dashed border-black/30 bg-[#F5EDE3] px-3.5 py-2.5 text-xs">
+                  <span className="inline-flex items-center gap-1.5 font-mono font-bold uppercase text-[#0E0E0E]">
                     <Tag className="w-3.5 h-3.5" /> {previewCoupon.code || 'COUPON'}
                   </span>
                   <span className="text-[11px] font-semibold text-emerald-700">
@@ -359,7 +359,7 @@ export default function AdminCouponsPage() {
                     <span>Coupon Savings</span>
                     <span>-{formatINR(appliedDiscount)}</span>
                   </div>
-                  <div className="flex justify-between text-sm font-extrabold text-[#111111] border-t border-black/10 pt-2">
+                  <div className="flex justify-between text-sm font-extrabold text-[#0E0E0E] border-t border-black/10 pt-2">
                     <span>Total Payable</span>
                     <span>{formatINR(finalTotal)}</span>
                   </div>

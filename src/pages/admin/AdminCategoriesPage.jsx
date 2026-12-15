@@ -22,9 +22,9 @@ const emptyCat = {
 };
 
 const STATUS_BADGE = {
-  available: { label: 'Available', cls: 'bg-[#C6B69A] text-[#171717]' },
-  coming_soon: { label: 'Coming Soon', cls: 'bg-[#171717] text-[#C6B69A] border border-[#C6B69A]/60' },
-  hidden: { label: 'Hidden', cls: 'bg-[#171717] text-white' },
+  available: { label: 'Available', cls: 'bg-[#8B0E18] text-[#F5EDE3]' },
+  coming_soon: { label: 'Coming Soon', cls: 'bg-[#8B0E18] text-[#F5EDE3] border border-[#8B0E18]/50' },
+  hidden: { label: 'Hidden', cls: 'bg-[#0E0E0E] text-white' },
 };
 
 export default function AdminCategoriesPage() {
@@ -165,8 +165,8 @@ export default function AdminCategoriesPage() {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">Taxonomy</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Taxonomy</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
             Category Management
           </h1>
         </div>
@@ -177,9 +177,9 @@ export default function AdminCategoriesPage() {
             setForm(emptyCat);
             setModalOpen(true);
           }}
-          className="w-full sm:w-auto min-h-[40px] bg-[#171717] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#333333] transition-colors cursor-pointer shrink-0"
+          className="w-full sm:w-auto min-h-[40px] bg-[#0E0E0E] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#3A3A3A] transition-colors cursor-pointer shrink-0"
         >
-          <Plus className="w-4 h-4 text-[#C6B69A]" /> Add Category
+          <Plus className="w-4 h-4 text-[#E04B56]" /> Add Category
         </button>
       </div>
 
@@ -197,7 +197,7 @@ export default function AdminCategoriesPage() {
           const badge = STATUS_BADGE[effStatus] || STATUS_BADGE.available;
           return (
             <div key={c._id} className="bg-white border border-black/10 flex flex-col">
-              <div className="aspect-[16/9] bg-[#F5F5F0] overflow-hidden relative">
+              <div className="aspect-[16/9] bg-[#F5EDE3] overflow-hidden relative">
                 <img src={resolveImageUrl(c.image)} alt={c.name} className="w-full h-full object-cover" />
                 <span
                   className={`absolute top-2.5 left-2.5 text-[10px] font-bold px-2.5 py-0.5 uppercase ${badge.cls}`}
@@ -205,7 +205,7 @@ export default function AdminCategoriesPage() {
                   {badge.label}
                 </span>
                 {c.parentCategory?.name && (
-                  <span className="absolute top-2.5 right-2.5 bg-white/95 text-[#171717] text-[10px] font-bold px-2 py-0.5 uppercase border border-black/10">
+                  <span className="absolute top-2.5 right-2.5 bg-white/95 text-[#0E0E0E] text-[10px] font-bold px-2 py-0.5 uppercase border border-black/10">
                     Under {c.parentCategory.name}
                   </span>
                 )}
@@ -213,21 +213,21 @@ export default function AdminCategoriesPage() {
               <div className="p-4 flex-1 flex flex-col justify-between text-xs">
                 <div>
                   <div className="flex items-baseline justify-between gap-2">
-                    <h3 className="font-display text-lg font-extrabold uppercase text-[#171717]">{c.name}</h3>
+                    <h3 className="font-display text-lg font-extrabold uppercase text-[#0E0E0E]">{c.name}</h3>
                     {typeof c.productCount === 'number' && (
-                      <span className="text-[10px] font-mono text-[#777777] shrink-0">
+                      <span className="text-[10px] font-mono text-[#5C5753] shrink-0">
                         {c.productCount} {c.productCount === 1 ? 'item' : 'items'}
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-[#777777]">/{c.slug} • Order: {c.displayOrder}</p>
-                  <p className="text-[#333333] mt-2 line-clamp-2">{c.description}</p>
+                  <p className="text-[11px] text-[#5C5753]">/{c.slug} • Order: {c.displayOrder}</p>
+                  <p className="text-[#3A3A3A] mt-2 line-clamp-2">{c.description}</p>
                 </div>
                 <div className="flex flex-wrap justify-between items-center gap-2 mt-4 pt-3 border-t border-black/10">
                   <button
                     type="button"
                     onClick={() => toggleQuickStatus(c)}
-                    className="min-h-[34px] text-[11px] font-semibold uppercase px-2.5 py-1 border border-black/20 text-[#171717] hover:bg-[#F5F5F0] transition-colors cursor-pointer"
+                    className="min-h-[34px] text-[11px] font-semibold uppercase px-2.5 py-1 border border-black/20 text-[#0E0E0E] hover:bg-[#F5EDE3] transition-colors cursor-pointer"
                   >
                     {effStatus === 'coming_soon' ? 'Make Available' : 'Set Coming Soon'}
                   </button>
@@ -237,14 +237,14 @@ export default function AdminCategoriesPage() {
                       onClick={() => setPreviewCategory(c)}
                       aria-label={`Preview ${c.name}`}
                       title="Preview on website"
-                      className="min-h-[36px] border border-black/20 px-2.5 py-1.5 font-semibold flex items-center gap-1 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                      className="min-h-[36px] border border-black/20 px-2.5 py-1.5 font-semibold flex items-center gap-1 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" /> Preview
                     </button>
                     <button
                       type="button"
                       onClick={() => openEdit(c)}
-                      className="min-h-[36px] border border-black/20 px-3 py-1.5 font-semibold flex items-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                      className="min-h-[36px] border border-black/20 px-3 py-1.5 font-semibold flex items-center gap-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
                     >
                       <Edit2 className="w-3.5 h-3.5" /> Edit
                     </button>
@@ -267,15 +267,15 @@ export default function AdminCategoriesPage() {
       {modalOpen && (
         <div className="fixed inset-0 z-[90] bg-black/65 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
           <div className="bg-white border border-black/15 max-w-lg w-full max-h-[92dvh] flex flex-col shadow-2xl">
-            <div className="p-4 bg-[#171717] text-white flex justify-between items-center shrink-0">
-              <h3 className="font-display font-bold uppercase text-[#C6B69A]">
+            <div className="p-4 bg-[#0E0E0E] text-white flex justify-between items-center shrink-0">
+              <h3 className="font-display font-bold uppercase text-[#E04B56]">
                 {editingId ? 'Edit Category' : 'New Category'}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Close modal"
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#C6B69A] cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#F5EDE3] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -296,7 +296,7 @@ export default function AdminCategoriesPage() {
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase text-[#777777] mb-1">
+                  <label className="block text-[11px] font-semibold uppercase text-[#5C5753] mb-1">
                     Parent Category
                   </label>
                   <select
@@ -313,7 +313,7 @@ export default function AdminCategoriesPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase text-[#777777] mb-1">
+                  <label className="block text-[11px] font-semibold uppercase text-[#5C5753] mb-1">
                     Availability Status
                   </label>
                   <select
@@ -347,8 +347,8 @@ export default function AdminCategoriesPage() {
                   onChange={(e) => setForm({ ...form, image: e.target.value })}
                   className="flex-1 min-h-[40px] border border-black/20 px-3 py-2 min-w-0"
                 />
-                <label className="min-h-[40px] bg-[#171717] text-white px-4 py-2 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0">
-                  <Upload className="w-3.5 h-3.5 text-[#C6B69A]" /> Upload
+                <label className="min-h-[40px] bg-[#0E0E0E] text-white px-4 py-2 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0">
+                  <Upload className="w-3.5 h-3.5 text-[#E04B56]" /> Upload
                   <input type="file" accept="image/*" onChange={handleUpload} className="hidden" />
                 </label>
               </div>
@@ -370,7 +370,7 @@ export default function AdminCategoriesPage() {
                       type="checkbox"
                       checked={form[k]}
                       onChange={(e) => setForm({ ...form, [k]: e.target.checked })}
-                      className="w-4 h-4 accent-[#171717]"
+                      className="w-4 h-4 accent-[#0E0E0E]"
                     />
                     <span>{lbl}</span>
                   </label>
@@ -380,13 +380,13 @@ export default function AdminCategoriesPage() {
                 <button
                   type="button"
                   onClick={() => setPreviewCategory(form)}
-                  className="min-h-[44px] border border-[#171717] bg-white text-[#171717] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#F5F5F0] cursor-pointer"
+                  className="min-h-[44px] border border-[#0E0E0E] bg-white text-[#0E0E0E] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#F5EDE3] cursor-pointer"
                 >
                   <Eye className="w-4 h-4" /> Website Preview
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[44px] bg-[#171717] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] cursor-pointer"
+                  className="min-h-[44px] bg-[#0E0E0E] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] cursor-pointer"
                 >
                   Save Category
                 </button>
@@ -421,7 +421,7 @@ export default function AdminCategoriesPage() {
 
             {previewCategory.parentCategory ? (
               <div className="bg-white border border-black/15 p-3 flex items-center gap-3.5 max-w-xs mx-auto shadow-xs">
-                <div className="w-16 h-20 bg-[#F5F5F0] overflow-hidden shrink-0">
+                <div className="w-16 h-20 bg-[#F5EDE3] overflow-hidden shrink-0">
                   <img
                     src={resolveImageUrl(previewCategory.image)}
                     alt={previewCategory.name}
@@ -429,18 +429,18 @@ export default function AdminCategoriesPage() {
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] uppercase tracking-wider text-[#777777] truncate">
+                  <p className="text-[10px] uppercase tracking-wider text-[#5C5753] truncate">
                     Sub-Collection
                   </p>
-                  <p className="font-display font-bold text-sm uppercase text-[#171717] truncate">
+                  <p className="font-display font-bold text-sm uppercase text-[#0E0E0E] truncate">
                     {previewCategory.name || 'CATEGORY NAME'}
                   </p>
                   {previewCategory.status === 'coming_soon' ? (
-                    <span className="inline-block mt-1 text-[10px] font-bold uppercase text-[#991B1B]">
+                    <span className="inline-block mt-1 text-[10px] font-bold uppercase text-[#8B0E18]">
                       Coming Soon
                     </span>
                   ) : (
-                    <span className="inline-flex items-center gap-1 mt-1 text-[11px] text-[#777777]">
+                    <span className="inline-flex items-center gap-1 mt-1 text-[11px] text-[#5C5753]">
                       Explore <ArrowRight className="w-3 h-3" />
                     </span>
                   )}
@@ -457,7 +457,7 @@ export default function AdminCategoriesPage() {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
                 {previewCategory.status === 'coming_soon' && (
-                  <span className="absolute top-2.5 left-2.5 bg-[#171717] text-[#C6B69A] border border-[#C6B69A]/60 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 shadow-md">
+                  <span className="absolute top-2.5 left-2.5 bg-[#8B0E18] text-[#F5EDE3] border border-[#8B0E18]/50 text-[10px] font-bold uppercase tracking-widest px-2.5 py-1 shadow-md">
                     Coming Soon
                   </span>
                 )}
@@ -467,7 +467,7 @@ export default function AdminCategoriesPage() {
                       {previewCategory.name || 'CATEGORY NAME'}
                     </h3>
                     {previewCategory.status === 'coming_soon' && (
-                      <p className="text-[10px] text-[#C6B69A] font-medium uppercase tracking-wider mt-0.5">
+                      <p className="text-[10px] text-[#E04B56] font-medium uppercase tracking-wider mt-0.5">
                         Upcoming Drop
                       </p>
                     )}

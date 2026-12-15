@@ -97,7 +97,7 @@ export default function TrackOrderPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#111111] text-white py-2.5 px-4 text-xs font-mono font-bold uppercase flex items-center justify-center gap-1.5 hover:bg-black/85"
+            className="w-full bg-[#0E0E0E] text-white py-2.5 px-4 text-xs font-mono font-bold uppercase flex items-center justify-center gap-1.5 hover:bg-black/85"
           >
             <PackageSearch className="w-4 h-4" /> Track
           </button>
@@ -128,7 +128,7 @@ export default function TrackOrderPage() {
                   <div
                     key={st}
                     className={`p-3 border text-center font-mono text-[10px] uppercase ${
-                      done ? 'bg-[#111111] text-white border-black font-bold' : 'bg-[#F6F6F4] text-black/40 border-black/15'
+                      done ? 'bg-[#0E0E0E] text-white border-black font-bold' : 'bg-[#F6F6F4] text-black/40 border-black/15'
                     }`}
                   >
                     {done ? <CheckCircle2 className="w-4 h-4 mx-auto mb-1" /> : <Clock className="w-4 h-4 mx-auto mb-1" />}

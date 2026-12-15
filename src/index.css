@@ -2,14 +2,17 @@
 
 @theme {
   --font-display: 'Manrope', 'Inter', system-ui, sans-serif;
+  --font-brand: 'Syncopate', 'Manrope', system-ui, sans-serif;
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-mono: 'Inter', system-ui, sans-serif;
-  --color-primary: #171717;
-  --color-secondary: #F5F5F0;
+  --color-primary: #0E0E0E;
+  --color-secondary: #F5EDE3;
   --color-surface: #FFFFFF;
-  --color-accent: #C6B69A;
-  --color-charcoal: #333333;
-  --color-muted: #777777;
+  --color-accent: #8B0E18;
+  --color-charcoal: #0E0E0E;
+  --color-stone: #3A3A3A;
+  --color-ivory: #F5EDE3;
+  --color-muted: #5C5753;
 }
 
 @layer base {
@@ -18,8 +21,8 @@
     overflow-x: clip;
     max-width: 100%;
     font-family: var(--font-sans);
-    background-color: #F5F5F0;
-    color: #333333;
+    background-color: #F5EDE3;
+    color: #3A3A3A;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -33,6 +36,10 @@
     letter-spacing: -0.02em;
   }
 
+  .font-brand {
+    font-family: var(--font-brand);
+  }
+
   .font-mono {
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
@@ -43,7 +50,7 @@
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus {
     -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
-    -webkit-text-fill-color: #171717;
+    -webkit-text-fill-color: #0E0E0E;
     transition: background-color 5000s ease-in-out 0s;
   }
 }
@@ -138,15 +145,15 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F5F5F0;
+  background: #F5EDE3;
 }
 ::-webkit-scrollbar-thumb {
-  background: #171717;
+  background: #0E0E0E;
 }
 
 /* Rich text CMS typography (shared by Admin Editor, Live Preview, and Public Storefront Pages) */
 .redvein-richtext {
-  color: #262626;
+  color: #3A3A3A;
   font-size: 0.9375rem;
   line-height: 1.75;
   word-break: break-word;
@@ -166,7 +173,7 @@
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: -0.02em;
-  color: #111111;
+  color: #0E0E0E;
   margin-top: 1.75rem;
   margin-bottom: 0.75rem;
   text-transform: uppercase;
@@ -178,7 +185,7 @@
   font-weight: 800;
   line-height: 1.25;
   letter-spacing: -0.015em;
-  color: #111111;
+  color: #0E0E0E;
   margin-top: 1.5rem;
   margin-bottom: 0.65rem;
 }
@@ -188,7 +195,7 @@
   font-size: 1.075rem;
   font-weight: 700;
   line-height: 1.35;
-  color: #171717;
+  color: #0E0E0E;
   margin-top: 1.25rem;
   margin-bottom: 0.5rem;
 }
@@ -214,27 +221,27 @@
 }
 
 .redvein-richtext a {
-  color: #111111;
+  color: #8B0E18;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .redvein-richtext a:hover {
-  color: #525252;
+  color: #0E0E0E;
 }
 
 .redvein-richtext strong,
 .redvein-richtext b {
   font-weight: 700;
-  color: #111111;
+  color: #0E0E0E;
 }
 
 .redvein-richtext blockquote {
-  border-left: 3px solid #171717;
+  border-left: 3px solid #8B0E18;
   padding-left: 1rem;
   margin: 1rem 0;
-  color: #525252;
+  color: #3A3A3A;
   font-style: italic;
 }
 

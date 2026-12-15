@@ -195,7 +195,7 @@ export default function CheckoutPage() {
           email: form.email,
           contact: form.phone,
         },
-        theme: { color: '#111111' },
+        theme: { color: '#0E0E0E' },
         handler: async (response) => {
           await finalizeVerifiedOrder({
             items,
@@ -230,7 +230,7 @@ export default function CheckoutPage() {
     return (
       <div className="max-w-xl mx-auto py-24 text-center px-4">
         <h1 className="font-display text-3xl font-extrabold uppercase">Your Bag Is Empty</h1>
-        <Link to="/shop" className="mt-6 inline-block bg-[#111111] text-white px-7 py-3.5 text-xs font-mono uppercase">
+        <Link to="/shop" className="mt-6 inline-block bg-[#0E0E0E] text-white px-7 py-3.5 text-xs font-mono uppercase">
           Shop Drops
         </Link>
       </div>
@@ -267,7 +267,7 @@ export default function CheckoutPage() {
                     type="button"
                     key={addr._id}
                     onClick={() => handleSelectSavedAddress(addr)}
-                    className="text-left border border-black/25 p-3 hover:border-black hover:bg-[#FAF9F6] text-xs font-mono"
+                    className="text-left border border-black/25 p-3 hover:border-black hover:bg-[#F5EDE3] text-xs font-mono"
                   >
                     <p className="font-bold uppercase">{addr.label} — {addr.fullName}</p>
                     <p className="text-black/70 mt-1">
@@ -371,14 +371,14 @@ export default function CheckoutPage() {
           <div className="bg-white border border-black/15 p-6 space-y-3">
             <h2 className="font-display text-lg font-extrabold uppercase mb-2">Payment Method</h2>
 
-            <div className="flex items-start gap-3 p-4 border border-[#111111] bg-[#FAF9F6]">
-              <CreditCard className="w-5 h-5 mt-0.5 text-[#111111] shrink-0" />
+            <div className="flex items-start gap-3 p-4 border border-[#0E0E0E] bg-[#F5EDE3]">
+              <CreditCard className="w-5 h-5 mt-0.5 text-[#0E0E0E] shrink-0" />
               <div className="flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-xs font-bold uppercase">
                     Razorpay Online Payment (UPI / Cards / Netbanking)
                   </span>
-                  <span className="bg-[#111111] text-white text-[10px] font-mono font-bold px-2 py-0.5">
+                  <span className="bg-[#0E0E0E] text-white text-[10px] font-mono font-bold px-2 py-0.5">
                     PREPAID ONLY
                   </span>
                 </div>
@@ -389,9 +389,9 @@ export default function CheckoutPage() {
             </div>
 
             <div className="flex items-start gap-2.5 p-3.5 border border-black/15 bg-[#F3F1EC] text-xs font-mono">
-              <Ban className="w-4 h-4 text-[#991B1B] shrink-0 mt-0.5" />
+              <Ban className="w-4 h-4 text-[#8B0E18] shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold uppercase text-[#111111]">Cash on Delivery Not Available</p>
+                <p className="font-bold uppercase text-[#0E0E0E]">Cash on Delivery Not Available</p>
                 <p className="text-black/70 mt-0.5 font-sans">
                   All REDVEIN orders require prepaid online payment at checkout.
                 </p>
@@ -440,7 +440,7 @@ export default function CheckoutPage() {
               <button
                 type="button"
                 onClick={applyCoupon}
-                className="bg-[#111111] text-white px-4 py-2 text-xs font-mono font-bold uppercase shrink-0"
+                className="bg-[#0E0E0E] text-white px-4 py-2 text-xs font-mono font-bold uppercase shrink-0"
               >
                 Apply
               </button>
@@ -474,7 +474,7 @@ export default function CheckoutPage() {
             <button
               type="submit"
               disabled={placing}
-              className="w-full bg-[#111111] text-white py-4 text-xs font-mono font-bold uppercase tracking-widest hover:bg-black/85 disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full bg-[#0E0E0E] text-white py-4 text-xs font-mono font-bold uppercase tracking-widest hover:bg-black/85 disabled:opacity-50 flex items-center justify-center gap-2"
             >
               <Lock className="w-4 h-4" />
               {placing ? 'Processing...' : `Pay ${formatINR(quote?.totalAmount || 0)} Online`}
@@ -491,7 +491,7 @@ export default function CheckoutPage() {
       {demoModal && (
         <div className="fixed inset-0 z-[95] bg-black/70 flex items-center justify-center p-4">
           <div className="bg-white border border-black max-w-md w-full overflow-hidden shadow-2xl">
-            <div className="bg-[#111111] text-white p-5 flex items-center justify-between">
+            <div className="bg-[#0E0E0E] text-white p-5 flex items-center justify-between">
               <div>
                 <span className="text-[10px] font-mono text-white/60 uppercase tracking-widest">
                   RAZORPAY TEST GATEWAY
@@ -505,7 +505,7 @@ export default function CheckoutPage() {
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <div className="bg-[#FAF9F6] p-4 border border-black/15 flex items-center justify-between font-mono">
+              <div className="bg-[#F5EDE3] p-4 border border-black/15 flex items-center justify-between font-mono">
                 <span className="text-xs text-black/70">ORDER AMOUNT</span>
                 <span className="text-xl font-bold">{formatINR(demoModal.summary.totalAmount)}</span>
               </div>
@@ -538,7 +538,7 @@ export default function CheckoutPage() {
                       demoMode: true,
                     })
                   }
-                  className="bg-[#111111] text-white py-3 text-xs font-mono font-bold uppercase flex items-center justify-center gap-1.5 hover:bg-black/85"
+                  className="bg-[#0E0E0E] text-white py-3 text-xs font-mono font-bold uppercase flex items-center justify-center gap-1.5 hover:bg-black/85"
                 >
                   <CheckCircle2 className="w-4 h-4" /> Authorize Pay
                 </button>

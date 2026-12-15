@@ -148,17 +148,17 @@ export default function AdminOffersPage() {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">Campaigns</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Campaigns</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
             Offer &amp; Discount Management
           </h1>
         </div>
         <button
           type="button"
           onClick={openCreate}
-          className="w-full sm:w-auto min-h-[40px] bg-[#171717] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#333333] transition-colors cursor-pointer shrink-0"
+          className="w-full sm:w-auto min-h-[40px] bg-[#0E0E0E] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#3A3A3A] transition-colors cursor-pointer shrink-0"
         >
-          <Plus className="w-4 h-4 text-[#C6B69A]" /> New Offer
+          <Plus className="w-4 h-4 text-[#E04B56]" /> New Offer
         </button>
       </div>
 
@@ -174,7 +174,7 @@ export default function AdminOffersPage() {
           <div key={o._id} className="bg-white border border-black/10 p-4 sm:p-5 flex flex-col justify-between text-xs">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span className="bg-[#C6B69A] text-[#171717] px-2.5 py-0.5 font-bold uppercase text-[10px]">
+                <span className="bg-[#8B0E18] text-[#F5EDE3] px-2.5 py-0.5 font-bold uppercase text-[10px]">
                   {o.badge}
                 </span>
                 <label className="flex items-center gap-1.5 cursor-pointer font-medium">
@@ -182,14 +182,14 @@ export default function AdminOffersPage() {
                     type="checkbox"
                     checked={o.isActive}
                     onChange={() => toggleActive(o)}
-                    className="w-4 h-4 accent-[#171717]"
+                    className="w-4 h-4 accent-[#0E0E0E]"
                   />
                   <span>Active</span>
                 </label>
               </div>
-              <h3 className="font-display text-lg sm:text-xl font-extrabold uppercase text-[#171717]">{o.title}</h3>
-              <p className="text-[#777777] mt-1">{o.subtitle}</p>
-              <p className="mt-2 font-bold text-[#171717]">
+              <h3 className="font-display text-lg sm:text-xl font-extrabold uppercase text-[#0E0E0E]">{o.title}</h3>
+              <p className="text-[#5C5753] mt-1">{o.subtitle}</p>
+              <p className="mt-2 font-bold text-[#0E0E0E]">
                 Label: {o.discountLabel} {o.couponCode && `• Code: ${o.couponCode}`}
               </p>
             </div>
@@ -197,14 +197,14 @@ export default function AdminOffersPage() {
               <button
                 type="button"
                 onClick={() => setPreviewOffer(o)}
-                className="min-h-[34px] text-[#171717] flex items-center gap-1 font-semibold hover:underline cursor-pointer"
+                className="min-h-[34px] text-[#0E0E0E] flex items-center gap-1 font-semibold hover:underline cursor-pointer"
               >
                 <Eye className="w-3.5 h-3.5" /> Preview
               </button>
               <button
                 type="button"
                 onClick={() => openEdit(o)}
-                className="min-h-[34px] text-[#171717] flex items-center gap-1 font-semibold hover:underline cursor-pointer"
+                className="min-h-[34px] text-[#0E0E0E] flex items-center gap-1 font-semibold hover:underline cursor-pointer"
               >
                 <Edit2 className="w-3.5 h-3.5" /> Edit
               </button>
@@ -223,8 +223,8 @@ export default function AdminOffersPage() {
       {modalOpen && (
         <div className="fixed inset-0 z-[90] bg-black/65 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
           <div className="bg-white border border-black/15 max-w-md w-full max-h-[90dvh] flex flex-col shadow-2xl">
-            <div className="p-4 bg-[#171717] text-white flex justify-between items-center shrink-0">
-              <h3 className="font-display font-bold uppercase text-[#C6B69A]">
+            <div className="p-4 bg-[#0E0E0E] text-white flex justify-between items-center shrink-0">
+              <h3 className="font-display font-bold uppercase text-[#E04B56]">
                 {editingId ? 'Edit Offer' : 'Create Offer'}
               </h3>
               <button
@@ -234,14 +234,14 @@ export default function AdminOffersPage() {
                   setEditingId(null);
                 }}
                 aria-label="Close modal"
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#C6B69A] cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#F5EDE3] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={handleSave} className="p-4 sm:p-5 overflow-y-auto space-y-3.5 text-xs">
               <div>
-                <label className="block font-semibold uppercase mb-1 text-[#333333]">Offer Title *</label>
+                <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Offer Title *</label>
                 <input
                   required
                   placeholder="Offer Title *"
@@ -251,7 +251,7 @@ export default function AdminOffersPage() {
                 />
               </div>
               <div>
-                <label className="block font-semibold uppercase mb-1 text-[#333333]">Subtitle</label>
+                <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Subtitle</label>
                 <input
                   placeholder="Subtitle"
                   value={form.subtitle}
@@ -261,7 +261,7 @@ export default function AdminOffersPage() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Badge</label>
+                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Badge</label>
                   <input
                     placeholder="Badge (SITEWIDE)"
                     value={form.badge}
@@ -270,7 +270,7 @@ export default function AdminOffersPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Discount Label</label>
+                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Discount Label</label>
                   <input
                     placeholder="Discount Label"
                     value={form.discountLabel}
@@ -281,7 +281,7 @@ export default function AdminOffersPage() {
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Coupon Code</label>
+                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Coupon Code</label>
                   <input
                     placeholder="Coupon Code"
                     value={form.couponCode}
@@ -290,7 +290,7 @@ export default function AdminOffersPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Link URL</label>
+                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Link URL</label>
                   <input
                     placeholder="Link URL (/shop)"
                     value={form.linkUrl}
@@ -300,7 +300,7 @@ export default function AdminOffersPage() {
                 </div>
               </div>
               <div>
-                <label className="block font-semibold uppercase mb-1 text-[#333333]">Background Image URL</label>
+                <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Background Image URL</label>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     placeholder="Image URL"
@@ -308,8 +308,8 @@ export default function AdminOffersPage() {
                     onChange={(e) => setForm({ ...form, bannerImage: e.target.value })}
                     className="flex-1 min-h-[40px] border border-black/20 px-3 py-2 min-w-0"
                   />
-                  <label className="min-h-[40px] bg-[#171717] text-white px-4 py-2 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0">
-                    <Upload className="w-3.5 h-3.5 text-[#C6B69A]" /> {uploading ? 'Uploading...' : 'Upload'}
+                  <label className="min-h-[40px] bg-[#0E0E0E] text-white px-4 py-2 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0">
+                    <Upload className="w-3.5 h-3.5 text-[#E04B56]" /> {uploading ? 'Uploading...' : 'Upload'}
                     <input type="file" accept="image/*" onChange={handleBannerUpload} className="hidden" />
                   </label>
                 </div>
@@ -319,22 +319,22 @@ export default function AdminOffersPage() {
                   type="checkbox"
                   checked={form.isActive}
                   onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                  className="w-4 h-4 accent-[#171717]"
+                  className="w-4 h-4 accent-[#0E0E0E]"
                 />
-                <span className="font-semibold uppercase text-[#171717]">Active on Storefront</span>
+                <span className="font-semibold uppercase text-[#0E0E0E]">Active on Storefront</span>
               </label>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 <button
                   type="button"
                   onClick={() => setPreviewOffer(form)}
-                  className="min-h-[44px] border border-[#171717] bg-white text-[#171717] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#F5F5F0] cursor-pointer"
+                  className="min-h-[44px] border border-[#0E0E0E] bg-white text-[#0E0E0E] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#F5EDE3] cursor-pointer"
                 >
                   <Eye className="w-4 h-4" /> Website Preview
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="min-h-[44px] bg-[#171717] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#333333] cursor-pointer disabled:opacity-50"
+                  className="min-h-[44px] bg-[#0E0E0E] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] cursor-pointer disabled:opacity-50"
                 >
                   {saving ? 'Saving...' : editingId ? 'Save Offer Changes' : 'Publish Offer'}
                 </button>
@@ -358,7 +358,7 @@ export default function AdminOffersPage() {
                 Note: This offer is currently Inactive and hidden from customers until activated.
               </div>
             )}
-            <div className="relative overflow-hidden border border-black/20 bg-[#111111] text-white p-6 sm:p-9 flex flex-col justify-between min-h-[250px]">
+            <div className="relative overflow-hidden border border-black/20 bg-[#0E0E0E] text-white p-6 sm:p-9 flex flex-col justify-between min-h-[250px]">
               {previewOffer.bannerImage && (
                 <img
                   src={resolveImageUrl(previewOffer.bannerImage)}
@@ -368,7 +368,7 @@ export default function AdminOffersPage() {
               )}
               <div className="relative z-10">
                 <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <span className="bg-[#FAF9F6] text-[#111111] text-[10px] font-mono font-bold px-2.5 py-0.5 uppercase">
+                  <span className="bg-[#F5EDE3] text-[#0E0E0E] text-[10px] font-mono font-bold px-2.5 py-0.5 uppercase">
                     {previewOffer.badge || 'OFFER'}
                   </span>
                   {previewOffer.discountLabel && (
@@ -386,7 +386,7 @@ export default function AdminOffersPage() {
               </div>
 
               <div className="relative z-10 mt-6 flex flex-wrap items-center gap-3">
-                <span className="bg-white text-[#111111] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider">
+                <span className="bg-white text-[#0E0E0E] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider">
                   Shop Offer
                 </span>
                 {previewOffer.couponCode && (

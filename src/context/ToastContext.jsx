@@ -25,10 +25,10 @@ export const ToastProvider = ({ children }) => {
             key={t.id}
             className={`pointer-events-auto flex items-center justify-between gap-3 px-4 py-3 border shadow-xl text-xs font-mono uppercase tracking-wider transition-all ${
               t.type === 'error'
-                ? 'bg-[#991B1B] text-white border-[#7F1D1D]'
+                ? 'bg-[#8B0E18] text-white border-[#7F1D1D]'
                 : t.type === 'info'
-                ? 'bg-white text-[#111111] border-black/25'
-                : 'bg-[#111111] text-white border-black'
+                ? 'bg-white text-[#0E0E0E] border-black/25'
+                : 'bg-[#0E0E0E] text-white border-black'
             }`}
           >
             <div className="flex items-center gap-2.5">

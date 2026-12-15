@@ -13,7 +13,7 @@ import {
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 import { resolveImageUrl, setPageSEO } from '../../api/client';
-import BrandLogo from '../../components/BrandLogo';
+import BrandLogo, { BrandWordmark } from '../../components/BrandLogo';
 
 const LOOKBOOK_PREVIEWS = [
   { src: '/uploads/catalog/shirt-olive.jpg', alt: 'Olive Utility Overshirt' },
@@ -56,18 +56,16 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F5F0] text-[#333333] flex flex-col justify-between px-4 py-6 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#F5EDE3] text-[#3A3A3A] flex flex-col justify-between px-4 py-6 sm:px-6 lg:px-8">
       {/* Top Minimal Brand Utility Bar */}
       <header className="w-full max-w-5xl mx-auto flex items-center justify-between">
         <Link to="/" className="inline-flex items-center gap-2.5">
           <BrandLogo variant="dark" className="w-7 h-7" alt="REDVEIN" />
-          <span className="font-display font-extrabold text-sm tracking-tight uppercase text-[#171717]">
-            REDVEIN
-          </span>
+          <BrandWordmark name="REDVEIN" variant="dark" className="text-xs sm:text-sm tracking-[0.22em]" />
         </Link>
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#777777] hover:text-[#171717] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5C5753] hover:text-[#0E0E0E] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           Back to Storefront
@@ -78,23 +76,23 @@ export default function AdminLoginPage() {
       <main className="w-full max-w-5xl mx-auto my-6 sm:my-8">
         <div className="bg-white border border-black/10 shadow-[0_24px_60px_-24px_rgba(23,23,23,0.14)] grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
           {/* Left Editorial Lookbook Image Column */}
-          <aside className="lg:col-span-6 relative min-h-[280px] sm:min-h-[340px] lg:min-h-[560px] bg-[#171717] text-[#F5F5F0] overflow-hidden flex flex-col justify-between p-6 sm:p-9">
+          <aside className="lg:col-span-6 relative min-h-[280px] sm:min-h-[340px] lg:min-h-[560px] bg-[#0E0E0E] text-[#F5EDE3] overflow-hidden flex flex-col justify-between p-6 sm:p-9">
             <img
-              src={resolveImageUrl('/uploads/catalog/hero-2.jpg')}
+              src={resolveImageUrl('/hero/hero-unisex-4.jpg')}
               alt="Streetwear collection editorial lookbook"
               className="absolute inset-0 w-full h-full object-cover object-top"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#171717] via-[#171717]/55 to-[#171717]/35" />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0E0E0E] via-[#0E0E0E]/55 to-[#0E0E0E]/35" />
 
             {/* Top Editorial Tag Bar */}
             <div className="relative z-10 flex items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-2 border border-white/20 bg-[#171717]/75 backdrop-blur-sm px-3 py-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#C6B69A]" />
-                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C6B69A]">
+              <div className="inline-flex items-center gap-2 border border-white/20 bg-[#0E0E0E]/75 backdrop-blur-sm px-3 py-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#E04B56]" />
+                <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#E04B56]">
                   Operations Console
                 </span>
               </div>
-              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/80 bg-[#171717]/65 backdrop-blur-sm px-2.5 py-1 border border-white/15">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/80 bg-[#0E0E0E]/65 backdrop-blur-sm px-2.5 py-1 border border-white/15">
                 Atelier // Studio
               </span>
             </div>
@@ -126,7 +124,7 @@ export default function AdminLoginPage() {
                   ))}
                 </div>
                 <div className="text-right">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#C6B69A]">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#E04B56]">
                     Live Catalog Sync
                   </p>
                   <p className="text-[11px] text-white/75 mt-0.5">Role-Verified Access</p>
@@ -139,13 +137,13 @@ export default function AdminLoginPage() {
           <section className="lg:col-span-6 p-8 sm:p-11 lg:p-12 flex flex-col justify-between bg-white">
             <div>
               <div className="mb-7">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#777777] mb-1.5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5C5753] mb-1.5">
                   Authorized Personnel Only
                 </p>
-                <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#171717]">
+                <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0E0E0E]">
                   Admin Sign In
                 </h1>
-                <p className="text-sm text-[#777777] mt-1.5">
+                <p className="text-sm text-[#5C5753] mt-1.5">
                   Authenticate with your administrator account to manage orders and catalog.
                 </p>
               </div>
@@ -164,12 +162,12 @@ export default function AdminLoginPage() {
                 <div>
                   <label
                     htmlFor="admin-email"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#333333] mb-2"
+                    className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A] mb-2"
                   >
                     Administrator Email
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-[#777777] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Mail className="w-4 h-4 text-[#5C5753] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="admin-email"
                       type="email"
@@ -178,7 +176,7 @@ export default function AdminLoginPage() {
                       placeholder="admin@redvein.in"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full bg-white border border-black/15 pl-10 pr-4 py-3 text-sm text-[#171717] placeholder:text-[#777777]/60 focus:border-[#171717] focus:ring-1 focus:ring-[#171717] focus:outline-none transition-colors"
+                      className="w-full bg-white border border-black/15 pl-10 pr-4 py-3 text-sm text-[#0E0E0E] placeholder:text-[#5C5753]/60 focus:border-[#0E0E0E] focus:ring-1 focus:ring-[#0E0E0E] focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -187,14 +185,14 @@ export default function AdminLoginPage() {
                   <div className="flex items-center justify-between mb-2">
                     <label
                       htmlFor="admin-password"
-                      className="block text-xs font-semibold uppercase tracking-wider text-[#333333]"
+                      className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A]"
                     >
                       Password
                     </label>
-                    <span className="text-[11px] text-[#777777]">Encrypted Session</span>
+                    <span className="text-[11px] text-[#5C5753]">Encrypted Session</span>
                   </div>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-[#777777] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-[#5C5753] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="admin-password"
                       type={showPass ? 'text' : 'password'}
@@ -203,13 +201,13 @@ export default function AdminLoginPage() {
                       placeholder="Enter your password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full bg-white border border-black/15 pl-10 pr-11 py-3 text-sm text-[#171717] placeholder:text-[#777777]/60 focus:border-[#171717] focus:ring-1 focus:ring-[#171717] focus:outline-none transition-colors"
+                      className="w-full bg-white border border-black/15 pl-10 pr-11 py-3 text-sm text-[#0E0E0E] placeholder:text-[#5C5753]/60 focus:border-[#0E0E0E] focus:ring-1 focus:ring-[#0E0E0E] focus:outline-none transition-colors"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPass((s) => !s)}
                       aria-label={showPass ? 'Hide password' : 'Show password'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#777777] hover:text-[#171717] p-1 transition-colors"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5C5753] hover:text-[#0E0E0E] p-1 transition-colors"
                     >
                       {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -219,9 +217,9 @@ export default function AdminLoginPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-[#171717] text-white py-3.5 px-6 text-xs font-semibold uppercase tracking-[0.16em] flex items-center justify-center gap-2.5 hover:bg-[#2a2a2a] disabled:opacity-60 transition-colors cursor-pointer"
+                  className="w-full bg-[#0E0E0E] text-white py-3.5 px-6 text-xs font-semibold uppercase tracking-[0.16em] flex items-center justify-center gap-2.5 hover:bg-[#2a2a2a] disabled:opacity-60 transition-colors cursor-pointer"
                 >
-                  <Lock className="w-3.5 h-3.5 text-[#C6B69A]" />
+                  <Lock className="w-3.5 h-3.5 text-[#E04B56]" />
                   <span>{loading ? 'Authenticating Session...' : 'Sign In to Admin Console'}</span>
                   {!loading && <ArrowRight className="w-3.5 h-3.5" />}
                 </button>
@@ -232,7 +230,7 @@ export default function AdminLoginPage() {
       </main>
 
       {/* Subtle Footer Meta */}
-      <footer className="w-full max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#777777]">
+      <footer className="w-full max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#5C5753]">
         <span>© {new Date().getFullYear()} REDVEIN Apparel India. All rights reserved.</span>
         <span>Protected administrative endpoint • Role-based access control enabled</span>
       </footer>

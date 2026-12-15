@@ -59,7 +59,7 @@ const ProductCard = memo(function ProductCard({ product }) {
       onFocus={handlePrefetch}
       className="group flex flex-col bg-white border border-black/10 hover:border-black/40 transition-all duration-300 min-w-0"
     >
-      <div className="relative aspect-[3/4] overflow-hidden bg-[#ECEAE4]">
+      <div className="relative aspect-[3/4] overflow-hidden bg-[#EAE0D3]">
         <Link to={`/product/${product.slug}`} className="block w-full h-full">
           <img
             key={`primary-${product._id}-${firstUrl}`}
@@ -85,27 +85,27 @@ const ProductCard = memo(function ProductCard({ product }) {
         {/* Badges */}
         <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 flex flex-col gap-1 pointer-events-none z-10">
           {isComingSoon ? (
-            <span className="bg-[#171717] text-[#C6B69A] border border-[#C6B69A]/50 text-[9px] sm:text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider">
+            <span className="bg-[#8B0E18] text-[#F5EDE3] border border-[#8B0E18]/50 text-[9px] sm:text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider">
               Coming Soon
             </span>
           ) : product.totalStock <= 0 ? (
-            <span className="bg-[#111111] text-white text-[10px] font-mono px-2 py-0.5 uppercase tracking-wider">
+            <span className="bg-[#0E0E0E] text-white text-[10px] font-mono px-2 py-0.5 uppercase tracking-wider">
               Sold Out
             </span>
           ) : (
             <>
               {product.isNewArrival && (
-                <span className="bg-[#FAF9F6] text-[#111111] border border-black/20 text-[9px] sm:text-[10px] font-mono font-bold px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
+                <span className="bg-[#F5EDE3] text-[#0E0E0E] border border-black/20 text-[9px] sm:text-[10px] font-mono font-bold px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
                   New Drop
                 </span>
               )}
               {product.isBestSeller && (
-                <span className="bg-[#111111] text-white text-[9px] sm:text-[10px] font-mono px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
+                <span className="bg-[#0E0E0E] text-white text-[9px] sm:text-[10px] font-mono px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
                   Best Seller
                 </span>
               )}
               {discountPct > 0 && (
-                <span className="bg-[#991B1B] text-white text-[9px] sm:text-[10px] font-mono font-bold px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
+                <span className="bg-[#8B0E18] text-white text-[9px] sm:text-[10px] font-mono font-bold px-1.5 sm:px-2 py-0.5 uppercase tracking-wider">
                   -{discountPct}%
                 </span>
               )}
@@ -119,8 +119,8 @@ const ProductCard = memo(function ProductCard({ product }) {
           aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
           className={`absolute top-2 right-2 sm:top-2.5 sm:right-2.5 p-2 border transition-colors z-10 ${
             wishlisted
-              ? 'bg-[#111111] text-white border-[#111111]'
-              : 'bg-white/90 text-[#111111] border-black/15 hover:bg-[#111111] hover:text-white'
+              ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+              : 'bg-white/90 text-[#0E0E0E] border-black/15 hover:bg-[#0E0E0E] hover:text-white'
           }`}
         >
           <Heart className={`w-4 h-4 ${wishlisted ? 'fill-current' : ''}`} />
@@ -137,7 +137,7 @@ const ProductCard = memo(function ProductCard({ product }) {
                 <button
                   key={sz}
                   onClick={() => handleQuickAdd(sz)}
-                  className="flex-1 min-w-[28px] py-1 text-[11px] font-mono font-semibold border border-black/20 hover:bg-[#111111] hover:text-white transition-colors"
+                  className="flex-1 min-w-[28px] py-1 text-[11px] font-mono font-semibold border border-black/20 hover:bg-[#0E0E0E] hover:text-white transition-colors"
                 >
                   {sz}
                 </button>

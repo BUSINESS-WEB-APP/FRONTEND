@@ -15,14 +15,14 @@ export default function OrderConfirmationPage() {
   return (
     <div className="max-w-2xl mx-auto px-4 py-16">
       <div className="bg-white border border-black/20 p-8 sm:p-10 text-center">
-        <div className="w-16 h-16 bg-[#111111] text-white flex items-center justify-center mx-auto mb-5">
+        <div className="w-16 h-16 bg-[#0E0E0E] text-white flex items-center justify-center mx-auto mb-5">
           <CheckCircle2 className="w-9 h-9" />
         </div>
         <p className="text-xs font-mono uppercase tracking-widest text-black/60">ORDER CONFIRMED</p>
         <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase mt-1">
           Thank You For Your Drop
         </h1>
-        <p className="font-mono text-sm mt-3 bg-[#FAF9F6] border border-black/15 py-2.5 px-4 inline-block">
+        <p className="font-mono text-sm mt-3 bg-[#F5EDE3] border border-black/15 py-2.5 px-4 inline-block">
           ORDER NUMBER: <span className="font-bold">{orderNumber}</span>
         </p>
 
@@ -52,7 +52,7 @@ export default function OrderConfirmationPage() {
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
             to={`/track-order?orderNumber=${orderNumber}&email=${encodeURIComponent(order?.customerEmail || '')}`}
-            className="bg-[#111111] text-white px-6 py-3.5 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2"
+            className="bg-[#0E0E0E] text-white px-6 py-3.5 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2"
           >
             <PackageSearch className="w-4 h-4" /> Track Order
           </Link>

@@ -30,7 +30,7 @@ function ToolbarButton({ active, title, onClick, children, disabled = false }) {
       onClick={onClick}
       className={`h-8 min-w-[32px] px-2 rounded-md inline-flex items-center justify-center text-xs font-medium transition-colors cursor-pointer disabled:opacity-35 ${
         active
-          ? 'bg-[#171717] text-white shadow-xs'
+          ? 'bg-[#0E0E0E] text-white shadow-xs'
           : 'text-neutral-700 hover:bg-neutral-100 hover:text-neutral-950'
       }`}
     >
@@ -321,7 +321,7 @@ export default function RichTextEditor({
           <button
             type="button"
             onClick={applyLink}
-            className="h-8 px-3 rounded-md bg-[#171717] text-white text-xs font-medium inline-flex items-center gap-1 hover:bg-neutral-800 cursor-pointer"
+            className="h-8 px-3 rounded-md bg-[#0E0E0E] text-white text-xs font-medium inline-flex items-center gap-1 hover:bg-neutral-800 cursor-pointer"
           >
             <Check className="w-3.5 h-3.5" /> Apply
           </button>

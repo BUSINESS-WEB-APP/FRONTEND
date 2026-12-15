@@ -26,7 +26,7 @@ const emptyForm = () => ({
   isFeatured: false,
   isActive: true,
   images: [],
-  colors: [{ name: 'Obsidian', hex: '#171717' }],
+  colors: [{ name: 'Obsidian', hex: '#0E0E0E' }],
   variants: [
     { size: 'S', color: 'Obsidian', sku: '', stock: 10 },
     { size: 'M', color: 'Obsidian', sku: '', stock: 15 },
@@ -115,7 +115,7 @@ export default function AdminProductsPage() {
       isFeatured: p.isFeatured,
       isActive: p.isActive,
       images: p.images || [],
-      colors: p.colors?.length ? p.colors : [{ name: 'Obsidian', hex: '#171717' }],
+      colors: p.colors?.length ? p.colors : [{ name: 'Obsidian', hex: '#0E0E0E' }],
       variants: p.variants?.length ? p.variants : [],
     });
     setModalOpen(true);
@@ -252,35 +252,35 @@ export default function AdminProductsPage() {
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">Catalog</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#171717]">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">Catalog</p>
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
             Product Management
           </h1>
         </div>
         <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
           <div className="flex items-center border border-black/15 bg-white px-3 min-h-[40px] w-full sm:w-52">
-            <Search className="w-4 h-4 text-[#777777] mr-2 shrink-0" />
+            <Search className="w-4 h-4 text-[#5C5753] mr-2 shrink-0" />
             <input
               placeholder="Search name or SKU..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="text-xs focus:outline-none w-full min-w-0 py-2 text-[#171717]"
+              className="text-xs focus:outline-none w-full min-w-0 py-2 text-[#0E0E0E]"
             />
           </div>
           <button
             type="button"
             onClick={handleExportExcel}
             disabled={exporting}
-            className="min-h-[40px] border border-[#171717] bg-white text-[#171717] px-4 py-2 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+            className="min-h-[40px] border border-[#0E0E0E] bg-white text-[#0E0E0E] px-4 py-2 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer shrink-0 disabled:opacity-50"
           >
             <Download className="w-4 h-4" /> {exporting ? 'Exporting...' : 'Export Excel'}
           </button>
           <button
             type="button"
             onClick={openCreate}
-            className="min-h-[40px] bg-[#171717] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#333333] transition-colors cursor-pointer shrink-0"
+            className="min-h-[40px] bg-[#0E0E0E] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#3A3A3A] transition-colors cursor-pointer shrink-0"
           >
-            <Plus className="w-4 h-4 text-[#C6B69A]" /> Add Product
+            <Plus className="w-4 h-4 text-[#E04B56]" /> Add Product
           </button>
         </div>
       </div>
@@ -288,11 +288,11 @@ export default function AdminProductsPage() {
       {/* Mobile Cards (< 768px) */}
       <div className="md:hidden space-y-3">
         {loading ? (
-          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#777777]">
+          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#5C5753]">
             Loading products...
           </div>
         ) : products.length === 0 ? (
-          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#777777]">
+          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#5C5753]">
             No products found.
           </div>
         ) : (
@@ -302,20 +302,20 @@ export default function AdminProductsPage() {
                 <img
                   src={resolveImageUrl(p.images?.[0]?.url)}
                   alt={p.name}
-                  className="w-14 h-16 object-cover bg-[#F5F5F0] shrink-0"
+                  className="w-14 h-16 object-cover bg-[#F5EDE3] shrink-0"
                 />
                 <div className="flex-1 min-w-0">
-                  <p className="font-bold uppercase text-[#171717] truncate">{p.name}</p>
-                  <p className="text-[11px] text-[#777777] truncate">
+                  <p className="font-bold uppercase text-[#0E0E0E] truncate">{p.name}</p>
+                  <p className="text-[11px] text-[#5C5753] truncate">
                     SKU: {p.sku} • {p.category?.name || '-'}
                   </p>
                   <div className="flex items-center justify-between gap-2 mt-1.5">
                     <div>
-                      <span className="font-bold text-[#171717] tabular-nums">
+                      <span className="font-bold text-[#0E0E0E] tabular-nums">
                         {formatINR(p.discountPrice || p.price)}
                       </span>
                       {p.discountPrice && (
-                        <span className="text-[#777777] line-through ml-1.5 text-[11px]">
+                        <span className="text-[#5C5753] line-through ml-1.5 text-[11px]">
                           {formatINR(p.price)}
                         </span>
                       )}
@@ -324,7 +324,7 @@ export default function AdminProductsPage() {
                       className={`px-2 py-0.5 font-bold text-[10px] tabular-nums ${
                         p.totalStock <= 10
                           ? 'bg-red-50 text-red-700'
-                          : 'bg-[#F5F5F0] text-[#171717]'
+                          : 'bg-[#F5EDE3] text-[#0E0E0E]'
                       }`}
                     >
                       Stock: {p.totalStock}
@@ -339,12 +339,12 @@ export default function AdminProductsPage() {
                   ['isBestSeller', 'Best Seller'],
                   ['isActive', 'Active'],
                 ].map(([field, label]) => (
-                  <label key={field} className="flex items-center gap-1.5 cursor-pointer text-[11px] font-medium text-[#333333]">
+                  <label key={field} className="flex items-center gap-1.5 cursor-pointer text-[11px] font-medium text-[#3A3A3A]">
                     <input
                       type="checkbox"
                       checked={p[field]}
                       onChange={() => handleToggle(p._id, field)}
-                      className="w-4 h-4 accent-[#171717] cursor-pointer"
+                      className="w-4 h-4 accent-[#0E0E0E] cursor-pointer"
                     />
                     <span>{label}</span>
                   </label>
@@ -355,14 +355,14 @@ export default function AdminProductsPage() {
                 <button
                   type="button"
                   onClick={() => setPreviewProduct(p)}
-                  className="min-h-[38px] border border-black/15 bg-white text-[#171717] font-semibold flex items-center justify-center gap-1 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                  className="min-h-[38px] border border-black/15 bg-white text-[#0E0E0E] font-semibold flex items-center justify-center gap-1 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" /> Preview
                 </button>
                 <button
                   type="button"
                   onClick={() => openEdit(p)}
-                  className="min-h-[38px] border border-black/15 bg-[#F5F5F0] text-[#171717] font-semibold flex items-center justify-center gap-1 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                  className="min-h-[38px] border border-black/15 bg-[#F5EDE3] text-[#0E0E0E] font-semibold flex items-center justify-center gap-1 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
                 >
                   <Edit2 className="w-3.5 h-3.5" /> Edit
                 </button>
@@ -382,7 +382,7 @@ export default function AdminProductsPage() {
       {/* Desktop & Tablet Table (>= 768px) */}
       <div className="hidden md:block bg-white border border-black/10 overflow-x-auto">
         <table className="w-full text-xs">
-          <thead className="bg-[#F5F5F0] text-[#333333] border-b border-black/10 uppercase">
+          <thead className="bg-[#F5EDE3] text-[#3A3A3A] border-b border-black/10 uppercase">
             <tr>
               <th className="p-3.5 text-left font-semibold">Product</th>
               <th className="p-3.5 text-left font-semibold">Category</th>
@@ -397,35 +397,35 @@ export default function AdminProductsPage() {
           <tbody className="divide-y divide-black/10">
             {loading ? (
               <tr>
-                <td colSpan={8} className="p-8 text-center text-[#777777]">Loading products...</td>
+                <td colSpan={8} className="p-8 text-center text-[#5C5753]">Loading products...</td>
               </tr>
             ) : (
               products.map((p) => (
-                <tr key={p._id} className="hover:bg-[#F5F5F0]/50 transition-colors">
+                <tr key={p._id} className="hover:bg-[#F5EDE3]/50 transition-colors">
                   <td className="p-3.5">
                     <div className="flex items-center gap-3">
                       <img
                         src={resolveImageUrl(p.images?.[0]?.url)}
                         alt={p.name}
-                        className="w-11 h-14 object-cover bg-[#F5F5F0] shrink-0"
+                        className="w-11 h-14 object-cover bg-[#F5EDE3] shrink-0"
                       />
                       <div className="min-w-0">
-                        <p className="font-bold uppercase text-[#171717]">{p.name}</p>
-                        <p className="text-[11px] text-[#777777]">SKU: {p.sku}</p>
+                        <p className="font-bold uppercase text-[#0E0E0E]">{p.name}</p>
+                        <p className="text-[11px] text-[#5C5753]">SKU: {p.sku}</p>
                       </div>
                     </div>
                   </td>
                   <td className="p-3.5 whitespace-nowrap">{p.category?.name || '-'}</td>
                   <td className="p-3.5 whitespace-nowrap tabular-nums">
-                    <span className="font-bold text-[#171717]">{formatINR(p.discountPrice || p.price)}</span>
+                    <span className="font-bold text-[#0E0E0E]">{formatINR(p.discountPrice || p.price)}</span>
                     {p.discountPrice && (
-                      <span className="text-[#777777] line-through ml-1.5">{formatINR(p.price)}</span>
+                      <span className="text-[#5C5753] line-through ml-1.5">{formatINR(p.price)}</span>
                     )}
                   </td>
                   <td className="p-3.5 text-center">
                     <span
                       className={`px-2 py-0.5 font-bold tabular-nums ${
-                        p.totalStock <= 10 ? 'bg-red-50 text-red-700' : 'bg-[#F5F5F0] text-[#171717]'
+                        p.totalStock <= 10 ? 'bg-red-50 text-red-700' : 'bg-[#F5EDE3] text-[#0E0E0E]'
                       }`}
                     >
                       {p.totalStock}
@@ -436,7 +436,7 @@ export default function AdminProductsPage() {
                       type="checkbox"
                       checked={p.isNewArrival}
                       onChange={() => handleToggle(p._id, 'isNewArrival')}
-                      className="w-4 h-4 accent-[#171717] cursor-pointer"
+                      className="w-4 h-4 accent-[#0E0E0E] cursor-pointer"
                     />
                   </td>
                   <td className="p-3.5 text-center">
@@ -444,7 +444,7 @@ export default function AdminProductsPage() {
                       type="checkbox"
                       checked={p.isBestSeller}
                       onChange={() => handleToggle(p._id, 'isBestSeller')}
-                      className="w-4 h-4 accent-[#171717] cursor-pointer"
+                      className="w-4 h-4 accent-[#0E0E0E] cursor-pointer"
                     />
                   </td>
                   <td className="p-3.5 text-center">
@@ -452,7 +452,7 @@ export default function AdminProductsPage() {
                       type="checkbox"
                       checked={p.isActive}
                       onChange={() => handleToggle(p._id, 'isActive')}
-                      className="w-4 h-4 accent-[#171717] cursor-pointer"
+                      className="w-4 h-4 accent-[#0E0E0E] cursor-pointer"
                     />
                   </td>
                   <td className="p-3.5 text-right whitespace-nowrap">
@@ -462,7 +462,7 @@ export default function AdminProductsPage() {
                         onClick={() => setPreviewProduct(p)}
                         aria-label={`Preview ${p.name}`}
                         title="Website Preview"
-                        className="p-2 border border-black/15 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                        className="p-2 border border-black/15 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </button>
@@ -470,7 +470,7 @@ export default function AdminProductsPage() {
                         type="button"
                         onClick={() => openEdit(p)}
                         aria-label={`Edit ${p.name}`}
-                        className="p-2 border border-black/15 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                        className="p-2 border border-black/15 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
@@ -495,15 +495,15 @@ export default function AdminProductsPage() {
       {modalOpen && (
         <div className="fixed inset-0 z-[90] bg-black/65 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
           <div className="bg-white border border-black/15 w-full max-w-4xl max-h-[92dvh] flex flex-col shadow-2xl">
-            <div className="p-4 sm:p-5 bg-[#171717] text-white flex items-center justify-between shrink-0">
-              <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#C6B69A]">
+            <div className="p-4 sm:p-5 bg-[#0E0E0E] text-white flex items-center justify-between shrink-0">
+              <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#E04B56]">
                 {editingId ? 'Edit Product' : 'Add New Product'}
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Close product modal"
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#C6B69A] cursor-pointer"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#F5EDE3] cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -512,7 +512,7 @@ export default function AdminProductsPage() {
             <form onSubmit={handleSave} className="p-4 sm:p-6 overflow-y-auto space-y-5 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Product Name *</label>
+                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Product Name *</label>
                   <input
                     required
                     value={form.name}
@@ -521,7 +521,7 @@ export default function AdminProductsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Category *</label>
+                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Category *</label>
                   <select
                     required
                     value={form.category}
@@ -539,7 +539,7 @@ export default function AdminProductsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Base SKU *</label>
+                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Base SKU *</label>
                   <input
                     required
                     value={form.sku}
@@ -550,7 +550,7 @@ export default function AdminProductsPage() {
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block font-semibold uppercase mb-1 text-[#333333]">MRP Price (₹) *</label>
+                    <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">MRP Price (₹) *</label>
                     <input
                       type="number"
                       required
@@ -560,7 +560,7 @@ export default function AdminProductsPage() {
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold uppercase mb-1 text-[#333333]">Sale Price (₹)</label>
+                    <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Sale Price (₹)</label>
                     <input
                       type="number"
                       value={form.discountPrice}
@@ -572,7 +572,7 @@ export default function AdminProductsPage() {
               </div>
 
               <div>
-                <label className="block font-semibold uppercase mb-1 text-[#333333]">Description *</label>
+                <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Description *</label>
                 <textarea
                   rows={3}
                   required
@@ -584,7 +584,7 @@ export default function AdminProductsPage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Fit Type</label>
+                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Fit Type</label>
                   <input
                     value={form.fitType}
                     onChange={(e) => setForm({ ...form, fitType: e.target.value })}
@@ -592,7 +592,7 @@ export default function AdminProductsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Size Guide Type</label>
+                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Size Guide Type</label>
                   <select
                     value={form.sizeGuideType}
                     onChange={(e) => setForm({ ...form, sizeGuideType: e.target.value })}
@@ -604,7 +604,7 @@ export default function AdminProductsPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold uppercase mb-1 text-[#333333]">Tags (comma separated)</label>
+                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Tags (comma separated)</label>
                   <input
                     value={form.tags}
                     onChange={(e) => setForm({ ...form, tags: e.target.value })}
@@ -614,11 +614,11 @@ export default function AdminProductsPage() {
               </div>
 
               {/* Multi Image Upload */}
-              <div className="border border-black/15 p-3.5 sm:p-4 bg-[#F5F5F0]/70 space-y-3">
+              <div className="border border-black/15 p-3.5 sm:p-4 bg-[#F5EDE3]/70 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-bold uppercase text-[#171717]">Product Images</span>
-                  <label className="min-h-[38px] bg-[#171717] text-white px-3.5 py-2 cursor-pointer flex items-center gap-1.5 font-semibold uppercase">
-                    <Upload className="w-3.5 h-3.5 text-[#C6B69A]" />
+                  <span className="font-bold uppercase text-[#0E0E0E]">Product Images</span>
+                  <label className="min-h-[38px] bg-[#0E0E0E] text-white px-3.5 py-2 cursor-pointer flex items-center gap-1.5 font-semibold uppercase">
+                    <Upload className="w-3.5 h-3.5 text-[#E04B56]" />
                     {uploading ? 'Uploading...' : 'Upload Files'}
                     <input type="file" multiple accept="image/*" onChange={handleImageUpload} className="hidden" />
                   </label>
@@ -641,7 +641,7 @@ export default function AdminProductsPage() {
                       }));
                       setImageUrlInput('');
                     }}
-                    className="min-h-[40px] border border-black/20 bg-white px-4 py-2 font-semibold uppercase hover:bg-[#171717] hover:text-white transition-colors cursor-pointer shrink-0"
+                    className="min-h-[40px] border border-black/20 bg-white px-4 py-2 font-semibold uppercase hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer shrink-0"
                   >
                     Add URL
                   </button>
@@ -672,7 +672,7 @@ export default function AdminProductsPage() {
               {/* Colors */}
               <div className="border border-black/15 p-3.5 sm:p-4 space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold uppercase text-[#171717]">Colors</span>
+                  <span className="font-bold uppercase text-[#0E0E0E]">Colors</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -681,7 +681,7 @@ export default function AdminProductsPage() {
                         colors: [...prev.colors, { name: 'Bone', hex: '#EFECE4' }],
                       }))
                     }
-                    className="border border-black/20 bg-[#F5F5F0] px-3 py-1.5 uppercase font-semibold hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                    className="border border-black/20 bg-[#F5EDE3] px-3 py-1.5 uppercase font-semibold hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
                   >
                     + Add Color
                   </button>
@@ -728,7 +728,7 @@ export default function AdminProductsPage() {
               {/* Variants */}
               <div className="border border-black/15 p-3.5 sm:p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-bold uppercase text-[#171717]">Size / Color Variants &amp; Stock</span>
+                  <span className="font-bold uppercase text-[#0E0E0E]">Size / Color Variants &amp; Stock</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -745,7 +745,7 @@ export default function AdminProductsPage() {
                         ],
                       }))
                     }
-                    className="border border-black/20 bg-[#F5F5F0] px-3 py-1.5 uppercase font-semibold hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+                    className="border border-black/20 bg-[#F5EDE3] px-3 py-1.5 uppercase font-semibold hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
                   >
                     + Add Variant
                   </button>
@@ -754,10 +754,10 @@ export default function AdminProductsPage() {
                   {form.variants.map((v, idx) => (
                     <div
                       key={idx}
-                      className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center border sm:border-0 border-black/10 p-2.5 sm:p-0 bg-[#F5F5F0]/40 sm:bg-transparent"
+                      className="grid grid-cols-2 sm:grid-cols-12 gap-2 items-center border sm:border-0 border-black/10 p-2.5 sm:p-0 bg-[#F5EDE3]/40 sm:bg-transparent"
                     >
                       <div className="sm:col-span-2">
-                        <span className="sm:hidden block text-[10px] font-semibold text-[#777777] mb-0.5">Size</span>
+                        <span className="sm:hidden block text-[10px] font-semibold text-[#5C5753] mb-0.5">Size</span>
                         <input
                           placeholder="Size"
                           value={v.size}
@@ -770,7 +770,7 @@ export default function AdminProductsPage() {
                         />
                       </div>
                       <div className="sm:col-span-4">
-                        <span className="sm:hidden block text-[10px] font-semibold text-[#777777] mb-0.5">Color</span>
+                        <span className="sm:hidden block text-[10px] font-semibold text-[#5C5753] mb-0.5">Color</span>
                         <input
                           placeholder="Color"
                           value={v.color}
@@ -783,7 +783,7 @@ export default function AdminProductsPage() {
                         />
                       </div>
                       <div className="sm:col-span-3">
-                        <span className="sm:hidden block text-[10px] font-semibold text-[#777777] mb-0.5">SKU</span>
+                        <span className="sm:hidden block text-[10px] font-semibold text-[#5C5753] mb-0.5">SKU</span>
                         <input
                           placeholder="Variant SKU"
                           value={v.sku}
@@ -796,7 +796,7 @@ export default function AdminProductsPage() {
                         />
                       </div>
                       <div className="sm:col-span-2">
-                        <span className="sm:hidden block text-[10px] font-semibold text-[#777777] mb-0.5">Stock</span>
+                        <span className="sm:hidden block text-[10px] font-semibold text-[#5C5753] mb-0.5">Stock</span>
                         <input
                           type="number"
                           placeholder="Stock"
@@ -841,9 +841,9 @@ export default function AdminProductsPage() {
                       type="checkbox"
                       checked={form[key]}
                       onChange={(e) => setForm({ ...form, [key]: e.target.checked })}
-                      className="w-4 h-4 accent-[#171717]"
+                      className="w-4 h-4 accent-[#0E0E0E]"
                     />
-                    <span className="uppercase font-semibold text-[#171717]">{label}</span>
+                    <span className="uppercase font-semibold text-[#0E0E0E]">{label}</span>
                   </label>
                 ))}
               </div>
@@ -852,7 +852,7 @@ export default function AdminProductsPage() {
                 <button
                   type="button"
                   onClick={() => setPreviewProduct(form)}
-                  className="min-h-[42px] border border-[#171717] bg-white text-[#171717] px-5 py-2.5 uppercase font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[#F5F5F0] cursor-pointer"
+                  className="min-h-[42px] border border-[#0E0E0E] bg-white text-[#0E0E0E] px-5 py-2.5 uppercase font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[#F5EDE3] cursor-pointer"
                 >
                   <Eye className="w-4 h-4" /> Website Preview
                 </button>
@@ -860,14 +860,14 @@ export default function AdminProductsPage() {
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="min-h-[42px] border border-black/20 px-5 py-2.5 uppercase font-semibold hover:bg-[#F5F5F0] cursor-pointer"
+                    className="min-h-[42px] border border-black/20 px-5 py-2.5 uppercase font-semibold hover:bg-[#F5EDE3] cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="min-h-[42px] bg-[#171717] text-white px-7 py-2.5 uppercase font-semibold hover:bg-[#333333] cursor-pointer"
+                    className="min-h-[42px] bg-[#0E0E0E] text-white px-7 py-2.5 uppercase font-semibold hover:bg-[#3A3A3A] cursor-pointer"
                   >
                     {saving ? 'Saving...' : editingId ? 'Save Changes' : 'Create Product'}
                   </button>
@@ -918,7 +918,7 @@ export default function AdminProductsPage() {
                     Catalog Grid Card View
                   </p>
                   <div className="bg-white border border-black/10 max-w-xs mx-auto lg:mx-0">
-                    <div className="relative aspect-[3/4] overflow-hidden bg-[#ECEAE4]">
+                    <div className="relative aspect-[3/4] overflow-hidden bg-[#EAE0D3]">
                       <img
                         src={resolveImageUrl(previewProduct.images?.[0]?.url)}
                         alt={previewProduct.name}
@@ -926,23 +926,23 @@ export default function AdminProductsPage() {
                       />
                       <div className="absolute top-2.5 left-2.5 flex flex-col gap-1">
                         {totalStock <= 0 ? (
-                          <span className="bg-[#111111] text-white text-[10px] font-mono px-2 py-0.5 uppercase">
+                          <span className="bg-[#0E0E0E] text-white text-[10px] font-mono px-2 py-0.5 uppercase">
                             Sold Out
                           </span>
                         ) : (
                           <>
                             {previewProduct.isNewArrival && (
-                              <span className="bg-[#FAF9F6] text-[#111111] border border-black/20 text-[10px] font-mono font-bold px-2 py-0.5 uppercase">
+                              <span className="bg-[#F5EDE3] text-[#0E0E0E] border border-black/20 text-[10px] font-mono font-bold px-2 py-0.5 uppercase">
                                 New Drop
                               </span>
                             )}
                             {previewProduct.isBestSeller && (
-                              <span className="bg-[#111111] text-white text-[10px] font-mono font-bold px-2 py-0.5 uppercase">
+                              <span className="bg-[#0E0E0E] text-white text-[10px] font-mono font-bold px-2 py-0.5 uppercase">
                                 Best Seller
                               </span>
                             )}
                             {discountPct > 0 && (
-                              <span className="bg-[#991B1B] text-white text-[10px] font-mono font-bold px-2 py-0.5 uppercase">
+                              <span className="bg-[#8B0E18] text-white text-[10px] font-mono font-bold px-2 py-0.5 uppercase">
                                 -{discountPct}%
                               </span>
                             )}
@@ -954,11 +954,11 @@ export default function AdminProductsPage() {
                       <p className="text-[10px] uppercase tracking-wider text-neutral-500">
                         {categoryName}
                       </p>
-                      <h4 className="font-display font-bold text-sm uppercase text-[#111111] truncate">
+                      <h4 className="font-display font-bold text-sm uppercase text-[#0E0E0E] truncate">
                         {previewProduct.name || 'PRODUCT NAME'}
                       </h4>
                       <div className="flex items-center gap-2 text-xs">
-                        <span className="font-bold text-[#111111] tabular-nums">
+                        <span className="font-bold text-[#0E0E0E] tabular-nums">
                           {formatINR(effectivePrice)}
                         </span>
                         {discountPct > 0 && (
@@ -976,11 +976,11 @@ export default function AdminProductsPage() {
                   <p className="text-[10px] font-bold uppercase tracking-widest text-neutral-500">
                     Product Detail View • {categoryName}
                   </p>
-                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#111111]">
+                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
                     {previewProduct.name || 'PRODUCT NAME'}
                   </h2>
                   <div className="flex items-baseline gap-2.5">
-                    <span className="text-xl font-extrabold text-[#111111] tabular-nums">
+                    <span className="text-xl font-extrabold text-[#0E0E0E] tabular-nums">
                       {formatINR(effectivePrice)}
                     </span>
                     {discountPct > 0 && (
@@ -1007,7 +1007,7 @@ export default function AdminProductsPage() {
                         >
                           <span
                             className="w-3 h-3 rounded-full border border-black/20"
-                            style={{ backgroundColor: c.hex || '#171717' }}
+                            style={{ backgroundColor: c.hex || '#0E0E0E' }}
                           />
                           {c.name}
                         </span>
@@ -1022,7 +1022,7 @@ export default function AdminProductsPage() {
                       {sizes.map((sz) => (
                         <span
                           key={sz}
-                          className="border border-black/25 px-3 py-1.5 text-xs font-mono font-bold text-[#111111]"
+                          className="border border-black/25 px-3 py-1.5 text-xs font-mono font-bold text-[#0E0E0E]"
                         >
                           {sz}
                         </span>
@@ -1032,12 +1032,12 @@ export default function AdminProductsPage() {
                   <div className="pt-3 border-t border-black/10 text-xs text-neutral-600 space-y-1">
                     {previewProduct.fitType && (
                       <p>
-                        <strong className="text-[#111111]">Fit:</strong> {previewProduct.fitType}
+                        <strong className="text-[#0E0E0E]">Fit:</strong> {previewProduct.fitType}
                       </p>
                     )}
                     {previewProduct.fabricAndCare && (
                       <p>
-                        <strong className="text-[#111111]">Fabric &amp; Care:</strong>{' '}
+                        <strong className="text-[#0E0E0E]">Fabric &amp; Care:</strong>{' '}
                         {previewProduct.fabricAndCare}
                       </p>
                     )}

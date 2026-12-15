@@ -46,10 +46,10 @@ export default function WebsitePreviewModal({
     <div className="fixed inset-0 z-[95] bg-black/70 backdrop-blur-[2px] flex items-center justify-center p-2 sm:p-4">
       <div className="bg-white border border-black/15 rounded-xl w-full max-w-6xl h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
         {/* Top Modal Header */}
-        <div className="px-4 sm:px-5 py-3 bg-[#171717] text-white flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-5 py-3 bg-[#0E0E0E] text-white flex flex-wrap items-center justify-between gap-3 shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center shrink-0">
-              <Eye className="w-4 h-4 text-[#C6B69A]" />
+              <Eye className="w-4 h-4 text-[#E04B56]" />
             </div>
             <div className="min-w-0">
               <h3 className="font-display text-sm sm:text-base font-bold text-white truncate">
@@ -68,7 +68,7 @@ export default function WebsitePreviewModal({
                 className="h-8 rounded-md bg-white/10 border border-white/20 text-white text-xs px-2.5 focus:outline-none cursor-pointer"
               >
                 {STOREFRONT_ROUTES.map((r) => (
-                  <option key={r.path} value={r.path} className="text-[#171717] bg-white">
+                  <option key={r.path} value={r.path} className="text-[#0E0E0E] bg-white">
                     {r.label} ({r.path})
                   </option>
                 ))}
@@ -91,7 +91,7 @@ export default function WebsitePreviewModal({
                       title={`${vp.label} preview`}
                       className={`px-2 py-1 rounded-md text-[11px] inline-flex items-center gap-1 transition-colors cursor-pointer ${
                         viewport === vp.id
-                          ? 'bg-white text-[#171717] font-semibold'
+                          ? 'bg-white text-[#0E0E0E] font-semibold'
                           : 'text-white/75 hover:text-white'
                       }`}
                     >
@@ -118,7 +118,7 @@ export default function WebsitePreviewModal({
               href={displayPath}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-8 px-3 rounded-md bg-[#C6B69A] text-[#171717] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-white transition-colors"
+              className="h-8 px-3 rounded-md bg-[#8B0E18] text-[#F5EDE3] text-xs font-semibold inline-flex items-center gap-1.5 hover:bg-white transition-colors"
             >
               <span>Open Live</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -154,7 +154,7 @@ export default function WebsitePreviewModal({
         <div className="flex-1 bg-[#E5E5E0] overflow-auto flex justify-center p-2 sm:p-5">
           <div
             className={`${VIEWPORT_WIDTHS[viewport]} transition-all duration-200 ${
-              isIframe ? 'h-full bg-white shadow-xl border border-black/15' : 'h-fit min-h-full bg-[#F5F5F0] shadow-xl border border-black/15'
+              isIframe ? 'h-full bg-white shadow-xl border border-black/15' : 'h-fit min-h-full bg-[#F5EDE3] shadow-xl border border-black/15'
             }`}
           >
             {isIframe ? (

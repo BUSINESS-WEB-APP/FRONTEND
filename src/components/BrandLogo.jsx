@@ -1,12 +1,39 @@
 import { resolveImageUrl } from '../api/client';
 
 /**
- * Centralized brand logo slot for REDVEIN.
- * Preserves existing placement & proportions across storefront and admin panel.
- * Once the final logo asset is uploaded (e.g. via public/uploads/brand/redvein-logo.png
- * or SiteSettings.logoUrl), update UPLOADED_LOGO_PATH or pass src to switch site-wide.
+ * Official REDVEIN Brand Logo & Wordmark.
+ * Renders the crimson-framed arterial vein emblem paired with wide Syncopate typography
+ * matching the official brand identity (#8B0E18 Crimson, #F5EDE3 Ivory, #0E0E0E Charcoal, #3A3A3A Stone).
  */
 export const UPLOADED_LOGO_PATH = '';
+
+export function BrandWordmark({
+  name = 'REDVEIN',
+  variant = 'dark',
+  className = 'text-sm sm:text-base tracking-[0.2em]',
+}) {
+  const clean = String(name || 'REDVEIN').trim();
+  const textColor = variant === 'light' ? 'text-[#F5EDE3]' : 'text-[#0E0E0E]';
+  const veinAccent = variant === 'light' ? 'text-[#C81927]' : 'text-[#8B0E18]';
+
+  if (clean.toUpperCase() === 'REDVEIN') {
+    return (
+      <span
+        className={`font-brand font-bold uppercase leading-none whitespace-nowrap select-none ${textColor} ${className}`}
+      >
+        RED<span className={veinAccent}>V</span>EIN
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`font-brand font-bold uppercase leading-none whitespace-nowrap select-none ${textColor} ${className}`}
+    >
+      {clean}
+    </span>
+  );
+}
 
 export default function BrandLogo({
   src = '',
@@ -26,15 +53,28 @@ export default function BrandLogo({
   }
 
   const isLight = variant === 'light';
-  const bg = isLight ? '#F5F5F0' : '#171717';
-  const fg = isLight ? '#171717' : '#F5F5F0';
+  const boxFill = isLight ? '#0E0E0E' : '#0E0E0E';
+  const frameStroke = isLight ? '#A81320' : '#8B0E18';
+  const mainVein = isLight ? '#D91E2E' : '#C81927';
+  const subVein = '#8B0E18';
 
   return (
     <svg viewBox="0 0 40 40" className={`${className} shrink-0`} aria-hidden="true">
-      <rect width="40" height="40" fill={bg} />
+      <rect width="40" height="40" fill={boxFill} />
+      <rect x="7" y="3" width="26" height="34" fill="none" stroke={frameStroke} strokeWidth="1.6" />
       <path
-        d="M10 11h12c4.5 0 7 2.5 7 6.2 0 2.8-1.5 5-4.3 5.9L30 30h-5.6l-4.5-6h-4.4v6H10V11zm5.5 4.8v4h6.3c1.6 0 2.5-.8 2.5-2s-.9-2-2.5-2h-6.3z"
-        fill={fg}
+        d="M10 36 C14 28, 19 21, 22 14 C25 8, 28 5, 31 4"
+        fill="none"
+        stroke={mainVein}
+        strokeWidth="1.9"
+        strokeLinecap="round"
+      />
+      <path
+        d="M17 24 C15 19, 13 16, 10 13 M21 17 C25 15, 28 13, 31 9 M24 10 C23 7, 21 5, 19 4 M14 29 C18 28, 22 26, 25 23 M22 14 C19 11, 17 9, 15 7"
+        fill="none"
+        stroke={subVein}
+        strokeWidth="1.25"
+        strokeLinecap="round"
       />
     </svg>
   );

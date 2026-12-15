@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { cachedGet, setPageSEO } from '../../api/client';
-import BrandLogo from '../../components/BrandLogo';
+import BrandLogo, { BrandWordmark } from '../../components/BrandLogo';
 import {
   LayoutDashboard,
   Package,
@@ -56,7 +56,7 @@ function SidebarBrandLogo() {
 
 function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onCloseMobile }) {
   return (
-    <div className="flex flex-col h-full overflow-hidden bg-white text-[#333333] border-r border-black/10">
+    <div className="flex flex-col h-full overflow-hidden bg-white text-[#3A3A3A] border-r border-black/10">
       {/* Aligned Brand Header matching Topbar h-14 */}
       <div
         className={`h-14 border-b border-black/10 flex items-center shrink-0 ${
@@ -74,10 +74,12 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
           <SidebarBrandLogo />
           {!compact && (
             <div className="min-w-0">
-              <span className="font-display font-extrabold text-sm tracking-tight uppercase text-[#171717] block leading-none truncate">
-                REDVEIN
-              </span>
-              <span className="text-[10px] font-medium text-[#777777] tracking-wider uppercase block">
+              <BrandWordmark
+                name="REDVEIN"
+                variant="dark"
+                className="text-xs tracking-[0.18em] block"
+              />
+              <span className="text-[10px] font-medium text-[#5C5753] tracking-wider uppercase block mt-0.5">
                 Admin Console
               </span>
             </div>
@@ -88,7 +90,7 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
           <button
             type="button"
             onClick={() => onCloseMobile?.()}
-            className="text-[#777777] hover:text-[#171717] p-2 -mr-1 min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
+            className="text-[#5C5753] hover:text-[#0E0E0E] p-2 -mr-1 min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
             aria-label="Close sidebar"
           >
             <X className="w-5 h-5" />
@@ -119,15 +121,15 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
                   compact ? 'justify-center px-0' : 'gap-3 px-3.5'
                 } text-[13px] font-medium ${
                   isActive
-                    ? 'bg-[#171717] text-white font-semibold'
-                    : 'text-[#333333] hover:bg-[#F5F5F0] hover:text-[#171717]'
+                    ? 'bg-[#0E0E0E] text-white font-semibold'
+                    : 'text-[#3A3A3A] hover:bg-[#F5EDE3] hover:text-[#0E0E0E]'
                 }`
               }
             >
               {({ isActive }) => (
                 <>
                   <item.icon
-                    className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#C6B69A]' : 'text-[#777777]'}`}
+                    className={`w-4 h-4 shrink-0 ${isActive ? 'text-[#E04B56]' : 'text-[#5C5753]'}`}
                   />
                   {!compact && <span className="truncate">{item.label}</span>}
                 </>
@@ -139,12 +141,12 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
         {/* Bottom Storefront & Session Footer */}
         <div className="pt-2.5 mt-2 border-t border-black/10 shrink-0 space-y-2 bg-white">
           {!compact && (
-            <div className="px-2.5 py-1.5 bg-[#F5F5F0]/80 border border-black/5 flex items-center justify-between gap-2">
+            <div className="px-2.5 py-1.5 bg-[#F5EDE3]/80 border border-black/5 flex items-center justify-between gap-2">
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold text-[#171717] truncate">{user.name}</p>
-                <p className="text-[10px] text-[#777777] truncate">{user.email}</p>
+                <p className="text-[11px] font-semibold text-[#0E0E0E] truncate">{user.name}</p>
+                <p className="text-[10px] text-[#5C5753] truncate">{user.email}</p>
               </div>
-              <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 bg-[#171717] text-[#C6B69A] shrink-0">
+              <span className="text-[9px] font-semibold uppercase tracking-wider px-1.5 py-0.5 bg-[#8B0E18] text-[#F5EDE3] shrink-0">
                 Admin
               </span>
             </div>
@@ -156,7 +158,7 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
                 to="/"
                 title="View Storefront"
                 aria-label="View Storefront"
-                className="flex items-center justify-center border border-black/15 bg-white py-2 text-[#171717] hover:bg-[#171717] hover:text-white transition-colors"
+                className="flex items-center justify-center border border-black/15 bg-white py-2 text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white transition-colors"
               >
                 <ExternalLink className="w-4 h-4" />
               </Link>
@@ -174,7 +176,7 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
             <div className="grid grid-cols-2 gap-1.5">
               <Link
                 to="/"
-                className="flex items-center justify-center gap-1.5 border border-black/15 bg-white py-2 px-2 text-xs font-semibold text-[#171717] hover:bg-[#171717] hover:text-white transition-colors"
+                className="flex items-center justify-center gap-1.5 border border-black/15 bg-white py-2 px-2 text-xs font-semibold text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white transition-colors"
               >
                 Store <ExternalLink className="w-3.5 h-3.5" />
               </Link>
@@ -287,7 +289,7 @@ export default function AdminLayout() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F5F5F0] text-[#171717] flex items-center justify-center text-xs uppercase tracking-widest">
+      <div className="min-h-screen bg-[#F5EDE3] text-[#0E0E0E] flex items-center justify-center text-xs uppercase tracking-widest">
         Loading Admin Console...
       </div>
     );
@@ -298,7 +300,7 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F5F5F0] text-[#333333] flex">
+    <div className="min-h-screen bg-[#F5EDE3] text-[#3A3A3A] flex">
       {/* Tablet & Desktop Collapsible Sidebar (>= 768px) */}
       <aside
         className={`hidden md:block shrink-0 sticky top-0 h-screen transition-[width] duration-200 ${
@@ -339,7 +341,7 @@ export default function AdminLayout() {
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="md:hidden min-w-[40px] min-h-[40px] -ml-1 flex items-center justify-center text-[#171717] hover:bg-[#F5F5F0] transition-colors cursor-pointer"
+              className="md:hidden min-w-[40px] min-h-[40px] -ml-1 flex items-center justify-center text-[#0E0E0E] hover:bg-[#F5EDE3] transition-colors cursor-pointer"
               aria-label="Open admin menu"
             >
               <Menu className="w-5 h-5" />
@@ -349,7 +351,7 @@ export default function AdminLayout() {
             <button
               type="button"
               onClick={() => setSidebarCollapsed((c) => !c)}
-              className="hidden md:inline-flex min-w-[36px] min-h-[36px] items-center justify-center border border-black/10 text-[#333333] hover:text-[#171717] hover:bg-[#F5F5F0] transition-colors cursor-pointer"
+              className="hidden md:inline-flex min-w-[36px] min-h-[36px] items-center justify-center border border-black/10 text-[#3A3A3A] hover:text-[#0E0E0E] hover:bg-[#F5EDE3] transition-colors cursor-pointer"
               aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
@@ -363,23 +365,21 @@ export default function AdminLayout() {
             {/* Mobile Header Brand */}
             <Link to="/admin" className="md:hidden flex items-center gap-2 min-w-0">
               <SidebarBrandLogo />
-              <span className="font-display font-extrabold text-xs tracking-tight uppercase text-[#171717] truncate">
-                REDVEIN Admin
-              </span>
+              <BrandWordmark name="REDVEIN" variant="dark" className="text-[11px] tracking-[0.16em]" />
             </Link>
 
             <div className="hidden lg:block truncate">
-              <span className="text-xs text-[#777777]">Signed in as </span>
-              <strong className="text-xs text-[#171717] font-semibold">{user.name}</strong>
+              <span className="text-xs text-[#5C5753]">Signed in as </span>
+              <strong className="text-xs text-[#0E0E0E] font-semibold">{user.name}</strong>
             </div>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
             <Link
               to="/admin/products"
-              className="hidden sm:inline-flex items-center gap-1.5 bg-[#171717] text-white px-3 py-2 text-xs font-semibold hover:bg-[#333333] transition-colors"
+              className="hidden sm:inline-flex items-center gap-1.5 bg-[#0E0E0E] text-white px-3 py-2 text-xs font-semibold hover:bg-[#3A3A3A] transition-colors"
             >
-              <Plus className="w-3.5 h-3.5 text-[#C6B69A]" /> Product
+              <Plus className="w-3.5 h-3.5 text-[#E04B56]" /> Product
             </Link>
 
             {/* Admin Notifications Dropdown */}
@@ -387,13 +387,13 @@ export default function AdminLayout() {
               <button
                 type="button"
                 onClick={() => setNotifOpen((o) => !o)}
-                className="relative min-w-[40px] min-h-[40px] flex items-center justify-center border border-black/10 hover:bg-[#F5F5F0] transition-colors cursor-pointer"
+                className="relative min-w-[40px] min-h-[40px] flex items-center justify-center border border-black/10 hover:bg-[#F5EDE3] transition-colors cursor-pointer"
                 aria-label="Admin Notifications"
                 aria-expanded={notifOpen}
               >
-                <Bell className="w-4 h-4 text-[#171717]" />
+                <Bell className="w-4 h-4 text-[#0E0E0E]" />
                 {notifications.length > 0 && (
-                  <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#171717] text-[#C6B69A] text-[10px] font-bold flex items-center justify-center">
+                  <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#8B0E18] text-[#F5EDE3] text-[10px] font-bold flex items-center justify-center">
                     {notifications.length}
                   </span>
                 )}
@@ -401,7 +401,7 @@ export default function AdminLayout() {
 
               {notifOpen && (
                 <div className="fixed sm:absolute left-3 right-3 sm:left-auto sm:right-0 top-16 sm:top-full sm:mt-2 sm:w-80 bg-white border border-black/15 shadow-xl z-50">
-                  <div className="p-3 border-b border-black/10 flex items-center justify-between bg-[#F5F5F0] text-[#171717]">
+                  <div className="p-3 border-b border-black/10 flex items-center justify-between bg-[#F5EDE3] text-[#0E0E0E]">
                     <span className="text-xs font-bold uppercase tracking-wider">
                       Store Alerts ({notifications.length})
                     </span>
@@ -409,24 +409,24 @@ export default function AdminLayout() {
                       type="button"
                       onClick={() => setNotifOpen(false)}
                       aria-label="Close alerts"
-                      className="p-1 text-[#777777] hover:text-[#171717] cursor-pointer"
+                      className="p-1 text-[#5C5753] hover:text-[#0E0E0E] cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
                   </div>
                   <div className="divide-y divide-black/10 max-h-72 overflow-y-auto">
                     {notifications.length === 0 ? (
-                      <p className="p-4 text-xs text-[#777777]">All systems caught up.</p>
+                      <p className="p-4 text-xs text-[#5C5753]">All systems caught up.</p>
                     ) : (
                       notifications.map((n) => (
                         <Link
                           key={n.id}
                           to={n.link}
                           onClick={() => setNotifOpen(false)}
-                          className="block p-3.5 hover:bg-[#F5F5F0] transition-colors"
+                          className="block p-3.5 hover:bg-[#F5EDE3] transition-colors"
                         >
-                          <p className="text-xs font-bold text-[#171717]">{n.title}</p>
-                          <p className="text-[11px] text-[#777777] mt-0.5">{n.detail}</p>
+                          <p className="text-xs font-bold text-[#0E0E0E]">{n.title}</p>
+                          <p className="text-[11px] text-[#5C5753] mt-0.5">{n.detail}</p>
                         </Link>
                       ))
                     )}
@@ -439,7 +439,7 @@ export default function AdminLayout() {
               type="button"
               onClick={() => setSitePreviewOpen(true)}
               aria-label="Preview Website"
-              className="min-h-[40px] text-xs font-semibold text-[#171717] border border-black/15 bg-white px-2.5 sm:px-3 py-1.5 flex items-center gap-1.5 hover:bg-[#171717] hover:text-white transition-colors cursor-pointer"
+              className="min-h-[40px] text-xs font-semibold text-[#0E0E0E] border border-black/15 bg-white px-2.5 sm:px-3 py-1.5 flex items-center gap-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
             >
               <Eye className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Preview Site</span>
@@ -448,7 +448,7 @@ export default function AdminLayout() {
             <Link
               to="/"
               aria-label="View Store"
-              className="min-h-[40px] text-xs font-semibold text-[#171717] border border-black/15 px-2.5 sm:px-3 py-1.5 flex items-center gap-1.5 hover:bg-[#F5F5F0] transition-colors"
+              className="min-h-[40px] text-xs font-semibold text-[#0E0E0E] border border-black/15 px-2.5 sm:px-3 py-1.5 flex items-center gap-1.5 hover:bg-[#F5EDE3] transition-colors"
             >
               <span className="hidden sm:inline">View Store</span>
               <ExternalLink className="w-3.5 h-3.5" />

@@ -96,7 +96,7 @@ export default function AdminDashboardPage() {
         <button
           type="button"
           onClick={() => loadDashboard(true)}
-          className="inline-flex items-center gap-1.5 bg-[#171717] text-white px-4 py-2 font-semibold uppercase cursor-pointer"
+          className="inline-flex items-center gap-1.5 bg-[#0E0E0E] text-white px-4 py-2 font-semibold uppercase cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" /> Retry
         </button>
@@ -149,10 +149,10 @@ export default function AdminDashboardPage() {
       {/* Header + Quick Actions */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">
+          <p className="text-[11px] font-semibold uppercase tracking-widest text-[#5C5753]">
             E-Commerce Overview
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#171717] mt-0.5">
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0E0E0E] mt-0.5">
             Dashboard &amp; Analytics
           </h1>
         </div>
@@ -162,35 +162,35 @@ export default function AdminDashboardPage() {
             type="button"
             onClick={() => loadDashboard(true)}
             disabled={refreshing}
-            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#171717] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#F5F5F0] transition-colors cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#F5EDE3] transition-colors cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${refreshing ? 'animate-spin' : ''}`} />
             <span>{refreshing ? 'Syncing...' : 'Refresh'}</span>
           </button>
           <Link
             to="/admin/products"
-            className="inline-flex items-center justify-center gap-1.5 bg-[#171717] text-white px-3.5 py-2.5 text-xs font-semibold hover:bg-[#333333] transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 bg-[#0E0E0E] text-white px-3.5 py-2.5 text-xs font-semibold hover:bg-[#3A3A3A] transition-colors"
           >
-            <Plus className="w-3.5 h-3.5 text-[#C6B69A] shrink-0" />
+            <Plus className="w-3.5 h-3.5 text-[#E04B56] shrink-0" />
             <span>Add Product</span>
           </Link>
           <Link
             to="/admin/orders"
-            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#171717] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#F5F5F0] transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#F5EDE3] transition-colors"
           >
             <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
             <span>Manage Orders</span>
           </Link>
           <Link
             to="/admin/inventory"
-            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#171717] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#F5F5F0] transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#F5EDE3] transition-colors"
           >
             <Boxes className="w-3.5 h-3.5 shrink-0" />
             <span>Stock</span>
           </Link>
           <Link
             to="/admin/reports"
-            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#171717] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#F5F5F0] transition-colors"
+            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#F5EDE3] transition-colors"
           >
             <BarChart3 className="w-3.5 h-3.5 shrink-0" />
             <span>Reports</span>
@@ -206,35 +206,35 @@ export default function AdminDashboardPage() {
             value: formatINR(kpis.totalSales),
             sub: `Avg Order: ${formatINR(kpis.avgOrderValue)}`,
             icon: IndianRupee,
-            iconBg: 'bg-[#171717] text-[#C6B69A]',
+            iconBg: 'bg-[#8B0E18] text-[#F5EDE3]',
           },
           {
             label: 'Total Orders',
             value: kpis.totalOrders || 0,
             sub: `${kpis.pendingOrders || 0} pending fulfillment`,
             icon: ShoppingCart,
-            iconBg: 'bg-[#171717] text-white',
+            iconBg: 'bg-[#0E0E0E] text-white',
           },
           {
             label: 'Total Customers',
             value: kpis.totalCustomers || 0,
             sub: 'Registered accounts',
             icon: Users,
-            iconBg: 'bg-[#F5F5F0] text-[#171717] border border-black/10',
+            iconBg: 'bg-[#F5EDE3] text-[#0E0E0E] border border-black/10',
           },
           {
             label: 'Total Products',
             value: kpis.totalProducts || 0,
             sub: `${kpis.lowStockCount || 0} low stock items`,
             icon: Package,
-            iconBg: 'bg-[#F5F5F0] text-[#171717] border border-black/10',
+            iconBg: 'bg-[#F5EDE3] text-[#0E0E0E] border border-black/10',
           },
           {
             label: 'Pending Orders',
             value: kpis.pendingOrders || 0,
             sub: 'Awaiting dispatch / delivery',
             icon: Clock,
-            iconBg: 'bg-[#C6B69A]/30 text-[#171717]',
+            iconBg: 'bg-[#8B0E18]/30 text-[#0E0E0E]',
           },
           {
             label: 'Completed Orders',
@@ -255,7 +255,7 @@ export default function AdminDashboardPage() {
             value: formatINR(kpis.avgOrderValue),
             sub: 'Across non-cancelled orders',
             icon: TrendingUp,
-            iconBg: 'bg-[#171717] text-white',
+            iconBg: 'bg-[#0E0E0E] text-white',
           },
         ].map((card) => (
           <div
@@ -263,13 +263,13 @@ export default function AdminDashboardPage() {
             className="bg-white border border-black/10 p-4 sm:p-5 flex items-start justify-between gap-3 hover:border-black/25 transition-colors min-w-0"
           >
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#777777]">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5C5753]">
                 {card.label}
               </p>
-              <p className="font-display text-xl sm:text-2xl xl:text-3xl font-extrabold text-[#171717] mt-1 tabular-nums break-words">
+              <p className="font-display text-xl sm:text-2xl xl:text-3xl font-extrabold text-[#0E0E0E] mt-1 tabular-nums break-words">
                 {card.value}
               </p>
-              <p className="text-[11px] text-[#777777] mt-1 truncate">{card.sub}</p>
+              <p className="text-[11px] text-[#5C5753] mt-1 truncate">{card.sub}</p>
             </div>
             <div className={`w-9 h-9 sm:w-10 sm:h-10 flex items-center justify-center shrink-0 ${card.iconBg}`}>
               <card.icon className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -283,16 +283,16 @@ export default function AdminDashboardPage() {
         <div className="lg:col-span-8 bg-white border border-black/10 p-4 sm:p-6 min-w-0">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div className="min-w-0">
-              <h2 className="font-display text-base sm:text-lg font-bold text-[#171717] flex items-center gap-2">
-                <TrendingUp className="w-5 h-5 text-[#171717] shrink-0" /> Revenue &amp; Sales Analytics
+              <h2 className="font-display text-base sm:text-lg font-bold text-[#0E0E0E] flex items-center gap-2">
+                <TrendingUp className="w-5 h-5 text-[#0E0E0E] shrink-0" /> Revenue &amp; Sales Analytics
               </h2>
-              <p className="text-xs text-[#777777] mt-0.5">
+              <p className="text-xs text-[#5C5753] mt-0.5">
                 Live database sales aggregated by{' '}
                 {salesRange === 'daily' ? 'last 14 days' : salesRange === 'weekly' ? 'last 8 weeks' : 'last 6 months'}
               </p>
             </div>
 
-            <div className="flex sm:inline-flex w-full sm:w-auto bg-[#F5F5F0] p-1 border border-black/10 text-xs font-semibold shrink-0">
+            <div className="flex sm:inline-flex w-full sm:w-auto bg-[#F5EDE3] p-1 border border-black/10 text-xs font-semibold shrink-0">
               {[
                 { id: 'daily', label: 'Daily' },
                 { id: 'weekly', label: 'Weekly' },
@@ -307,8 +307,8 @@ export default function AdminDashboardPage() {
                   }}
                   className={`flex-1 sm:flex-initial px-3 py-1.5 transition-colors cursor-pointer ${
                     salesRange === tab.id
-                      ? 'bg-[#171717] text-white'
-                      : 'text-[#777777] hover:text-[#171717]'
+                      ? 'bg-[#0E0E0E] text-white'
+                      : 'text-[#5C5753] hover:text-[#0E0E0E]'
                   }`}
                 >
                   {tab.label}
@@ -318,14 +318,14 @@ export default function AdminDashboardPage() {
           </div>
 
           {series.length > 0 && (
-            <div className="mb-4 px-3 py-2 bg-[#F5F5F0] border border-black/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="mb-4 px-3 py-2 bg-[#F5EDE3] border border-black/10 flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="text-[#555555]">
                 Period Total:{' '}
-                <strong className="text-[#171717] tabular-nums">{formatINR(periodRevenue)}</strong>{' '}
+                <strong className="text-[#0E0E0E] tabular-nums">{formatINR(periodRevenue)}</strong>{' '}
                 ({periodOrders} {periodOrders === 1 ? 'order' : 'orders'})
               </span>
               {activePoint && (
-                <span className="font-semibold text-[#171717] tabular-nums">
+                <span className="font-semibold text-[#0E0E0E] tabular-nums">
                   {activePoint.label}: {formatINR(activePoint.revenue)} • {activePoint.orders}{' '}
                   {activePoint.orders === 1 ? 'ord' : 'ords'}
                 </span>
@@ -334,7 +334,7 @@ export default function AdminDashboardPage() {
           )}
 
           {series.length === 0 ? (
-            <div className="h-52 flex items-center justify-center text-xs text-[#777777]">
+            <div className="h-52 flex items-center justify-center text-xs text-[#5C5753]">
               No sales data recorded for this period yet.
             </div>
           ) : (
@@ -356,18 +356,18 @@ export default function AdminDashboardPage() {
                         aria-label={`${pt.label}: ${formatINR(rev)}, ${pt.orders} orders`}
                         className="flex-1 h-full flex flex-col items-center justify-end group cursor-pointer focus:outline-none min-w-0"
                       >
-                        <span className="text-[9px] font-bold text-[#171717] mb-1 tabular-nums truncate max-w-full">
+                        <span className="text-[9px] font-bold text-[#0E0E0E] mb-1 tabular-nums truncate max-w-full">
                           {rev > 0 ? formatINR(rev) : ''}
                         </span>
                         <div
                           className={`w-full transition-colors duration-200 ${
                             rev > 0
                               ? isActive
-                                ? 'bg-[#C6B69A] border border-[#171717]'
-                                : 'bg-[#171717] group-hover:bg-[#C6B69A]'
+                                ? 'bg-[#8B0E18] border border-[#0E0E0E]'
+                                : 'bg-[#0E0E0E] group-hover:bg-[#8B0E18]'
                               : isActive
-                              ? 'bg-[#C6B69A]/40'
-                              : 'bg-[#F5F5F0]'
+                              ? 'bg-[#8B0E18]/40'
+                              : 'bg-[#F5EDE3]'
                           }`}
                           style={{ height: `${pct}%` }}
                         />
@@ -383,7 +383,7 @@ export default function AdminDashboardPage() {
                       <span
                         key={pt.key}
                         className={`flex-1 text-center text-[10px] truncate ${
-                          isActive ? 'font-bold text-[#171717]' : 'text-[#777777]'
+                          isActive ? 'font-bold text-[#0E0E0E]' : 'text-[#5C5753]'
                         }`}
                       >
                         {pt.label}
@@ -399,17 +399,17 @@ export default function AdminDashboardPage() {
         {/* Notifications & Alerts Panel */}
         <div className="lg:col-span-4 bg-white border border-black/10 p-4 sm:p-6 flex flex-col min-w-0">
           <div className="flex items-center justify-between gap-2 mb-4">
-            <h2 className="font-display text-base sm:text-lg font-bold text-[#171717] flex items-center gap-2">
-              <Bell className="w-4 h-4 text-[#171717] shrink-0" /> Action Alerts
+            <h2 className="font-display text-base sm:text-lg font-bold text-[#0E0E0E] flex items-center gap-2">
+              <Bell className="w-4 h-4 text-[#0E0E0E] shrink-0" /> Action Alerts
             </h2>
-            <span className="text-[11px] font-semibold bg-[#F5F5F0] px-2.5 py-0.5 text-[#333333] shrink-0">
+            <span className="text-[11px] font-semibold bg-[#F5EDE3] px-2.5 py-0.5 text-[#3A3A3A] shrink-0">
               {notifications.length} Active
             </span>
           </div>
 
           <div className="space-y-3 flex-1 overflow-y-auto">
             {notifications.length === 0 ? (
-              <div className="p-4 bg-[#F5F5F0] text-xs text-[#777777]">
+              <div className="p-4 bg-[#F5EDE3] text-xs text-[#5C5753]">
                 No pending operational alerts.
               </div>
             ) : (
@@ -417,13 +417,13 @@ export default function AdminDashboardPage() {
                 <Link
                   key={n.id}
                   to={n.link}
-                  className="block p-3.5 border border-black/10 bg-[#F5F5F0]/50 hover:border-[#171717] transition-colors"
+                  className="block p-3.5 border border-black/10 bg-[#F5EDE3]/50 hover:border-[#0E0E0E] transition-colors"
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs font-bold text-[#171717]">{n.title}</p>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-[#777777] shrink-0" />
+                    <p className="text-xs font-bold text-[#0E0E0E]">{n.title}</p>
+                    <ArrowUpRight className="w-3.5 h-3.5 text-[#5C5753] shrink-0" />
                   </div>
-                  <p className="text-[11px] text-[#777777] mt-1">{n.detail}</p>
+                  <p className="text-[11px] text-[#5C5753] mt-1">{n.detail}</p>
                 </Link>
               ))
             )}
@@ -435,25 +435,25 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
         {/* Top Performing Categories */}
         <div className="bg-white border border-black/10 p-4 sm:p-6 min-w-0">
-          <h2 className="font-display text-base font-bold text-[#171717] mb-4">
+          <h2 className="font-display text-base font-bold text-[#0E0E0E] mb-4">
             Top-Performing Categories
           </h2>
           <div className="space-y-4">
             {topCategories.length === 0 ? (
-              <p className="text-xs text-[#777777]">No category sales recorded yet.</p>
+              <p className="text-xs text-[#5C5753]">No category sales recorded yet.</p>
             ) : (
               topCategories.map((cat) => {
                 const pct = Math.round((cat.revenue / totalCategoryRev) * 100);
                 return (
                   <div key={cat._id} className="space-y-1.5">
                     <div className="flex justify-between gap-2 text-xs">
-                      <span className="font-semibold text-[#171717] truncate">{cat._id}</span>
-                      <span className="font-semibold text-[#333333] tabular-nums shrink-0">
+                      <span className="font-semibold text-[#0E0E0E] truncate">{cat._id}</span>
+                      <span className="font-semibold text-[#3A3A3A] tabular-nums shrink-0">
                         {formatINR(cat.revenue)} ({cat.units}u)
                       </span>
                     </div>
-                    <div className="w-full h-2 bg-[#F5F5F0]">
-                      <div className="h-full bg-[#171717]" style={{ width: `${pct}%` }} />
+                    <div className="w-full h-2 bg-[#F5EDE3]">
+                      <div className="h-full bg-[#0E0E0E]" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
@@ -464,23 +464,23 @@ export default function AdminDashboardPage() {
 
         {/* Order Status Statistics */}
         <div className="bg-white border border-black/10 p-4 sm:p-6 min-w-0">
-          <h2 className="font-display text-base font-bold text-[#171717] mb-4">
+          <h2 className="font-display text-base font-bold text-[#0E0E0E] mb-4">
             Order Statistics
           </h2>
           {statusBreakdown.length === 0 ? (
-            <p className="text-xs text-[#777777]">No orders recorded yet.</p>
+            <p className="text-xs text-[#5C5753]">No orders recorded yet.</p>
           ) : (
             <div className="divide-y divide-black/10 text-xs">
               {statusBreakdown.map((st) => (
                 <div key={st._id} className="py-2.5 flex items-center justify-between gap-2">
-                  <span className="uppercase font-medium text-[#333333] truncate">
+                  <span className="uppercase font-medium text-[#3A3A3A] truncate">
                     {st._id.replace(/_/g, ' ')}
                   </span>
                   <div className="flex items-center gap-2 sm:gap-3 tabular-nums shrink-0">
-                    <span className="bg-[#F5F5F0] px-2 py-0.5 font-semibold text-[#171717]">
+                    <span className="bg-[#F5EDE3] px-2 py-0.5 font-semibold text-[#0E0E0E]">
                       {st.count}
                     </span>
-                    <span className="text-[#777777] text-right whitespace-nowrap">
+                    <span className="text-[#5C5753] text-right whitespace-nowrap">
                       {formatINR(st.amount)}
                     </span>
                   </div>
@@ -494,13 +494,13 @@ export default function AdminDashboardPage() {
         <div className="bg-white border border-black/10 p-4 sm:p-6 flex flex-col md:col-span-2 lg:col-span-1 min-w-0">
           <div className="flex items-start justify-between gap-2 mb-4">
             <div>
-              <h2 className="font-display text-base font-bold text-[#171717]">
+              <h2 className="font-display text-base font-bold text-[#0E0E0E]">
                 Customer Growth (6 Months)
               </h2>
-              <p className="text-xs text-[#777777] mt-0.5">New registered customers per month</p>
+              <p className="text-xs text-[#5C5753] mt-0.5">New registered customers per month</p>
             </div>
             {activeCustPoint && (
-              <span className="text-[11px] font-semibold bg-[#F5F5F0] px-2 py-0.5 text-[#171717] shrink-0 tabular-nums">
+              <span className="text-[11px] font-semibold bg-[#F5EDE3] px-2 py-0.5 text-[#0E0E0E] shrink-0 tabular-nums">
                 {activeCustPoint.label}: {activeCustPoint.customers}
               </span>
             )}
@@ -522,16 +522,16 @@ export default function AdminDashboardPage() {
                       aria-label={`${m.label}: ${cust} new customers`}
                       className="flex-1 h-full flex flex-col items-center justify-end group cursor-pointer focus:outline-none min-w-0"
                     >
-                      <span className="text-[10px] font-bold text-[#171717] mb-1 tabular-nums">
+                      <span className="text-[10px] font-bold text-[#0E0E0E] mb-1 tabular-nums">
                         {cust}
                       </span>
                       <div
                         className={`w-full transition-colors ${
                           cust > 0
                             ? isActive
-                              ? 'bg-[#171717]'
-                              : 'bg-[#C6B69A] group-hover:bg-[#171717]'
-                            : 'bg-[#F5F5F0]'
+                              ? 'bg-[#0E0E0E]'
+                              : 'bg-[#8B0E18] group-hover:bg-[#0E0E0E]'
+                            : 'bg-[#F5EDE3]'
                         }`}
                         style={{ height: `${pct}%` }}
                       />
@@ -544,7 +544,7 @@ export default function AdminDashboardPage() {
                   <span
                     key={m.key}
                     className={`flex-1 text-center text-[10px] truncate ${
-                      activeCustPoint?.key === m.key ? 'font-bold text-[#171717]' : 'text-[#777777]'
+                      activeCustPoint?.key === m.key ? 'font-bold text-[#0E0E0E]' : 'text-[#5C5753]'
                     }`}
                   >
                     {m.label}
@@ -560,16 +560,16 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
         <div className="lg:col-span-7 bg-white border border-black/10 p-4 sm:p-6 min-w-0">
           <div className="flex items-center justify-between gap-2 mb-4">
-            <h2 className="font-display text-base sm:text-lg font-bold text-[#171717]">
+            <h2 className="font-display text-base sm:text-lg font-bold text-[#0E0E0E]">
               Recent Transactions &amp; Orders
             </h2>
-            <Link to="/admin/orders" className="text-xs font-semibold text-[#171717] underline shrink-0">
+            <Link to="/admin/orders" className="text-xs font-semibold text-[#0E0E0E] underline shrink-0">
               View All
             </Link>
           </div>
 
           {(data?.recentOrders || []).length === 0 ? (
-            <p className="text-xs text-[#777777] py-4">No orders placed yet.</p>
+            <p className="text-xs text-[#5C5753] py-4">No orders placed yet.</p>
           ) : (
             <>
               {/* Mobile Card List (< 640px) */}
@@ -577,12 +577,12 @@ export default function AdminDashboardPage() {
                 {data.recentOrders.map((o) => (
                   <div key={o._id} className="py-3 space-y-1.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-[#171717]">{o.orderNumber}</span>
-                      <span className="font-bold text-[#171717] tabular-nums">
+                      <span className="font-bold text-[#0E0E0E]">{o.orderNumber}</span>
+                      <span className="font-bold text-[#0E0E0E] tabular-nums">
                         {formatINR(o.totalAmount)}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between gap-2 text-[11px] text-[#777777]">
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-[#5C5753]">
                       <span className="truncate">{o.customerName}</span>
                       <span className="uppercase shrink-0">
                         {o.paymentMethod} •{' '}
@@ -592,7 +592,7 @@ export default function AdminDashboardPage() {
                       </span>
                     </div>
                     <div>
-                      <span className="inline-block bg-[#F5F5F0] border border-[#C6B69A] text-[#171717] px-2 py-0.5 text-[10px] font-semibold uppercase">
+                      <span className="inline-block bg-[#F5EDE3] border border-[#8B0E18]/40 text-[#0E0E0E] px-2 py-0.5 text-[10px] font-semibold uppercase">
                         {o.orderStatus.replace(/_/g, ' ')}
                       </span>
                     </div>
@@ -603,7 +603,7 @@ export default function AdminDashboardPage() {
               {/* Tablet/Desktop Table (>= 640px) */}
               <div className="hidden sm:block overflow-x-auto">
                 <table className="w-full text-xs">
-                  <thead className="bg-[#F5F5F0] border-y border-black/10 text-[#777777] uppercase">
+                  <thead className="bg-[#F5EDE3] border-y border-black/10 text-[#5C5753] uppercase">
                     <tr>
                       <th className="p-2.5 text-left font-semibold">Order #</th>
                       <th className="p-2.5 text-left font-semibold">Customer</th>
@@ -614,21 +614,21 @@ export default function AdminDashboardPage() {
                   </thead>
                   <tbody className="divide-y divide-black/10">
                     {data.recentOrders.map((o) => (
-                      <tr key={o._id} className="hover:bg-[#F5F5F0]/50">
-                        <td className="p-2.5 font-bold text-[#171717] whitespace-nowrap">{o.orderNumber}</td>
-                        <td className="p-2.5 text-[#333333]">{o.customerName}</td>
-                        <td className="p-2.5 uppercase text-[11px] text-[#777777] whitespace-nowrap">
+                      <tr key={o._id} className="hover:bg-[#F5EDE3]/50">
+                        <td className="p-2.5 font-bold text-[#0E0E0E] whitespace-nowrap">{o.orderNumber}</td>
+                        <td className="p-2.5 text-[#3A3A3A]">{o.customerName}</td>
+                        <td className="p-2.5 uppercase text-[11px] text-[#5C5753] whitespace-nowrap">
                           {o.paymentMethod} •{' '}
                           <span className={o.paymentStatus === 'paid' ? 'text-emerald-700 font-semibold' : ''}>
                             {o.paymentStatus}
                           </span>
                         </td>
                         <td className="p-2.5 uppercase whitespace-nowrap">
-                          <span className="bg-[#F5F5F0] border border-[#C6B69A] text-[#171717] px-2 py-0.5 text-[10px] font-semibold">
+                          <span className="bg-[#F5EDE3] border border-[#8B0E18]/40 text-[#0E0E0E] px-2 py-0.5 text-[10px] font-semibold">
                             {o.orderStatus.replace(/_/g, ' ')}
                           </span>
                         </td>
-                        <td className="p-2.5 text-right font-bold text-[#171717] tabular-nums whitespace-nowrap">
+                        <td className="p-2.5 text-right font-bold text-[#0E0E0E] tabular-nums whitespace-nowrap">
                           {formatINR(o.totalAmount)}
                         </td>
                       </tr>
@@ -644,7 +644,7 @@ export default function AdminDashboardPage() {
           {/* Best-Selling Products */}
           <div className="bg-white border border-black/10 p-4 sm:p-6">
             <div className="flex items-center justify-between gap-2 mb-4">
-              <h2 className="font-display text-base sm:text-lg font-bold text-[#171717]">
+              <h2 className="font-display text-base sm:text-lg font-bold text-[#0E0E0E]">
                 Best-Selling Products
               </h2>
               <Link to="/admin/products" className="text-xs font-semibold underline shrink-0">
@@ -652,7 +652,7 @@ export default function AdminDashboardPage() {
               </Link>
             </div>
             {(data?.bestSellingProducts || []).length === 0 ? (
-              <p className="text-xs text-[#777777] py-2">No products recorded yet.</p>
+              <p className="text-xs text-[#5C5753] py-2">No products recorded yet.</p>
             ) : (
               <div className="divide-y divide-black/10">
                 {data.bestSellingProducts.slice(0, 5).map((p) => (
@@ -660,15 +660,15 @@ export default function AdminDashboardPage() {
                     <img
                       src={resolveImageUrl(p.images?.[0]?.url)}
                       alt={p.name}
-                      className="w-10 h-12 object-cover bg-[#F5F5F0] shrink-0"
+                      className="w-10 h-12 object-cover bg-[#F5EDE3] shrink-0"
                     />
                     <div className="flex-1 min-w-0">
-                      <p className="text-xs font-semibold text-[#171717] truncate">{p.name}</p>
-                      <p className="text-[11px] text-[#777777] truncate">
+                      <p className="text-xs font-semibold text-[#0E0E0E] truncate">{p.name}</p>
+                      <p className="text-[11px] text-[#5C5753] truncate">
                         {formatINR(p.discountPrice || p.price)} • Stock: {p.totalStock}
                       </p>
                     </div>
-                    <span className="text-xs font-bold text-[#171717] tabular-nums shrink-0">
+                    <span className="text-xs font-bold text-[#0E0E0E] tabular-nums shrink-0">
                       {p.soldCount} sold
                     </span>
                   </div>
@@ -680,7 +680,7 @@ export default function AdminDashboardPage() {
           {/* Low Stock Products */}
           <div className="bg-white border border-black/10 p-4 sm:p-6">
             <div className="flex items-center justify-between gap-2 mb-4">
-              <h2 className="font-display text-base sm:text-lg font-bold text-[#171717] flex items-center gap-2">
+              <h2 className="font-display text-base sm:text-lg font-bold text-[#0E0E0E] flex items-center gap-2">
                 <AlertTriangle className="w-4 h-4 text-red-700 shrink-0" /> Low-Stock Products
               </h2>
               <Link to="/admin/inventory" className="text-xs font-semibold underline shrink-0">
@@ -689,13 +689,13 @@ export default function AdminDashboardPage() {
             </div>
             <div className="divide-y divide-black/10 max-h-52 overflow-y-auto">
               {(data?.lowStockProducts || []).length === 0 ? (
-                <p className="text-xs text-[#777777] py-2">All products well stocked.</p>
+                <p className="text-xs text-[#5C5753] py-2">All products well stocked.</p>
               ) : (
                 data.lowStockProducts.map((p) => (
                   <div key={p._id} className="py-2.5 flex items-center justify-between gap-2 text-xs">
                     <div className="min-w-0">
-                      <p className="font-semibold text-[#171717] truncate">{p.name}</p>
-                      <p className="text-[10px] text-[#777777]">SKU: {p.sku}</p>
+                      <p className="font-semibold text-[#0E0E0E] truncate">{p.name}</p>
+                      <p className="text-[10px] text-[#5C5753]">SKU: {p.sku}</p>
                     </div>
                     <span className="font-bold bg-red-50 text-red-700 px-2 py-0.5 shrink-0 tabular-nums">
                       {p.totalStock} left

@@ -221,7 +221,7 @@ export default function ProductDetailPage() {
     return (
       <div className="max-w-xl mx-auto py-24 text-center px-4">
         <h1 className="font-display text-3xl font-extrabold uppercase">Product Not Found</h1>
-        <Link to="/shop" className="mt-6 inline-block bg-[#111111] text-white px-6 py-3 text-xs font-mono uppercase">
+        <Link to="/shop" className="mt-6 inline-block bg-[#0E0E0E] text-white px-6 py-3 text-xs font-mono uppercase">
           Return to Shop
         </Link>
       </div>
@@ -330,7 +330,7 @@ export default function ProductDetailPage() {
 
           <div
             onClick={() => setZoomOpen(true)}
-            className="relative flex-1 aspect-[3/4] bg-[#ECEAE4] border border-black/15 overflow-hidden cursor-zoom-in group"
+            className="relative flex-1 aspect-[3/4] bg-[#EAE0D3] border border-black/15 overflow-hidden cursor-zoom-in group"
           >
             <img
               key={`${product._id}-main-${currentImgUrl}`}
@@ -369,7 +369,7 @@ export default function ProductDetailPage() {
             {discountPct > 0 && (
               <>
                 <span className="text-base text-black/45 line-through">{formatINR(product.price)}</span>
-                <span className="bg-[#991B1B] text-white text-[11px] font-bold px-2 py-0.5 uppercase">
+                <span className="bg-[#8B0E18] text-white text-[11px] font-bold px-2 py-0.5 uppercase">
                   SAVE {discountPct}%
                 </span>
               </>
@@ -399,7 +399,7 @@ export default function ProductDetailPage() {
                     }}
                     className={`flex items-center gap-2 px-3 py-2 border text-xs font-mono uppercase ${
                       selectedColor === c.name
-                        ? 'border-[#111111] bg-[#111111] text-white'
+                        ? 'border-[#0E0E0E] bg-[#0E0E0E] text-white'
                         : 'border-black/20 bg-white hover:border-black'
                     }`}
                   >
@@ -444,7 +444,7 @@ export default function ProductDetailPage() {
                       out
                         ? 'bg-neutral-100 text-black/30 border-black/10 line-through cursor-not-allowed'
                         : active
-                        ? 'bg-[#111111] text-white border-[#111111]'
+                        ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
                         : 'bg-white border-black/25 hover:border-black'
                     }`}
                   >
@@ -456,13 +456,13 @@ export default function ProductDetailPage() {
 
             <p className="text-[11px] font-mono mt-2">
               {product.category?.status === 'coming_soon' ? (
-                <span className="inline-block bg-[#171717] text-[#C6B69A] px-2.5 py-1 font-bold uppercase tracking-wider">
+                <span className="inline-block bg-[#8B0E18] text-[#F5EDE3] px-2.5 py-1 font-bold uppercase tracking-wider">
                   COMING SOON — DROP NOT RELEASED FOR PURCHASE YET
                 </span>
               ) : !activeVariant || activeVariant.stock <= 0 ? (
-                <span className="text-[#991B1B] font-semibold">OUT OF STOCK</span>
+                <span className="text-[#8B0E18] font-semibold">OUT OF STOCK</span>
               ) : activeVariant.stock <= 5 ? (
-                <span className="text-[#991B1B] font-semibold">
+                <span className="text-[#8B0E18] font-semibold">
                   HURRY! ONLY {activeVariant.stock} LEFT IN STOCK
                 </span>
               ) : (
@@ -480,7 +480,7 @@ export default function ProductDetailPage() {
                 <button
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
                   disabled={product.category?.status === 'coming_soon'}
-                  className="px-3 py-3 hover:bg-[#111111] hover:text-white disabled:opacity-40 transition-colors"
+                  className="px-3 py-3 hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 transition-colors"
                   aria-label="Decrease quantity"
                 >
                   <Minus className="w-3.5 h-3.5" />
@@ -489,7 +489,7 @@ export default function ProductDetailPage() {
                 <button
                   onClick={() => setQty((q) => Math.min(activeVariant?.stock || 1, q + 1))}
                   disabled={product.category?.status === 'coming_soon'}
-                  className="px-3 py-3 hover:bg-[#111111] hover:text-white disabled:opacity-40 transition-colors"
+                  className="px-3 py-3 hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 transition-colors"
                   aria-label="Increase quantity"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -503,7 +503,7 @@ export default function ProductDetailPage() {
                   !activeVariant ||
                   activeVariant.stock <= 0
                 }
-                className="flex-1 bg-[#111111] text-white py-3.5 text-xs font-mono font-bold uppercase tracking-widest hover:bg-black/85 disabled:opacity-50 transition-colors"
+                className="flex-1 bg-[#0E0E0E] text-white py-3.5 text-xs font-mono font-bold uppercase tracking-widest hover:bg-black/85 disabled:opacity-50 transition-colors"
               >
                 {product.category?.status === 'coming_soon' ? 'Coming Soon' : 'Add to Bag'}
               </button>
@@ -514,7 +514,7 @@ export default function ProductDetailPage() {
                   showToast(added ? 'Saved to wishlist' : 'Removed from wishlist', 'info');
                 }}
                 className={`px-4 border border-black/30 flex items-center justify-center transition-colors shrink-0 ${
-                  wishlisted ? 'bg-[#111111] text-white border-[#111111]' : 'bg-white hover:bg-black/5'
+                  wishlisted ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]' : 'bg-white hover:bg-black/5'
                 }`}
                 aria-label="Toggle Wishlist"
               >
@@ -525,7 +525,7 @@ export default function ProductDetailPage() {
             <button
               onClick={() => handleAddToCart(true)}
               disabled={!activeVariant || activeVariant.stock <= 0}
-              className="w-full bg-[#EFECE6] text-[#111111] border border-black/25 py-3.5 text-xs font-mono font-bold uppercase tracking-widest hover:bg-[#111111] hover:text-white disabled:opacity-40 transition-colors"
+              className="w-full bg-[#EDE2D4] text-[#0E0E0E] border border-black/25 py-3.5 text-xs font-mono font-bold uppercase tracking-widest hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 transition-colors"
             >
               Buy Now — Express Checkout
             </button>
@@ -534,7 +534,7 @@ export default function ProductDetailPage() {
           {/* COD Unavailable & Exchange Policy Notices */}
           <div className="mt-5 space-y-2.5">
             <div className="flex items-center gap-2.5 border border-black/15 bg-white px-3.5 py-2.5 text-xs font-mono">
-              <Ban className="w-4 h-4 text-[#991B1B] shrink-0" />
+              <Ban className="w-4 h-4 text-[#8B0E18] shrink-0" />
               <span>
                 <strong>Cash on Delivery Not Available</strong> — Prepaid Online Payments Only
               </span>
@@ -617,7 +617,7 @@ export default function ProductDetailPage() {
               <button
                 type="submit"
                 disabled={submittingReview}
-                className="bg-[#111111] text-white px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider hover:bg-black/85"
+                className="bg-[#0E0E0E] text-white px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider hover:bg-black/85"
               >
                 {submittingReview ? 'Submitting...' : 'Post Review'}
               </button>
@@ -636,7 +636,7 @@ export default function ProductDetailPage() {
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold uppercase">{rev.userName}</span>
                       {rev.isVerifiedBuyer && (
-                        <span className="bg-[#EFECE6] text-[#111111] border border-black/15 text-[10px] font-mono font-bold px-2 py-0.5 uppercase">
+                        <span className="bg-[#EDE2D4] text-[#0E0E0E] border border-black/15 text-[10px] font-mono font-bold px-2 py-0.5 uppercase">
                           Verified Buyer
                         </span>
                       )}
@@ -650,7 +650,7 @@ export default function ProductDetailPage() {
                   {rev.title && <h3 className="text-sm font-bold mt-2">{rev.title}</h3>}
                   <p className="text-xs sm:text-sm text-black/75 mt-1 leading-relaxed">{rev.comment}</p>
                   {rev.adminReply && (
-                    <div className="mt-3 bg-[#FAF9F6] border-l-2 border-black p-3 text-xs font-mono">
+                    <div className="mt-3 bg-[#F5EDE3] border-l-2 border-black p-3 text-xs font-mono">
                       <span className="font-bold uppercase">REDVEIN Reply: </span>
                       {rev.adminReply}
                     </div>
@@ -714,7 +714,7 @@ export default function ProductDetailPage() {
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-xs font-mono border border-black/15">
-                <thead className="bg-[#111111] text-white">
+                <thead className="bg-[#0E0E0E] text-white">
                   <tr>
                     {guide.headers.map((h) => (
                       <th key={h} className="p-2.5 text-left uppercase">{h}</th>

@@ -107,15 +107,15 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
       </div>
 
       {/* Customer-Facing Simulation */}
-      <div className="bg-[#F5F5F0] p-4 sm:p-7">
+      <div className="bg-[#F5EDE3] p-4 sm:p-7">
         {activeTab.id === 'about' ? (
           <div className="space-y-6">
             <div className="grid grid-cols-1 lg:grid-cols-2 border border-black/15 bg-white">
               <div className="p-6 sm:p-10 flex flex-col justify-center">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#8B1A1A] font-bold mb-2">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-[#8B0E18] font-bold mb-2">
                   THE BRAND
                 </span>
-                <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase leading-none text-[#111111]">
+                <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase leading-none text-[#0E0E0E]">
                   About {storeName}
                 </h2>
                 <div
@@ -151,7 +151,7 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
                   label: 'BEYOND TRENDS. BEYOND EXPECTATIONS.',
                 },
               ].map((item) => (
-                <div key={item.stat} className="bg-[#111111] text-white p-5 border border-black/20">
+                <div key={item.stat} className="bg-[#0E0E0E] text-white p-5 border border-black/20">
                   <p className="font-display text-sm sm:text-base font-extrabold">{item.stat}</p>
                   <p className="text-[11px] text-white/75 mt-1.5 uppercase leading-relaxed">
                     {item.label}
@@ -166,14 +166,14 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
               <p className="text-[10px] font-mono uppercase tracking-widest text-black/50">
                 REDVEIN STORE POLICY
               </p>
-              <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase mt-1 text-[#111111]">
+              <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase mt-1 text-[#0E0E0E]">
                 {activeTab.title}
               </h2>
             </div>
 
             {activeTab.id === 'returns' && (
               <div className="space-y-5">
-                <div className="bg-[#111111] text-white p-5 space-y-2">
+                <div className="bg-[#0E0E0E] text-white p-5 space-y-2">
                   <div className="flex items-center gap-2">
                     <RefreshCw className="w-4 h-4 shrink-0" />
                     <h3 className="font-display text-lg font-extrabold uppercase">
@@ -187,19 +187,19 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                  <div className="border border-black/15 bg-[#FAF9F6] p-4 space-y-1">
+                  <div className="border border-black/15 bg-[#F5EDE3] p-4 space-y-1">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
                       Exchange Eligibility Window
                     </p>
-                    <p className="font-display text-xl font-extrabold text-[#111111]">
+                    <p className="font-display text-xl font-extrabold text-[#0E0E0E]">
                       {exchange.eligibilityWindowDays || 7} Days from Delivery
                     </p>
                   </div>
-                  <div className="border border-black/15 bg-[#FAF9F6] p-4 space-y-1">
+                  <div className="border border-black/15 bg-[#F5EDE3] p-4 space-y-1">
                     <p className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
                       Payment Policy
                     </p>
-                    <p className="font-semibold text-[#111111]">
+                    <p className="font-semibold text-[#0E0E0E]">
                       Prepaid Online Only (COD Not Available)
                     </p>
                   </div>
@@ -223,7 +223,7 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
                     </div>
                   )}
                   {exchange.nonExchangeableNote && (
-                    <div className="flex items-start gap-2 bg-[#EFECE6] border border-black/15 p-3.5 text-xs">
+                    <div className="flex items-start gap-2 bg-[#EDE2D4] border border-black/15 p-3.5 text-xs">
                       <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
                       <p>{exchange.nonExchangeableNote}</p>
                     </div>
@@ -375,7 +375,7 @@ export default function AdminHomepagePage() {
                 {isDirty ? 'Unsaved changes' : 'Synced with live site'}
               </span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#171717]">
+            <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0E0E0E]">
               Homepage &amp; Policy CMS
             </h1>
             <p className="text-xs sm:text-sm text-neutral-500 mt-1">
@@ -391,8 +391,8 @@ export default function AdminHomepagePage() {
                 onClick={() => setViewMode('edit')}
                 className={`px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                   viewMode === 'edit'
-                    ? 'bg-white text-[#171717] shadow-xs'
-                    : 'text-neutral-600 hover:text-[#171717]'
+                    ? 'bg-white text-[#0E0E0E] shadow-xs'
+                    : 'text-neutral-600 hover:text-[#0E0E0E]'
                 }`}
               >
                 <Pencil className="w-3.5 h-3.5" /> Edit
@@ -402,8 +402,8 @@ export default function AdminHomepagePage() {
                 onClick={() => setViewMode('split')}
                 className={`hidden lg:inline-flex px-3 py-1.5 rounded-md text-xs font-medium items-center gap-1.5 transition-all cursor-pointer ${
                   viewMode === 'split'
-                    ? 'bg-white text-[#171717] shadow-xs'
-                    : 'text-neutral-600 hover:text-[#171717]'
+                    ? 'bg-white text-[#0E0E0E] shadow-xs'
+                    : 'text-neutral-600 hover:text-[#0E0E0E]'
                 }`}
               >
                 <Columns2 className="w-3.5 h-3.5" /> Split
@@ -413,8 +413,8 @@ export default function AdminHomepagePage() {
                 onClick={() => setViewMode(viewMode === 'preview' ? 'edit' : 'preview')}
                 className={`px-3 py-1.5 rounded-md text-xs font-medium inline-flex items-center gap-1.5 transition-all cursor-pointer ${
                   viewMode === 'preview'
-                    ? 'bg-white text-[#171717] shadow-xs'
-                    : 'text-neutral-600 hover:text-[#171717]'
+                    ? 'bg-white text-[#0E0E0E] shadow-xs'
+                    : 'text-neutral-600 hover:text-[#0E0E0E]'
                 }`}
               >
                 <Eye className="w-3.5 h-3.5" /> Preview
@@ -424,9 +424,9 @@ export default function AdminHomepagePage() {
             <button
               type="submit"
               disabled={saving}
-              className="min-h-[40px] bg-[#171717] text-white px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide inline-flex items-center justify-center gap-2 hover:bg-neutral-800 transition-colors cursor-pointer disabled:opacity-50 shadow-xs"
+              className="min-h-[40px] bg-[#0E0E0E] text-white px-5 py-2.5 rounded-lg text-xs font-semibold tracking-wide inline-flex items-center justify-center gap-2 hover:bg-neutral-800 transition-colors cursor-pointer disabled:opacity-50 shadow-xs"
             >
-              <Save className="w-4 h-4 text-[#C6B69A]" />
+              <Save className="w-4 h-4 text-[#E04B56]" />
               {saving ? 'Saving Changes...' : 'Save Changes'}
             </button>
           </div>
@@ -444,11 +444,11 @@ export default function AdminHomepagePage() {
                 onClick={() => setActiveTabId(tab.id)}
                 className={`px-4 py-2.5 rounded-lg text-xs font-semibold whitespace-nowrap inline-flex items-center gap-2 transition-all cursor-pointer border ${
                   active
-                    ? 'bg-[#171717] text-white border-[#171717] shadow-xs'
-                    : 'bg-neutral-50 text-neutral-700 border-black/10 hover:bg-neutral-100 hover:text-[#171717]'
+                    ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] shadow-xs'
+                    : 'bg-neutral-50 text-neutral-700 border-black/10 hover:bg-neutral-100 hover:text-[#0E0E0E]'
                 }`}
               >
-                <Icon className={`w-3.5 h-3.5 ${active ? 'text-[#C6B69A]' : 'text-neutral-500'}`} />
+                <Icon className={`w-3.5 h-3.5 ${active ? 'text-[#E04B56]' : 'text-neutral-500'}`} />
                 {tab.label}
               </button>
             );
@@ -459,7 +459,7 @@ export default function AdminHomepagePage() {
       {/* Active Section Sub-header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
         <div>
-          <h2 className="font-display text-lg sm:text-xl font-bold text-[#171717]">
+          <h2 className="font-display text-lg sm:text-xl font-bold text-[#0E0E0E]">
             {activeTab.title}
           </h2>
           <p className="text-xs text-neutral-500 mt-0.5">{activeTab.subtitle}</p>
@@ -468,7 +468,7 @@ export default function AdminHomepagePage() {
           href={activeTab.publicPath}
           target="_blank"
           rel="noopener noreferrer"
-          className="w-fit inline-flex items-center gap-1.5 text-xs font-medium text-neutral-700 bg-white border border-black/10 rounded-lg px-3.5 py-2 hover:border-black/30 hover:text-[#171717] transition-colors"
+          className="w-fit inline-flex items-center gap-1.5 text-xs font-medium text-neutral-700 bg-white border border-black/10 rounded-lg px-3.5 py-2 hover:border-black/30 hover:text-[#0E0E0E] transition-colors"
         >
           <span>Live Route: {activeTab.publicPath}</span>
           <ExternalLink className="w-3.5 h-3.5 text-neutral-500" />
@@ -496,7 +496,7 @@ export default function AdminHomepagePage() {
                     className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-neutral-50 transition-colors cursor-pointer"
                   >
                     <div>
-                      <p className="text-xs font-bold text-[#171717]">
+                      <p className="text-xs font-bold text-[#0E0E0E]">
                         Exchange Highlight Banner &amp; Rules
                       </p>
                       <p className="text-[11px] text-neutral-500 mt-0.5">
@@ -679,7 +679,7 @@ export default function AdminHomepagePage() {
               <div className="bg-white border border-black/10 rounded-xl p-5 sm:p-6 shadow-xs space-y-4 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-3">
                   <div>
-                    <h3 className="font-display text-base font-bold text-[#171717]">
+                    <h3 className="font-display text-base font-bold text-[#0E0E0E]">
                       Announcement &amp; Marquee Bar
                     </h3>
                     <p className="text-[11px] text-neutral-500 mt-0.5">
@@ -693,9 +693,9 @@ export default function AdminHomepagePage() {
                       onChange={(e) =>
                         setForm({ ...form, announcementEnabled: e.target.checked })
                       }
-                      className="w-4 h-4 accent-[#171717]"
+                      className="w-4 h-4 accent-[#0E0E0E]"
                     />
-                    <span className="font-semibold text-[#171717]">Show Top Bar</span>
+                    <span className="font-semibold text-[#0E0E0E]">Show Top Bar</span>
                   </label>
                 </div>
 
@@ -726,7 +726,7 @@ export default function AdminHomepagePage() {
               {/* Homepage Sections Visibility & Editorial Lookbook Card */}
               <div className="bg-white border border-black/10 rounded-xl p-5 sm:p-6 shadow-xs space-y-5 text-xs">
                 <div className="border-b border-black/10 pb-3">
-                  <h3 className="font-display text-base font-bold text-[#171717]">
+                  <h3 className="font-display text-base font-bold text-[#0E0E0E]">
                     Homepage Sections &amp; Editorial Lookbook
                   </h3>
                   <p className="text-[11px] text-neutral-500 mt-0.5">
@@ -759,9 +759,9 @@ export default function AdminHomepagePage() {
                             },
                           })
                         }
-                        className="w-4 h-4 accent-[#171717]"
+                        className="w-4 h-4 accent-[#0E0E0E]"
                       />
-                      <span className="font-semibold text-[#171717]">{label}</span>
+                      <span className="font-semibold text-[#0E0E0E]">{label}</span>
                     </label>
                   ))}
                 </div>
@@ -803,8 +803,8 @@ export default function AdminHomepagePage() {
                         }
                         className="flex-1 min-h-[40px] rounded-lg border border-black/15 px-3 py-2 min-w-0 focus:outline-none focus:border-black"
                       />
-                      <label className="min-h-[40px] rounded-lg bg-[#171717] text-white px-4 py-2 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0 hover:bg-neutral-800 transition-colors">
-                        <Upload className="w-3.5 h-3.5 text-[#C6B69A]" />
+                      <label className="min-h-[40px] rounded-lg bg-[#0E0E0E] text-white px-4 py-2 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0 hover:bg-neutral-800 transition-colors">
+                        <Upload className="w-3.5 h-3.5 text-[#E04B56]" />
                         {uploadingEditorial ? 'Uploading...' : 'Upload'}
                         <input
                           type="file"
@@ -858,18 +858,18 @@ export default function AdminHomepagePage() {
                   </span>
                 </div>
 
-                <div className="bg-[#F5F5F0] p-4 sm:p-6 space-y-5">
+                <div className="bg-[#F5EDE3] p-4 sm:p-6 space-y-5">
                   {form.announcementEnabled && (
-                    <div className="bg-[#171717] text-white text-center px-4 py-2 text-[11px] font-medium tracking-wider uppercase">
+                    <div className="bg-[#0E0E0E] text-white text-center px-4 py-2 text-[11px] font-medium tracking-wider uppercase">
                       {form.announcementText || 'ANNOUNCEMENT BAR TEXT'}
                     </div>
                   )}
 
                   {activeMarqueeList.length > 0 && (
-                    <div className="bg-[#EFECE6] border border-black/10 px-4 py-2 flex flex-wrap items-center gap-4 text-[10px] font-semibold uppercase tracking-wider text-[#111111]">
+                    <div className="bg-[#EDE2D4] border border-black/10 px-4 py-2 flex flex-wrap items-center gap-4 text-[10px] font-semibold uppercase tracking-wider text-[#0E0E0E]">
                       {activeMarqueeList.map((item, idx) => (
                         <span key={idx} className="inline-flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#111111]" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#0E0E0E]" />
                           {item}
                         </span>
                       ))}
@@ -888,10 +888,10 @@ export default function AdminHomepagePage() {
                         />
                       </div>
                       <div className="p-6 flex flex-col justify-center">
-                        <span className="text-[10px] font-mono uppercase tracking-widest text-[#8B1A1A] font-bold mb-1.5">
+                        <span className="text-[10px] font-mono uppercase tracking-widest text-[#8B0E18] font-bold mb-1.5">
                           REDVEIN MANIFESTO
                         </span>
-                        <h3 className="font-display text-xl sm:text-2xl font-extrabold uppercase leading-tight text-[#111111]">
+                        <h3 className="font-display text-xl sm:text-2xl font-extrabold uppercase leading-tight text-[#0E0E0E]">
                           {form.homepageSections?.editorialTitle ||
                             'BUILT FOR THE CONCRETE ARCHIVE'}
                         </h3>
@@ -900,10 +900,10 @@ export default function AdminHomepagePage() {
                             'Cut from custom-milled 240–420 GSM organic cottons, garment-washed for lived-in structure and architectural drape.'}
                         </p>
                         <div className="mt-5 flex flex-wrap gap-2">
-                          <span className="bg-[#111111] text-white px-4 py-2 text-[10px] font-bold uppercase tracking-wider">
+                          <span className="bg-[#0E0E0E] text-white px-4 py-2 text-[10px] font-bold uppercase tracking-wider">
                             {form.homepageSections?.editorialCtaText || 'EXPLORE THE ARCHIVE'}
                           </span>
-                          <span className="border border-black/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#111111]">
+                          <span className="border border-black/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#0E0E0E]">
                             Our Story
                           </span>
                         </div>
