@@ -13,6 +13,7 @@ const emptyForm = () => ({
   name: '',
   sku: '',
   category: '',
+  gender: 'men',
   price: '',
   discountPrice: '',
   shortDescription: '',
@@ -44,6 +45,7 @@ export default function AdminProductsPage() {
     () => getCachedSnapshot(DEFAULT_CATEGORIES_URL)?.categories || []
   );
   const [search, setSearch] = useState('');
+  const [genderFilter, setGenderFilter] = useState('all');
   const [loading, setLoading] = useState(() => !getCachedSnapshot(DEFAULT_PRODUCTS_URL));
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -58,7 +60,8 @@ export default function AdminProductsPage() {
   const [previewProduct, setPreviewProduct] = useState(null);
 
   const loadData = async (force = false) => {
-    const prodUrl = `/products?includeInactive=true&limit=500&search=${encodeURIComponent(search)}`;
+    const genderParam = genderFilter !== 'all' ? `&gender=${genderFilter}` : '';
+    const prodUrl = `/products?includeInactive=true&limit=500&search=${encodeURIComponent(search)}${genderParam}`;
     const snap = !force ? getCachedSnapshot(prodUrl) : null;
     if (!snap) setLoading(true);
     try {
@@ -77,7 +80,7 @@ export default function AdminProductsPage() {
 
   useEffect(() => {
     setPageSEO('Product Management | REDVEIN Admin');
-    if (!search.trim()) {
+    if (!search.trim() && genderFilter === 'all') {
       loadData(false);
       return;
     }
@@ -86,7 +89,7 @@ export default function AdminProductsPage() {
     }, 150);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [search]);
+  }, [search, genderFilter]);
 
   const openCreate = () => {
     setEditingId(null);
@@ -102,6 +105,7 @@ export default function AdminProductsPage() {
       name: p.name,
       sku: p.sku,
       category: p.category?._id || p.category || '',
+      gender: p.gender === 'women' ? 'women' : 'men',
       price: p.price,
       discountPrice: p.discountPrice || '',
       shortDescription: p.shortDescription || '',
@@ -220,6 +224,7 @@ export default function AdminProductsPage() {
       const rows = products.map((p) => ({
         'Product Name': p.name || '',
         'Product SKU': p.sku || '',
+        Section: p.gender === 'women' ? 'Women' : 'Men',
         Category: p.category?.name || '',
         'MRP (INR)': Number(p.price || 0),
         'Discount Price (INR)': p.discountPrice ? Number(p.discountPrice) : '',
@@ -285,6 +290,28 @@ export default function AdminProductsPage() {
         </div>
       </div>
 
+      {/* Section Filter Pills (All / Men / Women) */}
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        {[
+          { key: 'all', label: 'All Products' },
+          { key: 'men', label: 'Men' },
+          { key: 'women', label: 'Women' },
+        ].map((tab) => (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => setGenderFilter(tab.key)}
+            className={`px-3.5 py-1.5 border font-semibold uppercase tracking-wider transition-colors cursor-pointer ${
+              genderFilter === tab.key
+                ? 'bg-[#0E0E0E] text-[#F5EDE3] border-[#0E0E0E]'
+                : 'bg-white text-[#3A3A3A] border-black/15 hover:border-[#0E0E0E]'
+            }`}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
       {/* Mobile Cards (< 768px) */}
       <div className="md:hidden space-y-3">
         {loading ? (
@@ -307,7 +334,7 @@ export default function AdminProductsPage() {
                 <div className="flex-1 min-w-0">
                   <p className="font-bold uppercase text-[#0E0E0E] truncate">{p.name}</p>
                   <p className="text-[11px] text-[#5C5753] truncate">
-                    SKU: {p.sku} • {p.category?.name || '-'}
+                    SKU: {p.sku} • {p.gender === 'women' ? 'Women' : 'Men'} • {p.category?.name || '-'}
                   </p>
                   <div className="flex items-center justify-between gap-2 mt-1.5">
                     <div>
@@ -385,6 +412,7 @@ export default function AdminProductsPage() {
           <thead className="bg-[#F5EDE3] text-[#3A3A3A] border-b border-black/10 uppercase">
             <tr>
               <th className="p-3.5 text-left font-semibold">Product</th>
+              <th className="p-3.5 text-left font-semibold">Section</th>
               <th className="p-3.5 text-left font-semibold">Category</th>
               <th className="p-3.5 text-left font-semibold">Price</th>
               <th className="p-3.5 text-center font-semibold">Stock</th>
@@ -397,7 +425,7 @@ export default function AdminProductsPage() {
           <tbody className="divide-y divide-black/10">
             {loading ? (
               <tr>
-                <td colSpan={8} className="p-8 text-center text-[#5C5753]">Loading products...</td>
+                <td colSpan={9} className="p-8 text-center text-[#5C5753]">Loading products...</td>
               </tr>
             ) : (
               products.map((p) => (
@@ -414,6 +442,17 @@ export default function AdminProductsPage() {
                         <p className="text-[11px] text-[#5C5753]">SKU: {p.sku}</p>
                       </div>
                     </div>
+                  </td>
+                  <td className="p-3.5 whitespace-nowrap">
+                    <span
+                      className={`px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                        p.gender === 'women'
+                          ? 'bg-[#8B0E18] text-[#F5EDE3]'
+                          : 'bg-[#0E0E0E] text-[#F5EDE3]'
+                      }`}
+                    >
+                      {p.gender === 'women' ? 'Women' : 'Men'}
+                    </span>
                   </td>
                   <td className="p-3.5 whitespace-nowrap">{p.category?.name || '-'}</td>
                   <td className="p-3.5 whitespace-nowrap tabular-nums">
@@ -536,6 +575,20 @@ export default function AdminProductsPage() {
                         {c.status === 'coming_soon' ? ' (Coming Soon)' : ''}
                       </option>
                     ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">
+                    Collection Section (Men / Women) *
+                  </label>
+                  <select
+                    required
+                    value={form.gender || 'men'}
+                    onChange={(e) => setForm({ ...form, gender: e.target.value })}
+                    className="w-full min-h-[40px] border border-black/20 px-3 py-2 bg-white"
+                  >
+                    <option value="men">Men</option>
+                    <option value="women">Women</option>
                   </select>
                 </div>
                 <div>

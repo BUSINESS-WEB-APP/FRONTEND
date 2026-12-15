@@ -21,6 +21,9 @@ const PRICE_PRESETS = [
 const FilterPanel = memo(function FilterPanel({
   slug,
   mode,
+  routeGender,
+  selectedGender,
+  onSelectGender,
   topCategories,
   getChildren,
   selectedCategory,
@@ -56,6 +59,32 @@ const FilterPanel = memo(function FilterPanel({
 
   return (
     <div className="space-y-6 text-xs font-mono">
+      {!routeGender && (
+        <div>
+          <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Section</h2>
+          <div className="grid grid-cols-3 gap-1.5">
+            {[
+              { key: 'all', label: 'All' },
+              { key: 'men', label: 'Men' },
+              { key: 'women', label: 'Women' },
+            ].map((opt) => (
+              <button
+                type="button"
+                key={opt.key}
+                onClick={() => onSelectGender(opt.key)}
+                className={`py-2 px-1 border text-center uppercase transition-colors text-[11px] cursor-pointer ${
+                  selectedGender === opt.key
+                    ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] font-bold'
+                    : 'border-black/20 bg-white hover:border-[#0E0E0E]'
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {!slug && (
         <div>
           <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Category</h2>
@@ -278,11 +307,14 @@ export default function CatalogPage({ mode = 'all' }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { categories } = useStore();
 
+  const routeGender = mode === 'men' ? 'men' : mode === 'women' ? 'women' : '';
   const initialCat = slug || searchParams.get('category') || 'all';
   const initialSearch = searchParams.get('search') || '';
+  const initialGender = routeGender || searchParams.get('gender') || 'all';
 
   const [search, setSearch] = useState(initialSearch);
   const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
+  const [selectedGender, setSelectedGender] = useState(initialGender);
   const [selectedCategory, setSelectedCategory] = useState(initialCat);
   const [selectedSizes, setSelectedSizes] = useState([]);
   const [selectedColors, setSelectedColors] = useState([]);
@@ -312,9 +344,22 @@ export default function CatalogPage({ mode = 'all' }) {
   const [mobileFilters, setMobileFilters] = useState(false);
   const syncedUrlSearchRef = useRef(initialSearch);
 
+  const effectiveGender = routeGender || (selectedGender !== 'all' ? selectedGender : '');
+
   useEffect(() => {
     let active = true;
-    cachedGet('/products/filters', { ttlMs: 30000 })
+    const filtersUrl = effectiveGender
+      ? `/products/filters?gender=${effectiveGender}`
+      : '/products/filters';
+    const cached = getCachedSnapshot(filtersUrl);
+    if (cached) {
+      setFacets({
+        sizes: cached.sizes?.length ? cached.sizes : DEFAULT_SIZES,
+        colorFamilies: cached.colorFamilies?.length ? cached.colorFamilies : DEFAULT_COLOR_FAMILIES,
+        swatches: cached.swatches || [],
+      });
+    }
+    cachedGet(filtersUrl, { ttlMs: 30000 })
       .then((data) => {
         if (!active || !data) return;
         setFacets({
@@ -327,12 +372,14 @@ export default function CatalogPage({ mode = 'all' }) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [effectiveGender]);
 
   useEffect(() => {
     const qSearch = searchParams.get('search') || '';
     const nextCat = slug || searchParams.get('category') || 'all';
+    const nextGender = routeGender || searchParams.get('gender') || 'all';
     setSelectedCategory(nextCat);
+    setSelectedGender(nextGender);
 
     if (qSearch !== syncedUrlSearchRef.current) {
       syncedUrlSearchRef.current = qSearch;
@@ -340,7 +387,7 @@ export default function CatalogPage({ mode = 'all' }) {
       setDebouncedSearch(qSearch);
     }
     setPage(1);
-  }, [slug, mode, searchParams]);
+  }, [slug, mode, routeGender, searchParams]);
 
   useEffect(() => {
     const t = setTimeout(() => {
@@ -392,11 +439,20 @@ export default function CatalogPage({ mode = 'all' }) {
     [categories]
   );
 
+  const genderPrefixLabel =
+    effectiveGender === 'women' ? 'Women' : effectiveGender === 'men' ? 'Men' : '';
+
   const pageTitle =
     mode === 'new'
       ? 'New Arrivals'
       : mode === 'bestsellers'
       ? 'Best Sellers'
+      : routeGender && activeCategoryDoc
+      ? `${genderPrefixLabel} — ${activeCategoryDoc.name}`
+      : routeGender === 'men'
+      ? "Men's Streetwear"
+      : routeGender === 'women'
+      ? "Women's Streetwear"
       : activeCategoryDoc
       ? activeCategoryDoc.name
       : 'Shop All Streetwear';
@@ -434,6 +490,7 @@ export default function CatalogPage({ mode = 'all' }) {
   const queryUrl = useMemo(() => {
     const params = new URLSearchParams();
     if (debouncedSearch.trim()) params.set('search', debouncedSearch.trim());
+    if (effectiveGender) params.set('gender', effectiveGender);
     if (selectedCategory && selectedCategory !== 'all') params.set('category', selectedCategory);
     if (mode === 'new' || onlyNewArrivals) params.set('isNewArrival', 'true');
     if (mode === 'bestsellers' || onlyBestSellers) params.set('isBestSeller', 'true');
@@ -448,6 +505,7 @@ export default function CatalogPage({ mode = 'all' }) {
     return `/products?${params.toString()}`;
   }, [
     debouncedSearch,
+    effectiveGender,
     selectedCategory,
     mode,
     onlyNewArrivals,
@@ -503,6 +561,10 @@ export default function CatalogPage({ mode = 'all' }) {
     setSelectedCategory(cat);
     setPage(1);
   }, []);
+  const handleSelectGender = useCallback((g) => {
+    setSelectedGender(g);
+    setPage(1);
+  }, []);
   const handleMinPrice = useCallback((val) => {
     setMinPrice(val);
     setPage(1);
@@ -547,6 +609,7 @@ export default function CatalogPage({ mode = 'all' }) {
     syncedUrlSearchRef.current = '';
     setSearch('');
     setDebouncedSearch('');
+    if (!routeGender) setSelectedGender('all');
     if (!slug) setSelectedCategory('all');
     setSelectedSizes([]);
     setSelectedColors([]);
@@ -558,12 +621,19 @@ export default function CatalogPage({ mode = 'all' }) {
     setSort('newest');
     setPage(1);
     setSearchParams({});
-  }, [slug, setSearchParams]);
+  }, [slug, routeGender, setSearchParams]);
 
   const activeFilterChips = useMemo(() => {
     const chips = [];
     if (debouncedSearch.trim()) {
       chips.push({ key: 'search', label: `Search: "${debouncedSearch.trim()}"`, type: 'search' });
+    }
+    if (!routeGender && selectedGender !== 'all') {
+      chips.push({
+        key: 'gender',
+        label: `Section: ${selectedGender === 'women' ? 'Women' : 'Men'}`,
+        type: 'gender',
+      });
     }
     if (!slug && selectedCategory && selectedCategory !== 'all') {
       chips.push({
@@ -596,6 +666,8 @@ export default function CatalogPage({ mode = 'all' }) {
     return chips;
   }, [
     debouncedSearch,
+    routeGender,
+    selectedGender,
     slug,
     selectedCategory,
     activeCategoryDoc,
@@ -612,6 +684,7 @@ export default function CatalogPage({ mode = 'all' }) {
   const handleRemoveChip = useCallback(
     (chip) => {
       if (chip.type === 'search') clearSearchQuery();
+      else if (chip.type === 'gender') handleSelectGender('all');
       else if (chip.type === 'category') handleSelectCategory('all');
       else if (chip.type === 'color') handleToggleColor(chip.value);
       else if (chip.type === 'size') handleToggleSize(chip.value);
@@ -623,6 +696,7 @@ export default function CatalogPage({ mode = 'all' }) {
     },
     [
       clearSearchQuery,
+      handleSelectGender,
       handleSelectCategory,
       handleToggleColor,
       handleToggleSize,
@@ -637,6 +711,9 @@ export default function CatalogPage({ mode = 'all' }) {
   const filterPanelProps = {
     slug,
     mode,
+    routeGender,
+    selectedGender,
+    onSelectGender: handleSelectGender,
     topCategories,
     getChildren,
     selectedCategory,
@@ -670,11 +747,23 @@ export default function CatalogPage({ mode = 'all' }) {
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-black/50">
               <span>REDVEIN ARCHIVE</span>
+              {routeGender && (
+                <>
+                  <span>/</span>
+                  <Link to={`/${routeGender}`} className="hover:text-black underline">
+                    {routeGender === 'women' ? 'Women' : 'Men'}
+                  </Link>
+                </>
+              )}
               {activeCategoryDoc?.parentCategory && (
                 <>
                   <span>/</span>
                   <Link
-                    to={`/category/${activeCategoryDoc.parentCategory.slug}`}
+                    to={
+                      routeGender
+                        ? `/${routeGender}/${activeCategoryDoc.parentCategory.slug}`
+                        : `/category/${activeCategoryDoc.parentCategory.slug}`
+                    }
                     className="hover:text-black underline"
                   >
                     {activeCategoryDoc.parentCategory.name}
@@ -708,10 +797,10 @@ export default function CatalogPage({ mode = 'all' }) {
             )}
           </div>
 
-          {/* Aligned Toolbar */}
+          {/* Aligned Toolbar (responsive mobile layout) */}
           {!isComingSoonCategory && (
-            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
-              <div className="flex items-center border border-black bg-white px-3 py-2 flex-1 sm:flex-initial min-w-[200px]">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto shrink-0">
+              <div className="flex items-center border border-black bg-white px-3 min-h-[42px] w-full sm:w-auto min-w-0">
                 <Search className="w-4 h-4 text-black/45 mr-2 shrink-0" />
                 <input
                   type="text"
@@ -722,7 +811,7 @@ export default function CatalogPage({ mode = 'all' }) {
                     setSearch(e.target.value);
                     setPage(1);
                   }}
-                  className="text-xs font-mono bg-transparent focus:outline-none w-full sm:w-56"
+                  className="text-xs font-mono bg-transparent focus:outline-none w-full sm:w-56 min-w-0 py-2"
                 />
                 {search && (
                   <button
@@ -736,80 +825,135 @@ export default function CatalogPage({ mode = 'all' }) {
                 )}
               </div>
 
-              <select
-                value={sort}
-                onChange={(e) => {
-                  setSort(e.target.value);
-                  setPage(1);
-                }}
-                aria-label="Sort products"
-                className="border border-black bg-white px-3 py-2 text-xs font-mono uppercase focus:outline-none shrink-0"
-              >
-                <option value="newest">Sort: Newest</option>
-                <option value="bestselling">Sort: Best Selling</option>
-                <option value="price_asc">Price: Low to High</option>
-                <option value="price_desc">Price: High to Low</option>
-                <option value="rating">Top Rated</option>
-              </select>
+              <div className="flex items-center gap-2 w-full sm:w-auto">
+                <select
+                  value={sort}
+                  onChange={(e) => {
+                    setSort(e.target.value);
+                    setPage(1);
+                  }}
+                  aria-label="Sort products"
+                  className="flex-1 sm:flex-initial min-h-[42px] border border-black bg-white px-3 py-2 text-xs font-mono uppercase focus:outline-none"
+                >
+                  <option value="newest">Sort: Newest</option>
+                  <option value="bestselling">Sort: Best Selling</option>
+                  <option value="price_asc">Price: Low to High</option>
+                  <option value="price_desc">Price: High to Low</option>
+                  <option value="rating">Top Rated</option>
+                </select>
 
-              <button
-                type="button"
-                onClick={() => setMobileFilters(true)}
-                className="lg:hidden flex items-center gap-1.5 bg-[#0E0E0E] text-white px-4 py-2 text-xs font-mono uppercase shrink-0 cursor-pointer"
-              >
-                <SlidersHorizontal className="w-3.5 h-3.5" /> Filters
-                {activeFilterChips.length > 0 && (
-                  <span className="ml-0.5 bg-[#8B0E18] text-[#F5EDE3] text-[10px] font-bold px-1.5 py-0.2 rounded-full">
-                    {activeFilterChips.length}
-                  </span>
-                )}
-              </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileFilters(true)}
+                  className="lg:hidden min-h-[42px] flex items-center justify-center gap-1.5 bg-[#0E0E0E] text-white px-4 py-2 text-xs font-mono uppercase shrink-0 cursor-pointer"
+                >
+                  <SlidersHorizontal className="w-3.5 h-3.5" /> Filters
+                  {activeFilterChips.length > 0 && (
+                    <span className="ml-0.5 bg-[#8B0E18] text-[#F5EDE3] text-[10px] font-bold px-1.5 py-0.2 rounded-full">
+                      {activeFilterChips.length}
+                    </span>
+                  )}
+                </button>
+              </div>
             </div>
           )}
         </div>
 
-        {/* Dynamic Child / Sibling Sub-Category Pills */}
-        {(childCategories.length > 0 || activeCategoryDoc?.parentCategory) && (
-          <div className="flex flex-wrap items-center gap-2 pt-1">
-            {activeCategoryDoc?.parentCategory ? (
-              <>
-                <Link
-                  to={`/category/${activeCategoryDoc.parentCategory.slug}`}
-                  className="px-3.5 py-1.5 text-xs font-semibold uppercase border border-black/20 bg-white text-[#3A3A3A] hover:border-[#0E0E0E] transition-colors"
-                >
-                  All {activeCategoryDoc.parentCategory.name}
-                </Link>
-                {getChildren(activeCategoryDoc.parentCategory._id).map((sib) => (
+        {/* Men / Women Switcher + Horizontal Sub-Category Navigation Pills */}
+        {routeGender ? (
+          <div className="space-y-2.5 pt-1">
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 whitespace-nowrap">
+              <Link
+                to="/men"
+                className={`px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider border transition-colors shrink-0 ${
+                  routeGender === 'men'
+                    ? 'bg-[#0E0E0E] text-[#F5EDE3] border-[#0E0E0E]'
+                    : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
+                }`}
+              >
+                Men
+              </Link>
+              <Link
+                to="/women"
+                className={`px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider border transition-colors shrink-0 ${
+                  routeGender === 'women'
+                    ? 'bg-[#8B0E18] text-[#F5EDE3] border-[#8B0E18]'
+                    : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
+                }`}
+              >
+                Women
+              </Link>
+              <span className="h-4 w-px bg-black/15 mx-1 shrink-0" />
+              <Link
+                to={`/${routeGender}`}
+                className={`px-3 py-1.5 text-xs font-semibold uppercase border transition-colors shrink-0 ${
+                  !slug
+                    ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+                    : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
+                }`}
+              >
+                All {routeGender === 'women' ? 'Women' : 'Men'}
+              </Link>
+              {categories
+                .filter((c) => c.isActive && c.status !== 'hidden')
+                .map((cat) => (
                   <Link
-                    key={sib._id}
-                    to={`/category/${sib.slug}`}
-                    className={`px-3.5 py-1.5 text-xs font-semibold uppercase border transition-colors ${
-                      sib.slug === activeCategoryDoc.slug
+                    key={`${routeGender}-pill-${cat._id}`}
+                    to={`/${routeGender}/${cat.slug}`}
+                    className={`px-3 py-1.5 text-xs font-semibold uppercase border transition-colors shrink-0 ${
+                      slug === cat.slug
                         ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
                         : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
                     }`}
                   >
-                    {sib.name}
+                    {cat.name}
                   </Link>
                 ))}
-              </>
-            ) : (
-              <>
-                <span className="px-3.5 py-1.5 text-xs font-semibold uppercase border bg-[#0E0E0E] text-white border-[#0E0E0E]">
-                  All {activeCategoryDoc.name}
-                </span>
-                {childCategories.map((sub) => (
+            </div>
+          </div>
+        ) : (
+          (childCategories.length > 0 || activeCategoryDoc?.parentCategory) && (
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              {activeCategoryDoc?.parentCategory ? (
+                <>
                   <Link
-                    key={sub._id}
-                    to={`/category/${sub.slug}`}
+                    to={`/category/${activeCategoryDoc.parentCategory.slug}`}
                     className="px-3.5 py-1.5 text-xs font-semibold uppercase border border-black/20 bg-white text-[#3A3A3A] hover:border-[#0E0E0E] transition-colors"
                   >
-                    {sub.name}
+                    All {activeCategoryDoc.parentCategory.name}
                   </Link>
-                ))}
-              </>
-            )}
-          </div>
+                  {getChildren(activeCategoryDoc.parentCategory._id).map((sib) => (
+                    <Link
+                      key={sib._id}
+                      to={`/category/${sib.slug}`}
+                      className={`px-3.5 py-1.5 text-xs font-semibold uppercase border transition-colors ${
+                        sib.slug === activeCategoryDoc.slug
+                          ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+                          : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
+                      }`}
+                    >
+                      {sib.name}
+                    </Link>
+                  ))}
+                </>
+              ) : (
+                <>
+                  <span className="px-3.5 py-1.5 text-xs font-semibold uppercase border bg-[#0E0E0E] text-white border-[#0E0E0E]">
+                    All {activeCategoryDoc.name}
+                  </span>
+                  {childCategories.map((sub) => (
+                    <Link
+                      key={sub._id}
+                      to={`/category/${sub.slug}`}
+                      className="px-3.5 py-1.5 text-xs font-semibold uppercase border border-black/20 bg-white text-[#3A3A3A] hover:border-[#0E0E0E] transition-colors"
+                    >
+                      {sub.name}
+                    </Link>
+                  ))}
+                </>
+              )}
+            </div>
+          )
         )}
       </div>
 

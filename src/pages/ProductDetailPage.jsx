@@ -291,12 +291,22 @@ export default function ProductDetailPage() {
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 w-full">
       {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="text-[11px] font-mono uppercase tracking-widest text-black/55 mb-5 sm:mb-6 flex items-center gap-2 overflow-hidden">
+      <nav aria-label="Breadcrumb" className="text-[11px] font-mono uppercase tracking-widest text-black/55 mb-5 sm:mb-6 flex items-center gap-2 overflow-x-auto whitespace-nowrap">
         <Link to="/" className="hover:text-black shrink-0">Home</Link>
+        <span>/</span>
+        <Link
+          to={product.gender === 'women' ? '/women' : '/men'}
+          className="hover:text-black shrink-0"
+        >
+          {product.gender === 'women' ? 'Women' : 'Men'}
+        </Link>
         <span>/</span>
         {product.category && (
           <>
-            <Link to={`/category/${product.category.slug}`} className="hover:text-black shrink-0">
+            <Link
+              to={`/${product.gender === 'women' ? 'women' : 'men'}/${product.category.slug}`}
+              className="hover:text-black shrink-0"
+            >
               {product.category.name}
             </Link>
             <span>/</span>

@@ -339,6 +339,59 @@ export default function HomePage() {
       {/* 3. CATEGORIES GRID */}
       {sections.showCategories !== false && topHomeCategories.length > 0 && (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+          {/* Dedicated Men & Women Department Entry */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+            {[
+              {
+                title: 'Shop Men',
+                kicker: 'Men // Streetwear',
+                desc: 'Boxy 240–420 GSM tees, utility overshirts, wide cargos & track pants.',
+                to: '/men',
+                img: '/uploads/catalog/hero-minimal-overshirt.jpg',
+                focus: 'object-[68%_15%]',
+              },
+              {
+                title: 'Shop Women',
+                kicker: 'Women // Streetwear',
+                desc: 'Cropped boxy cuts, drop-shoulder oversized tees, structured layers & cargos.',
+                to: '/women',
+                img: '/catalog/women/women-utility-overshirt.jpg',
+                focus: 'object-top',
+              },
+            ].map((dept) => (
+              <Link
+                key={dept.title}
+                to={dept.to}
+                className="group relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-[#0E0E0E] border border-black/15"
+              >
+                <img
+                  src={resolveImageUrl(dept.img)}
+                  alt={`${dept.title} REDVEIN Collection`}
+                  loading="lazy"
+                  decoding="async"
+                  className={`w-full h-full object-cover ${dept.focus} opacity-80 group-hover:scale-105 transition-transform duration-700`}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/90 via-[#0E0E0E]/35 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7 flex items-end justify-between gap-4 text-[#F5EDE3]">
+                  <div className="min-w-0">
+                    <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#E04B56] font-semibold">
+                      {dept.kicker}
+                    </p>
+                    <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight mt-1">
+                      {dept.title}
+                    </h2>
+                    <p className="text-xs text-[#F5EDE3]/75 mt-1 max-w-sm line-clamp-2">
+                      {dept.desc}
+                    </p>
+                  </div>
+                  <span className="w-10 h-10 bg-[#F5EDE3] text-[#0E0E0E] group-hover:bg-[#8B0E18] group-hover:text-[#F5EDE3] flex items-center justify-center shrink-0 transition-colors">
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
+
           <div>
             <div className="flex items-end justify-between gap-4 mb-6 sm:mb-7">
               <div>

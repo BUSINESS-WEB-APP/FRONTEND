@@ -27,6 +27,8 @@ export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [collectionsOpen, setCollectionsOpen] = useState(false);
+  const [desktopGenderMenu, setDesktopGenderMenu] = useState(null);
+  const [mobileGenderOpen, setMobileGenderOpen] = useState('men');
   const [searchTerm, setSearchTerm] = useState('');
   const [quickResults, setQuickResults] = useState([]);
   const [quickLoading, setQuickLoading] = useState(false);
@@ -41,6 +43,7 @@ export default function Navbar() {
     setMobileOpen(false);
     setSearchOpen(false);
     setCollectionsOpen(false);
+    setDesktopGenderMenu(null);
   }, [location.pathname, location.search]);
 
   useEffect(() => {
@@ -164,8 +167,6 @@ export default function Navbar() {
     },
     [navCategories]
   );
-  const primaryCategories = useMemo(() => topCategories.slice(0, 5), [topCategories]);
-  const extraCategories = useMemo(() => topCategories.slice(5), [topCategories]);
   const rawBrand = (settings?.storeName || 'REDVEIN').replace(/®/g, '').trim();
 
   const handleNavPrefetch = useCallback((e) => {
@@ -176,6 +177,12 @@ export default function Navbar() {
     prefetchRouteForPath(href);
     if (href === '/shop') {
       prefetchCatalog('sort=newest&page=1&limit=12');
+    } else if (href === '/men' || href.startsWith('/men/')) {
+      const catSlug = href.replace('/men/', '').replace('/men', '').split('?')[0];
+      prefetchCatalog(`gender=men${catSlug ? `&category=${encodeURIComponent(catSlug)}` : ''}&sort=newest&page=1&limit=12`);
+    } else if (href === '/women' || href.startsWith('/women/')) {
+      const catSlug = href.replace('/women/', '').replace('/women', '').split('?')[0];
+      prefetchCatalog(`gender=women${catSlug ? `&category=${encodeURIComponent(catSlug)}` : ''}&sort=newest&page=1&limit=12`);
     } else if (href === '/new-arrivals') {
       prefetchCatalog('isNewArrival=true&sort=newest&page=1&limit=12');
     } else if (href === '/best-sellers') {
@@ -238,6 +245,110 @@ export default function Navbar() {
               </div>
 
               <nav className="flex-1 overflow-y-auto p-5 flex flex-col gap-1 text-sm font-semibold uppercase tracking-wide">
+                {/* Men Section Accordion */}
+                <div className="border-b border-black/10">
+                  <div className="flex items-center justify-between">
+                    <Link
+                      to="/men"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex-1 py-3 text-[#0E0E0E] flex items-center gap-2"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#0E0E0E]" />
+                      Men
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setMobileGenderOpen((g) => (g === 'men' ? null : 'men'))}
+                      aria-label="Toggle Men categories"
+                      className="p-2 text-[#5C5753] hover:text-[#0E0E0E] cursor-pointer"
+                    >
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform ${
+                          mobileGenderOpen === 'men' ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                  </div>
+                  {mobileGenderOpen === 'men' && (
+                    <div className="pl-3.5 pb-3 space-y-1">
+                      <Link
+                        to="/men"
+                        onClick={() => setMobileOpen(false)}
+                        className="block py-1.5 text-xs font-bold text-[#8B0E18]"
+                      >
+                        All Men&apos;s Streetwear
+                      </Link>
+                      {navCategories.map((cat) => (
+                        <Link
+                          key={`m-${cat._id}`}
+                          to={`/men/${cat.slug}`}
+                          onClick={() => setMobileOpen(false)}
+                          className="flex items-center justify-between py-1.5 text-xs font-medium text-[#3A3A3A] hover:text-[#0E0E0E]"
+                        >
+                          <span>{cat.parentCategory ? `— ${cat.name}` : cat.name}</span>
+                          {cat.status === 'coming_soon' && (
+                            <span className="bg-[#8B0E18] text-[#F5EDE3] text-[8px] px-1.5 py-0.5 font-bold uppercase">
+                              Soon
+                            </span>
+                          )}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Women Section Accordion */}
+                <div className="border-b border-black/10">
+                  <div className="flex items-center justify-between">
+                    <Link
+                      to="/women"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex-1 py-3 text-[#0E0E0E] flex items-center gap-2"
+                    >
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#8B0E18]" />
+                      Women
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setMobileGenderOpen((g) => (g === 'women' ? null : 'women'))}
+                      aria-label="Toggle Women categories"
+                      className="p-2 text-[#5C5753] hover:text-[#0E0E0E] cursor-pointer"
+                    >
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform ${
+                          mobileGenderOpen === 'women' ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                  </div>
+                  {mobileGenderOpen === 'women' && (
+                    <div className="pl-3.5 pb-3 space-y-1">
+                      <Link
+                        to="/women"
+                        onClick={() => setMobileOpen(false)}
+                        className="block py-1.5 text-xs font-bold text-[#8B0E18]"
+                      >
+                        All Women&apos;s Streetwear
+                      </Link>
+                      {navCategories.map((cat) => (
+                        <Link
+                          key={`w-${cat._id}`}
+                          to={`/women/${cat.slug}`}
+                          onClick={() => setMobileOpen(false)}
+                          className="flex items-center justify-between py-1.5 text-xs font-medium text-[#3A3A3A] hover:text-[#0E0E0E]"
+                        >
+                          <span>{cat.parentCategory ? `— ${cat.name}` : cat.name}</span>
+                          {cat.status === 'coming_soon' && (
+                            <span className="bg-[#8B0E18] text-[#F5EDE3] text-[8px] px-1.5 py-0.5 font-bold uppercase">
+                              Soon
+                            </span>
+                          )}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
                 <Link
                   to="/shop"
                   onClick={() => setMobileOpen(false)}
@@ -398,26 +509,95 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Center: Desktop Nav (spaced cleanly so zero overlap occurs at any width) */}
+          {/* Center: Desktop Nav (Men, Women, New Arrivals, Best Sellers, Shop All, Collections) */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex flex-1 items-center justify-center gap-5 xl:gap-6 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#3A3A3A] min-w-0 px-2"
+            className="hidden lg:flex flex-1 items-center justify-center gap-5 xl:gap-7 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#3A3A3A] min-w-0 px-2"
           >
-            <Link
-              to="/shop"
-              className={`py-1 border-b-2 transition-colors whitespace-nowrap ${
-                location.pathname === '/shop'
-                  ? 'border-[#0E0E0E] text-[#0E0E0E]'
-                  : 'border-transparent hover:text-[#0E0E0E]'
-              }`}
-            >
-              Shop All
-            </Link>
+            {[
+              { key: 'men', label: 'Men', basePath: '/men' },
+              { key: 'women', label: 'Women', basePath: '/women' },
+            ].map((sec) => {
+              const isCurrent = location.pathname === sec.basePath || location.pathname.startsWith(`${sec.basePath}/`);
+              const openMenu = desktopGenderMenu === sec.key;
+              return (
+                <div
+                  key={sec.key}
+                  className="relative"
+                  onMouseEnter={() => setDesktopGenderMenu(sec.key)}
+                  onMouseLeave={() => setDesktopGenderMenu((curr) => (curr === sec.key ? null : curr))}
+                >
+                  <div className="flex items-center gap-1">
+                    <Link
+                      to={sec.basePath}
+                      className={`py-1 border-b-2 transition-colors whitespace-nowrap flex items-center gap-1 ${
+                        isCurrent
+                          ? 'border-[#8B0E18] text-[#0E0E0E] font-bold'
+                          : 'border-transparent hover:text-[#0E0E0E]'
+                      }`}
+                    >
+                      {sec.label}
+                      <ChevronDown className="w-3 h-3 opacity-70" />
+                    </Link>
+                  </div>
+
+                  {openMenu && (
+                    <div className="absolute left-0 top-full pt-2 w-60 z-50">
+                      <div className="bg-white border border-black/15 shadow-xl py-2 max-h-[70vh] overflow-y-auto">
+                        <Link
+                          to={sec.basePath}
+                          className="block px-4 py-2 text-xs font-bold uppercase text-[#8B0E18] border-b border-black/10 hover:bg-[#F5EDE3]"
+                        >
+                          All {sec.label}
+                        </Link>
+                        {topCategories.map((cat) => {
+                          const children = getChildCats(cat);
+                          return (
+                            <div key={`${sec.key}-${cat._id}`} className="border-b border-black/5 last:border-0">
+                              <Link
+                                to={`${sec.basePath}/${cat.slug}`}
+                                className="px-4 py-2 text-xs font-semibold uppercase hover:bg-[#F5EDE3] text-[#0E0E0E] flex items-center justify-between transition-colors"
+                              >
+                                <span>{cat.name}</span>
+                                {cat.status === 'coming_soon' && (
+                                  <span className="bg-[#8B0E18] text-[#F5EDE3] text-[8px] px-1.5 py-0.5 font-bold">
+                                    SOON
+                                  </span>
+                                )}
+                              </Link>
+                              {children.length > 0 && (
+                                <div className="bg-[#F5EDE3]/50 pb-1">
+                                  {children.map((sub) => (
+                                    <Link
+                                      key={`${sec.key}-${sub._id}`}
+                                      to={`${sec.basePath}/${sub.slug}`}
+                                      className="flex items-center justify-between pl-7 pr-4 py-1.5 text-[11px] font-medium uppercase text-[#555555] hover:text-[#0E0E0E] hover:bg-[#F5EDE3]"
+                                    >
+                                      <span>— {sub.name}</span>
+                                      {sub.status === 'coming_soon' && (
+                                        <span className="bg-[#8B0E18] text-[#F5EDE3] text-[8px] px-1 py-0.5 font-bold leading-none">
+                                          SOON
+                                        </span>
+                                      )}
+                                    </Link>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+
             <Link
               to="/new-arrivals"
               className={`py-1 border-b-2 transition-colors whitespace-nowrap flex items-center gap-1.5 ${
                 location.pathname === '/new-arrivals'
-                  ? 'border-[#0E0E0E] text-[#0E0E0E]'
+                  ? 'border-[#8B0E18] text-[#0E0E0E] font-bold'
                   : 'border-transparent hover:text-[#0E0E0E]'
               }`}
             >
@@ -428,17 +608,27 @@ export default function Navbar() {
               to="/best-sellers"
               className={`py-1 border-b-2 transition-colors whitespace-nowrap ${
                 location.pathname === '/best-sellers'
-                  ? 'border-[#0E0E0E] text-[#0E0E0E]'
+                  ? 'border-[#8B0E18] text-[#0E0E0E] font-bold'
                   : 'border-transparent hover:text-[#0E0E0E]'
               }`}
             >
               Best Sellers
             </Link>
+            <Link
+              to="/shop"
+              className={`py-1 border-b-2 transition-colors whitespace-nowrap ${
+                location.pathname === '/shop'
+                  ? 'border-[#8B0E18] text-[#0E0E0E] font-bold'
+                  : 'border-transparent hover:text-[#0E0E0E]'
+              }`}
+            >
+              Shop All
+            </Link>
 
-            {/* Collections dropdown on 1024px-1459px */}
+            {/* Collections dropdown across all desktop widths */}
             <div
               ref={dropdownRef}
-              className="relative min-[1460px]:hidden"
+              className="relative"
               onMouseEnter={() => {
                 if (!collectionsOpen) {
                   hoverOpenedAtRef.current = Date.now();
@@ -500,83 +690,6 @@ export default function Navbar() {
                         </div>
                       );
                     })}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Expanded inline categories on wide desktops (>= 1460px) */}
-            <div className="hidden min-[1460px]:flex items-center gap-5">
-              {primaryCategories.map((cat) => {
-                const children = getChildCats(cat);
-                return (
-                  <div key={cat._id} className="relative group">
-                    <Link
-                      to={`/category/${cat.slug}`}
-                      className={`py-1 border-b-2 transition-colors whitespace-nowrap flex items-center gap-1 ${
-                        location.pathname === `/category/${cat.slug}`
-                          ? 'border-[#0E0E0E] text-[#0E0E0E]'
-                          : 'border-transparent hover:text-[#0E0E0E]'
-                      }`}
-                    >
-                      <span>{cat.name}</span>
-                      {cat.status === 'coming_soon' && (
-                        <span className="bg-[#8B0E18] text-[#F5EDE3] text-[8px] px-1 py-0.5 font-bold leading-none">
-                          SOON
-                        </span>
-                      )}
-                      {children.length > 0 && <ChevronDown className="w-3 h-3" />}
-                    </Link>
-
-                    {children.length > 0 && (
-                      <div className="hidden group-hover:block absolute left-0 top-full pt-2 w-56 z-50">
-                        <div className="bg-white border border-black/15 shadow-xl py-1.5">
-                          <Link
-                            to={`/category/${cat.slug}`}
-                            className="block px-4 py-2 text-[11px] font-bold uppercase text-[#0E0E0E] border-b border-black/10 hover:bg-[#F5EDE3]"
-                          >
-                            All {cat.name}
-                          </Link>
-                          {children.map((sub) => (
-                            <Link
-                              key={sub._id}
-                              to={`/category/${sub.slug}`}
-                              className="flex items-center justify-between gap-2 px-4 py-2 text-xs font-medium uppercase text-[#3A3A3A] hover:bg-[#F5EDE3] hover:text-[#0E0E0E]"
-                            >
-                              <span>{sub.name}</span>
-                              {sub.status === 'coming_soon' && (
-                                <span className="bg-[#8B0E18] text-[#F5EDE3] text-[8px] px-1 py-0.5 font-bold leading-none shrink-0">
-                                  SOON
-                                </span>
-                              )}
-                            </Link>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-              {extraCategories.length > 0 && (
-                <div className="relative group">
-                  <button
-                    type="button"
-                    className="py-1 flex items-center gap-0.5 hover:text-[#0E0E0E] transition-colors whitespace-nowrap uppercase cursor-pointer"
-                  >
-                    More <ChevronDown className="w-3.5 h-3.5" />
-                  </button>
-                  <div className="hidden group-hover:block absolute right-0 top-full pt-2 w-52 z-50">
-                    <div className="bg-white border border-black/15 shadow-xl py-1.5">
-                      {extraCategories.map((cat) => (
-                        <Link
-                          key={cat._id}
-                          to={`/category/${cat.slug}`}
-                          className="block px-4 py-2 text-xs font-semibold uppercase hover:bg-[#F5EDE3]"
-                        >
-                          {cat.name}
-                        </Link>
-                      ))}
-                    </div>
                   </div>
                 </div>
               )}

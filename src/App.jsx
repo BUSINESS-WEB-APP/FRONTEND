@@ -79,6 +79,10 @@ export default function App() {
                   <Route element={<StorefrontLayout />}>
                     <Route path="/" element={<HomePage />} />
                     <Route path="/shop" element={<CatalogPage mode="all" />} />
+                    <Route path="/men" element={<CatalogPage mode="men" />} />
+                    <Route path="/men/:slug" element={<CatalogPage mode="men" />} />
+                    <Route path="/women" element={<CatalogPage mode="women" />} />
+                    <Route path="/women/:slug" element={<CatalogPage mode="women" />} />
                     <Route path="/new-arrivals" element={<CatalogPage mode="new" />} />
                     <Route path="/best-sellers" element={<CatalogPage mode="bestsellers" />} />
                     <Route path="/category/:slug" element={<CatalogPage mode="category" />} />

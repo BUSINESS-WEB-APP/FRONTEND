@@ -68,6 +68,16 @@ export default function Footer() {
           </h4>
           <ul className="space-y-2.5 text-sm text-white/80">
             <li>
+              <Link to="/men" className="hover:text-white transition-colors">
+                Men
+              </Link>
+            </li>
+            <li>
+              <Link to="/women" className="hover:text-white transition-colors">
+                Women
+              </Link>
+            </li>
+            <li>
               <Link to="/shop" className="hover:text-white transition-colors">
                 Shop All
               </Link>
@@ -82,7 +92,7 @@ export default function Footer() {
                 Best Sellers
               </Link>
             </li>
-            {categories.slice(0, 5).map((c) => (
+            {categories.slice(0, 4).map((c) => (
               <li key={c._id}>
                 <Link to={`/category/${c.slug}`} className="hover:text-white transition-colors">
                   {c.name}
