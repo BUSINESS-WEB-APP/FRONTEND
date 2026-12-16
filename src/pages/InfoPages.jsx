@@ -27,37 +27,28 @@ export function AboutPage() {
       : '/redvein-story-wide.jpg';
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-6">
-      <div className="relative overflow-hidden border border-black/20 bg-[#0E0E0E] text-[#FAFAFA]">
-        {/* Mobile visual on top, Desktop full-height right-aligned seamless background */}
-        <div className="relative lg:absolute lg:inset-y-0 lg:right-0 w-full lg:w-[68%] aspect-[16/9] lg:aspect-auto lg:h-full overflow-hidden bg-[#0E0E0E]">
-          <img
-            src={aboutImg}
-            alt="REDVEIN Streetwear — Our Story"
-            className="w-full h-full object-contain object-center lg:object-right"
-          />
-          <div
-            aria-hidden="true"
-            className="hidden lg:block absolute inset-0 bg-gradient-to-r from-[#0E0E0E] via-[#0E0E0E]/60 via-40% to-transparent pointer-events-none"
-          />
-          <div
-            aria-hidden="true"
-            className="lg:hidden absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0E0E0E] to-transparent pointer-events-none"
-          />
-        </div>
-
-        {/* Left Copy over dark background */}
-        <div className="relative z-10 max-w-2xl p-6 sm:p-10 lg:p-12 flex flex-col justify-center">
-          <span className="text-[11px] font-mono uppercase tracking-widest text-[#E04B56] font-bold mb-1.5">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 items-center border border-black/15 bg-white">
+        <div className="lg:col-span-6 p-6 sm:p-9 lg:p-10 flex flex-col justify-center">
+          <span className="text-[11px] font-mono uppercase tracking-widest text-[#8B0E18] font-bold mb-1.5">
             THE BRAND
           </span>
-          <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-extrabold uppercase leading-none text-white">
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase leading-none">
             About {settings?.storeName || 'REDVEIN'}
           </h1>
           <div
-            className="mt-5 redvein-richtext redvein-richtext-dark text-sm text-white/85"
+            className="mt-4 redvein-richtext text-sm text-black/80"
             dangerouslySetInnerHTML={{ __html: aboutHtml }}
           />
+        </div>
+        <div className="lg:col-span-6 p-4 sm:p-6 lg:p-8 flex items-center justify-center">
+          <div className="w-full max-w-[480px] aspect-[16/9] overflow-hidden rounded-xl bg-[#0E0E0E]">
+            <img
+              src={aboutImg}
+              alt="REDVEIN Streetwear — Our Story"
+              className="w-full h-full object-contain object-center"
+            />
+          </div>
         </div>
       </div>
 

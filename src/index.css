@@ -252,31 +252,6 @@
   pointer-events: none;
 }
 
-.redvein-richtext-dark h1,
-.redvein-richtext-dark h2,
-.redvein-richtext-dark h3,
-.redvein-richtext-dark strong,
-.redvein-richtext-dark b {
-  color: #ffffff;
-}
-
-.redvein-richtext-dark p,
-.redvein-richtext-dark li {
-  color: rgba(255, 255, 255, 0.82);
-}
-
-.redvein-richtext-dark a {
-  color: #e04b56;
-}
-
-.redvein-richtext-dark a:hover {
-  color: #ffffff;
-}
-
-.redvein-richtext-dark blockquote {
-  color: rgba(255, 255, 255, 0.78);
-}
-
 /* Minimal Buttons & Sharp Bright Form Fields Across Admin & Storefront */
 .admin-shell button:not([role="switch"]),
 .admin-shell header a,

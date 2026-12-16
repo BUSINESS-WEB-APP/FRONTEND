@@ -634,9 +634,9 @@ export default function HomePage() {
 
         return (
           <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-            <div className="max-w-5xl mx-auto relative overflow-hidden border border-black/15 bg-[#0E0E0E] text-[#FAFAFA] flex flex-col lg:flex-row lg:items-center lg:h-[255px]">
-              {/* Left Copy — compact width, zero split gap */}
-              <div className="relative z-10 lg:w-[52%] p-5 sm:p-7 lg:pl-9 lg:pr-4 lg:py-6 flex flex-col justify-center order-2 lg:order-1">
+            <div className="relative overflow-hidden border border-black/15 bg-[#0E0E0E] text-[#FAFAFA] flex flex-col lg:flex-row lg:items-center lg:h-[255px]">
+              {/* Left Copy — seamless, no split divider */}
+              <div className="relative z-10 lg:w-[54%] p-5 sm:p-7 lg:px-9 lg:py-6 flex flex-col justify-center order-2 lg:order-1">
                 <div className="inline-flex items-center gap-2 mb-2">
                   <span className="w-4 h-[1.5px] bg-[#E04B56]" />
                   <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
@@ -661,14 +661,14 @@ export default function HomePage() {
                 </div>
               </div>
 
-              {/* Right Wide Seamless Image — centered closer to copy */}
-              <div className="relative w-full lg:w-[48%] aspect-[16/9] lg:aspect-auto lg:h-full overflow-hidden bg-[#0E0E0E] order-1 lg:order-2 lg:pr-4">
+              {/* Right Wide Seamless Image — no box border or vertical split */}
+              <div className="relative w-full lg:w-[46%] aspect-[16/9] lg:aspect-auto lg:h-full overflow-hidden bg-[#0E0E0E] order-1 lg:order-2">
                 <img
                   src={storyImg}
                   alt="REDVEIN Streetwear — Our Story"
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-contain object-center"
+                  className="w-full h-full object-contain object-center lg:object-right"
                 />
                 <div
                   aria-hidden="true"
