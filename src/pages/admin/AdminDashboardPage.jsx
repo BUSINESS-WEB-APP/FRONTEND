@@ -183,35 +183,35 @@ export default function AdminDashboardPage() {
             type="button"
             onClick={() => loadDashboard(true)}
             disabled={refreshing}
-            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#FAFAFA] transition-colors cursor-pointer disabled:opacity-50"
+            className="rounded-full inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-4 py-2 text-xs font-semibold hover:border-[#0E0E0E] hover:bg-[#FAFAFA] transition-colors cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${refreshing ? 'animate-spin' : ''}`} />
             <span>{refreshing ? 'Syncing...' : 'Refresh'}</span>
           </button>
           <Link
             to="/admin/products"
-            className="inline-flex items-center justify-center gap-1.5 bg-[#0E0E0E] text-white px-3.5 py-2.5 text-xs font-semibold hover:bg-[#3A3A3A] transition-colors"
+            className="rounded-full inline-flex items-center justify-center gap-1.5 bg-[#0E0E0E] text-white px-4 py-2 text-xs font-semibold hover:bg-[#3A3A3A] transition-colors"
           >
             <Plus className="w-3.5 h-3.5 text-[#E04B56] shrink-0" />
             <span>Add Product</span>
           </Link>
           <Link
             to="/admin/orders"
-            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#FAFAFA] transition-colors"
+            className="rounded-full inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-4 py-2 text-xs font-semibold hover:border-[#0E0E0E] hover:bg-[#FAFAFA] transition-colors"
           >
             <ShoppingCart className="w-3.5 h-3.5 shrink-0" />
             <span>Manage Orders</span>
           </Link>
           <Link
             to="/admin/inventory"
-            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#FAFAFA] transition-colors"
+            className="rounded-full inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-4 py-2 text-xs font-semibold hover:border-[#0E0E0E] hover:bg-[#FAFAFA] transition-colors"
           >
             <Boxes className="w-3.5 h-3.5 shrink-0" />
             <span>Stock</span>
           </Link>
           <Link
             to="/admin/reports"
-            className="inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-3.5 py-2.5 text-xs font-semibold hover:bg-[#FAFAFA] transition-colors"
+            className="rounded-full inline-flex items-center justify-center gap-1.5 bg-white border border-black/15 text-[#0E0E0E] px-4 py-2 text-xs font-semibold hover:border-[#0E0E0E] hover:bg-[#FAFAFA] transition-colors"
           >
             <BarChart3 className="w-3.5 h-3.5 shrink-0" />
             <span>Reports</span>
@@ -313,7 +313,7 @@ export default function AdminDashboardPage() {
               </p>
             </div>
 
-            <div className="flex sm:inline-flex w-full sm:w-auto bg-[#FAFAFA] p-1 border border-black/10 text-xs font-semibold shrink-0">
+            <div className="flex sm:inline-flex w-full sm:w-auto rounded-full bg-[#FAFAFA] p-1 border border-black/10 text-xs font-semibold shrink-0">
               {[
                 { id: 'daily', label: 'Daily' },
                 { id: 'weekly', label: 'Weekly' },

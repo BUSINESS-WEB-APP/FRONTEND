@@ -397,7 +397,7 @@ export default function AdminProductsPage() {
           </h1>
         </div>
         <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-2.5 w-full lg:w-auto">
-          <div className="flex items-center border border-black/15 bg-white px-3 min-h-[40px] w-full sm:w-52">
+          <div className="bright-field-wrap flex items-center px-3 min-h-[40px] w-full sm:w-52">
             <Search className="w-4 h-4 text-[#52525B] mr-2 shrink-0" />
             <input
               placeholder="Search name or SKU..."

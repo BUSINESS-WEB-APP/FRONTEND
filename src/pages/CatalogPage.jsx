@@ -943,7 +943,7 @@ export default function CatalogPage({ mode = 'all' }) {
           {/* Aligned Toolbar (responsive mobile layout) */}
           {!isComingSoonCategory && (
             <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto shrink-0">
-              <div className="flex items-center border border-black bg-white px-3 min-h-[42px] w-full sm:w-auto min-w-0">
+              <div className="bright-field-wrap flex items-center px-3 min-h-[42px] w-full sm:w-auto min-w-0">
                 <Search className="w-4 h-4 text-black/45 mr-2 shrink-0" />
                 <input
                   type="text"

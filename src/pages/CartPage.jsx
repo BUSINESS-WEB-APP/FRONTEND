@@ -153,14 +153,14 @@ export default function CartPage() {
               <h2 className="font-display text-xl font-extrabold uppercase">Order Summary</h2>
 
               <form onSubmit={applyCoupon} className="flex gap-2">
-                <div className="flex-1 flex items-center rounded-xl bg-white border border-black/15 px-3">
-                  <Tag className="w-3.5 h-3.5 text-black/50 mr-2 shrink-0" />
+                <div className="bright-field-wrap flex-1 flex items-center px-3">
+                  <Tag className="w-3.5 h-3.5 text-black/55 mr-2 shrink-0" />
                   <input
                     type="text"
                     placeholder="COUPON (E.G. RAW10)"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                    className="w-full py-2.5 text-xs font-mono uppercase bg-white focus:outline-none min-w-0"
+                    className="w-full py-2.5 text-xs font-mono uppercase bg-transparent focus:outline-none min-w-0"
                   />
                 </div>
                 <button
