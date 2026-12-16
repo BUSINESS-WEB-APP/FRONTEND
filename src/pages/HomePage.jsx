@@ -635,24 +635,25 @@ export default function HomePage() {
 
         const rawCta = (sections.editorialCtaText || '').trim();
         const ctaLabel = !rawCta || rawCta.toUpperCase() === 'EXPLORE THE ARCHIVE' ? 'READ OUR STORY' : rawCta;
-        const ctaDest = (sections.editorialCtaLink || '').trim() || '/about';
+        const rawCtaLink = (sections.editorialCtaLink || '').trim();
+        const ctaDest = !rawCtaLink || rawCtaLink === '/shop' ? '/about' : rawCtaLink;
         const isDefaultVisionTitle = storyTitle.toUpperCase() === 'TWO BROTHERS. ONE VISION.';
 
         return (
-          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
-            <div className="relative overflow-hidden rounded-2xl border border-black/15 bg-[#0E0E0E] text-[#FAFAFA] md:min-h-[340px] lg:min-h-[390px] flex flex-col md:flex-row md:items-center shadow-[0_24px_60px_-28px_rgba(14,14,14,0.45)]">
+          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+            <div className="relative overflow-hidden rounded-2xl border border-black/15 bg-[#0E0E0E] text-[#FAFAFA] md:h-[245px] lg:h-[265px] flex flex-col md:flex-row md:items-center shadow-[0_20px_50px_-28px_rgba(14,14,14,0.45)]">
               {/* Mobile Top Duo Photo Strip — seamless bottom blend into dark copy */}
-              <div className="relative w-full aspect-[16/10] sm:aspect-[16/8] md:hidden overflow-hidden bg-[#0E0E0E]">
+              <div className="relative w-full aspect-[16/9] md:hidden overflow-hidden bg-[#0E0E0E]">
                 <img
                   src={storyImg}
                   alt="REDVEIN Streetwear — Our Story"
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover object-[78%_20%]"
+                  className="w-full h-full object-cover object-[78%_18%]"
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-[#0E0E0E] via-[#0E0E0E]/65 to-transparent pointer-events-none"
+                  className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0E0E0E] via-[#0E0E0E]/65 to-transparent pointer-events-none"
                 />
               </div>
 
@@ -662,7 +663,7 @@ export default function HomePage() {
                 alt="REDVEIN Streetwear — Our Story"
                 loading="lazy"
                 decoding="async"
-                className="hidden md:block absolute inset-0 w-full h-full object-cover object-[82%_20%]"
+                className="hidden md:block absolute inset-0 w-full h-full object-cover object-[82%_16%]"
               />
               {/* Smooth dark fade on left half so copy stays ultra-crisp */}
               <div
@@ -672,7 +673,7 @@ export default function HomePage() {
               {/* Top-right subtle lifestyle note matching reference */}
               <span
                 aria-hidden="true"
-                className="hidden lg:block absolute top-6 right-7 z-10 font-display italic text-lg leading-tight text-white/85 tracking-wide text-right pointer-events-none select-none drop-shadow"
+                className="hidden lg:block absolute top-4 right-6 z-10 font-display italic text-base leading-tight text-white/85 tracking-wide text-right pointer-events-none select-none drop-shadow"
               >
                 Wear Your
                 <br />
@@ -681,22 +682,22 @@ export default function HomePage() {
               {/* Subtle watermark bottom-left */}
               <span
                 aria-hidden="true"
-                className="hidden md:block absolute -bottom-3 left-5 z-0 font-display italic font-black text-6xl lg:text-7xl tracking-[0.06em] uppercase text-white/[0.045] pointer-events-none select-none"
+                className="hidden md:block absolute -bottom-3 left-5 z-0 font-display italic font-black text-5xl lg:text-6xl tracking-[0.06em] uppercase text-white/[0.04] pointer-events-none select-none"
               >
                 REDVEIN
               </span>
 
               {/* Left Copy */}
-              <div className="relative z-10 w-full md:w-[54%] lg:w-[50%] p-5 sm:p-8 lg:px-12 lg:py-10 flex flex-col justify-center">
-                <div className="inline-flex items-center gap-2.5 mb-2.5">
-                  <span className="w-6 h-[1.5px] bg-[#E04B56]" />
-                  <span className="text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.24em] text-[#E04B56] font-bold">
+              <div className="relative z-10 w-full md:w-[54%] lg:w-[50%] p-5 sm:p-6 lg:px-10 lg:py-6 flex flex-col justify-center">
+                <div className="inline-flex items-center gap-2 mb-2">
+                  <span className="w-5 h-[1.5px] bg-[#E04B56]" />
+                  <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-[#E04B56] font-bold">
                     OUR STORY
                   </span>
                 </div>
 
                 {isDefaultVisionTitle ? (
-                  <h2 className="font-display italic text-2xl sm:text-3xl lg:text-[38px] font-black uppercase tracking-tight leading-[1.02]">
+                  <h2 className="font-display italic text-xl sm:text-2xl lg:text-[30px] font-black uppercase tracking-tight leading-[1.02]">
                     <span className="block text-white">TWO BROTHERS.</span>
                     <span className="block">
                       <span className="text-[#E04B56]">ONE</span>{' '}
@@ -704,22 +705,19 @@ export default function HomePage() {
                     </span>
                   </h2>
                 ) : (
-                  <h2 className="font-display italic text-2xl sm:text-3xl lg:text-[36px] font-black uppercase tracking-tight leading-[1.04]">
+                  <h2 className="font-display italic text-xl sm:text-2xl lg:text-[30px] font-black uppercase tracking-tight leading-[1.04]">
                     {storyTitle}
                   </h2>
                 )}
 
-                <p className="text-xs sm:text-[13px] text-white/80 mt-3.5 leading-relaxed max-w-md">
+                <p className="text-xs sm:text-[13px] text-white/80 mt-2.5 leading-relaxed max-w-md">
                   {storyBody}
                 </p>
-                <p className="text-xs sm:text-[13px] text-white/75 mt-2.5 leading-relaxed max-w-md">
-                  At REDVEIN, we believe in more than just clothes. We believe in confidence, creativity and a community that moves together.
-                </p>
 
-                <div className="mt-5 sm:mt-6">
+                <div className="mt-4">
                   <Link
                     to={ctaDest}
-                    className="group inline-flex items-center justify-center gap-2.5 rounded-full border border-white/55 bg-black/30 px-6 py-2 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#FAFAFA] hover:bg-[#8B0E18] hover:border-[#8B0E18] transition-all duration-300"
+                    className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/55 bg-black/30 px-5 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#FAFAFA] hover:bg-[#8B0E18] hover:border-[#8B0E18] transition-all duration-300"
                   >
                     <span>{ctaLabel}</span>
                     <ArrowRight className="w-3.5 h-3.5 text-white transition-transform duration-300 group-hover:translate-x-1" />
