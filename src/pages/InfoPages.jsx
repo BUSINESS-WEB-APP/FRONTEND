@@ -22,9 +22,10 @@ export function AboutPage() {
     !rawAboutImg.includes('hero-unisex-4') &&
     !rawAboutImg.includes('hero-2') &&
     !rawAboutImg.includes('redvein-brothers-story') &&
-    !rawAboutImg.includes('redvein-story-hoodie')
+    !rawAboutImg.includes('redvein-story-hoodie') &&
+    !rawAboutImg.includes('redvein-story-wide')
       ? resolveImageUrl(rawAboutImg)
-      : '/redvein-story-wide.jpg';
+      : '/redvein-our-story.jpg';
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
