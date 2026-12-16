@@ -1200,8 +1200,8 @@ export default function CatalogPage({ mode = 'all' }) {
           )}
 
           {loading ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5">
-              {[...Array(6)].map((_, i) => (
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+              {[...Array(8)].map((_, i) => (
                 <div key={i} className="aspect-[3/4] bg-neutral-200 animate-pulse" />
               ))}
             </div>
@@ -1223,7 +1223,7 @@ export default function CatalogPage({ mode = 'all' }) {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-5 lg:gap-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
                 {products.map((p) => (
                   <ProductCard key={p._id} product={p} />
                 ))}

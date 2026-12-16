@@ -347,9 +347,9 @@ export default function ProductDetailPage() {
         <span className="text-black font-semibold truncate">{product.name}</span>
       </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
         {/* Gallery */}
-        <div className="lg:col-span-7 flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 min-w-0">
+        <div className="lg:col-span-6 flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 min-w-0 justify-center">
           {product.images?.length > 1 && (
             <div className="flex sm:flex-col gap-2.5 sm:gap-3 overflow-x-auto sm:w-20 shrink-0">
               {product.images.map((img, idx) => (
@@ -372,7 +372,7 @@ export default function ProductDetailPage() {
 
           <div
             onClick={() => setZoomOpen(true)}
-            className="relative flex-1 aspect-[3/4] bg-[#E9EAEE] border border-black/15 overflow-hidden cursor-zoom-in group"
+            className="relative flex-1 max-w-[460px] aspect-[3/4] bg-[#E9EAEE] border border-black/15 overflow-hidden cursor-zoom-in group"
           >
             <img
               key={`${product._id}-main-${currentImgUrl}`}
@@ -388,7 +388,7 @@ export default function ProductDetailPage() {
         </div>
 
         {/* Product Info */}
-        <div className="lg:col-span-5 min-w-0">
+        <div className="lg:col-span-6 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-mono uppercase tracking-widest text-black/55">
               SKU: {activeVariant?.sku || product.sku}

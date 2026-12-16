@@ -1050,7 +1050,12 @@ export default function AdminProductsPage() {
               {/* Multi Image Upload */}
               <div className="rounded-xl border border-black/15 p-3.5 sm:p-4 bg-[#FAFAFA] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-bold uppercase text-[#0E0E0E]">Product Images</span>
+                  <div>
+                    <span className="font-bold uppercase text-[#0E0E0E] block">Product Images</span>
+                    <span className="text-[11px] text-[#52525B]">
+                      Recommended size: 1200 × 1600 px (3:4 vertical portrait, JPG/WebP/PNG under 2 MB) with garment centered.
+                    </span>
+                  </div>
                   <label className="rounded-full min-h-[36px] bg-[#0E0E0E] text-white px-4 py-1.5 cursor-pointer flex items-center gap-1.5 font-semibold uppercase hover:bg-[#3A3A3A] transition-colors">
                     <Upload className="w-3.5 h-3.5 text-[#E04B56]" />
                     {uploading ? 'Uploading...' : 'Upload Files'}

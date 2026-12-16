@@ -508,17 +508,22 @@ export default function AdminCategoriesPage() {
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
                 className="w-full rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
               />
-              <div className="flex flex-col sm:flex-row gap-2">
-                <input
-                  placeholder="Image URL"
-                  value={form.image}
-                  onChange={(e) => setForm({ ...form, image: e.target.value })}
-                  className="flex-1 min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 min-w-0 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
-                />
-                <label className="rounded-full min-h-[38px] bg-[#0E0E0E] text-white px-4 py-1.5 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0 hover:bg-[#3A3A3A] transition-colors">
-                  <Upload className="w-3.5 h-3.5 text-[#E04B56]" /> Upload
-                  <input type="file" accept="image/*" onChange={handleUpload} className="hidden" />
-                </label>
+              <div className="space-y-1">
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    placeholder="Image URL"
+                    value={form.image}
+                    onChange={(e) => setForm({ ...form, image: e.target.value })}
+                    className="flex-1 min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 min-w-0 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
+                  />
+                  <label className="rounded-full min-h-[38px] bg-[#0E0E0E] text-white px-4 py-1.5 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0 hover:bg-[#3A3A3A] transition-colors">
+                    <Upload className="w-3.5 h-3.5 text-[#E04B56]" /> Upload
+                    <input type="file" accept="image/*" onChange={handleUpload} className="hidden" />
+                  </label>
+                </div>
+                <p className="text-[11px] text-[#52525B]">
+                  Recommended size: 900 × 1200 px (3:4 vertical portrait, JPG/WebP/PNG under 2 MB) for clean alignment.
+                </p>
               </div>
               <input
                 type="number"
