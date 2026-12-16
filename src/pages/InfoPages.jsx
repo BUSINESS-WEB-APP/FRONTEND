@@ -23,9 +23,10 @@ export function AboutPage() {
     !rawAboutImg.includes('hero-2') &&
     !rawAboutImg.includes('redvein-brothers-story') &&
     !rawAboutImg.includes('redvein-story-hoodie') &&
-    !rawAboutImg.includes('redvein-story-wide')
+    !rawAboutImg.includes('redvein-story-wide') &&
+    !rawAboutImg.includes('redvein-our-story')
       ? resolveImageUrl(rawAboutImg)
-      : '/redvein-our-story.jpg';
+      : '/redvein-brothers-duo.jpg';
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
@@ -43,11 +44,11 @@ export function AboutPage() {
           />
         </div>
         <div className="lg:col-span-6 p-4 sm:p-6 lg:p-8 flex items-center justify-center">
-          <div className="w-full max-w-[480px] aspect-[16/9] overflow-hidden rounded-xl bg-[#0E0E0E]">
+          <div className="w-full max-w-[480px] aspect-[5/4] overflow-hidden rounded-xl bg-[#0E0E0E]">
             <img
               src={aboutImg}
               alt="REDVEIN Streetwear — Our Story"
-              className="w-full h-full object-contain object-center"
+              className="w-full h-full object-cover object-top"
             />
           </div>
         </div>

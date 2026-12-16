@@ -623,15 +623,15 @@ export default function HomePage() {
           : rawSub;
 
         const rawImg = (sections.editorialImage || '').trim();
-        const storyImg =
-          rawImg &&
-          !rawImg.includes('hero-unisex-4') &&
-          !rawImg.includes('hero-2') &&
-          !rawImg.includes('redvein-brothers-story') &&
-          !rawImg.includes('redvein-story-hoodie') &&
-          !rawImg.includes('redvein-story-wide')
-            ? resolveImageUrl(rawImg)
-            : '/redvein-our-story.jpg';
+        const isDefaultStoryImg =
+          !rawImg ||
+          rawImg.includes('hero-unisex-4') ||
+          rawImg.includes('hero-2') ||
+          rawImg.includes('redvein-brothers-story') ||
+          rawImg.includes('redvein-story-hoodie') ||
+          rawImg.includes('redvein-story-wide') ||
+          rawImg.includes('redvein-our-story');
+        const storyImg = isDefaultStoryImg ? '/redvein-brothers-duo.jpg' : resolveImageUrl(rawImg);
 
         const rawCta = (sections.editorialCtaText || '').trim();
         const ctaLabel = !rawCta || rawCta.toUpperCase() === 'EXPLORE THE ARCHIVE' ? 'READ OUR STORY' : rawCta;
@@ -641,15 +641,15 @@ export default function HomePage() {
 
         return (
           <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
-            <div className="relative overflow-hidden rounded-2xl border border-black/15 bg-[#0E0E0E] text-[#FAFAFA] md:h-[245px] lg:h-[265px] flex flex-col md:flex-row md:items-center shadow-[0_20px_50px_-28px_rgba(14,14,14,0.45)]">
+            <div className="relative overflow-hidden rounded-2xl border border-black/15 bg-[#0E0E0E] text-[#FAFAFA] md:h-[270px] lg:h-[290px] flex flex-col md:flex-row md:items-center shadow-[0_20px_50px_-28px_rgba(14,14,14,0.45)]">
               {/* Mobile Top Duo Photo Strip — seamless bottom blend into dark copy */}
-              <div className="relative w-full aspect-[16/9] md:hidden overflow-hidden bg-[#0E0E0E]">
+              <div className="relative w-full aspect-[4/3] sm:aspect-[16/10] md:hidden overflow-hidden bg-[#0E0E0E]">
                 <img
                   src={storyImg}
                   alt="REDVEIN Streetwear — Our Story"
                   loading="lazy"
                   decoding="async"
-                  className="w-full h-full object-cover object-[78%_18%]"
+                  className="w-full h-full object-cover object-[50%_20%]"
                 />
                 <div
                   aria-hidden="true"
@@ -657,20 +657,22 @@ export default function HomePage() {
                 />
               </div>
 
-              {/* Desktop & Tablet Full-Bleed Right-Weighted Photo Backdrop */}
-              <img
-                src={storyImg}
-                alt="REDVEIN Streetwear — Our Story"
-                loading="lazy"
-                decoding="async"
-                className="hidden md:block absolute inset-0 w-full h-full object-cover object-[82%_16%]"
-              />
-              {/* Smooth dark fade on left half so copy stays ultra-crisp */}
-              <div
-                aria-hidden="true"
-                className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#0E0E0E] via-[#0E0E0E]/82 via-[46%] to-transparent pointer-events-none"
-              />
-              {/* Top-right subtle lifestyle note matching reference */}
+              {/* Desktop & Tablet Right-Anchored Duo Photo with full visible REDVEIN back print */}
+              <div className="hidden md:block absolute inset-y-0 right-0 w-[48%] lg:w-[44%] overflow-hidden bg-[#0E0E0E]">
+                <img
+                  src={storyImg}
+                  alt="REDVEIN Streetwear — Our Story"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover object-[50%_22%]"
+                />
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-y-0 left-0 w-36 bg-gradient-to-r from-[#0E0E0E] via-[#0E0E0E]/70 to-transparent pointer-events-none"
+                />
+              </div>
+
+              {/* Top-right subtle lifestyle note */}
               <span
                 aria-hidden="true"
                 className="hidden lg:block absolute top-4 right-6 z-10 font-display italic text-base leading-tight text-white/85 tracking-wide text-right pointer-events-none select-none drop-shadow"
@@ -679,16 +681,9 @@ export default function HomePage() {
                 <br />
                 Own Style
               </span>
-              {/* Subtle watermark bottom-left */}
-              <span
-                aria-hidden="true"
-                className="hidden md:block absolute -bottom-3 left-5 z-0 font-display italic font-black text-5xl lg:text-6xl tracking-[0.06em] uppercase text-white/[0.04] pointer-events-none select-none"
-              >
-                REDVEIN
-              </span>
 
               {/* Left Copy */}
-              <div className="relative z-10 w-full md:w-[54%] lg:w-[50%] p-5 sm:p-6 lg:px-10 lg:py-6 flex flex-col justify-center">
+              <div className="relative z-10 w-full md:w-[58%] lg:w-[56%] p-5 sm:p-6 lg:px-10 lg:py-6 flex flex-col justify-center">
                 <div className="inline-flex items-center gap-2 mb-2">
                   <span className="w-5 h-[1.5px] bg-[#E04B56]" />
                   <span className="text-[10px] font-mono uppercase tracking-[0.24em] text-[#E04B56] font-bold">
