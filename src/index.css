@@ -251,3 +251,61 @@
   color: #9ca3af;
   pointer-events: none;
 }
+
+/* Admin Panel Minimal Buttons & Dark Forms */
+.admin-shell button:not([role="switch"]),
+.admin-shell header a,
+.admin-shell .admin-pill-btn {
+  border-radius: 9999px;
+}
+
+.admin-dark-form {
+  background-color: #121215 !important;
+  color: #fafafa !important;
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+.admin-dark-form input:not([type="checkbox"]):not([type="radio"]),
+.admin-dark-form select,
+.admin-dark-form textarea {
+  background-color: #1c1c22 !important;
+  color: #fafafa !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+  border-radius: 0.65rem;
+}
+
+.admin-dark-form input::placeholder,
+.admin-dark-form textarea::placeholder {
+  color: rgba(255, 255, 255, 0.42) !important;
+}
+
+.admin-dark-form input:focus,
+.admin-dark-form select:focus,
+.admin-dark-form textarea:focus {
+  background-color: #23232b !important;
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  outline: none;
+}
+
+.admin-dark-form select option {
+  background-color: #18181d;
+  color: #fafafa;
+}
+
+:where(.admin-dark-form label) {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.admin-dark-form [data-dark-card] {
+  background-color: #18181d !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #fafafa !important;
+}
+
+.admin-dark-form [data-dark-muted] {
+  color: rgba(255, 255, 255, 0.6) !important;
+}
+
+.admin-dark-form input[type="checkbox"] {
+  accent-color: #8b0e18;
+}

@@ -123,9 +123,9 @@ export default function AdminCustomersPage() {
             type="button"
             onClick={handleExportExcel}
             disabled={exporting}
-            className="min-h-[40px] border border-[#0E0E0E] bg-white text-[#0E0E0E] px-4 py-2 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+            className="min-h-[38px] rounded-full border border-[#0E0E0E] bg-white text-[#0E0E0E] px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer shrink-0 disabled:opacity-50"
           >
-            <Download className="w-4 h-4" /> {exporting ? 'Exporting...' : 'Export Excel'}
+            <Download className="w-3.5 h-3.5" /> {exporting ? 'Exporting...' : 'Export Excel'}
           </button>
         </div>
       </div>
@@ -154,11 +154,15 @@ export default function AdminCustomersPage() {
                   <p className="text-[11px] text-[#3A3A3A] mt-0.5">{c.phone || 'No phone'}</p>
                 </div>
                 <span
-                  className={`px-2 py-0.5 text-[10px] font-bold uppercase shrink-0 ${
-                    c.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
+                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase shrink-0 ${
+                    c.isGuest
+                      ? 'bg-[#FAFAFA] border border-black/15 text-[#3A3A3A]'
+                      : c.isActive
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-red-50 text-red-700'
                   }`}
                 >
-                  {c.isActive ? 'Active' : 'Blocked'}
+                  {c.isGuest ? 'Order Buyer' : c.isActive ? 'Active' : 'Blocked'}
                 </span>
               </div>
 
@@ -171,22 +175,24 @@ export default function AdminCustomersPage() {
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className={`grid gap-2 ${c.isGuest ? 'grid-cols-1' : 'grid-cols-2'}`}>
                 <button
                   type="button"
                   onClick={() => inspectCustomer(c._id)}
-                  className="min-h-[38px] border border-black/20 bg-[#FAFAFA] text-[#0E0E0E] font-semibold flex items-center justify-center gap-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
+                  className="min-h-[36px] rounded-full border border-black/20 bg-[#FAFAFA] text-[#0E0E0E] font-semibold flex items-center justify-center gap-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" /> History
                 </button>
-                <button
-                  type="button"
-                  onClick={() => toggleStatus(c._id)}
-                  className="min-h-[38px] border border-black/20 bg-white text-[#0E0E0E] font-semibold flex items-center justify-center gap-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
-                >
-                  {c.isActive ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
-                  {c.isActive ? 'Block' : 'Activate'}
-                </button>
+                {!c.isGuest && (
+                  <button
+                    type="button"
+                    onClick={() => toggleStatus(c._id)}
+                    className="min-h-[36px] rounded-full border border-black/20 bg-white text-[#0E0E0E] font-semibold flex items-center justify-center gap-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
+                  >
+                    {c.isActive ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
+                    {c.isActive ? 'Block' : 'Activate'}
+                  </button>
+                )}
               </div>
             </div>
           ))
@@ -220,11 +226,15 @@ export default function AdminCustomersPage() {
                 </td>
                 <td className="p-3.5 text-center whitespace-nowrap">
                   <span
-                    className={`px-2 py-0.5 text-[10px] font-bold uppercase ${
-                      c.isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
+                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase ${
+                      c.isGuest
+                        ? 'bg-[#FAFAFA] border border-black/15 text-[#3A3A3A]'
+                        : c.isActive
+                        ? 'bg-emerald-50 text-emerald-700'
+                        : 'bg-red-50 text-red-700'
                     }`}
                   >
-                    {c.isActive ? 'Active' : 'Blocked'}
+                    {c.isGuest ? 'Order Buyer' : c.isActive ? 'Active' : 'Blocked'}
                   </span>
                 </td>
                 <td className="p-3.5 text-right whitespace-nowrap">
@@ -232,18 +242,20 @@ export default function AdminCustomersPage() {
                     <button
                       type="button"
                       onClick={() => inspectCustomer(c._id)}
-                      className="inline-flex items-center gap-1 border border-black/20 px-3 py-1.5 font-semibold hover:bg-[#0E0E0E] hover:text-[#FAFAFA] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-full border border-black/20 px-3 py-1 font-semibold hover:bg-[#0E0E0E] hover:text-[#FAFAFA] transition-colors cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" /> History
                     </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleStatus(c._id)}
-                      className="inline-flex items-center gap-1 border border-black/20 px-3 py-1.5 font-semibold hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
-                    >
-                      {c.isActive ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
-                      {c.isActive ? 'Block' : 'Activate'}
-                    </button>
+                    {!c.isGuest && (
+                      <button
+                        type="button"
+                        onClick={() => toggleStatus(c._id)}
+                        className="inline-flex items-center gap-1 rounded-full border border-black/20 px-3 py-1 font-semibold hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
+                      >
+                        {c.isActive ? <UserX className="w-3.5 h-3.5" /> : <UserCheck className="w-3.5 h-3.5" />}
+                        {c.isActive ? 'Block' : 'Activate'}
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -253,9 +265,9 @@ export default function AdminCustomersPage() {
       </div>
 
       {detail && (
-        <div className="fixed inset-0 z-[90] bg-black/65 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
-          <div className="bg-white border border-black/15 max-w-2xl w-full max-h-[88dvh] flex flex-col shadow-2xl">
-            <div className="p-4 bg-[#0E0E0E] text-white flex justify-between items-center shrink-0">
+        <div className="fixed inset-0 z-[90] bg-black/75 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+          <div className="bg-[#121215] text-[#FAFAFA] border border-white/15 max-w-2xl w-full max-h-[88dvh] flex flex-col shadow-2xl">
+            <div className="p-4 bg-[#0E0E0E] border-b border-white/10 text-white flex justify-between items-center shrink-0">
               <h3 className="font-display text-sm sm:text-base font-bold uppercase text-[#E04B56] truncate pr-2">
                 {detail.customer.name} — Order History
               </h3>
@@ -263,29 +275,29 @@ export default function AdminCustomersPage() {
                 type="button"
                 onClick={() => setDetail(null)}
                 aria-label="Close history modal"
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#FAFAFA] cursor-pointer"
+                className="min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
             <div className="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs">
               {detail.orders.length === 0 ? (
-                <p className="text-[#52525B]">No orders placed by this customer yet.</p>
+                <p className="text-white/60">No orders placed by this customer yet.</p>
               ) : (
                 detail.orders.map((o) => (
                   <div
                     key={o._id}
-                    className="border border-black/15 p-3.5 flex flex-wrap justify-between items-center gap-2"
+                    className="bg-[#1C1C22] border border-white/15 p-3.5 flex flex-wrap justify-between items-center gap-2"
                   >
                     <div>
-                      <p className="font-bold text-[#0E0E0E]">{o.orderNumber}</p>
-                      <p className="text-[11px] text-[#52525B]">
+                      <p className="font-bold text-white">{o.orderNumber}</p>
+                      <p className="text-[11px] text-white/60">
                         {new Date(o.createdAt).toLocaleDateString('en-IN')} • {o.items.length} item(s)
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-bold text-[#0E0E0E] tabular-nums">{formatINR(o.totalAmount)}</p>
-                      <span className="inline-block bg-[#FAFAFA] border border-[#8B0E18]/40 px-2 py-0.5 text-[10px] uppercase font-bold mt-0.5">
+                      <p className="font-bold text-white tabular-nums">{formatINR(o.totalAmount)}</p>
+                      <span className="inline-block rounded-full bg-white/10 border border-[#E04B56]/40 px-2.5 py-0.5 text-[10px] uppercase font-bold mt-0.5 text-white">
                         {o.orderStatus}
                       </span>
                     </div>

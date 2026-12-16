@@ -1121,17 +1121,19 @@ export default function CatalogPage({ mode = 'all' }) {
       {/* Coming Soon Drop Lock View */}
       {isComingSoonCategory ? (
         <div className="bg-white border border-black/15 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          <div className="lg:col-span-5 aspect-[4/3] lg:aspect-auto lg:min-h-[380px] bg-[#0E0E0E] relative overflow-hidden">
-            <img
-              src={resolveImageUrl(activeCategoryDoc.image)}
-              alt={activeCategoryDoc.name}
-              className="w-full h-full object-cover"
-            />
-            <span className="absolute top-4 left-4 bg-[#8B0E18] text-[#FAFAFA] border border-[#8B0E18]/50 px-3 py-1 text-xs font-bold uppercase tracking-widest">
-              Coming Soon
-            </span>
+          <div className="lg:col-span-4 bg-[#F4F4F5] border-b lg:border-b-0 lg:border-r border-black/10 p-6 sm:p-8 flex items-center justify-center">
+            <div className="w-full max-w-[230px] sm:max-w-[250px] aspect-[3/4] bg-white border border-black/10 relative overflow-hidden">
+              <img
+                src={resolveImageUrl(activeCategoryDoc.image)}
+                alt={activeCategoryDoc.name}
+                className="w-full h-full object-contain"
+              />
+              <span className="absolute top-3 left-3 rounded-full bg-[#8B0E18] text-[#FAFAFA] px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
+                Coming Soon
+              </span>
+            </div>
           </div>
-          <div className="lg:col-span-7 p-8 sm:p-12 flex flex-col justify-center space-y-5">
+          <div className="lg:col-span-8 p-7 sm:p-10 lg:p-12 flex flex-col justify-center space-y-5">
             <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#52525B]">
               <Lock className="w-4 h-4 text-[#0E0E0E]" /> Upcoming Drop — Purchases Locked
             </div>

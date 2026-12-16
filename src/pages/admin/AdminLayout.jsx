@@ -304,7 +304,7 @@ export default function AdminLayout() {
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#3A3A3A] flex">
+    <div className="admin-shell min-h-screen bg-[#FAFAFA] text-[#3A3A3A] flex">
       {/* Tablet & Desktop Collapsible Sidebar (>= 768px) */}
       <aside
         className={`hidden md:block shrink-0 sticky top-0 h-screen transition-[width] duration-200 ${

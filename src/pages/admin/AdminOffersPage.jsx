@@ -274,9 +274,9 @@ export default function AdminOffersPage() {
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-[90] bg-black/65 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
-          <div className="bg-white border border-black/15 max-w-md w-full max-h-[90dvh] flex flex-col shadow-2xl">
-            <div className="p-4 bg-[#0E0E0E] text-white flex justify-between items-center shrink-0">
+        <div className="fixed inset-0 z-[90] bg-black/75 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+          <div className="admin-dark-form bg-[#121215] text-[#FAFAFA] border border-white/15 max-w-md w-full max-h-[90dvh] flex flex-col shadow-2xl">
+            <div className="p-4 bg-[#0E0E0E] border-b border-white/10 text-white flex justify-between items-center shrink-0">
               <h3 className="font-display font-bold uppercase text-[#E04B56]">
                 {editingId ? 'Edit Offer' : 'Create Offer'}
               </h3>
@@ -287,82 +287,82 @@ export default function AdminOffersPage() {
                   setEditingId(null);
                 }}
                 aria-label="Close modal"
-                className="min-w-[40px] min-h-[40px] flex items-center justify-center hover:text-[#FAFAFA] cursor-pointer"
+                className="min-w-[36px] min-h-[36px] rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 cursor-pointer"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleSave} className="p-4 sm:p-5 overflow-y-auto space-y-3.5 text-xs">
               <div>
-                <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Offer Title *</label>
+                <label className="block font-semibold uppercase mb-1">Offer Title *</label>
                 <input
                   required
                   placeholder="Offer Title *"
                   value={form.title}
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
-                  className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+                  className="w-full min-h-[40px] border border-white/15 px-3 py-2"
                 />
               </div>
               <div>
-                <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Subtitle</label>
+                <label className="block font-semibold uppercase mb-1">Subtitle</label>
                 <input
                   placeholder="Subtitle"
                   value={form.subtitle}
                   onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
-                  className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+                  className="w-full min-h-[40px] border border-white/15 px-3 py-2"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Badge</label>
+                  <label className="block font-semibold uppercase mb-1">Badge</label>
                   <input
                     placeholder="Badge (SITEWIDE)"
                     value={form.badge}
                     onChange={(e) => setForm({ ...form, badge: e.target.value })}
-                    className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+                    className="w-full min-h-[40px] border border-white/15 px-3 py-2"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Discount Label</label>
+                  <label className="block font-semibold uppercase mb-1">Discount Label</label>
                   <input
                     placeholder="Discount Label"
                     value={form.discountLabel}
                     onChange={(e) => setForm({ ...form, discountLabel: e.target.value })}
-                    className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+                    className="w-full min-h-[40px] border border-white/15 px-3 py-2"
                   />
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <div>
-                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Coupon Code</label>
+                  <label className="block font-semibold uppercase mb-1">Coupon Code</label>
                   <input
                     placeholder="Coupon Code"
                     value={form.couponCode}
                     onChange={(e) => setForm({ ...form, couponCode: e.target.value.toUpperCase() })}
-                    className="w-full min-h-[40px] border border-black/20 px-3 py-2 uppercase"
+                    className="w-full min-h-[40px] border border-white/15 px-3 py-2 uppercase"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Link URL</label>
+                  <label className="block font-semibold uppercase mb-1">Link URL</label>
                   <input
                     placeholder="Link URL (/shop)"
                     value={form.linkUrl}
                     onChange={(e) => setForm({ ...form, linkUrl: e.target.value })}
-                    className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+                    className="w-full min-h-[40px] border border-white/15 px-3 py-2"
                   />
                 </div>
               </div>
               <div>
-                <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">Background Image URL</label>
+                <label className="block font-semibold uppercase mb-1">Background Image URL</label>
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     placeholder="Image URL"
                     value={form.bannerImage}
                     onChange={(e) => setForm({ ...form, bannerImage: e.target.value })}
-                    className="flex-1 min-h-[40px] border border-black/20 px-3 py-2 min-w-0"
+                    className="flex-1 min-h-[40px] border border-white/15 px-3 py-2 min-w-0"
                   />
-                  <label className="min-h-[40px] bg-[#0E0E0E] text-white px-4 py-2 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0">
-                    <Upload className="w-3.5 h-3.5 text-[#E04B56]" /> {uploading ? 'Uploading...' : 'Upload'}
+                  <label className="rounded-full min-h-[38px] bg-white text-[#0E0E0E] px-4 py-1.5 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0 hover:bg-white/90 transition-colors">
+                    <Upload className="w-3.5 h-3.5 text-[#8B0E18]" /> {uploading ? 'Uploading...' : 'Upload'}
                     <input type="file" accept="image/*" onChange={handleBannerUpload} className="hidden" />
                   </label>
                 </div>
@@ -372,22 +372,22 @@ export default function AdminOffersPage() {
                   type="checkbox"
                   checked={form.isActive}
                   onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                  className="w-4 h-4 accent-[#0E0E0E]"
+                  className="w-4 h-4 accent-[#8B0E18]"
                 />
-                <span className="font-semibold uppercase text-[#0E0E0E]">Active on Storefront</span>
+                <span className="font-semibold uppercase text-white/85">Active on Storefront</span>
               </label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setPreviewOffer(form)}
-                  className="min-h-[44px] border border-[#0E0E0E] bg-white text-[#0E0E0E] py-3 font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#FAFAFA] cursor-pointer"
+                  className="min-h-[40px] rounded-full border border-white/25 bg-[#1C1C22] text-white py-2 text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:border-white cursor-pointer"
                 >
-                  <Eye className="w-4 h-4" /> Website Preview
+                  <Eye className="w-3.5 h-3.5" /> Website Preview
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="min-h-[44px] bg-[#0E0E0E] text-white py-3 font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] cursor-pointer disabled:opacity-50"
+                  className="min-h-[40px] rounded-full bg-white text-[#0E0E0E] py-2 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#E4E4E7] cursor-pointer disabled:opacity-50"
                 >
                   {saving ? 'Saving...' : editingId ? 'Save Offer Changes' : 'Publish Offer'}
                 </button>

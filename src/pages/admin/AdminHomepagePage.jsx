@@ -512,21 +512,21 @@ export default function AdminHomepagePage() {
             <div className={viewMode === 'split' ? 'lg:col-span-6 space-y-5' : 'space-y-5'}>
               {/* Optional Exchange Policy structured card on Return & Refund Policy tab */}
               {activeTab.id === 'returns' && (
-                <div className="bg-white border border-black/10 rounded-xl shadow-xs overflow-hidden">
+                <div className="admin-dark-form bg-[#121215] border border-white/10 rounded-xl shadow-xs overflow-hidden">
                   <button
                     type="button"
                     onClick={() => setExchangeExpanded((v) => !v)}
-                    className="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-neutral-50 transition-colors cursor-pointer"
+                    className="!rounded-none w-full px-5 py-4 flex items-center justify-between text-left hover:bg-white/5 transition-colors cursor-pointer"
                   >
                     <div>
-                      <p className="text-xs font-bold text-[#0E0E0E]">
+                      <p className="text-xs font-bold text-white">
                         Exchange Highlight Banner &amp; Rules
                       </p>
-                      <p className="text-[11px] text-neutral-500 mt-0.5">
+                      <p className="text-[11px] text-white/60 mt-0.5">
                         Configure the top storefront banner (“{form.exchangePolicy?.headline || 'NO RETURNS – ONLY EXCHANGE'}”) and {form.exchangePolicy?.eligibilityWindowDays ?? 7}-day window.
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-neutral-600 shrink-0 ml-3">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-white/75 shrink-0 ml-3">
                       {exchangeExpanded ? 'Hide' : 'Configure'}
                       {exchangeExpanded ? (
                         <ChevronUp className="w-4 h-4" />
@@ -537,7 +537,7 @@ export default function AdminHomepagePage() {
                   </button>
 
                   {exchangeExpanded && (
-                    <div className="p-5 pt-4 border-t border-black/10 space-y-4 text-xs">
+                    <div className="p-5 pt-4 border-t border-white/10 space-y-4 text-xs">
                       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div className="md:col-span-2">
                           <label className="block font-semibold text-neutral-700 mb-1.5">
@@ -699,56 +699,59 @@ export default function AdminHomepagePage() {
           {viewMode !== 'preview' && (
             <div className={viewMode === 'split' ? 'lg:col-span-6 space-y-6' : 'space-y-6'}>
               {/* Announcement & Marquee Card */}
-              <div className="bg-white border border-black/10 rounded-xl p-5 sm:p-6 shadow-xs space-y-4 text-xs">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-3">
+              <div className="admin-dark-form bg-[#121215] border border-white/10 rounded-xl p-5 sm:p-6 shadow-xs space-y-4 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
                   <div>
-                    <h3 className="font-display text-base font-bold text-[#0E0E0E]">
+                    <h3 className="font-display text-base font-bold text-white">
                       Announcement &amp; Marquee Bar
                     </h3>
-                    <p className="text-[11px] text-neutral-500 mt-0.5">
+                    <p className="text-[11px] text-white/60 mt-0.5">
                       Top header promo strip and scrolling homepage ticker.
                     </p>
                   </div>
-                  <div className="bg-neutral-50 border border-black/10 rounded-lg px-3 py-1.5">
+                  <div className="inline-flex items-center gap-2.5 bg-[#1C1C22] border border-white/15 rounded-full px-3.5 py-1.5">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-white">
+                      Show Top Bar
+                    </span>
                     <ToggleSwitch
                       checked={Boolean(form.announcementEnabled)}
                       onChange={(val) => setForm({ ...form, announcementEnabled: val })}
-                      label="Show Top Bar"
+                      ariaLabel="Show Top Bar"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-neutral-700 mb-1.5">
+                  <label className="block font-semibold text-white/75 mb-1.5">
                     Top Announcement Text
                   </label>
                   <input
                     value={form.announcementText || ''}
                     onChange={(e) => setForm({ ...form, announcementText: e.target.value })}
-                    className="w-full min-h-[40px] rounded-lg border border-black/15 px-3 py-2 focus:outline-none focus:border-black"
+                    className="w-full min-h-[40px] rounded-lg px-3 py-2"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-neutral-700 mb-1.5">
+                  <label className="block font-semibold text-white/75 mb-1.5">
                     Marquee Ticker Items (one per line)
                   </label>
                   <textarea
                     rows={4}
                     value={marqueeText}
                     onChange={(e) => setMarqueeText(e.target.value)}
-                    className="w-full rounded-lg border border-black/15 px-3 py-2.5 focus:outline-none focus:border-black leading-relaxed"
+                    className="w-full rounded-lg px-3 py-2.5 leading-relaxed"
                   />
                 </div>
               </div>
 
               {/* Homepage Sections Visibility & Editorial Lookbook Card */}
-              <div className="bg-white border border-black/10 rounded-xl p-5 sm:p-6 shadow-xs space-y-5 text-xs">
-                <div className="border-b border-black/10 pb-3">
-                  <h3 className="font-display text-base font-bold text-[#0E0E0E]">
+              <div className="admin-dark-form bg-[#121215] border border-white/10 rounded-xl p-5 sm:p-6 shadow-xs space-y-5 text-xs">
+                <div className="border-b border-white/10 pb-3">
+                  <h3 className="font-display text-base font-bold text-white">
                     Homepage Sections &amp; Editorial Lookbook
                   </h3>
-                  <p className="text-[11px] text-neutral-500 mt-0.5">
+                  <p className="text-[11px] text-white/60 mt-0.5">
                     Toggle homepage blocks and customize the REDVEIN Manifesto showcase.
                   </p>
                 </div>
@@ -765,9 +768,9 @@ export default function AdminHomepagePage() {
                   ].map(([key, label]) => (
                     <div
                       key={key}
-                      className="flex items-center justify-between gap-2.5 p-3 rounded-lg border border-black/10 bg-neutral-50/70"
+                      className="flex items-center justify-between gap-2.5 p-3 rounded-lg border border-white/15 bg-[#1C1C22]"
                     >
-                      <span className="font-semibold text-[#0E0E0E]">{label}</span>
+                      <span className="font-semibold text-white">{label}</span>
                       <ToggleSwitch
                         checked={form.homepageSections?.[key] !== false}
                         ariaLabel={label}
@@ -787,7 +790,7 @@ export default function AdminHomepagePage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
                   <div>
-                    <label className="block font-semibold text-neutral-700 mb-1.5">
+                    <label className="block font-semibold text-white/75 mb-1.5">
                       Editorial Title
                     </label>
                     <input
@@ -801,11 +804,11 @@ export default function AdminHomepagePage() {
                           },
                         })
                       }
-                      className="w-full min-h-[40px] rounded-lg border border-black/15 px-3 py-2 focus:outline-none focus:border-black"
+                      className="w-full min-h-[40px] rounded-lg px-3 py-2"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-neutral-700 mb-1.5">
+                    <label className="block font-semibold text-white/75 mb-1.5">
                       Editorial Image
                     </label>
                     <div className="flex flex-col sm:flex-row gap-2">
@@ -820,10 +823,10 @@ export default function AdminHomepagePage() {
                             },
                           })
                         }
-                        className="flex-1 min-h-[40px] rounded-lg border border-black/15 px-3 py-2 min-w-0 focus:outline-none focus:border-black"
+                        className="flex-1 min-h-[40px] rounded-lg px-3 py-2 min-w-0"
                       />
-                      <label className="min-h-[40px] rounded-lg bg-[#0E0E0E] text-white px-4 py-2 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0 hover:bg-neutral-800 transition-colors">
-                        <Upload className="w-3.5 h-3.5 text-[#E04B56]" />
+                      <label className="min-h-[40px] rounded-full bg-white text-[#0E0E0E] px-4 py-2 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0 hover:bg-white/90 transition-colors">
+                        <Upload className="w-3.5 h-3.5 text-[#8B0E18]" />
                         {uploadingEditorial ? 'Uploading...' : 'Upload'}
                         <input
                           type="file"
@@ -837,7 +840,7 @@ export default function AdminHomepagePage() {
                 </div>
 
                 <div>
-                  <label className="block font-semibold text-neutral-700 mb-1.5">
+                  <label className="block font-semibold text-white/75 mb-1.5">
                     Editorial Subtitle
                   </label>
                   <textarea
@@ -852,7 +855,7 @@ export default function AdminHomepagePage() {
                         },
                       })
                     }
-                    className="w-full rounded-lg border border-black/15 px-3 py-2.5 focus:outline-none focus:border-black"
+                    className="w-full rounded-lg px-3 py-2.5"
                   />
                 </div>
               </div>

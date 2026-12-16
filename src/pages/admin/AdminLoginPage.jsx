@@ -133,17 +133,17 @@ export default function AdminLoginPage() {
             </div>
           </aside>
 
-          {/* Right Clean Authentication Form Column */}
-          <section className="lg:col-span-6 p-8 sm:p-11 lg:p-12 flex flex-col justify-between bg-white">
+          {/* Right Dark Authentication Form Column */}
+          <section className="lg:col-span-6 p-8 sm:p-11 lg:p-12 flex flex-col justify-between bg-[#121215] text-white admin-dark-form">
             <div>
               <div className="mb-7">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#52525B] mb-1.5">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#E04B56] mb-1.5">
                   Authorized Personnel Only
                 </p>
-                <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0E0E0E]">
+                <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
                   Admin Sign In
                 </h1>
-                <p className="text-sm text-[#52525B] mt-1.5">
+                <p className="text-sm text-white/65 mt-1.5">
                   Authenticate with your administrator account to manage orders and catalog.
                 </p>
               </div>
@@ -151,7 +151,7 @@ export default function AdminLoginPage() {
               {errorMsg && (
                 <div
                   role="alert"
-                  className="mb-5 flex items-center gap-2.5 border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-700"
+                  className="mb-5 flex items-center gap-2.5 rounded-xl border border-red-400/35 bg-red-950/50 px-4 py-3 text-xs font-medium text-red-200"
                 >
                   <AlertCircle className="w-4 h-4 shrink-0" />
                   <span>{errorMsg}</span>
@@ -162,12 +162,12 @@ export default function AdminLoginPage() {
                 <div>
                   <label
                     htmlFor="admin-email"
-                    className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A] mb-2"
+                    className="block text-xs font-semibold uppercase tracking-wider text-white/75 mb-2"
                   >
                     Administrator Email
                   </label>
                   <div className="relative">
-                    <Mail className="w-4 h-4 text-[#52525B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Mail className="w-4 h-4 text-white/50 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="admin-email"
                       type="email"
@@ -176,7 +176,7 @@ export default function AdminLoginPage() {
                       placeholder="admin@redvein.in"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full bg-white border border-black/15 pl-10 pr-4 py-3 text-sm text-[#0E0E0E] placeholder:text-[#52525B]/60 focus:border-[#0E0E0E] focus:ring-1 focus:ring-[#0E0E0E] focus:outline-none transition-colors"
+                      className="w-full rounded-xl pl-10 pr-4 py-3 text-sm"
                     />
                   </div>
                 </div>
@@ -185,14 +185,14 @@ export default function AdminLoginPage() {
                   <div className="flex items-center justify-between mb-2">
                     <label
                       htmlFor="admin-password"
-                      className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A]"
+                      className="block text-xs font-semibold uppercase tracking-wider text-white/75"
                     >
                       Password
                     </label>
-                    <span className="text-[11px] text-[#52525B]">Encrypted Session</span>
+                    <span className="text-[11px] text-white/55">Encrypted Session</span>
                   </div>
                   <div className="relative">
-                    <Lock className="w-4 h-4 text-[#52525B] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <Lock className="w-4 h-4 text-white/50 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                     <input
                       id="admin-password"
                       type={showPass ? 'text' : 'password'}
@@ -201,13 +201,13 @@ export default function AdminLoginPage() {
                       placeholder="Enter your password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full bg-white border border-black/15 pl-10 pr-11 py-3 text-sm text-[#0E0E0E] placeholder:text-[#52525B]/60 focus:border-[#0E0E0E] focus:ring-1 focus:ring-[#0E0E0E] focus:outline-none transition-colors"
+                      className="w-full rounded-xl pl-10 pr-11 py-3 text-sm"
                     />
                     <button
                       type="button"
                       onClick={() => setShowPass((s) => !s)}
                       aria-label={showPass ? 'Hide password' : 'Show password'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52525B] hover:text-[#0E0E0E] p-1 transition-colors"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-white/60 hover:text-white p-1 transition-colors rounded-full"
                     >
                       {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                     </button>
@@ -217,9 +217,9 @@ export default function AdminLoginPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-[#0E0E0E] text-white py-3.5 px-6 text-xs font-semibold uppercase tracking-[0.16em] flex items-center justify-center gap-2.5 hover:bg-[#2a2a2a] disabled:opacity-60 transition-colors cursor-pointer"
+                  className="w-full rounded-full bg-white text-[#0E0E0E] py-3 px-6 text-xs font-semibold uppercase tracking-[0.16em] flex items-center justify-center gap-2.5 hover:bg-white/90 disabled:opacity-60 transition-colors cursor-pointer"
                 >
-                  <Lock className="w-3.5 h-3.5 text-[#E04B56]" />
+                  <Lock className="w-3.5 h-3.5 text-[#8B0E18]" />
                   <span>{loading ? 'Authenticating Session...' : 'Sign In to Admin Console'}</span>
                   {!loading && <ArrowRight className="w-3.5 h-3.5" />}
                 </button>
