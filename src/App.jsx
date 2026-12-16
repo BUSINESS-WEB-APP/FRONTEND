@@ -10,6 +10,7 @@ import Footer from './components/Footer';
 import CartDrawer from './components/CartDrawer';
 import ChatWidget from './components/ChatWidget';
 import ScrollToTop from './components/ScrollToTop';
+import BackNavigation from './components/BackNavigation';
 
 import HomePage from './pages/HomePage';
 
@@ -57,6 +58,10 @@ function StorefrontLayout() {
       <Navbar />
       <CartDrawer />
       <main className="flex-1 w-full min-w-0">
+        <BackNavigation
+          excludePaths={['/']}
+          className="max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-4 sm:pt-5 -mb-2 sm:-mb-3"
+        />
         <Outlet />
       </main>
       <Footer />

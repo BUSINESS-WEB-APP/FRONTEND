@@ -63,13 +63,21 @@ export default function AdminLoginPage() {
           <BrandLogo variant="dark" className="w-7 h-7" alt="REDVEIN" />
           <BrandWordmark name="REDVEIN" variant="dark" className="text-xs sm:text-sm tracking-[0.22em]" />
         </Link>
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#52525B] hover:text-[#0E0E0E] transition-colors"
+        <button
+          type="button"
+          onClick={() => {
+            const idx = window.history.state?.idx;
+            if (typeof idx === 'number' ? idx > 0 : window.history.length > 1) {
+              navigate(-1);
+            } else {
+              navigate('/');
+            }
+          }}
+          className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-white px-3.5 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider text-[#0E0E0E] hover:border-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          Back to Storefront
-        </Link>
+          Back
+        </button>
       </header>
 
       {/* Main Centered Executive Two-Column Card */}

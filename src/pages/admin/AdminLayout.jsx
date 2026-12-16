@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import WebsitePreviewModal from '../../components/WebsitePreviewModal';
+import BackNavigation from '../../components/BackNavigation';
 import { prefetchAdminRouteForPath, prefetchAdminRoutes } from '../../utils/prefetch';
 import {
   ADMIN_ALERTS_EVENT,
@@ -498,6 +499,7 @@ export default function AdminLayout() {
         </header>
 
         <main className="flex-1 min-w-0 p-3.5 sm:p-6 lg:p-8 max-w-[1440px] w-full mx-auto">
+          <BackNavigation excludePaths={['/admin', '/admin/']} fallbackTo="/admin" className="mb-4" />
           <Suspense
             fallback={
               <div className="space-y-5 animate-pulse" aria-busy="true" aria-label="Loading section">
