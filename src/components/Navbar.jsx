@@ -647,7 +647,15 @@ export default function Navbar() {
               {collectionsOpen && (
                 <div className="absolute left-1/2 -translate-x-1/2 top-full pt-2 w-64 z-50">
                   <div className="bg-white border border-black/15 shadow-xl py-2 max-h-[70vh] overflow-y-auto">
-                    {topCategories.map((cat) => {
+                    {topCategories.length === 0 ? (
+                      <Link
+                        to="/shop"
+                        className="block px-4 py-2.5 text-xs font-semibold uppercase text-[#52525B] hover:text-[#0E0E0E] hover:bg-[#FAFAFA]"
+                      >
+                        Shop All Products
+                      </Link>
+                    ) : (
+                      topCategories.map((cat) => {
                       const children = getChildCats(cat);
                       return (
                         <div key={cat._id} className="border-b border-black/5 last:border-0">
@@ -682,7 +690,7 @@ export default function Navbar() {
                           )}
                         </div>
                       );
-                    })}
+                    }))}
                   </div>
                 </div>
               )}

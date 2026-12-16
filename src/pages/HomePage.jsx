@@ -338,7 +338,7 @@ export default function HomePage() {
       </div>
 
       {/* 3. CATEGORIES GRID */}
-      {sections.showCategories !== false && (topHomeCategories.length > 0 || storeLoading) && (
+      {sections.showCategories !== false && topHomeCategories.length > 0 && (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
           <div>
             <div className="flex items-end justify-between gap-4 mb-6 sm:mb-7">
@@ -358,16 +358,6 @@ export default function HomePage() {
               </Link>
             </div>
 
-            {topHomeCategories.length === 0 && storeLoading ? (
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
-                {[...Array(6)].map((_, idx) => (
-                  <div key={idx} className="border border-black/10 bg-white">
-                    <div className="aspect-[3/4] bg-neutral-200 animate-pulse" />
-                    <div className="h-11 bg-[#0E0E0E]/90" />
-                  </div>
-                ))}
-              </div>
-            ) : (
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
               {topHomeCategories.map((cat) => {
                 const isSoon = cat.status === 'coming_soon';
@@ -406,7 +396,6 @@ export default function HomePage() {
                 );
               })}
             </div>
-            )}
           </div>
 
           {/* Dynamic Sub-Collections (e.g. Track Pants, Cargo Pants, Baggy Jeans, etc.) */}

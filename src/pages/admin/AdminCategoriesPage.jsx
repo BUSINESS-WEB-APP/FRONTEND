@@ -241,6 +241,17 @@ export default function AdminCategoriesPage() {
         </div>
       )}
 
+      {!loading && categories.length === 0 && (
+        <div className="bg-white border border-black/10 p-10 text-center space-y-3">
+          <p className="font-display text-lg font-extrabold uppercase text-[#0E0E0E]">
+            No Categories Yet
+          </p>
+          <p className="text-xs text-[#52525B] max-w-md mx-auto">
+            Create your first clothing category and assign it to Men, Women, or Unisex to display it in the store navigation and catalog filters.
+          </p>
+        </div>
+      )}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
         {categories
           .filter((c) => categoryMatchesSection(c, sectionFilter))
