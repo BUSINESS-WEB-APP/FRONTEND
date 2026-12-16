@@ -253,19 +253,13 @@ export default function HomePage() {
                 </p>
               )}
 
-              <div className="hero-stagger-4 mt-3.5 sm:mt-6 flex flex-wrap items-center gap-2 sm:gap-3">
+              <div className="hero-stagger-4 mt-4 sm:mt-6 flex items-center">
                 <Link
-                  to={currentHero.ctaLink || '/shop'}
-                  className="group inline-flex items-center gap-1.5 sm:gap-2 bg-[#0E0E0E] border border-white/25 text-[#E04B56] px-4 sm:px-7 py-2.5 sm:py-3.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-[0.16em] sm:tracking-[0.18em] hover:bg-[#8B0E18] hover:border-[#8B0E18] hover:text-[#FAFAFA] transition-colors duration-300"
+                  to="/shop"
+                  className="group inline-flex items-center gap-2.5 rounded-full border border-white/45 bg-black/45 backdrop-blur-sm text-[#FAFAFA] px-6 sm:px-8 py-2.5 sm:py-3 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-[0.22em] hover:bg-[#8B0E18] hover:border-[#8B0E18] hover:text-white transition-all duration-300"
                 >
-                  <span>{currentHero.ctaText || 'Shop Collection'}</span>
-                  <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-1" />
-                </Link>
-                <Link
-                  to="/new-arrivals"
-                  className="inline-flex items-center gap-1.5 border border-white/40 bg-black/45 backdrop-blur-sm text-[#FAFAFA] px-4 sm:px-6 py-2.5 sm:py-3.5 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-[0.15em] sm:tracking-[0.16em] hover:bg-[#FAFAFA] hover:text-[#0E0E0E] transition-colors"
-                >
-                  New Arrivals
+                  <span>EXPLORE</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-[#E04B56] group-hover:text-white transition-transform duration-300 group-hover:translate-x-1" />
                 </Link>
               </div>
             </div>
@@ -625,48 +619,76 @@ export default function HomePage() {
         </section>
       )}
 
-      {/* 8. EDITORIAL SECTION */}
-      {sections.showEditorial !== false && (
-        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-          <div className="grid grid-cols-1 lg:grid-cols-2 border border-black/15 bg-white">
-            <div className="aspect-video lg:aspect-auto bg-neutral-200 overflow-hidden">
-              <img
-                src={resolveImageUrl(sections.editorialImage || '/hero/hero-unisex-4.jpg')}
-                alt={sections.editorialTitle || 'REDVEIN Editorial Lookbook'}
-                loading="lazy"
-                decoding="async"
-                className="w-full h-full object-cover object-top"
-              />
-            </div>
-            <div className="p-6 sm:p-12 lg:p-14 flex flex-col justify-center">
-              <span className="text-[11px] font-mono uppercase tracking-widest text-[#8B0E18] font-bold mb-2">
-                OUR STORY
-              </span>
-              <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase leading-tight">
-                {sections.editorialTitle || 'MADE FOR EVERYDAY STREETWEAR'}
-              </h2>
-              <p className="text-sm text-black/75 mt-4 leading-relaxed">
-                {sections.editorialSubtitle ||
-                  'Made with thick 240–420 GSM soft cotton for a clean look and lasting comfort all day.'}
-              </p>
-              <div className="mt-6 sm:mt-7 flex flex-wrap gap-3">
-                <Link
-                  to={sections.editorialCtaLink || '/shop'}
-                  className="bg-[#0E0E0E] text-white px-6 py-3.5 text-xs font-mono font-bold uppercase tracking-widest hover:bg-black/85"
-                >
-                  {sections.editorialCtaText || 'SHOP NOW'}
-                </Link>
-                <Link
-                  to="/about"
-                  className="border border-black/25 px-6 py-3.5 text-xs font-mono font-semibold uppercase tracking-widest hover:bg-black/5"
-                >
-                  Our Story
-                </Link>
+      {/* 8. OUR STORY SECTION */}
+      {sections.showEditorial !== false && (() => {
+        const rawTitle = (sections.editorialTitle || '').trim();
+        const isStaleTitle = !rawTitle || rawTitle === 'BUILT FOR THE CONCRETE ARCHIVE' || rawTitle === 'MADE FOR EVERYDAY STREETWEAR';
+        const storyTitle = isStaleTitle ? 'TWO BROTHERS. ONE VISION.' : rawTitle;
+
+        const rawSub = (sections.editorialSubtitle || '').trim();
+        const isStaleSub = !rawSub || rawSub.includes('custom-milled 240–420 GSM') || rawSub.includes('Made with thick 240–420 GSM');
+        const storyBody = isStaleSub
+          ? 'Started by two brothers with a simple goal — making clean, heavyweight streetwear for men and women that feels good every day and lets you wear your own style.'
+          : rawSub;
+
+        const rawImg = (sections.editorialImage || '').trim();
+        const storyImg =
+          rawImg && !rawImg.includes('hero-unisex-4') && !rawImg.includes('hero-2')
+            ? resolveImageUrl(rawImg)
+            : '/redvein-brothers-story.jpg';
+
+        return (
+          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+            <div className="grid grid-cols-1 lg:grid-cols-12 border border-black/15 bg-[#0E0E0E] text-[#FAFAFA] overflow-hidden">
+              <div className="lg:col-span-6 p-7 sm:p-11 lg:p-14 flex flex-col justify-between order-2 lg:order-1">
+                <div>
+                  <div className="inline-flex items-center gap-2.5 mb-3">
+                    <span className="w-5 h-[1.5px] bg-[#E04B56]" />
+                    <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
+                      OUR STORY
+                    </span>
+                  </div>
+                  <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase tracking-tight leading-[1.02]">
+                    {storyTitle}
+                  </h2>
+                  <p className="text-sm text-white/75 mt-4 leading-relaxed max-w-lg">
+                    {storyBody}
+                  </p>
+                </div>
+
+                <div className="mt-8 pt-6 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+                  <div className="flex items-center gap-5 text-[10px] font-mono uppercase tracking-widest text-white/60">
+                    <span>240–420 GSM</span>
+                    <span className="w-1 h-1 rounded-full bg-white/30" />
+                    <span>UNISEX FITS</span>
+                  </div>
+                  <Link
+                    to="/about"
+                    className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/35 bg-white/5 px-6 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#FAFAFA] hover:bg-[#8B0E18] hover:border-[#8B0E18] transition-all duration-300 self-start sm:self-auto"
+                  >
+                    <span>READ OUR STORY</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-[#E04B56] group-hover:text-white transition-transform duration-300 group-hover:translate-x-1" />
+                  </Link>
+                </div>
+              </div>
+
+              <div className="lg:col-span-6 relative aspect-[4/3] lg:aspect-auto min-h-[260px] lg:min-h-[420px] bg-neutral-900 overflow-hidden order-1 lg:order-2">
+                <img
+                  src={storyImg}
+                  alt={storyTitle}
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-cover object-top"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
+                <span className="absolute bottom-4 left-4 rounded-full bg-black/70 backdrop-blur-sm border border-white/20 px-3.5 py-1 text-[10px] font-mono uppercase tracking-widest text-white/90">
+                  FOUNDED BY TWO BROTHERS
+                </span>
               </div>
             </div>
-          </div>
-        </section>
-      )}
+          </section>
+        );
+      })()}
 
       {/* 9. TRUST PILLARS & EXCHANGE POLICY */}
       <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pb-6 space-y-4">

@@ -16,6 +16,12 @@ export function AboutPage() {
 
   const aboutHtml = normalizeToHtml(settings?.pages?.aboutContent);
 
+  const rawAboutImg = settings?.homepageSections?.editorialImage || '';
+  const aboutImg =
+    rawAboutImg && !rawAboutImg.includes('hero-unisex-4') && !rawAboutImg.includes('hero-2')
+      ? resolveImageUrl(rawAboutImg)
+      : '/redvein-brothers-story.jpg';
+
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
       <div className="grid grid-cols-1 lg:grid-cols-2 border border-black/15 bg-white">
@@ -31,11 +37,11 @@ export function AboutPage() {
             dangerouslySetInnerHTML={{ __html: aboutHtml }}
           />
         </div>
-        <div className="aspect-[4/3] lg:aspect-auto bg-neutral-200">
+        <div className="aspect-[4/3] lg:aspect-auto bg-neutral-200 overflow-hidden">
           <img
-            src={resolveImageUrl(settings?.homepageSections?.editorialImage || '/hero/hero-unisex-1.jpg')}
-            alt="REDVEIN Studio"
-            className="w-full h-full object-cover"
+            src={aboutImg}
+            alt="The two brothers behind REDVEIN"
+            className="w-full h-full object-cover object-top"
           />
         </div>
       </div>
