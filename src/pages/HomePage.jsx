@@ -32,9 +32,6 @@ export default function HomePage() {
   const [bestSellers, setBestSellers] = useState(
     () => getCachedSnapshot(BEST_SELLERS_URL)?.products || []
   );
-  const [loadingProducts, setLoadingProducts] = useState(
-    () => !getCachedSnapshot(NEW_ARRIVALS_URL) && !getCachedSnapshot(BEST_SELLERS_URL)
-  );
 
   const heroBanners = useMemo(() => {
     const live = banners.filter((b) => b.placement === 'hero' && b.isActive);
@@ -123,8 +120,6 @@ export default function HomePage() {
         setBestSellers(bestRes.products || []);
       } catch (err) {
         console.error(err);
-      } finally {
-        if (active) setLoadingProducts(false);
       }
     };
     fetchHomeProducts();
@@ -477,7 +472,7 @@ export default function HomePage() {
       )}
 
       {/* 4. NEW ARRIVALS */}
-      {sections.showNewArrivals !== false && (
+      {sections.showNewArrivals !== false && newArrivals.length > 0 && (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
           <div className="flex items-end justify-between gap-4 mb-6 sm:mb-7 border-b border-black/15 pb-4">
             <div>
@@ -496,19 +491,11 @@ export default function HomePage() {
             </Link>
           </div>
 
-          {loadingProducts ? (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
-              {[...Array(4)].map((_, i) => (
-                <div key={i} className="aspect-[3/4] bg-neutral-200 animate-pulse" />
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
-              {newArrivals.map((p) => (
-                <ProductCard key={p._id} product={p} />
-              ))}
-            </div>
-          )}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+            {newArrivals.map((p) => (
+              <ProductCard key={p._id} product={p} />
+            ))}
+          </div>
         </section>
       )}
 
@@ -575,7 +562,7 @@ export default function HomePage() {
       )}
 
       {/* 6. BEST SELLERS */}
-      {sections.showBestSellers !== false && (
+      {sections.showBestSellers !== false && bestSellers.length > 0 && (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
           <div className="flex items-end justify-between gap-4 mb-6 sm:mb-7 border-b border-black/15 pb-4">
             <div>
