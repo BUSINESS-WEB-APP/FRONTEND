@@ -41,12 +41,12 @@ export function AboutPage() {
           />
         </div>
         <div className="lg:col-span-5 bg-[#FAFAFA] border-t lg:border-t-0 lg:border-l border-black/10 p-6 sm:p-10 flex items-center justify-center">
-          <div className="w-full max-w-[300px] mx-auto space-y-2.5">
-            <div className="aspect-square overflow-hidden border border-black/15 bg-neutral-200">
+          <div className="w-full max-w-[255px] mx-auto space-y-2.5">
+            <div className="aspect-[3/4] overflow-hidden border border-black/15 bg-[#0E0E0E]">
               <img
                 src={aboutImg}
-                alt="REDVEIN Studio Streetwear Hoodie"
-                className="w-full h-full object-cover object-center"
+                alt="REDVEIN Streetwear — Our Story"
+                className="w-full h-full object-contain"
               />
             </div>
             <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-black/55 text-center">

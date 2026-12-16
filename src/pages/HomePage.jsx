@@ -660,14 +660,14 @@ export default function HomePage() {
               </div>
 
               <div className="lg:col-span-5 bg-[#151515] border-b lg:border-b-0 lg:border-l border-white/10 p-5 sm:p-7 flex items-center justify-center order-1 lg:order-2">
-                <div className="w-full max-w-[230px] sm:max-w-[250px] mx-auto space-y-2">
-                  <div className="aspect-square overflow-hidden border border-white/15 bg-neutral-900">
+                <div className="w-full max-w-[215px] sm:max-w-[235px] mx-auto space-y-2">
+                  <div className="aspect-[3/4] overflow-hidden border border-white/15 bg-[#0E0E0E]">
                     <img
                       src={storyImg}
-                      alt="REDVEIN Studio Streetwear Hoodie"
+                      alt="REDVEIN Streetwear — Our Story"
                       loading="lazy"
                       decoding="async"
-                      className="w-full h-full object-cover object-center"
+                      className="w-full h-full object-contain"
                     />
                   </div>
                   <p className="text-[9px] font-mono uppercase tracking-[0.18em] text-white/50 text-center">

@@ -900,13 +900,13 @@ export default function AdminHomepagePage() {
 
                   {form.homepageSections?.showEditorial !== false ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 border border-black/15 bg-white">
-                      <div className="aspect-[16/10] md:aspect-auto min-h-[200px] bg-neutral-200 overflow-hidden">
+                      <div className="aspect-[3/4] max-w-[230px] mx-auto bg-[#0E0E0E] overflow-hidden">
                         <img
                           src={resolveImageUrl(
-                            form.homepageSections?.editorialImage || '/uploads/catalog/hero-2.jpg'
+                            form.homepageSections?.editorialImage || '/redvein-story-hoodie.jpg'
                           )}
                           alt={form.homepageSections?.editorialTitle || 'Editorial Lookbook'}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-contain"
                         />
                       </div>
                       <div className="p-6 flex flex-col justify-center">
