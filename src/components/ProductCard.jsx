@@ -1,16 +1,19 @@
 import { memo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Heart, ShoppingBag } from 'lucide-react';
 import { formatINR, resolveImageUrl } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { prefetchProduct } from '../utils/prefetch';
+import { savePendingAction } from '../utils/pendingAuthAction';
 
 const ProductCard = memo(function ProductCard({ product }) {
-  const { toggleWishlist, isWishlisted } = useAuth();
+  const { user, toggleWishlist, isWishlisted } = useAuth();
   const { addToCart } = useCart();
   const { showToast } = useToast();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [hovered, setHovered] = useState(false);
 
   const wishlisted = isWishlisted(product._id);
@@ -37,6 +40,36 @@ const ProductCard = memo(function ProductCard({ product }) {
     if (isComingSoon) return;
     const variant = availableVariants.find((v) => v.size === size);
     if (!variant) return;
+    if (!user) {
+      const unitPrice =
+        variant.priceOverride && variant.priceOverride > 0
+          ? variant.priceOverride
+          : product.discountPrice && product.discountPrice > 0
+          ? product.discountPrice
+          : product.price;
+      savePendingAction({
+        type: 'bag',
+        productName: product.name,
+        item: {
+          productId: product._id,
+          name: product.name,
+          slug: product.slug,
+          image: product.images?.[0]?.url || '',
+          size: variant.size,
+          color: variant.color,
+          sku: variant.sku,
+          price: unitPrice,
+          mrp: product.price,
+          quantity: 1,
+          maxStock: variant.stock,
+        },
+        redirectCheckout: false,
+        returnTo: `${location.pathname}${location.search}`,
+      });
+      showToast('Please sign in or create an account to add items to your bag', 'info');
+      navigate('/account?mode=login&reason=bag');
+      return;
+    }
     addToCart(product, variant, 1);
     showToast(`Added ${product.name} (${size}) to bag`);
   };
@@ -44,6 +77,17 @@ const ProductCard = memo(function ProductCard({ product }) {
   const handleWishlist = async (e) => {
     e.preventDefault();
     e.stopPropagation();
+    if (!user) {
+      savePendingAction({
+        type: 'wishlist',
+        productId: product._id,
+        productName: product.name,
+        returnTo: `${location.pathname}${location.search}`,
+      });
+      showToast('Please sign in or create an account to save items to wishlist', 'info');
+      navigate('/account?mode=login&reason=wishlist');
+      return;
+    }
     const added = await toggleWishlist(product);
     showToast(added ? 'Saved to wishlist' : 'Removed from wishlist', 'info');
   };

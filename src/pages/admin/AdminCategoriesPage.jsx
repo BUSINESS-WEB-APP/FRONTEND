@@ -399,9 +399,9 @@ export default function AdminCategoriesPage() {
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-[90] bg-black/75 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
-          <div className="admin-dark-form bg-[#121215] text-[#FAFAFA] border border-white/15 max-w-lg w-full max-h-[92dvh] flex flex-col shadow-2xl">
-            <div className="p-4 bg-[#0E0E0E] border-b border-white/10 text-white flex justify-between items-center shrink-0">
+        <div className="fixed inset-0 z-[90] bg-black/70 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+          <div className="bg-white text-[#0E0E0E] border border-black/15 rounded-2xl max-w-lg w-full max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="p-4 bg-[#0E0E0E] text-white flex justify-between items-center shrink-0">
               <h3 className="font-display font-bold uppercase text-[#E04B56]">
                 {editingId ? 'Edit Category' : 'New Category'}
               </h3>
@@ -420,23 +420,23 @@ export default function AdminCategoriesPage() {
                 placeholder="Category Name *"
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
-                className="w-full min-h-[40px] border border-white/15 px-3 py-2"
+                className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
               />
               <input
                 placeholder="Slug (auto-generated if blank)"
                 value={form.slug}
                 onChange={(e) => setForm({ ...form, slug: e.target.value })}
-                className="w-full min-h-[40px] border border-white/15 px-3 py-2"
+                className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase text-[#3A3A3A] mb-1">
                     Parent Category
                   </label>
                   <select
                     value={form.parentCategory || ''}
                     onChange={(e) => setForm({ ...form, parentCategory: e.target.value })}
-                    className="w-full min-h-[40px] border border-white/15 px-3 py-2"
+                    className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                   >
                     <option value="">None (Top-Level)</option>
                     {topLevelOptions.map((opt) => (
@@ -447,7 +447,7 @@ export default function AdminCategoriesPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-semibold uppercase mb-1">
+                  <label className="block text-[11px] font-semibold uppercase text-[#3A3A3A] mb-1">
                     Availability Status
                   </label>
                   <select
@@ -459,7 +459,7 @@ export default function AdminCategoriesPage() {
                         isActive: e.target.value !== 'hidden',
                       })
                     }
-                    className="w-full min-h-[40px] border border-white/15 px-3 py-2"
+                    className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                   >
                     <option value="available">Available (Live)</option>
                     <option value="coming_soon">Coming Soon (Locked)</option>
@@ -468,7 +468,7 @@ export default function AdminCategoriesPage() {
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] font-semibold uppercase mb-1.5">
+                <label className="block text-[11px] font-semibold uppercase text-[#3A3A3A] mb-1.5">
                   Show under Main Categories *
                 </label>
                 <div className="flex flex-wrap gap-2">
@@ -491,8 +491,8 @@ export default function AdminCategoriesPage() {
                         }}
                         className={`rounded-full px-3.5 py-1.5 border text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
                           active
-                            ? 'bg-white text-[#0E0E0E] border-white'
-                            : 'bg-[#1C1C22] text-white/70 border-white/20 hover:border-white'
+                            ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+                            : 'bg-white text-[#52525B] border-black/15 hover:border-[#0E0E0E]'
                         }`}
                       >
                         {sec.label}
@@ -506,17 +506,17 @@ export default function AdminCategoriesPage() {
                 placeholder="Description"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
-                className="w-full border border-white/15 px-3 py-2"
+                className="w-full rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
               />
               <div className="flex flex-col sm:flex-row gap-2">
                 <input
                   placeholder="Image URL"
                   value={form.image}
                   onChange={(e) => setForm({ ...form, image: e.target.value })}
-                  className="flex-1 min-h-[40px] border border-white/15 px-3 py-2 min-w-0"
+                  className="flex-1 min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 min-w-0 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
-                <label className="rounded-full min-h-[38px] bg-white text-[#0E0E0E] px-4 py-1.5 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0 hover:bg-white/90 transition-colors">
-                  <Upload className="w-3.5 h-3.5 text-[#8B0E18]" /> Upload
+                <label className="rounded-full min-h-[38px] bg-[#0E0E0E] text-white px-4 py-1.5 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0 hover:bg-[#3A3A3A] transition-colors">
+                  <Upload className="w-3.5 h-3.5 text-[#E04B56]" /> Upload
                   <input type="file" accept="image/*" onChange={handleUpload} className="hidden" />
                 </label>
               </div>
@@ -525,9 +525,9 @@ export default function AdminCategoriesPage() {
                 placeholder="Display Order"
                 value={form.displayOrder}
                 onChange={(e) => setForm({ ...form, displayOrder: Number(e.target.value) })}
-                className="w-full min-h-[40px] border border-white/15 px-3 py-2"
+                className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
               />
-              <div className="flex flex-wrap gap-4 pt-1 text-white/85">
+              <div className="flex flex-wrap gap-4 pt-1 text-[#0E0E0E]">
                 <label className="flex items-center gap-1.5 cursor-pointer font-medium">
                   <input
                     type="checkbox"
@@ -540,7 +540,7 @@ export default function AdminCategoriesPage() {
                         status: checked ? (prev.status === 'hidden' ? 'available' : prev.status) : 'hidden',
                       }));
                     }}
-                    className="w-4 h-4 accent-[#8B0E18]"
+                    className="w-4 h-4 accent-[#0E0E0E]"
                   />
                   <span>Active</span>
                 </label>
@@ -553,7 +553,7 @@ export default function AdminCategoriesPage() {
                       type="checkbox"
                       checked={form[k]}
                       onChange={(e) => setForm({ ...form, [k]: e.target.checked })}
-                      className="w-4 h-4 accent-[#8B0E18]"
+                      className="w-4 h-4 accent-[#0E0E0E]"
                     />
                     <span>{lbl}</span>
                   </label>
@@ -563,13 +563,13 @@ export default function AdminCategoriesPage() {
                 <button
                   type="button"
                   onClick={() => setPreviewCategory(form)}
-                  className="min-h-[40px] rounded-full border border-white/25 bg-[#1C1C22] text-white py-2 text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:border-white cursor-pointer"
+                  className="min-h-[40px] rounded-full border border-black/20 bg-white text-[#0E0E0E] py-2 text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:border-[#0E0E0E] cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" /> Website Preview
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[40px] rounded-full bg-white text-[#0E0E0E] py-2 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#E4E4E7] cursor-pointer"
+                  className="min-h-[40px] rounded-full bg-[#0E0E0E] text-white py-2 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] cursor-pointer"
                 >
                   Save Category
                 </button>

@@ -225,9 +225,9 @@ export default function AdminCouponsPage() {
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-[90] bg-black/75 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
-          <div className="admin-dark-form bg-[#121215] text-[#FAFAFA] border border-white/15 max-w-md w-full max-h-[90dvh] flex flex-col shadow-2xl">
-            <div className="p-4 bg-[#0E0E0E] border-b border-white/10 text-white flex justify-between items-center shrink-0">
+        <div className="fixed inset-0 z-[90] bg-black/70 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+          <div className="bg-white text-[#0E0E0E] border border-black/15 rounded-2xl max-w-md w-full max-h-[90dvh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="p-4 bg-[#0E0E0E] text-white flex justify-between items-center shrink-0">
               <h3 className="font-display font-bold uppercase text-[#E04B56]">Create Coupon</h3>
               <button
                 type="button"
@@ -244,19 +244,19 @@ export default function AdminCouponsPage() {
                 placeholder="CODE (E.G. STREET20) *"
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value.toUpperCase() })}
-                className="w-full min-h-[40px] border border-white/15 px-3 py-2 uppercase"
+                className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 uppercase text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
               />
               <input
                 placeholder="Description"
                 value={form.description}
                 onChange={(e) => setForm({ ...form, description: e.target.value })}
-                className="w-full min-h-[40px] border border-white/15 px-3 py-2"
+                className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <select
                   value={form.discountType}
                   onChange={(e) => setForm({ ...form, discountType: e.target.value })}
-                  className="min-h-[40px] border border-white/15 px-3 py-2"
+                  className="min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 >
                   <option value="percentage">Percentage (%)</option>
                   <option value="flat">Flat Amount (₹)</option>
@@ -267,7 +267,7 @@ export default function AdminCouponsPage() {
                   placeholder="Discount Value"
                   value={form.discountValue}
                   onChange={(e) => setForm({ ...form, discountValue: Number(e.target.value) })}
-                  className="min-h-[40px] border border-white/15 px-3 py-2"
+                  className="min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -276,27 +276,27 @@ export default function AdminCouponsPage() {
                   placeholder="Min Order (₹)"
                   value={form.minOrderAmount}
                   onChange={(e) => setForm({ ...form, minOrderAmount: Number(e.target.value) })}
-                  className="min-h-[40px] border border-white/15 px-3 py-2"
+                  className="min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
                 <input
                   type="number"
                   placeholder="Max Discount (₹)"
                   value={form.maxDiscountAmount}
                   onChange={(e) => setForm({ ...form, maxDiscountAmount: e.target.value })}
-                  className="min-h-[40px] border border-white/15 px-3 py-2"
+                  className="min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setPreviewCoupon(form)}
-                  className="min-h-[40px] rounded-full border border-white/25 bg-[#1C1C22] text-white py-2 text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:border-white cursor-pointer"
+                  className="min-h-[40px] rounded-full border border-black/20 bg-white text-[#0E0E0E] py-2 text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:border-[#0E0E0E] cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" /> Website Preview
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[40px] rounded-full bg-white text-[#0E0E0E] py-2 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#E4E4E7] cursor-pointer"
+                  className="min-h-[40px] rounded-full bg-[#0E0E0E] text-white py-2 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] cursor-pointer"
                 >
                   Save Coupon
                 </button>

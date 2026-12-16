@@ -161,68 +161,68 @@ export default function AdminSettingsPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
-        <form onSubmit={handleSaveProfile} className="lg:col-span-5 admin-dark-form bg-[#121215] text-[#FAFAFA] border border-white/15 p-4 sm:p-6 space-y-4 h-fit">
-          <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-white">
+        <form onSubmit={handleSaveProfile} className="lg:col-span-5 bg-white text-[#0E0E0E] border border-black/15 rounded-2xl p-4 sm:p-6 space-y-4 h-fit">
+          <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#0E0E0E]">
             Admin Profile
           </h2>
           <div>
-            <label className="block font-semibold uppercase mb-1">Admin Name</label>
+            <label className="block font-semibold uppercase text-[#3A3A3A] mb-1">Admin Name</label>
             <input
               value={profile.name}
               onChange={(e) => setProfile({ ...profile, name: e.target.value })}
-              className="w-full min-h-[40px] border border-white/15 px-3 py-2"
+              className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
             />
           </div>
           <div>
-            <label className="block font-semibold uppercase mb-1">Phone</label>
+            <label className="block font-semibold uppercase text-[#3A3A3A] mb-1">Phone</label>
             <input
               value={profile.phone}
               onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
-              className="w-full min-h-[40px] border border-white/15 px-3 py-2"
+              className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
             />
           </div>
-          <div className="pt-3 border-t border-white/10 space-y-2.5">
-            <p className="font-bold uppercase text-white">Update Password</p>
+          <div className="pt-3 border-t border-black/10 space-y-2.5">
+            <p className="font-bold uppercase text-[#0E0E0E]">Update Password</p>
             <input
               type="password"
               placeholder="Current Password"
               value={profile.currentPassword}
               onChange={(e) => setProfile({ ...profile, currentPassword: e.target.value })}
-              className="w-full min-h-[40px] border border-white/15 px-3 py-2"
+              className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
             />
             <input
               type="password"
               placeholder="New Password"
               value={profile.newPassword}
               onChange={(e) => setProfile({ ...profile, newPassword: e.target.value })}
-              className="w-full min-h-[40px] border border-white/15 px-3 py-2"
+              className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
             />
           </div>
           <button
             type="submit"
             disabled={savingProfile}
-            className="w-full sm:w-auto min-h-[38px] rounded-full bg-white text-[#0E0E0E] px-6 py-2 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#E4E4E7] disabled:opacity-60 transition-colors cursor-pointer"
+            className="w-full sm:w-auto min-h-[38px] rounded-full bg-[#0E0E0E] text-white px-6 py-2 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] disabled:opacity-60 transition-colors cursor-pointer"
           >
             {savingProfile ? 'Updating Profile...' : 'Update Admin Profile'}
           </button>
         </form>
 
         {storeForm && (
-          <form onSubmit={handleSaveStore} className="lg:col-span-7 admin-dark-form bg-[#121215] text-[#FAFAFA] border border-white/15 p-4 sm:p-6 space-y-4">
-            <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-white">
+          <form onSubmit={handleSaveStore} className="lg:col-span-7 bg-white text-[#0E0E0E] border border-black/15 rounded-2xl p-4 sm:p-6 space-y-4">
+            <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#0E0E0E]">
               Store &amp; Payment Settings
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
-                <label className="block font-semibold uppercase mb-1">Brand / Store Name</label>
+                <label className="block font-semibold uppercase text-[#3A3A3A] mb-1">Brand / Store Name</label>
                 <input
                   value={storeForm.storeName || ''}
                   onChange={(e) => setStoreForm({ ...storeForm, storeName: e.target.value })}
-                  className="w-full min-h-[40px] border border-white/15 px-3 py-2"
+                  className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
               </div>
               <div>
-                <label className="block font-semibold uppercase mb-1">Support Email</label>
+                <label className="block font-semibold uppercase text-[#3A3A3A] mb-1">Support Email</label>
                 <input
                   value={storeForm.contactInfo?.email || ''}
                   onChange={(e) =>
@@ -231,12 +231,12 @@ export default function AdminSettingsPage() {
                       contactInfo: { ...storeForm.contactInfo, email: e.target.value },
                     })
                   }
-                  className="w-full min-h-[40px] border border-white/15 px-3 py-2"
+                  className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-black/10">
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
@@ -247,17 +247,17 @@ export default function AdminSettingsPage() {
                       paymentConfig: { ...storeForm.paymentConfig, razorpayEnabled: e.target.checked },
                     })
                   }
-                  className="w-4 h-4 accent-[#8B0E18]"
+                  className="w-4 h-4 accent-[#0E0E0E]"
                 />
-                <span className="font-semibold uppercase text-white/85">Enable Razorpay Online Payments</span>
+                <span className="font-semibold uppercase text-[#3A3A3A]">Enable Razorpay Online Payments</span>
               </label>
-              <span className="rounded-full bg-[#1C1C22] border border-[#E04B56]/40 px-3 py-1 font-semibold uppercase text-[10px] text-white/85">
+              <span className="rounded-full bg-[#FAFAFA] border border-[#8B0E18]/30 px-3 py-1 font-semibold uppercase text-[10px] text-[#8B0E18]">
                 Cash on Delivery: Disabled Storewide
               </span>
             </div>
 
             <div>
-              <label className="block font-semibold uppercase mb-1">Studio Address</label>
+              <label className="block font-semibold uppercase text-[#3A3A3A] mb-1">Studio Address</label>
               <input
                 value={storeForm.contactInfo?.address || ''}
                 onChange={(e) =>
@@ -266,11 +266,11 @@ export default function AdminSettingsPage() {
                     contactInfo: { ...storeForm.contactInfo, address: e.target.value },
                   })
                 }
-                className="w-full min-h-[40px] border border-white/15 px-3 py-2"
+                className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-white/10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-black/10">
               {[
                 ['instagram', 'Instagram URL', 'https://www.instagram.com/yourhandle'],
                 ['facebook', 'Facebook URL', 'https://facebook.com/yourpage'],
@@ -292,7 +292,7 @@ export default function AdminSettingsPage() {
                           contactInfo: { ...storeForm.contactInfo, [key]: e.target.value },
                         })
                       }
-                      className="w-full min-h-[40px] border border-black/20 px-3 py-2 pr-8"
+                      className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 pr-8 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                     />
                     {storeForm.contactInfo?.[key] && (
                       <button
@@ -318,7 +318,7 @@ export default function AdminSettingsPage() {
             <button
               type="submit"
               disabled={savingStore}
-              className="w-full sm:w-auto min-h-[38px] rounded-full bg-white text-[#0E0E0E] px-6 py-2 text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#E4E4E7] disabled:opacity-60 transition-colors cursor-pointer"
+              className="w-full sm:w-auto min-h-[38px] rounded-full bg-[#0E0E0E] text-white px-6 py-2 text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-2 hover:bg-[#3A3A3A] disabled:opacity-60 transition-colors cursor-pointer"
             >
               <Save className="w-4 h-4 text-[#E04B56]" />{' '}
               {savingStore ? 'Saving Settings...' : 'Save Store Configuration'}

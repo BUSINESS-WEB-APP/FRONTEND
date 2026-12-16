@@ -68,7 +68,7 @@ export default function TrackOrderPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="bg-white border border-black p-6 grid grid-cols-1 sm:grid-cols-12 gap-4 items-end mb-8"
+        className="bg-white rounded-2xl border border-black/15 p-6 grid grid-cols-1 sm:grid-cols-12 gap-4 items-end mb-8"
       >
         <div className="sm:col-span-5">
           <label className="block text-xs font-mono uppercase font-bold mb-1.5">Order Number *</label>
@@ -77,7 +77,7 @@ export default function TrackOrderPage() {
             placeholder="E.G. RF-261205-2088"
             value={orderNumber}
             onChange={(e) => setOrderNumber(e.target.value.toUpperCase())}
-            className="w-full border border-black/30 px-3 py-2.5 text-xs font-mono uppercase focus:border-black focus:outline-none"
+            className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 text-xs font-mono uppercase focus:border-[#0E0E0E] focus:outline-none"
           />
         </div>
         <div className="sm:col-span-5">
@@ -90,7 +90,7 @@ export default function TrackOrderPage() {
             placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full border border-black/30 px-3 py-2.5 text-xs font-mono focus:border-black focus:outline-none"
+            className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 text-xs font-mono focus:border-[#0E0E0E] focus:outline-none"
           />
         </div>
         <div className="sm:col-span-2">

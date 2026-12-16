@@ -145,7 +145,7 @@ export function ContactPage() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="lg:col-span-7 bg-white border border-black/20 p-7 space-y-4 text-xs font-mono">
+        <form onSubmit={handleSubmit} className="lg:col-span-7 bg-white rounded-2xl border border-black/15 p-7 space-y-4 text-xs font-mono">
           <h2 className="font-display text-xl font-extrabold uppercase">Send an Enquiry</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <input
@@ -153,7 +153,7 @@ export function ContactPage() {
               placeholder="YOUR NAME *"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="border border-black/30 px-3 py-2.5 focus:border-black focus:outline-none"
+              className="rounded-xl bg-white border border-black/20 px-3.5 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
             />
             <input
               type="email"
@@ -161,7 +161,7 @@ export function ContactPage() {
               placeholder="EMAIL ADDRESS *"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="border border-black/30 px-3 py-2.5 focus:border-black focus:outline-none"
+              className="rounded-xl bg-white border border-black/20 px-3.5 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -169,14 +169,14 @@ export function ContactPage() {
               placeholder="PHONE NUMBER"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="border border-black/30 px-3 py-2.5 focus:border-black focus:outline-none"
+              className="rounded-xl bg-white border border-black/20 px-3.5 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
             />
             <input
               required
               placeholder="SUBJECT *"
               value={form.subject}
               onChange={(e) => setForm({ ...form, subject: e.target.value })}
-              className="border border-black/30 px-3 py-2.5 focus:border-black focus:outline-none"
+              className="rounded-xl bg-white border border-black/20 px-3.5 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
             />
           </div>
           <textarea
@@ -185,7 +185,7 @@ export function ContactPage() {
             placeholder="HOW CAN WE HELP? *"
             value={form.message}
             onChange={(e) => setForm({ ...form, message: e.target.value })}
-            className="w-full border border-black/30 px-3 py-2.5 focus:border-black focus:outline-none"
+            className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
           />
           <button
             type="submit"

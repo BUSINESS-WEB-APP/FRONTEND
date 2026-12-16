@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
   Heart,
   Ruler,
@@ -24,6 +24,7 @@ import api, {
   setPageSEO,
   setStructuredData,
 } from '../api/client';
+import { savePendingAction } from '../utils/pendingAuthAction';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
@@ -66,6 +67,7 @@ const SIZE_GUIDES = {
 export default function ProductDetailPage() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const { addToCart } = useCart();
   const { user, toggleWishlist, isWishlisted } = useAuth();
   const { settings } = useStore();
@@ -254,6 +256,36 @@ export default function ProductDetailPage() {
   const handleAddToCart = (redirectCheckout = false) => {
     if (!activeVariant || activeVariant.stock <= 0) {
       showToast('Selected variant is out of stock', 'error');
+      return;
+    }
+    if (!user) {
+      const unitPrice =
+        activeVariant.priceOverride && activeVariant.priceOverride > 0
+          ? activeVariant.priceOverride
+          : product.discountPrice && product.discountPrice > 0
+          ? product.discountPrice
+          : product.price;
+      savePendingAction({
+        type: 'bag',
+        productName: product.name,
+        item: {
+          productId: product._id,
+          name: product.name,
+          slug: product.slug,
+          image: product.images?.[0]?.url || '',
+          size: activeVariant.size,
+          color: activeVariant.color,
+          sku: activeVariant.sku,
+          price: unitPrice,
+          mrp: product.price,
+          quantity: Math.min(activeVariant.stock, qty),
+          maxStock: activeVariant.stock,
+        },
+        redirectCheckout,
+        returnTo: redirectCheckout ? '/checkout' : `${location.pathname}${location.search}`,
+      });
+      showToast('Please sign in or create an account to continue', 'info');
+      navigate(`/account?mode=login&reason=${redirectCheckout ? 'checkout' : 'bag'}`);
       return;
     }
     addToCart(product, activeVariant, qty);
@@ -520,6 +552,17 @@ export default function ProductDetailPage() {
 
               <button
                 onClick={async () => {
+                  if (!user) {
+                    savePendingAction({
+                      type: 'wishlist',
+                      productId: product._id,
+                      productName: product.name,
+                      returnTo: `${location.pathname}${location.search}`,
+                    });
+                    showToast('Please sign in or create an account to save items to wishlist', 'info');
+                    navigate('/account?mode=login&reason=wishlist');
+                    return;
+                  }
                   const added = await toggleWishlist(product);
                   showToast(added ? 'Saved to wishlist' : 'Removed from wishlist', 'info');
                 }}

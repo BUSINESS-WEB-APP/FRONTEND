@@ -127,24 +127,24 @@ export default function AdminReviewsPage() {
             )}
 
             {replyingId === r._id && (
-              <form onSubmit={(e) => submitReply(e, r._id)} className="admin-dark-form bg-[#121215] text-[#FAFAFA] border border-white/15 p-3 flex flex-col sm:flex-row gap-2">
+              <form onSubmit={(e) => submitReply(e, r._id)} className="bg-[#FAFAFA] text-[#0E0E0E] border border-black/15 rounded-xl p-3 flex flex-col sm:flex-row gap-2">
                 <input
                   value={replyDraft}
                   onChange={(e) => setReplyDraft(e.target.value)}
                   placeholder="Write official store response..."
-                  className="flex-1 min-h-[38px] border border-white/15 px-3 py-2 min-w-0"
+                  className="flex-1 min-h-[38px] rounded-xl bg-white border border-black/15 px-3 py-2 min-w-0 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
                 <div className="flex gap-2">
                   <button
                     type="submit"
-                    className="min-h-[38px] rounded-full bg-white text-[#0E0E0E] px-4 py-1.5 text-[11px] font-semibold uppercase cursor-pointer"
+                    className="min-h-[38px] rounded-full bg-[#0E0E0E] text-white px-4 py-1.5 text-[11px] font-semibold uppercase hover:bg-[#3A3A3A] cursor-pointer"
                   >
                     Save Reply
                   </button>
                   <button
                     type="button"
                     onClick={() => setReplyingId(null)}
-                    className="min-h-[38px] rounded-full border border-white/25 px-3.5 py-1.5 text-[11px] font-semibold uppercase text-white/80 cursor-pointer"
+                    className="min-h-[38px] rounded-full border border-black/20 bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase text-[#0E0E0E] hover:border-[#0E0E0E] cursor-pointer"
                   >
                     Cancel
                   </button>

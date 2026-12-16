@@ -265,9 +265,9 @@ export default function AdminCustomersPage() {
       </div>
 
       {detail && (
-        <div className="fixed inset-0 z-[90] bg-black/75 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
-          <div className="bg-[#121215] text-[#FAFAFA] border border-white/15 max-w-2xl w-full max-h-[88dvh] flex flex-col shadow-2xl">
-            <div className="p-4 bg-[#0E0E0E] border-b border-white/10 text-white flex justify-between items-center shrink-0">
+        <div className="fixed inset-0 z-[90] bg-black/70 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+          <div className="bg-white text-[#0E0E0E] border border-black/15 rounded-2xl max-w-2xl w-full max-h-[88dvh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="p-4 bg-[#0E0E0E] text-white flex justify-between items-center shrink-0">
               <h3 className="font-display text-sm sm:text-base font-bold uppercase text-[#E04B56] truncate pr-2">
                 {detail.customer.name} — Order History
               </h3>
@@ -282,22 +282,22 @@ export default function AdminCustomersPage() {
             </div>
             <div className="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs">
               {detail.orders.length === 0 ? (
-                <p className="text-white/60">No orders placed by this customer yet.</p>
+                <p className="text-[#52525B]">No orders placed by this customer yet.</p>
               ) : (
                 detail.orders.map((o) => (
                   <div
                     key={o._id}
-                    className="bg-[#1C1C22] border border-white/15 p-3.5 flex flex-wrap justify-between items-center gap-2"
+                    className="bg-[#FAFAFA] border border-black/10 rounded-xl p-3.5 flex flex-wrap justify-between items-center gap-2"
                   >
                     <div>
-                      <p className="font-bold text-white">{o.orderNumber}</p>
-                      <p className="text-[11px] text-white/60">
+                      <p className="font-bold text-[#0E0E0E]">{o.orderNumber}</p>
+                      <p className="text-[11px] text-[#52525B]">
                         {new Date(o.createdAt).toLocaleDateString('en-IN')} • {o.items.length} item(s)
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className="font-bold text-white tabular-nums">{formatINR(o.totalAmount)}</p>
-                      <span className="inline-block rounded-full bg-white/10 border border-[#E04B56]/40 px-2.5 py-0.5 text-[10px] uppercase font-bold mt-0.5 text-white">
+                      <p className="font-bold text-[#0E0E0E] tabular-nums">{formatINR(o.totalAmount)}</p>
+                      <span className="inline-block rounded-full bg-white border border-black/15 px-2.5 py-0.5 text-[10px] uppercase font-bold mt-0.5 text-[#0E0E0E]">
                         {o.orderStatus}
                       </span>
                     </div>

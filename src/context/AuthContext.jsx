@@ -6,13 +6,6 @@ const AuthContext = createContext(null);
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [guestWishlist, setGuestWishlist] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem('redvein_guest_wishlist') || '[]');
-    } catch {
-      return [];
-    }
-  });
 
   const refreshUser = useCallback(async () => {
     const token = localStorage.getItem('redvein_token');
@@ -55,44 +48,45 @@ export const AuthProvider = ({ children }) => {
 
   const logout = useCallback(() => {
     localStorage.removeItem('redvein_token');
+    localStorage.removeItem('redvein_cart');
+    localStorage.removeItem('redvein_guest_wishlist');
     setUser(null);
   }, []);
 
   const toggleWishlist = useCallback(
     async (product) => {
+      if (!user) return false;
       const productId = product._id || product;
-      if (user) {
-        const { data } = await api.post(`/auth/wishlist/${productId}`);
-        setUser((prev) => (prev ? { ...prev, wishlist: data.wishlist } : prev));
-        return data.added;
-      }
-      let added = false;
-      setGuestWishlist((prev) => {
-        const exists = prev.some((p) => p._id === productId);
-        added = !exists;
-        const updated = exists ? prev.filter((p) => p._id !== productId) : [...prev, product];
-        localStorage.setItem('redvein_guest_wishlist', JSON.stringify(updated));
-        return updated;
-      });
-      return added;
+      const { data } = await api.post(`/auth/wishlist/${productId}`);
+      setUser((prev) => (prev ? { ...prev, wishlist: data.wishlist } : prev));
+      return data.added;
     },
     [user]
   );
 
+  const ensureWishlistItem = useCallback(async (productId, targetUser = null) => {
+    const activeUser = targetUser || user;
+    if (!activeUser || !productId) return { added: false, alreadySaved: false };
+    const exists = (activeUser.wishlist || []).some(
+      (p) => String(p._id || p) === String(productId)
+    );
+    if (exists) {
+      return { added: false, alreadySaved: true };
+    }
+    const { data } = await api.post(`/auth/wishlist/${productId}`);
+    setUser((prev) => (prev ? { ...prev, wishlist: data.wishlist } : prev));
+    return { added: Boolean(data.added), alreadySaved: false };
+  }, [user]);
+
   const isWishlisted = useCallback(
     (productId) => {
-      if (user) {
-        return (user.wishlist || []).some((p) => (p._id || p) === productId);
-      }
-      return guestWishlist.some((p) => p._id === productId);
+      if (!user) return false;
+      return (user.wishlist || []).some((p) => (p._id || p) === productId);
     },
-    [user, guestWishlist]
+    [user]
   );
 
-  const wishlistItems = useMemo(
-    () => (user ? user.wishlist || [] : guestWishlist),
-    [user, guestWishlist]
-  );
+  const wishlistItems = useMemo(() => (user ? user.wishlist || [] : []), [user]);
 
   const value = useMemo(
     () => ({
@@ -103,10 +97,11 @@ export const AuthProvider = ({ children }) => {
       logout,
       refreshUser,
       toggleWishlist,
+      ensureWishlistItem,
       isWishlisted,
       wishlistItems,
     }),
-    [user, loading, login, register, logout, refreshUser, toggleWishlist, isWishlisted, wishlistItems]
+    [user, loading, login, register, logout, refreshUser, toggleWishlist, ensureWishlistItem, isWishlisted, wishlistItems]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

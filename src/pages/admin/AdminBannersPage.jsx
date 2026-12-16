@@ -319,9 +319,9 @@ export default function AdminBannersPage() {
       </div>
 
       {modalOpen && (
-        <div className="fixed inset-0 z-[90] bg-black/75 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
-          <div className="admin-dark-form bg-[#121215] text-[#FAFAFA] border border-white/15 max-w-lg w-full max-h-[92dvh] flex flex-col shadow-2xl">
-            <div className="p-4 bg-[#0E0E0E] border-b border-white/10 text-white flex justify-between items-center shrink-0">
+        <div className="fixed inset-0 z-[90] bg-black/70 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+          <div className="bg-white text-[#0E0E0E] border border-black/15 rounded-2xl max-w-lg w-full max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="p-4 bg-[#0E0E0E] text-white flex justify-between items-center shrink-0">
               <h3 className="font-display font-bold uppercase text-[#E04B56]">
                 {editingId ? 'Edit Banner' : 'New Banner'}
               </h3>
@@ -340,25 +340,25 @@ export default function AdminBannersPage() {
                 placeholder="Banner Title *"
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
-                className="w-full min-h-[40px] border border-white/15 px-3 py-2"
+                className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
               />
               <input
                 placeholder="Subtitle"
                 value={form.subtitle}
                 onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
-                className="w-full min-h-[40px] border border-white/15 px-3 py-2"
+                className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <input
                   placeholder="Badge Text"
                   value={form.badgeText}
                   onChange={(e) => setForm({ ...form, badgeText: e.target.value })}
-                  className="min-h-[40px] border border-white/15 px-3 py-2"
+                  className="min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
                 <select
                   value={form.placement}
                   onChange={(e) => setForm({ ...form, placement: e.target.value })}
-                  className="min-h-[40px] border border-white/15 px-3 py-2"
+                  className="min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 >
                   <option value="hero">Hero Carousel</option>
                   <option value="mid_banner">Mid Promo Banner</option>
@@ -369,13 +369,13 @@ export default function AdminBannersPage() {
                   placeholder="CTA Text"
                   value={form.ctaText}
                   onChange={(e) => setForm({ ...form, ctaText: e.target.value })}
-                  className="min-h-[40px] border border-white/15 px-3 py-2"
+                  className="min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
                 <input
                   placeholder="CTA Link (/shop)"
                   value={form.ctaLink}
                   onChange={(e) => setForm({ ...form, ctaLink: e.target.value })}
-                  className="min-h-[40px] border border-white/15 px-3 py-2"
+                  className="min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
               </div>
               <div className="flex flex-col sm:flex-row gap-2">
@@ -384,20 +384,20 @@ export default function AdminBannersPage() {
                   placeholder="Image URL *"
                   value={form.imageDesktop}
                   onChange={(e) => setForm({ ...form, imageDesktop: e.target.value })}
-                  className="flex-1 min-h-[40px] border border-white/15 px-3 py-2 min-w-0"
+                  className="flex-1 min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 min-w-0 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
-                <label className="rounded-full min-h-[38px] bg-white text-[#0E0E0E] px-4 py-1.5 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0 hover:bg-white/90 transition-colors">
-                  <Upload className="w-3.5 h-3.5 text-[#8B0E18]" /> Upload
+                <label className="rounded-full min-h-[38px] bg-[#0E0E0E] text-white px-4 py-1.5 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0 hover:bg-[#3A3A3A] transition-colors">
+                  <Upload className="w-3.5 h-3.5 text-[#E04B56]" /> Upload
                   <input type="file" accept="image/*" onChange={handleUpload} className="hidden" />
                 </label>
               </div>
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <label className="flex items-center gap-2 cursor-pointer font-medium">
+                <label className="flex items-center gap-2 cursor-pointer font-medium text-[#0E0E0E]">
                   <input
                     type="checkbox"
                     checked={form.isActive}
                     onChange={(e) => setForm({ ...form, isActive: e.target.checked })}
-                    className="w-4 h-4 accent-[#8B0E18]"
+                    className="w-4 h-4 accent-[#0E0E0E]"
                   />
                   <span>Active on Storefront</span>
                 </label>
@@ -406,20 +406,20 @@ export default function AdminBannersPage() {
                   placeholder="Order"
                   value={form.displayOrder}
                   onChange={(e) => setForm({ ...form, displayOrder: Number(e.target.value) })}
-                  className="w-24 min-h-[38px] border border-white/15 px-2.5 py-1.5"
+                  className="w-24 min-h-[38px] rounded-xl bg-white border border-black/15 px-2.5 py-1.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setPreviewBanner(form)}
-                  className="min-h-[40px] rounded-full border border-white/25 bg-[#1C1C22] text-white py-2 text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:border-white cursor-pointer"
+                  className="min-h-[40px] rounded-full border border-black/20 bg-white text-[#0E0E0E] py-2 text-[11px] font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:border-[#0E0E0E] cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" /> Website Preview
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[40px] rounded-full bg-white text-[#0E0E0E] py-2 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#E4E4E7] cursor-pointer"
+                  className="min-h-[40px] rounded-full bg-[#0E0E0E] text-white py-2 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] cursor-pointer"
                 >
                   Save Banner
                 </button>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ShieldCheck, CreditCard, Lock, Tag, CheckCircle2, X, Ban } from 'lucide-react';
 import api, { formatINR, invalidateApiCache, resolveImageUrl, setPageSEO } from '../api/client';
@@ -6,6 +6,7 @@ import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { useToast } from '../context/ToastContext';
+import { savePendingAction } from '../utils/pendingAuthAction';
 import ExchangePolicyNotice from '../components/ExchangePolicyNotice';
 
 function loadRazorpayScript() {
@@ -24,10 +25,20 @@ function loadRazorpayScript() {
 
 export default function CheckoutPage() {
   const { items, coupon, setCoupon, clearCart } = useCart();
-  const { user, refreshUser } = useAuth();
+  const { user, loading: authLoading, refreshUser } = useAuth();
   const { settings } = useStore();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const redirectedRef = useRef(false);
+
+  useEffect(() => {
+    if (!authLoading && !user && !redirectedRef.current) {
+      redirectedRef.current = true;
+      savePendingAction({ type: 'checkout', legacyItems: items, returnTo: '/checkout' });
+      showToast('Please sign in or create an account to complete checkout', 'info');
+      navigate('/account?mode=login&reason=checkout', { replace: true });
+    }
+  }, [authLoading, user, items, navigate, showToast]);
 
   const [quote, setQuote] = useState(null);
   const [couponInput, setCouponInput] = useState(coupon?.code || '');
@@ -226,6 +237,14 @@ export default function CheckoutPage() {
     }
   };
 
+  if (authLoading || !user) {
+    return (
+      <div className="max-w-xl mx-auto py-24 text-center px-4 text-xs font-mono uppercase tracking-widest text-[#52525B]">
+        Verifying your account for checkout...
+      </div>
+    );
+  }
+
   if (items.length === 0) {
     return (
       <div className="max-w-xl mx-auto py-24 text-center px-4">
@@ -242,22 +261,17 @@ export default function CheckoutPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/15 pb-5 mb-8">
         <div>
           <p className="text-[11px] font-mono uppercase tracking-widest text-black/50">
-            {user ? `SIGNED IN AS ${user.email}` : 'GUEST CHECKOUT ENABLED'}
+            VERIFIED ACCOUNT • {user.email}
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase">Secure Checkout</h1>
         </div>
-        {!user && (
-          <Link to="/account" className="text-xs font-mono underline uppercase">
-            Have an account? Sign In
-          </Link>
-        )}
       </div>
 
       <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* Left: Shipping + Payment */}
         <div className="lg:col-span-7 space-y-6">
           {user?.addresses?.length > 0 && (
-            <div className="bg-white border border-black/15 p-5">
+            <div className="bg-white rounded-2xl border border-black/15 p-5">
               <h2 className="text-xs font-mono font-bold uppercase tracking-widest mb-3">
                 Saved Addresses
               </h2>
@@ -267,7 +281,7 @@ export default function CheckoutPage() {
                     type="button"
                     key={addr._id}
                     onClick={() => handleSelectSavedAddress(addr)}
-                    className="text-left border border-black/25 p-3 hover:border-black hover:bg-[#FAFAFA] text-xs font-mono"
+                    className="rounded-xl text-left bg-white border border-black/20 p-3.5 hover:border-[#0E0E0E] hover:bg-[#FAFAFA] text-xs font-mono transition-colors cursor-pointer"
                   >
                     <p className="font-bold uppercase">{addr.label} — {addr.fullName}</p>
                     <p className="text-black/70 mt-1">
@@ -280,7 +294,7 @@ export default function CheckoutPage() {
           )}
 
           {/* Shipping Form */}
-          <div className="bg-white border border-black/15 p-6 space-y-4">
+          <div className="bg-white rounded-2xl border border-black/15 p-6 space-y-4">
             <h2 className="font-display text-lg font-extrabold uppercase">Contact &amp; Delivery Details</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
@@ -290,7 +304,7 @@ export default function CheckoutPage() {
                   required
                   value={form.fullName}
                   onChange={(e) => setForm({ ...form, fullName: e.target.value })}
-                  className="w-full border border-black/25 px-3 py-2.5 focus:border-black focus:outline-none"
+                  className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
               </div>
               <div>
@@ -300,7 +314,7 @@ export default function CheckoutPage() {
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full border border-black/25 px-3 py-2.5 focus:border-black focus:outline-none"
+                  className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
               </div>
               <div>
@@ -310,7 +324,7 @@ export default function CheckoutPage() {
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   placeholder="+91 98XXXXXXXX"
-                  className="w-full border border-black/25 px-3 py-2.5 focus:border-black focus:outline-none"
+                  className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
               </div>
               <div>
@@ -319,7 +333,7 @@ export default function CheckoutPage() {
                   required
                   value={form.pincode}
                   onChange={(e) => setForm({ ...form, pincode: e.target.value })}
-                  className="w-full border border-black/25 px-3 py-2.5 focus:border-black focus:outline-none"
+                  className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
               </div>
             </div>
@@ -332,7 +346,7 @@ export default function CheckoutPage() {
                   value={form.line1}
                   onChange={(e) => setForm({ ...form, line1: e.target.value })}
                   placeholder="House / Flat No., Building, Street"
-                  className="w-full border border-black/25 px-3 py-2.5 focus:border-black focus:outline-none"
+                  className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
               </div>
               <div>
@@ -341,7 +355,7 @@ export default function CheckoutPage() {
                   value={form.line2}
                   onChange={(e) => setForm({ ...form, line2: e.target.value })}
                   placeholder="Landmark, Area"
-                  className="w-full border border-black/25 px-3 py-2.5 focus:border-black focus:outline-none"
+                  className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-2 gap-4">
@@ -351,7 +365,7 @@ export default function CheckoutPage() {
                     required
                     value={form.city}
                     onChange={(e) => setForm({ ...form, city: e.target.value })}
-                    className="w-full border border-black/25 px-3 py-2.5 focus:border-black focus:outline-none"
+                    className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -360,7 +374,7 @@ export default function CheckoutPage() {
                     required
                     value={form.state}
                     onChange={(e) => setForm({ ...form, state: e.target.value })}
-                    className="w-full border border-black/25 px-3 py-2.5 focus:border-black focus:outline-none"
+                    className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                   />
                 </div>
               </div>
@@ -368,10 +382,10 @@ export default function CheckoutPage() {
           </div>
 
           {/* Payment Method: Online Prepaid Only (COD Removed) */}
-          <div className="bg-white border border-black/15 p-6 space-y-3">
+          <div className="bg-white rounded-2xl border border-black/15 p-6 space-y-3">
             <h2 className="font-display text-lg font-extrabold uppercase mb-2">Payment Method</h2>
 
-            <div className="flex items-start gap-3 p-4 border border-[#0E0E0E] bg-[#FAFAFA]">
+            <div className="flex items-start gap-3 p-4 rounded-xl border border-[#0E0E0E] bg-[#FAFAFA]">
               <CreditCard className="w-5 h-5 mt-0.5 text-[#0E0E0E] shrink-0" />
               <div className="flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -402,7 +416,7 @@ export default function CheckoutPage() {
 
         {/* Right: Order Summary */}
         <div className="lg:col-span-5">
-          <div className="bg-white border border-black/20 p-6 sticky top-28 space-y-5">
+          <div className="bg-white rounded-2xl border border-black/15 p-6 sticky top-28 space-y-5">
             <h2 className="font-display text-xl font-extrabold uppercase">Order Review ({items.length})</h2>
 
             <div className="max-h-64 overflow-y-auto divide-y divide-black/10 pr-1">
@@ -411,7 +425,7 @@ export default function CheckoutPage() {
                   <img
                     src={resolveImageUrl(item.image)}
                     alt={item.name}
-                    className="w-14 h-16 object-cover bg-neutral-100 shrink-0"
+                    className="w-14 h-16 rounded-lg object-cover bg-neutral-100 shrink-0"
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold uppercase truncate">{item.name}</p>
@@ -427,14 +441,14 @@ export default function CheckoutPage() {
             </div>
 
             <div className="flex gap-2">
-              <div className="flex-1 flex items-center border border-black/30 px-2.5">
+              <div className="flex-1 flex items-center rounded-xl bg-white border border-black/20 px-3">
                 <Tag className="w-3.5 h-3.5 text-black/50 mr-2 shrink-0" />
                 <input
                   type="text"
                   placeholder="PROMO CODE"
                   value={couponInput}
                   onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                  className="w-full py-2 text-xs font-mono uppercase focus:outline-none min-w-0"
+                  className="w-full py-2.5 text-xs font-mono uppercase bg-white focus:outline-none min-w-0"
                 />
               </div>
               <button
@@ -490,7 +504,7 @@ export default function CheckoutPage() {
       {/* Razorpay Sandbox Checkout Modal when using Demo Key */}
       {demoModal && (
         <div className="fixed inset-0 z-[95] bg-black/70 flex items-center justify-center p-4">
-          <div className="bg-white border border-black max-w-md w-full overflow-hidden shadow-2xl">
+          <div className="bg-white rounded-2xl border border-black/20 max-w-md w-full overflow-hidden shadow-2xl">
             <div className="bg-[#0E0E0E] text-white p-5 flex items-center justify-between">
               <div>
                 <span className="text-[10px] font-mono text-white/60 uppercase tracking-widest">

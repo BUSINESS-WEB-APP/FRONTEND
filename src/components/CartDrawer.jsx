@@ -1,13 +1,30 @@
 import { useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { X, Plus, Minus, Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
+import { useToast } from '../context/ToastContext';
 import { formatINR, resolveImageUrl } from '../api/client';
+import { savePendingAction } from '../utils/pendingAuthAction';
 
 export default function CartDrawer() {
   const { items, subtotal, drawerOpen, setDrawerOpen, updateQuantity, removeItem } = useCart();
+  const { user } = useAuth();
   const { settings } = useStore();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+
+  const handleCheckout = () => {
+    setDrawerOpen(false);
+    if (!user) {
+      savePendingAction({ type: 'checkout', legacyItems: items, returnTo: '/checkout' });
+      showToast('Please sign in or create an account to checkout', 'info');
+      navigate('/account?mode=login&reason=checkout');
+      return;
+    }
+    navigate('/checkout');
+  };
 
   useEffect(() => {
     if (drawerOpen) {
@@ -120,7 +137,7 @@ export default function CartDrawer() {
                   </div>
 
                   <div className="flex items-center justify-between mt-3">
-                    <div className="flex items-center border border-black/25">
+                    <div className="flex items-center rounded-full border border-black/20 overflow-hidden">
                       <button
                         onClick={() =>
                           updateQuantity(item.productId, item.size, item.color, item.quantity - 1)
@@ -167,13 +184,13 @@ export default function CartDrawer() {
               >
                 View Bag
               </Link>
-              <Link
-                to="/checkout"
-                onClick={() => setDrawerOpen(false)}
-                className="rounded-full bg-[#0E0E0E] text-white py-2.5 text-center text-[11px] font-mono font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] flex items-center justify-center gap-1.5 transition-colors"
+              <button
+                type="button"
+                onClick={handleCheckout}
+                className="rounded-full bg-[#0E0E0E] text-white py-2.5 text-center text-[11px] font-mono font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
                 Checkout <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
+              </button>
             </div>
           </div>
         )}

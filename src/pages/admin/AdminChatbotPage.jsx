@@ -246,11 +246,11 @@ export default function AdminChatbotPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* General Bot Settings */}
-        <div className="lg:col-span-6 admin-dark-form bg-[#121215] text-[#FAFAFA] border border-white/15 p-4 sm:p-6 space-y-4">
-          <div className="flex items-center justify-between border-b border-white/10 pb-3">
+        <div className="lg:col-span-6 bg-white text-[#0E0E0E] border border-black/15 rounded-2xl p-4 sm:p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-black/10 pb-3">
             <div className="flex items-center gap-2">
-              <Bot className="w-4 h-4 text-[#E04B56]" />
-              <h2 className="font-display text-base font-extrabold uppercase text-white">
+              <Bot className="w-4 h-4 text-[#8B0E18]" />
+              <h2 className="font-display text-base font-extrabold uppercase text-[#0E0E0E]">
                 Widget Configuration
               </h2>
             </div>
@@ -259,54 +259,54 @@ export default function AdminChatbotPage() {
                 type="checkbox"
                 checked={config.enabled !== false}
                 onChange={(e) => setConfig({ ...config, enabled: e.target.checked })}
-                className="w-4 h-4 accent-[#8B0E18]"
+                className="w-4 h-4 accent-[#0E0E0E]"
               />
-              <span className="font-bold uppercase text-white">
+              <span className="font-bold uppercase text-[#0E0E0E]">
                 {config.enabled !== false ? 'Active' : 'Hidden'}
               </span>
             </label>
           </div>
 
           <div>
-            <label className="block font-semibold uppercase mb-1">
+            <label className="block font-semibold uppercase text-[#3A3A3A] mb-1">
               Assistant Name
             </label>
             <input
               value={config.botName}
               onChange={(e) => setConfig({ ...config, botName: e.target.value })}
-              className="w-full min-h-[40px] border border-white/15 px-3 py-2"
+              className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="block font-semibold uppercase mb-1">
+            <label className="block font-semibold uppercase text-[#3A3A3A] mb-1">
               Welcome Message
             </label>
             <textarea
               rows={3}
               value={config.welcomeMessage}
               onChange={(e) => setConfig({ ...config, welcomeMessage: e.target.value })}
-              className="w-full border border-white/15 px-3 py-2"
+              className="w-full rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
             />
           </div>
 
           {/* Quick Prompts */}
-          <div className="pt-2 border-t border-white/10 space-y-2.5">
-            <label className="block font-semibold uppercase">
+          <div className="pt-2 border-t border-black/10 space-y-2.5">
+            <label className="block font-semibold uppercase text-[#3A3A3A]">
               Quick-Reply Chips
             </label>
             <div className="flex flex-wrap gap-2">
               {config.quickPrompts.map((chip) => (
                 <span
                   key={chip}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#1C1C22] border border-white/20 px-3 py-1 text-[11px] font-semibold uppercase text-white"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FAFAFA] border border-black/15 px-3 py-1 text-[11px] font-semibold uppercase text-[#0E0E0E]"
                 >
                   {chip}
                   <button
                     type="button"
                     onClick={() => handleRemovePrompt(chip)}
                     aria-label={`Remove ${chip}`}
-                    className="text-red-400 hover:text-red-300 cursor-pointer font-bold"
+                    className="text-red-600 hover:text-red-800 cursor-pointer font-bold"
                   >
                     ×
                   </button>
@@ -324,12 +324,12 @@ export default function AdminChatbotPage() {
                   }
                 }}
                 placeholder="Add quick chip (e.g. Hoodies Under ₹3000)"
-                className="flex-1 min-h-[38px] border border-white/15 px-3 py-2"
+                className="flex-1 min-h-[38px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
               />
               <button
                 type="button"
                 onClick={handleAddPrompt}
-                className="min-h-[38px] rounded-full bg-white text-[#0E0E0E] px-4 font-semibold uppercase hover:bg-[#E4E4E7] cursor-pointer flex items-center gap-1"
+                className="min-h-[38px] rounded-full bg-[#0E0E0E] text-white px-4 font-semibold uppercase hover:bg-[#3A3A3A] cursor-pointer flex items-center gap-1"
               >
                 <Plus className="w-3.5 h-3.5" /> Add
               </button>
@@ -443,21 +443,21 @@ export default function AdminChatbotPage() {
         </div>
 
         {/* Add FAQ Form */}
-        <form onSubmit={handleAddFaq} className="admin-dark-form bg-[#121215] text-[#FAFAFA] border border-white/15 p-4 space-y-3">
-          <p className="font-bold uppercase text-white">Add New FAQ Rule</p>
+        <form onSubmit={handleAddFaq} className="bg-[#FAFAFA] text-[#0E0E0E] border border-black/15 rounded-xl p-4 space-y-3">
+          <p className="font-bold uppercase text-[#0E0E0E]">Add New FAQ Rule</p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
               required
               placeholder="Question (e.g. Do you ship internationally?)"
               value={newFaq.question}
               onChange={(e) => setNewFaq({ ...newFaq, question: e.target.value })}
-              className="w-full min-h-[38px] border border-white/15 px-3 py-2"
+              className="w-full min-h-[38px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
             />
             <input
               placeholder="Keywords comma-separated (e.g. international, overseas, global)"
               value={newFaq.keywordsText}
               onChange={(e) => setNewFaq({ ...newFaq, keywordsText: e.target.value })}
-              className="w-full min-h-[38px] border border-white/15 px-3 py-2"
+              className="w-full min-h-[38px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
             />
           </div>
           <textarea
@@ -466,16 +466,16 @@ export default function AdminChatbotPage() {
             placeholder="Bot Answer..."
             value={newFaq.answer}
             onChange={(e) => setNewFaq({ ...newFaq, answer: e.target.value })}
-            className="w-full border border-white/15 px-3 py-2"
+            className="w-full rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
           />
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <button
               type="submit"
-              className="min-h-[36px] rounded-full bg-white text-[#0E0E0E] px-4 py-1.5 text-[11px] font-semibold uppercase hover:bg-[#E4E4E7] cursor-pointer inline-flex items-center gap-1.5"
+              className="min-h-[36px] rounded-full bg-[#0E0E0E] text-white px-4 py-1.5 text-[11px] font-semibold uppercase hover:bg-[#3A3A3A] cursor-pointer inline-flex items-center gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" /> Add FAQ to Draft
             </button>
-            <span className="text-[11px] text-white/60">
+            <span className="text-[11px] text-[#52525B]">
               Remember to click &ldquo;Save All Changes&rdquo; above to publish updates.
             </span>
           </div>

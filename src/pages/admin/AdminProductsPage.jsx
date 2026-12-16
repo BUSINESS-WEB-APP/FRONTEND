@@ -667,9 +667,9 @@ export default function AdminProductsPage() {
 
       {/* Add/Edit Product Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 z-[90] bg-black/75 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
-          <div className="admin-dark-form bg-[#121215] text-[#FAFAFA] border border-white/15 w-full max-w-4xl max-h-[92dvh] flex flex-col shadow-2xl">
-            <div className="p-4 sm:p-5 bg-[#0E0E0E] border-b border-white/10 text-white flex items-center justify-between shrink-0">
+        <div className="fixed inset-0 z-[90] bg-black/70 flex items-center justify-center p-2.5 sm:p-4 overflow-y-auto">
+          <div className="bg-white text-[#0E0E0E] border border-black/15 rounded-2xl w-full max-w-4xl max-h-[92dvh] flex flex-col shadow-2xl overflow-hidden">
+            <div className="p-4 sm:p-5 bg-[#0E0E0E] text-white flex items-center justify-between shrink-0">
               <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#E04B56]">
                 {editingId ? 'Edit Product' : 'Add New Product'}
               </h2>
@@ -727,8 +727,8 @@ export default function AdminProductsPage() {
                             active
                               ? sec.key === 'women'
                                 ? 'bg-[#8B0E18] text-white border-[#8B0E18]'
-                                : 'bg-white text-[#0E0E0E] border-white'
-                              : 'bg-[#1C1C22] text-white/75 border-white/20 hover:border-white'
+                                : 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+                              : 'bg-white text-[#52525B] border-black/15 hover:border-[#0E0E0E]'
                           }`}
                         >
                           {sec.label}
@@ -769,20 +769,20 @@ export default function AdminProductsPage() {
                 </div>
 
                 {catManagerOpen && (
-                  <div className="sm:col-span-2 border border-white/15 bg-[#18181D] p-3.5 sm:p-4 space-y-3.5 text-[#FAFAFA]">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
+                  <div className="sm:col-span-2 rounded-xl border border-black/15 bg-[#FAFAFA] p-3.5 sm:p-4 space-y-3.5 text-[#0E0E0E]">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/10 pb-2.5">
                       <div>
-                        <p className="font-bold uppercase tracking-wider text-white">
+                        <p className="font-bold uppercase tracking-wider text-[#0E0E0E]">
                           {catEditingId ? 'Edit Clothing Category' : 'Manage Clothing Categories'}
                         </p>
-                        <p className="text-[11px] text-white/60">
+                        <p className="text-[11px] text-[#52525B]">
                           Add, edit, or delete clothing options directly in the database.
                         </p>
                       </div>
                       <button
                         type="button"
                         onClick={() => setCatShowAll((s) => !s)}
-                        className="text-[11px] font-semibold underline text-white/80 hover:text-white cursor-pointer"
+                        className="text-[11px] font-semibold underline text-[#52525B] hover:text-[#0E0E0E] cursor-pointer"
                       >
                         {catShowAll
                           ? `Show ${formatSectionLabel(form.gender)} only`
@@ -840,7 +840,7 @@ export default function AdminProductsPage() {
                           type="button"
                           disabled={catSaving}
                           onClick={handleSaveInlineCategory}
-                          className="flex-1 min-h-[36px] rounded-full bg-white text-[#0E0E0E] px-3 py-1.5 font-bold uppercase tracking-wider hover:bg-[#8B0E18] hover:text-white transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-1"
+                          className="flex-1 min-h-[36px] rounded-full bg-[#0E0E0E] text-white px-3 py-1.5 font-bold uppercase tracking-wider hover:bg-[#8B0E18] transition-colors cursor-pointer disabled:opacity-50 inline-flex items-center justify-center gap-1"
                         >
                           <Check className="w-3.5 h-3.5" />
                           {catSaving ? 'Saving...' : catEditingId ? 'Update' : 'Add'}
@@ -857,7 +857,7 @@ export default function AdminProductsPage() {
                                 status: 'available',
                               });
                             }}
-                            className="min-h-[36px] rounded-full border border-white/25 bg-[#1C1C22] px-3 text-white hover:border-white cursor-pointer"
+                            className="min-h-[36px] rounded-full border border-black/20 bg-white px-3 text-[#0E0E0E] hover:border-[#0E0E0E] cursor-pointer"
                           >
                             Cancel
                           </button>
@@ -890,8 +890,8 @@ export default function AdminProductsPage() {
                             }}
                             className={`rounded-full px-2.5 py-1 border text-[10px] font-bold uppercase tracking-wider cursor-pointer transition-colors ${
                               isChecked
-                                ? 'bg-white text-[#0E0E0E] border-white'
-                                : 'bg-[#1C1C22] text-white/70 border-white/20 hover:border-white'
+                                ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+                                : 'bg-white text-[#52525B] border-black/20 hover:border-[#0E0E0E]'
                             }`}
                           >
                             {sec.label}
@@ -900,7 +900,7 @@ export default function AdminProductsPage() {
                       })}
                     </div>
 
-                    <div className="max-h-44 overflow-y-auto divide-y divide-white/10 border border-white/15 bg-[#121215]">
+                    <div className="max-h-44 overflow-y-auto divide-y divide-black/10 rounded-xl border border-black/10 bg-white">
                       {(catShowAll ? categories : sectionCategories).map((c) => {
                         const secs = getCategorySections(c);
                         return (
@@ -910,20 +910,20 @@ export default function AdminProductsPage() {
                           >
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="font-bold text-white">
+                                <span className="font-bold text-[#0E0E0E]">
                                   {c.parentCategory?.name ? `${c.parentCategory.name} → ` : ''}
                                   {c.name}
                                 </span>
                                 {secs.map((sk) => (
                                   <span
                                     key={sk}
-                                    className="px-1.5 py-0.5 text-[9px] font-bold uppercase bg-white/10 border border-white/15 text-white/80"
+                                    className="px-1.5 py-0.5 text-[9px] font-bold uppercase bg-[#FAFAFA] border border-black/15 text-[#3A3A3A]"
                                   >
                                     {formatSectionLabel(sk)}
                                   </span>
                                 ))}
                                 {typeof c.productCount === 'number' && (
-                                  <span className="text-[10px] text-white/55">
+                                  <span className="text-[10px] text-[#52525B]">
                                     ({c.productCount})
                                   </span>
                                 )}
@@ -942,7 +942,7 @@ export default function AdminProductsPage() {
                                   });
                                 }}
                                 aria-label={`Edit category ${c.name}`}
-                                className="p-1.5 rounded-full border border-white/20 text-white/80 hover:bg-white hover:text-[#0E0E0E] transition-colors cursor-pointer"
+                                className="p-1.5 rounded-full border border-black/15 text-[#3A3A3A] hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
                               >
                                 <Edit2 className="w-3 h-3" />
                               </button>
@@ -951,7 +951,7 @@ export default function AdminProductsPage() {
                                 disabled={catDeletingId === c._id}
                                 onClick={() => handleDeleteInlineCategory(c)}
                                 aria-label={`Delete category ${c.name}`}
-                                className="p-1.5 rounded-full border border-red-400/40 bg-red-950/50 text-red-300 hover:bg-red-700 hover:text-white transition-colors cursor-pointer disabled:opacity-40"
+                                className="p-1.5 rounded-full border border-red-200 bg-red-50 text-red-700 hover:bg-red-700 hover:text-white transition-colors cursor-pointer disabled:opacity-40"
                               >
                                 <Trash2 className="w-3 h-3" />
                               </button>
@@ -1048,11 +1048,11 @@ export default function AdminProductsPage() {
               </div>
 
               {/* Multi Image Upload */}
-              <div className="border border-white/15 p-3.5 sm:p-4 bg-[#18181D] space-y-3">
+              <div className="rounded-xl border border-black/15 p-3.5 sm:p-4 bg-[#FAFAFA] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-bold uppercase text-white">Product Images</span>
-                  <label className="rounded-full min-h-[36px] bg-white text-[#0E0E0E] px-4 py-1.5 cursor-pointer flex items-center gap-1.5 font-semibold uppercase hover:bg-white/90 transition-colors">
-                    <Upload className="w-3.5 h-3.5 text-[#8B0E18]" />
+                  <span className="font-bold uppercase text-[#0E0E0E]">Product Images</span>
+                  <label className="rounded-full min-h-[36px] bg-[#0E0E0E] text-white px-4 py-1.5 cursor-pointer flex items-center gap-1.5 font-semibold uppercase hover:bg-[#3A3A3A] transition-colors">
+                    <Upload className="w-3.5 h-3.5 text-[#E04B56]" />
                     {uploading ? 'Uploading...' : 'Upload Files'}
                     <input type="file" multiple accept="image/*" onChange={handleImageUpload} className="hidden" />
                   </label>
@@ -1063,7 +1063,7 @@ export default function AdminProductsPage() {
                     placeholder="Or paste image URL (/uploads/catalog/tee-black.jpg)"
                     value={imageUrlInput}
                     onChange={(e) => setImageUrlInput(e.target.value)}
-                    className="flex-1 min-h-[40px] border border-white/15 px-3 py-2 min-w-0"
+                    className="flex-1 min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 min-w-0"
                   />
                   <button
                     type="button"
@@ -1075,7 +1075,7 @@ export default function AdminProductsPage() {
                       }));
                       setImageUrlInput('');
                     }}
-                    className="rounded-full min-h-[38px] border border-white/25 bg-[#1C1C22] text-white px-4 py-1.5 font-semibold uppercase hover:bg-white hover:text-[#0E0E0E] transition-colors cursor-pointer shrink-0"
+                    className="rounded-full min-h-[38px] border border-black/20 bg-white text-[#0E0E0E] px-4 py-1.5 font-semibold uppercase hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer shrink-0"
                   >
                     Add URL
                   </button>
@@ -1083,7 +1083,7 @@ export default function AdminProductsPage() {
 
                 <div className="flex flex-wrap gap-3">
                   {form.images.map((img, i) => (
-                    <div key={i} className="relative w-20 h-24 border border-white/20 bg-[#0E0E0E] p-1">
+                    <div key={i} className="relative w-20 h-24 rounded-xl border border-black/15 bg-white p-1">
                       <img src={resolveImageUrl(img.url)} alt="" className="w-full h-full object-contain" />
                       <button
                         type="button"
@@ -1104,9 +1104,9 @@ export default function AdminProductsPage() {
               </div>
 
               {/* Colors */}
-              <div className="border border-white/15 p-3.5 sm:p-4 bg-[#18181D] space-y-2.5">
+              <div className="rounded-xl border border-black/15 p-3.5 sm:p-4 bg-[#FAFAFA] space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold uppercase text-white">Colors</span>
+                  <span className="font-bold uppercase text-[#0E0E0E]">Colors</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -1115,7 +1115,7 @@ export default function AdminProductsPage() {
                         colors: [...prev.colors, { name: 'Bone', hex: '#EFECE4' }],
                       }))
                     }
-                    className="rounded-full border border-white/25 bg-[#1C1C22] text-white px-3.5 py-1 uppercase font-semibold hover:bg-white hover:text-[#0E0E0E] transition-colors cursor-pointer"
+                    className="rounded-full border border-black/20 bg-white text-[#0E0E0E] px-3.5 py-1 uppercase font-semibold hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
                   >
                     + Add Color
                   </button>
@@ -1130,7 +1130,7 @@ export default function AdminProductsPage() {
                         setForm({ ...form, colors: copy });
                       }}
                       placeholder="Color name"
-                      className="border border-white/15 px-2.5 py-2 flex-1 min-w-0 min-h-[38px]"
+                      className="rounded-xl bg-white border border-black/15 px-2.5 py-2 flex-1 min-w-0 min-h-[38px]"
                     />
                     <input
                       type="color"
@@ -1140,7 +1140,7 @@ export default function AdminProductsPage() {
                         copy[idx].hex = e.target.value;
                         setForm({ ...form, colors: copy });
                       }}
-                      className="w-10 h-9 border border-white/20 cursor-pointer shrink-0"
+                      className="w-10 h-9 rounded-lg border border-black/20 cursor-pointer shrink-0"
                     />
                     <button
                       type="button"
@@ -1151,7 +1151,7 @@ export default function AdminProductsPage() {
                           colors: prev.colors.filter((_, i) => i !== idx),
                         }))
                       }
-                      className="text-red-400 hover:text-red-300 p-2 cursor-pointer shrink-0"
+                      className="text-red-600 hover:text-red-800 p-2 cursor-pointer shrink-0"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -1160,9 +1160,9 @@ export default function AdminProductsPage() {
               </div>
 
               {/* Variants */}
-              <div className="border border-white/15 p-3.5 sm:p-4 bg-[#18181D] space-y-3">
+              <div className="rounded-xl border border-black/15 p-3.5 sm:p-4 bg-[#FAFAFA] space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-bold uppercase text-white">Size / Color Variants &amp; Stock</span>
+                  <span className="font-bold uppercase text-[#0E0E0E]">Size / Color Variants &amp; Stock</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -1179,7 +1179,7 @@ export default function AdminProductsPage() {
                         ],
                       }))
                     }
-                    className="rounded-full border border-white/25 bg-[#1C1C22] text-white px-3.5 py-1 uppercase font-semibold hover:bg-white hover:text-[#0E0E0E] transition-colors cursor-pointer"
+                    className="rounded-full border border-black/20 bg-white text-[#0E0E0E] px-3.5 py-1 uppercase font-semibold hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
                   >
                     + Add Variant
                   </button>
@@ -1277,16 +1277,16 @@ export default function AdminProductsPage() {
                       onChange={(e) => setForm({ ...form, [key]: e.target.checked })}
                       className="w-4 h-4 accent-[#0E0E0E]"
                     />
-                    <span className="uppercase font-semibold text-white/85">{label}</span>
+                    <span className="uppercase font-semibold text-[#3A3A3A]">{label}</span>
                   </label>
                 ))}
               </div>
 
-              <div className="flex flex-col-reverse sm:flex-row justify-between gap-2.5 pt-4 border-t border-white/15">
+              <div className="flex flex-col-reverse sm:flex-row justify-between gap-2.5 pt-4 border-t border-black/15">
                 <button
                   type="button"
                   onClick={() => setPreviewProduct(form)}
-                  className="min-h-[40px] rounded-full border border-white/25 bg-[#1C1C22] text-white px-5 py-2 text-[11px] uppercase font-semibold inline-flex items-center justify-center gap-1.5 hover:border-white cursor-pointer"
+                  className="min-h-[40px] rounded-full border border-black/20 bg-white text-[#0E0E0E] px-5 py-2 text-[11px] uppercase font-semibold inline-flex items-center justify-center gap-1.5 hover:border-[#0E0E0E] cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" /> Website Preview
                 </button>
@@ -1294,14 +1294,14 @@ export default function AdminProductsPage() {
                   <button
                     type="button"
                     onClick={() => setModalOpen(false)}
-                    className="min-h-[40px] rounded-full border border-white/20 px-5 py-2 text-[11px] uppercase font-semibold text-white/80 hover:border-white cursor-pointer"
+                    className="min-h-[40px] rounded-full border border-black/20 bg-white px-5 py-2 text-[11px] uppercase font-semibold text-[#0E0E0E] hover:border-[#0E0E0E] cursor-pointer"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="min-h-[40px] rounded-full bg-white text-[#0E0E0E] px-7 py-2 text-[11px] uppercase font-semibold hover:bg-[#E4E4E7] cursor-pointer"
+                    className="min-h-[40px] rounded-full bg-[#0E0E0E] text-white px-7 py-2 text-[11px] uppercase font-semibold hover:bg-[#3A3A3A] cursor-pointer"
                   >
                     {saving ? 'Saving...' : editingId ? 'Save Changes' : 'Create Product'}
                   </button>

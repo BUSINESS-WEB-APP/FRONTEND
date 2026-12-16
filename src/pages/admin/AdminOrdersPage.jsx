@@ -484,17 +484,17 @@ export default function AdminOrdersPage() {
               {/* Right update form */}
               <form
                 onSubmit={handleUpdateOrder}
-                className="lg:col-span-5 admin-dark-form bg-[#121215] text-[#FAFAFA] border border-white/15 p-4 space-y-3 h-fit"
+                className="lg:col-span-5 bg-white text-[#0E0E0E] border border-black/15 rounded-2xl p-4 space-y-3 h-fit"
               >
-                <h3 className="font-bold uppercase border-b border-white/10 pb-2 text-white">
+                <h3 className="font-bold uppercase border-b border-black/10 pb-2 text-[#0E0E0E]">
                   Update Status &amp; Tracking
                 </h3>
                 <div>
-                  <label className="block font-semibold uppercase mb-1">Order Status</label>
+                  <label className="block font-semibold uppercase text-[#3A3A3A] mb-1">Order Status</label>
                   <select
                     value={updateForm.orderStatus}
                     onChange={(e) => setUpdateForm({ ...updateForm, orderStatus: e.target.value })}
-                    className="w-full min-h-[40px] border border-white/15 px-2.5 py-2 uppercase"
+                    className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-2.5 py-2 uppercase text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                   >
                     {ORDER_STATUSES.map((s) => (
                       <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>
@@ -502,11 +502,11 @@ export default function AdminOrdersPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold uppercase mb-1">Payment Status</label>
+                  <label className="block font-semibold uppercase text-[#3A3A3A] mb-1">Payment Status</label>
                   <select
                     value={updateForm.paymentStatus}
                     onChange={(e) => setUpdateForm({ ...updateForm, paymentStatus: e.target.value })}
-                    className="w-full min-h-[40px] border border-white/15 px-2.5 py-2 uppercase"
+                    className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-2.5 py-2 uppercase text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                   >
                     {['pending', 'paid', 'failed', 'refunded'].map((s) => (
                       <option key={s} value={s}>{s}</option>
@@ -514,33 +514,33 @@ export default function AdminOrdersPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-semibold uppercase mb-1">Courier / Carrier</label>
+                  <label className="block font-semibold uppercase text-[#3A3A3A] mb-1">Courier / Carrier</label>
                   <input
                     value={updateForm.carrier}
                     onChange={(e) => setUpdateForm({ ...updateForm, carrier: e.target.value })}
-                    className="w-full min-h-[40px] border border-white/15 px-2.5 py-2"
+                    className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-2.5 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold uppercase mb-1">Tracking / AWB Number</label>
+                  <label className="block font-semibold uppercase text-[#3A3A3A] mb-1">Tracking / AWB Number</label>
                   <input
                     value={updateForm.trackingNumber}
                     onChange={(e) => setUpdateForm({ ...updateForm, trackingNumber: e.target.value })}
-                    className="w-full min-h-[40px] border border-white/15 px-2.5 py-2"
+                    className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-2.5 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold uppercase mb-1">Timeline Update Note</label>
+                  <label className="block font-semibold uppercase text-[#3A3A3A] mb-1">Timeline Update Note</label>
                   <input
                     placeholder="e.g. Dispatched via BlueDart Air"
                     value={updateForm.statusNote}
                     onChange={(e) => setUpdateForm({ ...updateForm, statusNote: e.target.value })}
-                    className="w-full min-h-[40px] border border-white/15 px-2.5 py-2"
+                    className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-2.5 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="w-full min-h-[40px] rounded-full bg-white text-[#0E0E0E] py-2 text-[11px] font-bold uppercase tracking-wider hover:bg-[#E4E4E7] cursor-pointer"
+                  className="w-full min-h-[40px] rounded-full bg-[#0E0E0E] text-white py-2 text-[11px] font-bold uppercase tracking-wider hover:bg-[#3A3A3A] cursor-pointer"
                 >
                   Save Order Update
                 </button>

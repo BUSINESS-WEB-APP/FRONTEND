@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Package,
   MapPin,
@@ -19,15 +19,24 @@ import {
 } from 'lucide-react';
 import api, { formatINR, resolveImageUrl, setPageSEO } from '../api/client';
 import { useAuth } from '../context/AuthContext';
+import { mergeCartLists, useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
+import { consumePendingAction, peekPendingAction } from '../utils/pendingAuthAction';
 import ConfirmDialog from '../components/ConfirmDialog';
 
 export default function AccountPage({ defaultAuthMode = 'login' }) {
-  const { user, loading, login, register, logout, refreshUser } = useAuth();
+  const { user, loading, login, register, logout, refreshUser, ensureWishlistItem } = useAuth();
+  const { addCartItemDirect, replaceAndSyncCart } = useCart();
   const { showToast } = useToast();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  const initialMode = searchParams.get('mode') === 'register' ? 'register' : defaultAuthMode;
+  const authReason = searchParams.get('reason') || '';
+  const pendingPreview = peekPendingAction();
 
   // Auth modes: 'login' | 'register' | 'forgot'
-  const [authTab, setAuthTab] = useState(defaultAuthMode);
+  const [authTab, setAuthTab] = useState(initialMode);
   const [authForm, setAuthForm] = useState({ name: '', email: '', phone: '', password: '' });
   const [showPassword, setShowPassword] = useState(false);
   const [authSubmitting, setAuthSubmitting] = useState(false);
@@ -64,25 +73,75 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
   }, []);
 
   useEffect(() => {
+    const m = searchParams.get('mode');
+    if (m === 'register' || m === 'login') {
+      setAuthTab(m);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
     if (user) {
       setProfileForm((p) => ({ ...p, name: user.name || '', phone: user.phone || '' }));
       api.get('/orders/my').then((r) => setOrders(r.data.orders || [])).catch(() => {});
     }
   }, [user]);
 
+  const completePendingAfterAuth = async (loggedInUser) => {
+    const pending = consumePendingAction();
+    if (!pending) return;
+    if (pending.type === 'bag' && pending.item) {
+      await addCartItemDirect(pending.item, {
+        openDrawer: !pending.redirectCheckout,
+        baseCart: loggedInUser.cart || [],
+      });
+      showToast(`Added ${pending.productName || pending.item.name} (${pending.item.size}) to bag`);
+      navigate(pending.redirectCheckout ? '/checkout' : pending.returnTo || '/shop', {
+        replace: true,
+      });
+      return;
+    }
+    if (pending.type === 'checkout') {
+      if (Array.isArray(pending.legacyItems) && pending.legacyItems.length > 0) {
+        const merged = mergeCartLists(loggedInUser.cart || [], pending.legacyItems);
+        await replaceAndSyncCart(merged);
+      }
+      navigate('/checkout', { replace: true });
+      return;
+    }
+    if (pending.type === 'wishlist' && pending.productId) {
+      const res = await ensureWishlistItem(pending.productId, loggedInUser);
+      showToast(res.alreadySaved ? 'Item is already in your wishlist' : 'Saved to wishlist', 'info');
+      navigate(pending.returnTo || '/wishlist', { replace: true });
+      return;
+    }
+    if (pending.type === 'wishlist-page') {
+      navigate('/wishlist', { replace: true });
+    }
+  };
+
   const handleAuthSubmit = async (e) => {
     e.preventDefault();
     setAuthSubmitting(true);
     try {
+      let loggedInUser;
       if (authTab === 'login') {
-        await login(authForm.email, authForm.password);
+        loggedInUser = await login(authForm.email, authForm.password);
         showToast('Welcome back to REDVEIN!');
       } else {
-        await register(authForm);
+        loggedInUser = await register(authForm);
         showToast('Account created successfully!');
       }
+      await completePendingAfterAuth(loggedInUser);
     } catch (err) {
-      showToast(err.response?.data?.message || 'Authentication failed', 'error');
+      const status = err.response?.status;
+      const msg = err.response?.data?.message || 'Authentication failed';
+      if (authTab === 'register' && status === 409) {
+        showToast('Account already exists for this email — please sign in', 'info');
+        setAuthTab('login');
+        setAuthForm((p) => ({ ...p, password: '' }));
+      } else {
+        showToast(msg, 'error');
+      }
     } finally {
       setAuthSubmitting(false);
     }
@@ -224,7 +283,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
   if (!user) {
     return (
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
-        <div className="bg-white border border-black/15 shadow-sm grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+        <div className="bg-white rounded-2xl border border-black/15 shadow-sm grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
           {/* Editorial Left Column (Desktop) */}
           <div className="hidden lg:flex lg:col-span-5 bg-[#0E0E0E] text-white relative flex-col justify-between p-10">
             <img
@@ -270,6 +329,23 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   </h2>
                 </div>
 
+                {(pendingPreview || authReason) && (
+                  <div className="mb-5 rounded-xl border border-[#8B0E18]/25 bg-[#FAFAFA] px-4 py-3 text-xs text-[#3A3A3A]">
+                    <p className="font-semibold text-[#0E0E0E]">
+                      {pendingPreview?.type === 'checkout' || authReason === 'checkout'
+                        ? 'Account verification required for checkout'
+                        : pendingPreview?.type === 'bag' || authReason === 'bag'
+                        ? 'Sign in or create an account to add this item to your bag'
+                        : 'Sign in or create an account to save items to your wishlist'}
+                    </p>
+                    <p className="text-[11px] text-[#52525B] mt-0.5">
+                      {pendingPreview?.productName
+                        ? `Selected: ${pendingPreview.productName}${pendingPreview.item ? ` (${pendingPreview.item.size} / ${pendingPreview.item.color} × ${pendingPreview.item.quantity})` : ''}. We will complete this automatically right after you sign in.`
+                        : 'Your selected items will stay preserved and resume right where you left off.'}
+                    </p>
+                  </div>
+                )}
+
                 {/* Tabs */}
                 <div className="grid grid-cols-2 rounded-full bg-[#FAFAFA] p-1 border border-black/10 mb-7">
                   <button
@@ -308,7 +384,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                           placeholder="Arjun Mehta"
                           value={authForm.name}
                           onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
-                          className="w-full bg-[#FAFAFA]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                          className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
                         />
                       </div>
                       <div>
@@ -319,7 +395,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                           placeholder="+91 98XXXXXXXX"
                           value={authForm.phone}
                           onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })}
-                          className="w-full bg-[#FAFAFA]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                          className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
                         />
                       </div>
                     </div>
@@ -335,7 +411,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                       placeholder="you@example.com"
                       value={authForm.email}
                       onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
-                      className="w-full bg-[#FAFAFA]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                      className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
                     />
                   </div>
 
@@ -366,7 +442,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         placeholder="Minimum 6 characters"
                         value={authForm.password}
                         onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-                        className="w-full bg-[#FAFAFA]/60 border border-black/15 px-3.5 py-2.5 pr-11 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                        className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 pr-11 text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
                       />
                       <button
                         type="button"
@@ -390,6 +466,32 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                       ? 'Sign In'
                       : 'Create Account'}
                   </button>
+
+                  <p className="text-center text-xs text-[#52525B] pt-2">
+                    {authTab === 'login' ? (
+                      <>
+                        New to REDVEIN?{' '}
+                        <button
+                          type="button"
+                          onClick={() => setAuthTab('register')}
+                          className="font-semibold text-[#0E0E0E] underline underline-offset-2 cursor-pointer"
+                        >
+                          Create an account
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        Already have an account?{' '}
+                        <button
+                          type="button"
+                          onClick={() => setAuthTab('login')}
+                          className="font-semibold text-[#0E0E0E] underline underline-offset-2 cursor-pointer"
+                        >
+                          Sign in
+                        </button>
+                      </>
+                    )}
+                  </p>
                 </form>
               </>
             ) : (
@@ -433,7 +535,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         placeholder="you@example.com"
                         value={forgotEmail}
                         onChange={(e) => setForgotEmail(e.target.value)}
-                        className="w-full bg-[#FAFAFA]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none"
+                        className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                       />
                     </div>
                     <button
@@ -461,7 +563,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         placeholder="123456"
                         value={resetCode}
                         onChange={(e) => setResetCode(e.target.value)}
-                        className="w-full bg-[#FAFAFA]/60 border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] tracking-widest focus:bg-white focus:border-[#0E0E0E] focus:outline-none"
+                        className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] tracking-widest focus:border-[#0E0E0E] focus:outline-none"
                       />
                     </div>
                     <div>
@@ -476,7 +578,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                           placeholder="Minimum 6 characters"
                           value={newForgotPassword}
                           onChange={(e) => setNewForgotPassword(e.target.value)}
-                          className="w-full bg-[#FAFAFA]/60 border border-black/15 px-3.5 py-2.5 pr-11 text-sm text-[#0E0E0E] focus:bg-white focus:border-[#0E0E0E] focus:outline-none"
+                          className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 pr-11 text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                         />
                         <button
                           type="button"
@@ -677,7 +779,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 ))}
               </div>
 
-              <form onSubmit={handleAddAddress} className="bg-white border border-black/15 p-5 space-y-3 text-xs">
+              <form onSubmit={handleAddAddress} className="bg-white rounded-2xl border border-black/15 p-5 space-y-3 text-xs">
                 <h3 className="font-bold uppercase tracking-wider flex items-center gap-1.5 text-[#0E0E0E]">
                   <Plus className="w-4 h-4" /> Add New Address
                 </h3>
@@ -686,14 +788,14 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                     placeholder="Label (Home/Work)"
                     value={addrForm.label}
                     onChange={(e) => setAddrForm({ ...addrForm, label: e.target.value })}
-                    className="border border-black/20 px-3 py-2"
+                    className="rounded-xl bg-white border border-black/20 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
                   />
                   <input
                     required
                     placeholder="Full Name *"
                     value={addrForm.fullName}
                     onChange={(e) => setAddrForm({ ...addrForm, fullName: e.target.value })}
-                    className="border border-black/20 px-3 py-2"
+                    className="rounded-xl bg-white border border-black/20 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
                   />
                 </div>
                 <input
@@ -701,14 +803,14 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   placeholder="Phone *"
                   value={addrForm.phone}
                   onChange={(e) => setAddrForm({ ...addrForm, phone: e.target.value })}
-                  className="w-full border border-black/20 px-3 py-2"
+                  className="w-full rounded-xl bg-white border border-black/20 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
                 />
                 <input
                   required
                   placeholder="Address Line 1 *"
                   value={addrForm.line1}
                   onChange={(e) => setAddrForm({ ...addrForm, line1: e.target.value })}
-                  className="w-full border border-black/20 px-3 py-2"
+                  className="w-full rounded-xl bg-white border border-black/20 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
                 />
                 <div className="grid grid-cols-3 gap-2">
                   <input
@@ -716,21 +818,21 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                     placeholder="City *"
                     value={addrForm.city}
                     onChange={(e) => setAddrForm({ ...addrForm, city: e.target.value })}
-                    className="border border-black/20 px-3 py-2"
+                    className="rounded-xl bg-white border border-black/20 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
                   />
                   <input
                     required
                     placeholder="State *"
                     value={addrForm.state}
                     onChange={(e) => setAddrForm({ ...addrForm, state: e.target.value })}
-                    className="border border-black/20 px-3 py-2"
+                    className="rounded-xl bg-white border border-black/20 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
                   />
                   <input
                     required
                     placeholder="Pincode *"
                     value={addrForm.pincode}
                     onChange={(e) => setAddrForm({ ...addrForm, pincode: e.target.value })}
-                    className="border border-black/20 px-3 py-2"
+                    className="rounded-xl bg-white border border-black/20 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
                   />
                 </div>
                 <button
@@ -744,7 +846,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
           )}
 
           {activeTab === 'profile' && (
-            <form onSubmit={handleProfileUpdate} className="bg-white border border-black/15 p-6 max-w-lg space-y-4 text-xs">
+            <form onSubmit={handleProfileUpdate} className="bg-white rounded-2xl border border-black/15 p-6 max-w-lg space-y-4 text-xs">
               <h2 className="font-display text-xl font-extrabold uppercase text-[#0E0E0E]">
                 Profile &amp; Password
               </h2>
@@ -753,7 +855,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 <input
                   value={profileForm.name}
                   onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
-                  className="w-full border border-black/20 px-3 py-2.5"
+                  className="w-full rounded-xl bg-white border border-black/20 px-3 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
                 />
               </div>
               <div>
@@ -761,7 +863,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 <input
                   value={profileForm.phone}
                   onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
-                  className="w-full border border-black/20 px-3 py-2.5"
+                  className="w-full rounded-xl bg-white border border-black/20 px-3 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
                 />
               </div>
               <div className="pt-2 border-t border-black/10">
@@ -771,14 +873,14 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   placeholder="Current Password"
                   value={profileForm.currentPassword}
                   onChange={(e) => setProfileForm({ ...profileForm, currentPassword: e.target.value })}
-                  className="w-full border border-black/20 px-3 py-2.5 mb-2.5"
+                  className="w-full rounded-xl bg-white border border-black/20 px-3 py-2.5 mb-2.5 focus:border-[#0E0E0E] focus:outline-none"
                 />
                 <input
                   type="password"
                   placeholder="New Password (min 6 chars)"
                   value={profileForm.newPassword}
                   onChange={(e) => setProfileForm({ ...profileForm, newPassword: e.target.value })}
-                  className="w-full border border-black/20 px-3 py-2.5"
+                  className="w-full rounded-xl bg-white border border-black/20 px-3 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
                 />
               </div>
               <button

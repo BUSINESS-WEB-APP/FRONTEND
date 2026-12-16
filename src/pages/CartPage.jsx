@@ -1,18 +1,32 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Trash2, Plus, Minus, Tag, ArrowRight, ShoppingBag, Ban } from 'lucide-react';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { useToast } from '../context/ToastContext';
 import ExchangePolicyNotice from '../components/ExchangePolicyNotice';
 import api, { formatINR, resolveImageUrl, setPageSEO } from '../api/client';
+import { savePendingAction } from '../utils/pendingAuthAction';
 
 export default function CartPage() {
   const { items, subtotal, updateQuantity, removeItem, coupon, setCoupon } = useCart();
+  const { user } = useAuth();
   const { settings } = useStore();
   const { showToast } = useToast();
+  const navigate = useNavigate();
   const [couponInput, setCouponInput] = useState(coupon?.code || '');
   const [applying, setApplying] = useState(false);
+
+  const handleCheckout = () => {
+    if (!user) {
+      savePendingAction({ type: 'checkout', legacyItems: items, returnTo: '/checkout' });
+      showToast('Please sign in or create an account to proceed to checkout', 'info');
+      navigate('/account?mode=login&reason=checkout');
+      return;
+    }
+    navigate('/checkout');
+  };
 
   useEffect(() => {
     setPageSEO('Shopping Bag | REDVEIN', 'Review your streetwear bag and apply promo codes.', {
@@ -135,24 +149,24 @@ export default function CartPage() {
 
           {/* Summary */}
           <div className="lg:col-span-4">
-            <div className="bg-white border border-black/20 p-6 sticky top-28 space-y-5">
+            <div className="bg-white rounded-2xl border border-black/15 p-6 sticky top-28 space-y-5">
               <h2 className="font-display text-xl font-extrabold uppercase">Order Summary</h2>
 
               <form onSubmit={applyCoupon} className="flex gap-2">
-                <div className="flex-1 flex items-center border border-black/30 px-2.5">
+                <div className="flex-1 flex items-center rounded-xl bg-white border border-black/15 px-3">
                   <Tag className="w-3.5 h-3.5 text-black/50 mr-2 shrink-0" />
                   <input
                     type="text"
                     placeholder="COUPON (E.G. RAW10)"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
-                    className="w-full py-2 text-xs font-mono uppercase focus:outline-none min-w-0"
+                    className="w-full py-2.5 text-xs font-mono uppercase bg-white focus:outline-none min-w-0"
                   />
                 </div>
                 <button
                   type="submit"
                   disabled={applying}
-                  className="rounded-full bg-[#0E0E0E] text-white px-5 py-2 text-[11px] font-mono font-semibold uppercase tracking-wider shrink-0 hover:bg-[#3A3A3A] transition-colors"
+                  className="rounded-full bg-[#0E0E0E] text-white px-5 py-2 text-[11px] font-mono font-semibold uppercase tracking-wider shrink-0 hover:bg-[#3A3A3A] transition-colors cursor-pointer"
                 >
                   Apply
                 </button>
@@ -201,12 +215,13 @@ export default function CartPage() {
 
               <ExchangePolicyNotice />
 
-              <Link
-                to="/checkout"
-                className="w-full rounded-full bg-[#0E0E0E] text-white py-3 text-[11px] font-mono font-semibold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#3A3A3A] transition-colors"
+              <button
+                type="button"
+                onClick={handleCheckout}
+                className="w-full rounded-full bg-[#0E0E0E] text-white py-3 text-[11px] font-mono font-semibold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#3A3A3A] transition-colors cursor-pointer"
               >
                 Proceed To Checkout <ArrowRight className="w-4 h-4" />
-              </Link>
+              </button>
             </div>
           </div>
         </div>
