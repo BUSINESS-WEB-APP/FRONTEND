@@ -120,11 +120,26 @@ export default function AdminCategoriesPage() {
         isActive: form.status !== 'hidden',
       };
       if (editingId) {
-        await api.put(`/categories/${editingId}`, payload);
-        showToast('Category updated');
+        const { data } = await api.put(`/categories/${editingId}`, payload);
+        const saved = data?.category;
+        if (saved && !Array.isArray(saved.sections)) {
+          showToast(
+            'Category updated, but Men/Women/Unisex assignment requires redeploying the Backend server.',
+            'info'
+          );
+        } else {
+          showToast('Category updated');
+        }
       } else {
-        await api.post('/categories', payload);
-        showToast('Category created');
+        const { data } = await api.post('/categories', payload);
+        if (data?.category && !Array.isArray(data.category.sections)) {
+          showToast(
+            'Category created, but Men/Women/Unisex assignment requires redeploying the Backend server.',
+            'info'
+          );
+        } else {
+          showToast('Category created');
+        }
       }
       invalidateApiCache('/categories');
       invalidateApiCache('/storefront/bootstrap');
@@ -439,8 +454,23 @@ export default function AdminCategoriesPage() {
                 className="w-full min-h-[40px] border border-black/20 px-3 py-2"
               />
               <div className="flex flex-wrap gap-4 pt-1">
+                <label className="flex items-center gap-1.5 cursor-pointer font-medium">
+                  <input
+                    type="checkbox"
+                    checked={form.isActive && form.status !== 'hidden'}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      setForm((prev) => ({
+                        ...prev,
+                        isActive: checked,
+                        status: checked ? (prev.status === 'hidden' ? 'available' : prev.status) : 'hidden',
+                      }));
+                    }}
+                    className="w-4 h-4 accent-[#0E0E0E]"
+                  />
+                  <span>Active</span>
+                </label>
                 {[
-                  ['isActive', 'Active'],
                   ['showInNavbar', 'Show in Navbar'],
                   ['showOnHome', 'Show on Home'],
                 ].map(([k, lbl]) => (
