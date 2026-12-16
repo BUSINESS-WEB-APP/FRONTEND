@@ -352,7 +352,7 @@ export default function HomePage() {
               </div>
               <Link
                 to="/shop"
-                className="text-xs font-mono font-semibold uppercase tracking-wider flex items-center gap-1 hover:underline shrink-0"
+                className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider text-[#0E0E0E] hover:border-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white transition-colors shrink-0"
               >
                 All Collections <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -479,7 +479,7 @@ export default function HomePage() {
             </div>
             <Link
               to="/new-arrivals"
-              className="border border-black/25 bg-white px-3.5 sm:px-4 py-2 text-xs font-mono font-semibold uppercase tracking-wider hover:bg-[#0E0E0E] hover:text-white transition-colors shrink-0"
+              className="rounded-full border border-black/20 bg-white px-4 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors shrink-0"
             >
               View All
             </Link>
@@ -530,22 +530,23 @@ export default function HomePage() {
                   </p>
                 </div>
 
-                <div className="relative z-10 mt-6 flex flex-wrap items-center gap-3">
+                <div className="relative z-10 mt-6 flex flex-wrap items-center gap-2.5">
                   <Link
                     to={off.linkUrl || '/shop'}
-                    className="bg-white text-[#0E0E0E] px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider hover:bg-[#EFEFF1] transition-colors"
+                    className="rounded-full bg-white text-[#0E0E0E] px-5 py-2 text-[11px] font-mono font-semibold uppercase tracking-wider hover:bg-[#EFEFF1] transition-colors"
                   >
                     Shop Offer
                   </Link>
                   {off.couponCode && (
                     <button
+                      type="button"
                       onClick={() => {
                         navigator.clipboard?.writeText(off.couponCode);
                         showToast(`Coupon ${off.couponCode} copied!`);
                       }}
-                      className="border border-dashed border-white/60 text-white px-4 py-2 text-xs font-mono uppercase hover:bg-white/10"
+                      className="rounded-full border border-dashed border-white/50 text-white px-4 py-1.5 text-[11px] font-mono uppercase hover:bg-white/10 transition-colors cursor-pointer"
                     >
-                      Code: {off.couponCode} (Copy)
+                      Code: {off.couponCode}
                     </button>
                   )}
                 </div>
@@ -569,7 +570,7 @@ export default function HomePage() {
             </div>
             <Link
               to="/best-sellers"
-              className="border border-black/25 bg-white px-3.5 sm:px-4 py-2 text-xs font-mono font-semibold uppercase tracking-wider hover:bg-[#0E0E0E] hover:text-white transition-colors shrink-0"
+              className="rounded-full border border-black/20 bg-white px-4 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors shrink-0"
             >
               View All
             </Link>
@@ -610,9 +611,10 @@ export default function HomePage() {
               </p>
               <Link
                 to={midBanners[0].ctaLink || '/shop'}
-                className="mt-5 sm:mt-6 inline-flex items-center gap-2 bg-[#FAFAFA] text-[#0E0E0E] px-6 py-3 text-xs font-mono font-bold uppercase tracking-widest hover:bg-white transition-colors"
+                className="group mt-5 sm:mt-6 inline-flex items-center gap-2 rounded-full border border-white/40 bg-white text-[#0E0E0E] px-6 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#8B0E18] hover:border-[#8B0E18] hover:text-white transition-colors"
               >
-                {midBanners[0].ctaText || 'SHOP NOW'} <ArrowRight className="w-4 h-4" />
+                <span>{midBanners[0].ctaText || 'SHOP NOW'}</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
           </div>
@@ -633,14 +635,17 @@ export default function HomePage() {
 
         const rawImg = (sections.editorialImage || '').trim();
         const storyImg =
-          rawImg && !rawImg.includes('hero-unisex-4') && !rawImg.includes('hero-2')
+          rawImg &&
+          !rawImg.includes('hero-unisex-4') &&
+          !rawImg.includes('hero-2') &&
+          !rawImg.includes('redvein-brothers-story')
             ? resolveImageUrl(rawImg)
-            : '/redvein-brothers-story.jpg';
+            : '/redvein-story-hoodie.jpg';
 
         return (
           <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
             <div className="grid grid-cols-1 lg:grid-cols-12 border border-black/15 bg-[#0E0E0E] text-[#FAFAFA] overflow-hidden">
-              <div className="lg:col-span-6 p-7 sm:p-11 lg:p-14 flex flex-col justify-between order-2 lg:order-1">
+              <div className="lg:col-span-7 p-7 sm:p-11 lg:p-14 flex flex-col justify-between order-2 lg:order-1">
                 <div>
                   <div className="inline-flex items-center gap-2.5 mb-3">
                     <span className="w-5 h-[1.5px] bg-[#E04B56]" />
@@ -664,7 +669,7 @@ export default function HomePage() {
                   </div>
                   <Link
                     to="/about"
-                    className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/35 bg-white/5 px-6 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#FAFAFA] hover:bg-[#8B0E18] hover:border-[#8B0E18] transition-all duration-300 self-start sm:self-auto"
+                    className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/35 bg-white/5 px-6 py-2 text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#FAFAFA] hover:bg-[#8B0E18] hover:border-[#8B0E18] transition-all duration-300 self-start sm:self-auto"
                   >
                     <span>READ OUR STORY</span>
                     <ArrowRight className="w-3.5 h-3.5 text-[#E04B56] group-hover:text-white transition-transform duration-300 group-hover:translate-x-1" />
@@ -672,18 +677,21 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-6 relative aspect-[4/3] lg:aspect-auto min-h-[260px] lg:min-h-[420px] bg-neutral-900 overflow-hidden order-1 lg:order-2">
-                <img
-                  src={storyImg}
-                  alt={storyTitle}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover object-top"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent pointer-events-none" />
-                <span className="absolute bottom-4 left-4 rounded-full bg-black/70 backdrop-blur-sm border border-white/20 px-3.5 py-1 text-[10px] font-mono uppercase tracking-widest text-white/90">
-                  FOUNDED BY TWO BROTHERS
-                </span>
+              <div className="lg:col-span-5 bg-[#151515] border-b lg:border-b-0 lg:border-l border-white/10 p-6 sm:p-8 lg:p-10 flex items-center justify-center order-1 lg:order-2">
+                <div className="w-full max-w-[340px] mx-auto space-y-2.5">
+                  <div className="aspect-square overflow-hidden border border-white/15 bg-neutral-900">
+                    <img
+                      src={storyImg}
+                      alt="REDVEIN Studio Streetwear Hoodie"
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover object-center"
+                    />
+                  </div>
+                  <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-white/55 text-center">
+                    REDVEIN • Wear Your Identity
+                  </p>
+                </div>
               </div>
             </div>
           </section>

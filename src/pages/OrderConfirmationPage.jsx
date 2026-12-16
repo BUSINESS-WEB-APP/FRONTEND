@@ -52,15 +52,15 @@ export default function OrderConfirmationPage() {
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link
             to={`/track-order?orderNumber=${orderNumber}&email=${encodeURIComponent(order?.customerEmail || '')}`}
-            className="bg-[#0E0E0E] text-white px-6 py-3.5 text-xs font-mono font-bold uppercase tracking-wider flex items-center gap-2"
+            className="rounded-full bg-[#0E0E0E] text-white px-6 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-wider flex items-center gap-2 hover:bg-[#3A3A3A] transition-colors"
           >
             <PackageSearch className="w-4 h-4" /> Track Order
           </Link>
           <Link
             to="/shop"
-            className="border border-black px-6 py-3.5 text-xs font-mono font-semibold uppercase tracking-wider flex items-center gap-2 hover:bg-black/5"
+            className="rounded-full border border-black/25 px-6 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-wider flex items-center gap-2 hover:border-[#0E0E0E] hover:bg-black/5 transition-colors"
           >
-            Continue Shopping <ArrowRight className="w-4 h-4" />
+            Continue Shopping <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       </div>

@@ -86,7 +86,7 @@ const ProductCard = memo(function ProductCard({ product }) {
         <button
           onClick={handleWishlist}
           aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-          className={`absolute top-2 right-2 sm:top-2.5 sm:right-2.5 p-1.5 sm:p-2 border transition-colors z-10 ${
+          className={`absolute top-2 right-2 sm:top-2.5 sm:right-2.5 p-1.5 sm:p-2 rounded-full border transition-colors z-10 ${
             wishlisted
               ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
               : 'bg-white/90 text-[#0E0E0E] border-black/15 hover:bg-[#0E0E0E] hover:text-white'
@@ -106,7 +106,7 @@ const ProductCard = memo(function ProductCard({ product }) {
                 <button
                   key={sz}
                   onClick={() => handleQuickAdd(sz)}
-                  className="flex-1 min-w-[28px] py-1 text-[11px] font-mono font-semibold border border-black/20 hover:bg-[#0E0E0E] hover:text-white transition-colors"
+                  className="flex-1 min-w-[28px] py-1 rounded-full text-[11px] font-mono font-semibold border border-black/20 hover:bg-[#0E0E0E] hover:text-white transition-colors"
                 >
                   {sz}
                 </button>

@@ -733,7 +733,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setDrawerOpen(true)}
-              className="relative ml-0.5 flex items-center justify-center gap-1 sm:gap-1.5 bg-[#0E0E0E] text-white px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-[11px] font-semibold uppercase tracking-wider leading-none hover:bg-[#3A3A3A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="relative ml-0.5 flex items-center justify-center gap-1 sm:gap-1.5 rounded-full bg-[#0E0E0E] text-white px-3 sm:px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider leading-none hover:bg-[#3A3A3A] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               aria-label="Open Shopping Bag"
             >
               <ShoppingBag className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -796,7 +796,7 @@ export default function Navbar() {
                 )}
                 <button
                   type="submit"
-                  className="bg-[#0E0E0E] text-white px-3.5 sm:px-5 py-2.5 text-xs font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] shrink-0 cursor-pointer"
+                  className="rounded-full bg-[#0E0E0E] text-white px-4 sm:px-5 py-1.5 my-1 mr-1 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] shrink-0 cursor-pointer transition-colors"
                 >
                   Search
                 </button>

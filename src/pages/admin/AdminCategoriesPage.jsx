@@ -122,10 +122,13 @@ export default function AdminCategoriesPage() {
       if (editingId) {
         const { data } = await api.put(`/categories/${editingId}`, payload);
         const saved = data?.category;
+        if (saved?._id) {
+          setCategories((prev) => prev.map((c) => (c._id === editingId ? { ...c, ...saved } : c)));
+        }
         if (saved && !Array.isArray(saved.sections)) {
           showToast(
-            'Category updated, but Men/Women/Unisex assignment requires redeploying the Backend server.',
-            'info'
+            'Category saved, but Men/Women/Unisex assignment failed because the live Render Backend needs to be redeployed.',
+            'error'
           );
         } else {
           showToast('Category updated');
@@ -134,8 +137,8 @@ export default function AdminCategoriesPage() {
         const { data } = await api.post('/categories', payload);
         if (data?.category && !Array.isArray(data.category.sections)) {
           showToast(
-            'Category created, but Men/Women/Unisex assignment requires redeploying the Backend server.',
-            'info'
+            'Category created, but Men/Women/Unisex assignment failed because the live Render Backend needs to be redeployed.',
+            'error'
           );
         } else {
           showToast('Category created');

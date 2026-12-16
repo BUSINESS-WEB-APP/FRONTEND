@@ -61,7 +61,7 @@ export default function CartPage() {
           </p>
           <Link
             to="/shop"
-            className="inline-block bg-[#0E0E0E] text-white px-7 py-3.5 text-xs font-mono font-bold uppercase tracking-widest"
+            className="inline-block rounded-full bg-[#0E0E0E] text-white px-7 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] transition-colors"
           >
             Continue Shopping
           </Link>
@@ -104,21 +104,21 @@ export default function CartPage() {
                   </div>
 
                   <div className="flex items-center justify-between mt-4">
-                    <div className="flex items-center border border-black/25">
+                    <div className="flex items-center rounded-full border border-black/25 overflow-hidden">
                       <button
                         onClick={() =>
                           updateQuantity(item.productId, item.size, item.color, item.quantity - 1)
                         }
-                        className="p-2 hover:bg-[#0E0E0E] hover:text-white transition-colors"
+                        className="px-3 py-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors"
                       >
                         <Minus className="w-3.5 h-3.5" />
                       </button>
-                      <span className="px-4 text-xs font-mono font-bold">{item.quantity}</span>
+                      <span className="px-3 text-xs font-mono font-bold">{item.quantity}</span>
                       <button
                         onClick={() =>
                           updateQuantity(item.productId, item.size, item.color, item.quantity + 1)
                         }
-                        className="p-2 hover:bg-[#0E0E0E] hover:text-white transition-colors"
+                        className="px-3 py-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors"
                       >
                         <Plus className="w-3.5 h-3.5" />
                       </button>
@@ -152,7 +152,7 @@ export default function CartPage() {
                 <button
                   type="submit"
                   disabled={applying}
-                  className="bg-[#0E0E0E] text-white px-4 py-2 text-xs font-mono font-bold uppercase shrink-0"
+                  className="rounded-full bg-[#0E0E0E] text-white px-5 py-2 text-[11px] font-mono font-semibold uppercase tracking-wider shrink-0 hover:bg-[#3A3A3A] transition-colors"
                 >
                   Apply
                 </button>
@@ -203,7 +203,7 @@ export default function CartPage() {
 
               <Link
                 to="/checkout"
-                className="w-full bg-[#0E0E0E] text-white py-4 text-xs font-mono font-bold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black/85"
+                className="w-full rounded-full bg-[#0E0E0E] text-white py-3 text-[11px] font-mono font-semibold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#3A3A3A] transition-colors"
               >
                 Proceed To Checkout <ArrowRight className="w-4 h-4" />
               </Link>

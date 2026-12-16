@@ -271,11 +271,11 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 </div>
 
                 {/* Tabs */}
-                <div className="grid grid-cols-2 bg-[#FAFAFA] p-1 border border-black/10 mb-7">
+                <div className="grid grid-cols-2 rounded-full bg-[#FAFAFA] p-1 border border-black/10 mb-7">
                   <button
                     type="button"
                     onClick={() => setAuthTab('login')}
-                    className={`py-2.5 text-xs font-semibold uppercase tracking-wider transition-all ${
+                    className={`rounded-full py-2 text-[11px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${
                       authTab === 'login'
                         ? 'bg-[#0E0E0E] text-white shadow-sm'
                         : 'text-[#52525B] hover:text-[#0E0E0E]'
@@ -286,7 +286,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   <button
                     type="button"
                     onClick={() => setAuthTab('register')}
-                    className={`py-2.5 text-xs font-semibold uppercase tracking-wider transition-all ${
+                    className={`rounded-full py-2 text-[11px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${
                       authTab === 'register'
                         ? 'bg-[#0E0E0E] text-white shadow-sm'
                         : 'text-[#52525B] hover:text-[#0E0E0E]'
@@ -382,7 +382,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   <button
                     type="submit"
                     disabled={authSubmitting}
-                    className="w-full bg-[#0E0E0E] text-white py-3.5 text-xs font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] disabled:opacity-50 transition-colors mt-2"
+                    className="w-full rounded-full bg-[#0E0E0E] text-white py-2.5 text-[11px] font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] disabled:opacity-50 transition-colors mt-2 cursor-pointer"
                   >
                     {authSubmitting
                       ? 'Please wait...'
@@ -439,7 +439,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                     <button
                       type="submit"
                       disabled={authSubmitting}
-                      className="w-full bg-[#0E0E0E] text-white py-3.5 text-xs font-semibold uppercase tracking-widest hover:bg-[#3A3A3A]"
+                      className="w-full rounded-full bg-[#0E0E0E] text-white py-2.5 text-[11px] font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] transition-colors cursor-pointer"
                     >
                       {authSubmitting ? 'Sending Code...' : 'Send Reset Code'}
                     </button>
@@ -491,7 +491,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                     <button
                       type="submit"
                       disabled={authSubmitting}
-                      className="w-full bg-[#0E0E0E] text-white py-3.5 text-xs font-semibold uppercase tracking-widest hover:bg-[#3A3A3A]"
+                      className="w-full rounded-full bg-[#0E0E0E] text-white py-2.5 text-[11px] font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] transition-colors cursor-pointer"
                     >
                       {authSubmitting ? 'Updating...' : 'Reset Password'}
                     </button>
@@ -520,9 +520,9 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
         </div>
         <button
           onClick={logout}
-          className="flex items-center gap-2 border border-black/25 bg-white px-4 py-2 text-xs font-semibold uppercase hover:bg-[#0E0E0E] hover:text-white transition-colors"
+          className="rounded-full flex items-center gap-2 border border-black/20 bg-white px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors cursor-pointer"
         >
-          <LogOut className="w-4 h-4" /> Sign Out
+          <LogOut className="w-3.5 h-3.5" /> Sign Out
         </button>
       </div>
 
@@ -538,10 +538,10 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`w-full flex items-center gap-3 px-4 py-3 border uppercase font-semibold text-left transition-colors ${
+              className={`w-full rounded-full flex items-center gap-3 px-4 py-2.5 border uppercase font-semibold text-left transition-colors cursor-pointer ${
                 activeTab === tab.id
                   ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
-                  : 'bg-white text-[#3A3A3A] border-black/10 hover:border-[#0E0E0E]'
+                  : 'bg-white text-[#3A3A3A] border-black/15 hover:border-[#0E0E0E]'
               }`}
             >
               <tab.icon className="w-4 h-4" /> {tab.label}
@@ -616,14 +616,14 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                       <div className="flex flex-wrap gap-2">
                         <Link
                           to={`/track-order?orderNumber=${ord.orderNumber}&email=${encodeURIComponent(ord.customerEmail)}`}
-                          className="border border-black/25 px-3 py-1.5 uppercase font-semibold hover:bg-[#0E0E0E] hover:text-white transition-colors"
+                          className="rounded-full border border-black/20 px-3.5 py-1.5 text-[11px] uppercase font-semibold hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors"
                         >
                           Track Order
                         </Link>
                         {['placed', 'confirmed', 'packed'].includes(ord.orderStatus) && (
                           <button
                             onClick={() => handleCancelOrder(ord._id)}
-                            className="border border-red-700 text-red-700 px-3 py-1.5 uppercase font-semibold flex items-center gap-1 hover:bg-red-700 hover:text-white transition-colors"
+                            className="rounded-full border border-red-700/70 text-red-700 px-3.5 py-1.5 text-[11px] uppercase font-semibold flex items-center gap-1 hover:bg-red-700 hover:text-white transition-colors"
                           >
                             <XCircle className="w-3.5 h-3.5" /> Cancel
                           </button>
@@ -631,7 +631,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         {ord.orderStatus === 'delivered' && (
                           <button
                             onClick={() => handleRequestExchange(ord._id)}
-                            className="border border-black/25 px-3 py-1.5 uppercase font-semibold flex items-center gap-1 hover:bg-[#0E0E0E] hover:text-white transition-colors"
+                            className="rounded-full border border-black/20 px-3.5 py-1.5 text-[11px] uppercase font-semibold flex items-center gap-1 hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors"
                           >
                             <RotateCcw className="w-3.5 h-3.5" /> Request Exchange
                           </button>
@@ -735,7 +735,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 </div>
                 <button
                   type="submit"
-                  className="w-full bg-[#0E0E0E] text-white py-2.5 font-bold uppercase tracking-wider hover:bg-[#3A3A3A]"
+                  className="w-full rounded-full bg-[#0E0E0E] text-white py-2.5 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] transition-colors cursor-pointer"
                 >
                   Save Address
                 </button>
@@ -783,7 +783,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
               </div>
               <button
                 type="submit"
-                className="bg-[#0E0E0E] text-white px-6 py-3 font-bold uppercase tracking-wider hover:bg-[#3A3A3A]"
+                className="rounded-full bg-[#0E0E0E] text-white px-6 py-2.5 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] transition-colors cursor-pointer"
               >
                 Update Profile
               </button>
@@ -800,7 +800,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   <button
                     type="button"
                     onClick={handleMarkNotificationsRead}
-                    className="border border-[#0E0E0E] bg-[#0E0E0E] text-white px-3.5 py-2 text-[11px] font-bold uppercase tracking-wider hover:bg-[#8B0E18] hover:border-[#8B0E18] transition-colors cursor-pointer"
+                    className="rounded-full border border-[#0E0E0E] bg-[#0E0E0E] text-white px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#8B0E18] hover:border-[#8B0E18] transition-colors cursor-pointer"
                   >
                     Mark All as Read ({unreadNotifs})
                   </button>

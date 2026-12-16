@@ -407,10 +407,10 @@ export default function ProductDetailPage() {
                       if (match) setSelectedSize(match.size);
                       if (product.images?.[cIdx]) setActiveImg(cIdx);
                     }}
-                    className={`flex items-center gap-2 px-3 py-2 border text-xs font-mono uppercase ${
+                    className={`rounded-full flex items-center gap-2 px-3.5 py-1.5 border text-[11px] font-mono uppercase transition-colors ${
                       selectedColor === c.name
                         ? 'border-[#0E0E0E] bg-[#0E0E0E] text-white'
-                        : 'border-black/20 bg-white hover:border-black'
+                        : 'border-black/20 bg-white hover:border-[#0E0E0E]'
                     }`}
                   >
                     <span
@@ -450,12 +450,12 @@ export default function ProductDetailPage() {
                       setSelectedSize(v.size);
                       setQty(1);
                     }}
-                    className={`py-2.5 border text-xs font-mono font-bold uppercase transition-colors ${
+                    className={`rounded-full py-2 border text-xs font-mono font-semibold uppercase transition-colors ${
                       out
                         ? 'bg-neutral-100 text-black/30 border-black/10 line-through cursor-not-allowed'
                         : active
                         ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
-                        : 'bg-white border-black/25 hover:border-black'
+                        : 'bg-white border-black/20 hover:border-[#0E0E0E]'
                     }`}
                   >
                     {v.size}
@@ -486,20 +486,20 @@ export default function ProductDetailPage() {
           {/* Qty & CTA */}
           <div className="mt-6 space-y-3">
             <div className="flex gap-2.5 sm:gap-3">
-              <div className="flex items-center border border-black/30 bg-white shrink-0">
+              <div className="flex items-center rounded-full border border-black/25 bg-white shrink-0 overflow-hidden">
                 <button
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
                   disabled={product.category?.status === 'coming_soon'}
-                  className="px-3 py-3 hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 transition-colors"
+                  className="px-3 py-2.5 hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 transition-colors"
                   aria-label="Decrease quantity"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
-                <span className="px-3.5 text-xs font-mono font-bold">{qty}</span>
+                <span className="px-3 text-xs font-mono font-bold">{qty}</span>
                 <button
                   onClick={() => setQty((q) => Math.min(activeVariant?.stock || 1, q + 1))}
                   disabled={product.category?.status === 'coming_soon'}
-                  className="px-3 py-3 hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 transition-colors"
+                  className="px-3 py-2.5 hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 transition-colors"
                   aria-label="Increase quantity"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -513,7 +513,7 @@ export default function ProductDetailPage() {
                   !activeVariant ||
                   activeVariant.stock <= 0
                 }
-                className="flex-1 bg-[#0E0E0E] text-white py-3.5 text-xs font-mono font-bold uppercase tracking-widest hover:bg-black/85 disabled:opacity-50 transition-colors"
+                className="flex-1 rounded-full bg-[#0E0E0E] text-white py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] disabled:opacity-50 transition-colors"
               >
                 {product.category?.status === 'coming_soon' ? 'Coming Soon' : 'Add to Bag'}
               </button>
@@ -523,7 +523,7 @@ export default function ProductDetailPage() {
                   const added = await toggleWishlist(product);
                   showToast(added ? 'Saved to wishlist' : 'Removed from wishlist', 'info');
                 }}
-                className={`px-4 border border-black/30 flex items-center justify-center transition-colors shrink-0 ${
+                className={`px-3.5 rounded-full border border-black/25 flex items-center justify-center transition-colors shrink-0 ${
                   wishlisted ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]' : 'bg-white hover:bg-black/5'
                 }`}
                 aria-label="Toggle Wishlist"
@@ -535,7 +535,7 @@ export default function ProductDetailPage() {
             <button
               onClick={() => handleAddToCart(true)}
               disabled={!activeVariant || activeVariant.stock <= 0}
-              className="w-full bg-[#EFEFF1] text-[#0E0E0E] border border-black/25 py-3.5 text-xs font-mono font-bold uppercase tracking-widest hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 transition-colors"
+              className="w-full rounded-full bg-white text-[#0E0E0E] border border-black/25 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] disabled:opacity-40 transition-colors"
             >
               Buy Now — Express Checkout
             </button>
@@ -627,7 +627,7 @@ export default function ProductDetailPage() {
               <button
                 type="submit"
                 disabled={submittingReview}
-                className="bg-[#0E0E0E] text-white px-5 py-2.5 text-xs font-mono font-bold uppercase tracking-wider hover:bg-black/85"
+                className="rounded-full bg-[#0E0E0E] text-white px-6 py-2 text-[11px] font-mono font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] transition-colors"
               >
                 {submittingReview ? 'Submitting...' : 'Post Review'}
               </button>

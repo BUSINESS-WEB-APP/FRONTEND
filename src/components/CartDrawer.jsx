@@ -74,7 +74,7 @@ export default function CartDrawer() {
               <Link
                 to="/shop"
                 onClick={() => setDrawerOpen(false)}
-                className="bg-[#0E0E0E] text-white px-6 py-3 text-xs font-mono uppercase tracking-widest hover:bg-black/85"
+                className="rounded-full bg-[#0E0E0E] text-white px-6 py-2.5 text-[11px] font-mono uppercase tracking-widest hover:bg-[#3A3A3A] transition-colors"
               >
                 Shop All Drops
               </Link>
@@ -163,14 +163,14 @@ export default function CartDrawer() {
               <Link
                 to="/cart"
                 onClick={() => setDrawerOpen(false)}
-                className="border border-black py-3 text-center text-xs font-mono font-semibold uppercase tracking-wider hover:bg-black/5"
+                className="rounded-full border border-black/25 py-2.5 text-center text-[11px] font-mono font-semibold uppercase tracking-wider hover:border-[#0E0E0E] hover:bg-black/5 transition-colors"
               >
                 View Bag
               </Link>
               <Link
                 to="/checkout"
                 onClick={() => setDrawerOpen(false)}
-                className="bg-[#0E0E0E] text-white py-3 text-center text-xs font-mono font-semibold uppercase tracking-wider hover:bg-black/85 flex items-center justify-center gap-1.5"
+                className="rounded-full bg-[#0E0E0E] text-white py-2.5 text-center text-[11px] font-mono font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] flex items-center justify-center gap-1.5 transition-colors"
               >
                 Checkout <ArrowRight className="w-3.5 h-3.5" />
               </Link>

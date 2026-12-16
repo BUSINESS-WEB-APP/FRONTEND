@@ -97,9 +97,9 @@ export default function TrackOrderPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#0E0E0E] text-white py-2.5 px-4 text-xs font-mono font-bold uppercase flex items-center justify-center gap-1.5 hover:bg-black/85"
+            className="w-full rounded-full bg-[#0E0E0E] text-white py-2.5 px-4 text-[11px] font-mono font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#3A3A3A] transition-colors cursor-pointer"
           >
-            <PackageSearch className="w-4 h-4" /> Track
+            <PackageSearch className="w-3.5 h-3.5" /> Track
           </button>
         </div>
       </form>

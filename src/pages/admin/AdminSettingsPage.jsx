@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Save, Eye, Mail, MapPin, ShieldCheck, Truck, X } from 'lucide-react';
-import api, { formatINR, invalidateApiCache, setPageSEO, validateExternalUrl } from '../../api/client';
+import { Save, Eye, Mail, MapPin, ShieldCheck, X } from 'lucide-react';
+import api, { invalidateApiCache, setPageSEO, validateExternalUrl } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
@@ -210,7 +210,7 @@ export default function AdminSettingsPage() {
         {storeForm && (
           <form onSubmit={handleSaveStore} className="lg:col-span-7 bg-white border border-black/10 p-4 sm:p-6 space-y-4">
             <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#0E0E0E]">
-              Store, Shipping &amp; Payment Settings
+              Store &amp; Payment Settings
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div>
@@ -229,44 +229,6 @@ export default function AdminSettingsPage() {
                     setStoreForm({
                       ...storeForm,
                       contactInfo: { ...storeForm.contactInfo, email: e.target.value },
-                    })
-                  }
-                  className="w-full min-h-[40px] border border-black/20 px-3 py-2"
-                />
-              </div>
-              <div>
-                <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">
-                  Free Shipping Threshold (₹)
-                </label>
-                <input
-                  type="number"
-                  value={storeForm.shippingConfig?.freeShippingThreshold ?? 1999}
-                  onChange={(e) =>
-                    setStoreForm({
-                      ...storeForm,
-                      shippingConfig: {
-                        ...storeForm.shippingConfig,
-                        freeShippingThreshold: Number(e.target.value),
-                      },
-                    })
-                  }
-                  className="w-full min-h-[40px] border border-black/20 px-3 py-2"
-                />
-              </div>
-              <div>
-                <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">
-                  Standard Shipping Fee (₹)
-                </label>
-                <input
-                  type="number"
-                  value={storeForm.shippingConfig?.standardShippingFee ?? 99}
-                  onChange={(e) =>
-                    setStoreForm({
-                      ...storeForm,
-                      shippingConfig: {
-                        ...storeForm.shippingConfig,
-                        standardShippingFee: Number(e.target.value),
-                      },
                     })
                   }
                   className="w-full min-h-[40px] border border-black/20 px-3 py-2"
@@ -370,35 +332,21 @@ export default function AdminSettingsPage() {
           open={previewOpen}
           onClose={() => setPreviewOpen(false)}
           title={`Storefront Settings Preview — ${storeForm.storeName || 'REDVEIN'}`}
-          subtitle="How store name, shipping rules, payment policy, and studio contacts appear live"
+          subtitle="How store name, payment policy, and studio contacts appear live"
           urlPath="/contact"
         >
           <div className="p-5 sm:p-10 max-w-3xl mx-auto space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="bg-white border border-black/15 p-5 flex items-start gap-3">
-                <Truck className="w-5 h-5 text-[#0E0E0E] shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-xs font-bold uppercase text-[#0E0E0E]">Shipping Rule Preview</p>
-                  <p className="text-xs text-neutral-600 mt-1">
-                    Free shipping on orders above{' '}
-                    <strong>{formatINR(storeForm.shippingConfig?.freeShippingThreshold ?? 1999)}</strong>.
-                    Standard shipping fee:{' '}
-                    <strong>{formatINR(storeForm.shippingConfig?.standardShippingFee ?? 99)}</strong>.
-                  </p>
-                </div>
-              </div>
-              <div className="bg-white border border-black/15 p-5 flex items-start gap-3">
-                <ShieldCheck className="w-5 h-5 text-[#0E0E0E] shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-xs font-bold uppercase text-[#0E0E0E]">Payment Checkout Preview</p>
-                  <p className="text-xs text-neutral-600 mt-1">
-                    Razorpay Prepaid Online:{' '}
-                    <strong>
-                      {storeForm.paymentConfig?.razorpayEnabled !== false ? 'Enabled' : 'Disabled'}
-                    </strong>{' '}
-                    • COD: Disabled
-                  </p>
-                </div>
+            <div className="bg-white border border-black/15 p-5 flex items-start gap-3">
+              <ShieldCheck className="w-5 h-5 text-[#0E0E0E] shrink-0 mt-0.5" />
+              <div>
+                <p className="text-xs font-bold uppercase text-[#0E0E0E]">Payment Checkout Preview</p>
+                <p className="text-xs text-neutral-600 mt-1">
+                  Razorpay Prepaid Online:{' '}
+                  <strong>
+                    {storeForm.paymentConfig?.razorpayEnabled !== false ? 'Enabled' : 'Disabled'}
+                  </strong>{' '}
+                  • COD: Disabled
+                </p>
               </div>
             </div>
 

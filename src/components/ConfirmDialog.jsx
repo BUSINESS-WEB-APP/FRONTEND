@@ -121,14 +121,14 @@ export default function ConfirmDialog({
             type="button"
             disabled={loading}
             onClick={onCancel}
-            className="min-h-[40px] border border-black/20 bg-white px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#0E0E0E] hover:bg-black/5 transition-colors cursor-pointer"
+            className="min-h-[38px] rounded-full border border-black/20 bg-white px-5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#0E0E0E] hover:border-[#0E0E0E] hover:bg-black/5 transition-colors cursor-pointer"
           >
             {cancelLabel}
           </button>
           <button
             type="submit"
             disabled={loading}
-            className={`min-h-[40px] px-5 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors cursor-pointer disabled:opacity-60 ${
+            className={`min-h-[38px] rounded-full px-5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-white transition-colors cursor-pointer disabled:opacity-60 ${
               isDanger
                 ? 'bg-[#8B0E18] hover:bg-[#7F1D1D]'
                 : 'bg-[#0E0E0E] hover:bg-[#3A3A3A]'

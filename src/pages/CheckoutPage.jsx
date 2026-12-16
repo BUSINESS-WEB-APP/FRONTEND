@@ -230,7 +230,7 @@ export default function CheckoutPage() {
     return (
       <div className="max-w-xl mx-auto py-24 text-center px-4">
         <h1 className="font-display text-3xl font-extrabold uppercase">Your Bag Is Empty</h1>
-        <Link to="/shop" className="mt-6 inline-block bg-[#0E0E0E] text-white px-7 py-3.5 text-xs font-mono uppercase">
+        <Link to="/shop" className="mt-6 inline-block rounded-full bg-[#0E0E0E] text-white px-7 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] transition-colors">
           Shop Drops
         </Link>
       </div>
@@ -440,7 +440,7 @@ export default function CheckoutPage() {
               <button
                 type="button"
                 onClick={applyCoupon}
-                className="bg-[#0E0E0E] text-white px-4 py-2 text-xs font-mono font-bold uppercase shrink-0"
+                className="rounded-full bg-[#0E0E0E] text-white px-5 py-2 text-[11px] font-mono font-semibold uppercase tracking-wider shrink-0 hover:bg-[#3A3A3A] transition-colors"
               >
                 Apply
               </button>
@@ -474,9 +474,9 @@ export default function CheckoutPage() {
             <button
               type="submit"
               disabled={placing}
-              className="w-full bg-[#0E0E0E] text-white py-4 text-xs font-mono font-bold uppercase tracking-widest hover:bg-black/85 disabled:opacity-50 flex items-center justify-center gap-2"
+              className="w-full rounded-full bg-[#0E0E0E] text-white py-3 text-[11px] font-mono font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] disabled:opacity-50 flex items-center justify-center gap-2 transition-colors"
             >
-              <Lock className="w-4 h-4" />
+              <Lock className="w-3.5 h-3.5" />
               {placing ? 'Processing...' : `Pay ${formatINR(quote?.totalAmount || 0)} Online`}
             </button>
 
@@ -519,7 +519,7 @@ export default function CheckoutPage() {
                     setDemoModal(null);
                     showToast('Payment aborted', 'info');
                   }}
-                  className="border border-black/30 py-3 text-xs font-mono font-bold uppercase hover:bg-black/5"
+                  className="rounded-full border border-black/25 py-2.5 text-[11px] font-mono font-semibold uppercase hover:border-[#0E0E0E] hover:bg-black/5 transition-colors"
                 >
                   Cancel
                 </button>
@@ -538,7 +538,7 @@ export default function CheckoutPage() {
                       demoMode: true,
                     })
                   }
-                  className="bg-[#0E0E0E] text-white py-3 text-xs font-mono font-bold uppercase flex items-center justify-center gap-1.5 hover:bg-black/85"
+                  className="rounded-full bg-[#0E0E0E] text-white py-2.5 text-[11px] font-mono font-semibold uppercase flex items-center justify-center gap-1.5 hover:bg-[#3A3A3A] transition-colors"
                 >
                   <CheckCircle2 className="w-4 h-4" /> Authorize Pay
                 </button>

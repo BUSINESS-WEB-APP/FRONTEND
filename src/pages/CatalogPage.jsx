@@ -84,7 +84,7 @@ const FilterPanel = memo(function FilterPanel({
       {!routeGender && (
         <div>
           <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Section</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+          <div className="grid grid-cols-2 gap-1.5">
             {[
               { key: 'all', label: 'All' },
               ...MAIN_SECTIONS,
@@ -93,9 +93,9 @@ const FilterPanel = memo(function FilterPanel({
                 type="button"
                 key={opt.key}
                 onClick={() => onSelectGender(opt.key)}
-                className={`py-2 px-1 border text-center uppercase transition-colors text-[11px] cursor-pointer ${
+                className={`rounded-full py-1.5 px-2.5 border text-center uppercase transition-colors text-[11px] cursor-pointer ${
                   selectedGender === opt.key
-                    ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] font-bold'
+                    ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] font-semibold'
                     : 'border-black/20 bg-white hover:border-[#0E0E0E]'
                 }`}
               >
@@ -213,10 +213,10 @@ const FilterPanel = memo(function FilterPanel({
                 type="button"
                 key={sz}
                 onClick={() => onToggleSize(sz)}
-                className={`py-2 px-1 border text-center uppercase transition-colors text-[11px] cursor-pointer ${
+                className={`rounded-full py-1.5 px-1 border text-center uppercase transition-colors text-[11px] cursor-pointer ${
                   selectedSizes.includes(sz)
-                    ? 'bg-[#0E0E0E] text-white border-black font-bold'
-                    : 'border-black/20 bg-white hover:border-black'
+                    ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] font-semibold'
+                    : 'border-black/20 bg-white hover:border-[#0E0E0E]'
                 }`}
               >
                 {sz}
@@ -236,10 +236,10 @@ const FilterPanel = memo(function FilterPanel({
                 type="button"
                 key={col.name}
                 onClick={() => onToggleColor(col.name)}
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 border text-[11px] uppercase transition-colors cursor-pointer ${
+                className={`rounded-full inline-flex items-center gap-1.5 px-2.5 py-1 border text-[11px] uppercase transition-colors cursor-pointer ${
                   active
-                    ? 'bg-[#0E0E0E] text-white border-black font-bold'
-                    : 'border-black/20 bg-white hover:border-black'
+                    ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] font-semibold'
+                    : 'border-black/20 bg-white hover:border-[#0E0E0E]'
                 }`}
               >
                 <span
@@ -262,10 +262,10 @@ const FilterPanel = memo(function FilterPanel({
                     type="button"
                     key={sh.name}
                     onClick={() => onToggleColor(sh.name)}
-                    className={`inline-flex items-center gap-1.5 px-2 py-1 border text-[10px] uppercase transition-colors cursor-pointer ${
+                    className={`rounded-full inline-flex items-center gap-1.5 px-2.5 py-1 border text-[10px] uppercase transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#0E0E0E] text-white border-black font-bold'
-                        : 'border-black/15 bg-white text-black/80 hover:border-black'
+                        ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] font-semibold'
+                        : 'border-black/15 bg-white text-black/80 hover:border-[#0E0E0E]'
                     }`}
                   >
                     <span
@@ -310,10 +310,10 @@ const FilterPanel = memo(function FilterPanel({
                 type="button"
                 key={preset.label}
                 onClick={() => onApplyPricePreset(preset.min, preset.max)}
-                className={`px-2 py-1 border text-[10px] uppercase transition-colors cursor-pointer ${
+                className={`rounded-full px-2.5 py-1 border text-[10px] uppercase transition-colors cursor-pointer ${
                   isPresetActive
-                    ? 'bg-[#0E0E0E] text-white border-black font-bold'
-                    : 'border-black/20 bg-white text-black/75 hover:border-black'
+                    ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] font-semibold'
+                    : 'border-black/20 bg-white text-black/75 hover:border-[#0E0E0E]'
                 }`}
               >
                 {preset.label}
@@ -363,7 +363,7 @@ const FilterPanel = memo(function FilterPanel({
       <button
         type="button"
         onClick={onReset}
-        className="w-full border border-black py-2.5 uppercase font-semibold hover:bg-black hover:text-white transition-colors cursor-pointer"
+        className="w-full rounded-full border border-black/25 bg-white py-2 text-[11px] uppercase tracking-wider font-semibold hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors cursor-pointer"
       >
         Clear All Filters
       </button>
@@ -989,7 +989,7 @@ export default function CatalogPage({ mode = 'all' }) {
                 <button
                   type="button"
                   onClick={() => setMobileFilters(true)}
-                  className="lg:hidden min-h-[42px] flex items-center justify-center gap-1.5 bg-[#0E0E0E] text-white px-4 py-2 text-xs font-mono uppercase shrink-0 cursor-pointer"
+                  className="lg:hidden rounded-full min-h-[40px] flex items-center justify-center gap-1.5 bg-[#0E0E0E] text-white px-4 py-2 text-[11px] font-mono uppercase tracking-wider shrink-0 cursor-pointer"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" /> Filters
                   {activeFilterChips.length > 0 && (
@@ -1011,7 +1011,7 @@ export default function CatalogPage({ mode = 'all' }) {
                 <Link
                   key={sec.key}
                   to={`/${sec.key}`}
-                  className={`px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider border transition-colors shrink-0 ${
+                  className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider border transition-colors shrink-0 ${
                     routeGender === sec.key
                       ? sec.key === 'women'
                         ? 'bg-[#8B0E18] text-[#FAFAFA] border-[#8B0E18]'
@@ -1025,7 +1025,7 @@ export default function CatalogPage({ mode = 'all' }) {
               <span className="h-4 w-px bg-black/15 mx-1 shrink-0" />
               <Link
                 to={`/${routeGender}${searchParams.toString() ? `?${searchParams.toString()}` : ''}`}
-                className={`px-3 py-1.5 text-xs font-semibold uppercase border transition-colors shrink-0 ${
+                className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase border transition-colors shrink-0 ${
                   !slug
                     ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
                     : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
@@ -1052,7 +1052,7 @@ export default function CatalogPage({ mode = 'all' }) {
                     <Link
                       key={`${routeGender}-pill-${cat._id}`}
                       to={qs ? `/${routeGender}/${cat.slug}?${qs}` : `/${routeGender}/${cat.slug}`}
-                      className={`px-3 py-1.5 text-xs font-semibold uppercase border transition-colors shrink-0 ${
+                      className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase border transition-colors shrink-0 ${
                         slug === cat.slug
                           ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
                           : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
@@ -1072,7 +1072,7 @@ export default function CatalogPage({ mode = 'all' }) {
                 <>
                   <Link
                     to={`/category/${activeCategoryDoc.parentCategory.slug}`}
-                    className="px-3.5 py-1.5 text-xs font-semibold uppercase border border-black/20 bg-white text-[#3A3A3A] hover:border-[#0E0E0E] transition-colors"
+                    className="rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase border border-black/20 bg-white text-[#3A3A3A] hover:border-[#0E0E0E] transition-colors"
                   >
                     All {activeCategoryDoc.parentCategory.name}
                   </Link>
@@ -1080,7 +1080,7 @@ export default function CatalogPage({ mode = 'all' }) {
                     <Link
                       key={sib._id}
                       to={`/category/${sib.slug}`}
-                      className={`px-3.5 py-1.5 text-xs font-semibold uppercase border transition-colors ${
+                      className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase border transition-colors ${
                         sib.slug === activeCategoryDoc.slug
                           ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
                           : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
@@ -1092,14 +1092,14 @@ export default function CatalogPage({ mode = 'all' }) {
                 </>
               ) : (
                 <>
-                  <span className="px-3.5 py-1.5 text-xs font-semibold uppercase border bg-[#0E0E0E] text-white border-[#0E0E0E]">
+                  <span className="rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase border bg-[#0E0E0E] text-white border-[#0E0E0E]">
                     All {activeCategoryDoc.name}
                   </span>
                   {childCategories.map((sub) => (
                     <Link
                       key={sub._id}
                       to={`/category/${sub.slug}`}
-                      className="px-3.5 py-1.5 text-xs font-semibold uppercase border border-black/20 bg-white text-[#3A3A3A] hover:border-[#0E0E0E] transition-colors"
+                      className="rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase border border-black/20 bg-white text-[#3A3A3A] hover:border-[#0E0E0E] transition-colors"
                     >
                       {sub.name}
                     </Link>
@@ -1135,16 +1135,16 @@ export default function CatalogPage({ mode = 'all' }) {
               {activeCategoryDoc.description ||
                 `Our ${activeCategoryDoc.name} release is currently in final production & quality review. Purchasing is disabled until the collection goes live.`}
             </p>
-            <div className="flex flex-wrap gap-3 pt-2">
+            <div className="flex flex-wrap gap-2.5 pt-2">
               <Link
                 to="/shop"
-                className="bg-[#0E0E0E] text-white px-6 py-3 text-xs font-bold uppercase tracking-widest hover:bg-[#3A3A3A] transition-colors"
+                className="rounded-full bg-[#0E0E0E] text-white px-6 py-2 text-[11px] font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] transition-colors"
               >
                 Explore Live Drops
               </Link>
               <Link
                 to="/new-arrivals"
-                className="border border-black/20 bg-[#FAFAFA] text-[#0E0E0E] px-6 py-3 text-xs font-bold uppercase tracking-widest hover:border-[#0E0E0E] transition-colors"
+                className="rounded-full border border-black/20 bg-white text-[#0E0E0E] px-6 py-2 text-[11px] font-semibold uppercase tracking-widest hover:border-[#0E0E0E] transition-colors"
               >
                 Shop New Arrivals
               </Link>
@@ -1170,7 +1170,7 @@ export default function CatalogPage({ mode = 'all' }) {
                     type="button"
                     key={chip.key}
                     onClick={() => handleRemoveChip(chip)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-black/25 hover:border-black text-[11px] font-mono uppercase transition-colors cursor-pointer"
+                    className="rounded-full inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-black/20 hover:border-black text-[11px] font-mono uppercase transition-colors cursor-pointer"
                   >
                     <span>{chip.label}</span>
                     <X className="w-3 h-3 text-black/60" />
@@ -1207,7 +1207,7 @@ export default function CatalogPage({ mode = 'all' }) {
               <button
                 type="button"
                 onClick={resetFilters}
-                className="bg-[#0E0E0E] text-white px-6 py-3 text-xs font-mono uppercase font-bold cursor-pointer"
+                className="rounded-full border border-[#0E0E0E] bg-[#0E0E0E] text-white px-6 py-2 text-[11px] font-mono uppercase tracking-wider font-semibold hover:bg-[#3A3A3A] transition-colors cursor-pointer"
               >
                 Clear All Filters
               </button>
@@ -1227,10 +1227,10 @@ export default function CatalogPage({ mode = 'all' }) {
                       type="button"
                       key={idx}
                       onClick={() => setPage(idx + 1)}
-                      className={`w-10 h-10 text-xs font-mono font-bold border cursor-pointer ${
+                      className={`w-9 h-9 rounded-full text-xs font-mono font-semibold border cursor-pointer transition-colors ${
                         page === idx + 1
-                          ? 'bg-[#0E0E0E] text-white border-black'
-                          : 'bg-white border-black/20 hover:border-black'
+                          ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+                          : 'bg-white border-black/20 hover:border-[#0E0E0E]'
                       }`}
                     >
                       {idx + 1}
@@ -1264,7 +1264,7 @@ export default function CatalogPage({ mode = 'all' }) {
               <button
                 type="button"
                 onClick={() => setMobileFilters(false)}
-                className="w-full bg-[#0E0E0E] text-white py-3 text-xs font-mono font-bold uppercase tracking-wider cursor-pointer"
+                className="w-full rounded-full bg-[#0E0E0E] text-white py-2.5 text-[11px] font-mono font-semibold uppercase tracking-wider cursor-pointer hover:bg-[#3A3A3A] transition-colors"
               >
                 Show {total} Product{total === 1 ? '' : 's'}
               </button>

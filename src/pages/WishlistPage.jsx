@@ -32,7 +32,7 @@ export default function WishlistPage() {
           </p>
           <Link
             to="/shop"
-            className="inline-block bg-[#0E0E0E] text-white px-7 py-3.5 text-xs font-mono font-bold uppercase tracking-widest"
+            className="inline-block rounded-full bg-[#0E0E0E] text-white px-7 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] transition-colors"
           >
             Explore Drops
           </Link>
