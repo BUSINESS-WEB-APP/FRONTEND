@@ -4,7 +4,11 @@ import { SlidersHorizontal, X, Search, Lock } from 'lucide-react';
 import { cachedGet, getCachedSnapshot, resolveImageUrl, setPageSEO, setStructuredData } from '../api/client';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
-import { MAIN_SECTIONS, categoryMatchesSection, formatSectionLabel } from '../utils/categories';
+import {
+  categoryMatchesSection,
+  formatSectionLabel,
+  getActiveMainSections,
+} from '../utils/categories';
 
 const DEFAULT_SIZES = ['S', 'M', 'L', 'XL', 'XXL', '28', '30', '32', '34', '36'];
 const DEFAULT_COLOR_FAMILIES = [
@@ -20,6 +24,7 @@ const PRICE_PRESETS = [
 ];
 
 const FilterPanel = memo(function FilterPanel({
+  activeMainSections = [],
   slug,
   mode,
   routeGender,
@@ -87,7 +92,7 @@ const FilterPanel = memo(function FilterPanel({
           <div className="grid grid-cols-2 gap-1.5">
             {[
               { key: 'all', label: 'All' },
-              ...MAIN_SECTIONS,
+              ...activeMainSections,
             ].map((opt) => (
               <button
                 type="button"
@@ -375,7 +380,8 @@ export default function CatalogPage({ mode = 'all' }) {
   const { slug } = useParams();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const { categories } = useStore();
+  const { categories, settings } = useStore();
+  const activeMainSections = useMemo(() => getActiveMainSections(settings), [settings]);
 
   const routeGender = ['men', 'women', 'unisex'].includes(mode) ? mode : '';
   const initialCat = slug || searchParams.get('category') || 'all';
@@ -843,6 +849,7 @@ export default function CatalogPage({ mode = 'all' }) {
   );
 
   const filterPanelProps = {
+    activeMainSections,
     slug,
     mode,
     routeGender,
@@ -1007,7 +1014,7 @@ export default function CatalogPage({ mode = 'all' }) {
         {routeGender ? (
           <div className="space-y-2.5 pt-1">
             <div className="flex items-center gap-2 overflow-x-auto pb-1 whitespace-nowrap">
-              {MAIN_SECTIONS.map((sec) => (
+              {activeMainSections.map((sec) => (
                 <Link
                   key={sec.key}
                   to={`/${sec.key}`}

@@ -6,6 +6,16 @@ export const MAIN_SECTIONS = [
 
 export const VALID_SECTION_KEYS = ['men', 'women', 'unisex'];
 
+export function isUnisexEnabled(settings) {
+  return settings?.homepageSections?.showUnisex === true;
+}
+
+export function getActiveMainSections(settings) {
+  return isUnisexEnabled(settings)
+    ? MAIN_SECTIONS
+    : MAIN_SECTIONS.filter((s) => s.key !== 'unisex');
+}
+
 export function getCategorySections(category) {
   if (!category || !Array.isArray(category.sections) || category.sections.length === 0) {
     return VALID_SECTION_KEYS;

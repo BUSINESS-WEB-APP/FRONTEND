@@ -7,10 +7,11 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import WebsitePreviewModal from '../../components/WebsitePreviewModal';
 import { exportToExcel } from '../../utils/excelExport';
 import {
-  MAIN_SECTIONS,
   categoryMatchesSection,
   formatSectionLabel,
+  getActiveMainSections,
   getCategorySections,
+  isUnisexEnabled,
 } from '../../utils/categories';
 
 const DEFAULT_PRODUCTS_URL = '/products?includeInactive=true&limit=500&search=';
@@ -45,7 +46,9 @@ const emptyForm = () => ({
 
 export default function AdminProductsPage() {
   const { showToast } = useToast();
-  const { refreshStore } = useStore();
+  const { settings, refreshStore, updateSettings } = useStore();
+  const unisexEnabled = isUnisexEnabled(settings);
+  const activeMainSections = getActiveMainSections(settings);
   const [products, setProducts] = useState(
     () => getCachedSnapshot(DEFAULT_PRODUCTS_URL)?.products || []
   );
@@ -148,7 +151,8 @@ export default function AdminProductsPage() {
     });
     setCatManagerOpen(false);
     setCatEditingId(null);
-    setCatDraft({ name: '', parentCategory: '', sections: [normalizedGender], status: 'available' });
+    const rawSections = [normalizedGender];
+    setCatDraft({ name: '', parentCategory: '', sections: rawSections, status: 'available' });
     setModalOpen(true);
   };
 
@@ -420,11 +424,11 @@ export default function AdminProductsPage() {
         </div>
       </div>
 
-      {/* Section Filter Pills (All / Men / Women / Unisex) */}
+      {/* Section Filter Pills */}
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {[
           { key: 'all', label: 'All Products' },
-          ...MAIN_SECTIONS,
+          ...activeMainSections,
         ].map((tab) => (
           <button
             key={tab.key}
@@ -682,11 +686,37 @@ export default function AdminProductsPage() {
             <form onSubmit={handleSave} className="p-4 sm:p-6 overflow-y-auto space-y-5 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-semibold uppercase mb-1.5 text-[#3A3A3A]">
-                    Main Category (Men / Women / Unisex) *
-                  </label>
-                  <div className="grid grid-cols-3 gap-2">
-                    {MAIN_SECTIONS.map((sec) => {
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label className="block font-semibold uppercase text-[#3A3A3A]">
+                      Main Category *
+                    </label>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const nextVal = !unisexEnabled;
+                        try {
+                          const { data } = await api.put('/settings', {
+                            homepageSections: { showUnisex: nextVal },
+                          });
+                          if (data?.settings) updateSettings(data.settings);
+                          invalidateApiCache('/storefront/bootstrap');
+                          invalidateApiCache('/settings');
+                          if (!nextVal && form.gender === 'unisex') {
+                            handleSelectProductSection('men');
+                          }
+                          await refreshStore();
+                          showToast(nextVal ? 'Unisex option enabled' : 'Unisex option hidden');
+                        } catch {
+                          showToast('Failed to toggle Unisex option', 'error');
+                        }
+                      }}
+                      className="text-[10px] font-bold uppercase tracking-wider text-[#8B0E18] hover:underline cursor-pointer"
+                    >
+                      {unisexEnabled ? 'Hide Unisex' : '+ Enable Unisex'}
+                    </button>
+                  </div>
+                  <div className={`grid gap-2 ${activeMainSections.length === 3 ? 'grid-cols-3' : 'grid-cols-2'}`}>
+                    {activeMainSections.map((sec) => {
                       const active = (form.gender || 'men') === sec.key;
                       return (
                         <button
@@ -839,7 +869,7 @@ export default function AdminProductsPage() {
                       <span className="text-[10px] font-semibold uppercase text-[#52525B] mr-1">
                         Assign to Sections:
                       </span>
-                      {MAIN_SECTIONS.map((sec) => {
+                      {activeMainSections.map((sec) => {
                         const isChecked = (catDraft.sections || []).includes(sec.key);
                         return (
                           <button

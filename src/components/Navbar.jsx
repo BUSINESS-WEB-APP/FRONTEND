@@ -17,12 +17,13 @@ import { useAuth } from '../context/AuthContext';
 import { cachedGet, getCachedSnapshot, resolveImageUrl, formatINR } from '../api/client';
 import { prefetchCatalog, prefetchProduct, prefetchRouteForPath } from '../utils/prefetch';
 import BrandLogo, { BrandWordmark } from './BrandLogo';
-import { MAIN_SECTIONS, categoryMatchesSection } from '../utils/categories';
+import { categoryMatchesSection, getActiveMainSections } from '../utils/categories';
 
 const TEE_CHILD_SLUGS = new Set(['oversized-t-shirts', 'full-sleeve-t-shirts']);
 
 export default function Navbar() {
   const { settings, categories } = useStore();
+  const activeMainSections = useMemo(() => getActiveMainSections(settings), [settings]);
   const { itemCount, setDrawerOpen } = useCart();
   const { wishlistItems } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -277,8 +278,8 @@ export default function Navbar() {
               </div>
 
               <nav className="flex-1 overflow-y-auto p-5 flex flex-col gap-1 text-sm font-semibold uppercase tracking-wide">
-                {/* Men / Women / Unisex Section Accordions */}
-                {MAIN_SECTIONS.map((sec) => {
+                {/* Main Section Accordions */}
+                {activeMainSections.map((sec) => {
                   const sectionCats = navCategories.filter((c) => categoryMatchesSection(c, sec.key));
                   const isOpen = mobileGenderOpen === sec.key;
                   return (
@@ -503,12 +504,12 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Center: Desktop Nav (Men, Women, Unisex, New Arrivals, Best Sellers, Shop All, Collections) */}
+          {/* Center: Desktop Nav (Men, Women, optional Unisex, New Arrivals, Best Sellers, Shop All, Collections) */}
           <nav
             aria-label="Primary Navigation"
             className="hidden lg:flex flex-1 items-center justify-center gap-4 xl:gap-6 text-[11px] font-semibold uppercase tracking-[0.1em] text-[#3A3A3A] min-w-0 px-2"
           >
-            {MAIN_SECTIONS.map((sec) => {
+            {activeMainSections.map((sec) => {
               const basePath = `/${sec.key}`;
               const isCurrent = location.pathname === basePath || location.pathname.startsWith(`${basePath}/`);
               const openMenu = desktopGenderMenu === sec.key;

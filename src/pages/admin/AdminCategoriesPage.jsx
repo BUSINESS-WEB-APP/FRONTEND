@@ -5,11 +5,12 @@ import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import WebsitePreviewModal from '../../components/WebsitePreviewModal';
+import ToggleSwitch from '../../components/ToggleSwitch';
 import {
-  MAIN_SECTIONS,
-  VALID_SECTION_KEYS,
-  categoryMatchesSection,
+  getActiveMainSections,
   getCategorySections,
+  isUnisexEnabled,
+  categoryMatchesSection,
 } from '../../utils/categories';
 
 const CATEGORIES_URL = '/categories?all=true';
@@ -20,7 +21,7 @@ const emptyCat = {
   description: '',
   image: '',
   parentCategory: '',
-  sections: ['men', 'women', 'unisex'],
+  sections: ['men', 'women'],
   status: 'available',
   displayOrder: 0,
   isActive: true,
@@ -35,8 +36,10 @@ const STATUS_BADGE = {
 };
 
 export default function AdminCategoriesPage() {
-  const { refreshStore } = useStore();
+  const { settings, refreshStore, updateSettings } = useStore();
   const { showToast } = useToast();
+  const unisexEnabled = isUnisexEnabled(settings);
+  const activeMainSections = getActiveMainSections(settings);
   const [categories, setCategories] = useState(
     () => getCachedSnapshot(CATEGORIES_URL)?.categories || []
   );
@@ -48,6 +51,7 @@ export default function AdminCategoriesPage() {
   const [deleting, setDeleting] = useState(false);
   const [previewCategory, setPreviewCategory] = useState(null);
   const [sectionFilter, setSectionFilter] = useState('all');
+  const [togglingUnisex, setTogglingUnisex] = useState(false);
 
   const load = async (force = false) => {
     try {
@@ -109,10 +113,9 @@ export default function AdminCategoriesPage() {
   const handleSave = async (e) => {
     e.preventDefault();
     try {
-      const cleanSections =
-        Array.isArray(form.sections) && form.sections.length > 0
-          ? form.sections
-          : VALID_SECTION_KEYS;
+      const allowedKeys = activeMainSections.map((s) => s.key);
+      const rawSections = getCategorySections(form).filter((k) => allowedKeys.includes(k));
+      const cleanSections = rawSections.length > 0 ? rawSections : allowedKeys;
       const payload = {
         ...form,
         sections: cleanSections,
@@ -193,6 +196,31 @@ export default function AdminCategoriesPage() {
     }
   };
 
+  const toggleUnisexOption = async () => {
+    if (togglingUnisex) return;
+    const nextVal = !unisexEnabled;
+    setTogglingUnisex(true);
+    try {
+      const { data } = await api.put('/settings', {
+        homepageSections: { showUnisex: nextVal },
+      });
+      if (data?.settings) updateSettings(data.settings);
+      invalidateApiCache('/storefront/bootstrap');
+      invalidateApiCache('/settings');
+      if (!nextVal && sectionFilter === 'unisex') setSectionFilter('all');
+      await refreshStore();
+      showToast(
+        nextVal
+          ? 'Unisex option enabled across Admin Panel & Storefront'
+          : 'Unisex option hidden from Admin Panel & Storefront'
+      );
+    } catch {
+      showToast('Failed to update Unisex setting', 'error');
+    } finally {
+      setTogglingUnisex(false);
+    }
+  };
+
   return (
     <div className="space-y-5 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -206,7 +234,10 @@ export default function AdminCategoriesPage() {
           type="button"
           onClick={() => {
             setEditingId(null);
-            setForm(emptyCat);
+            setForm({
+              ...emptyCat,
+              sections: activeMainSections.map((s) => s.key),
+            });
             setModalOpen(true);
           }}
           className="w-full sm:w-auto min-h-[40px] bg-[#0E0E0E] text-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#3A3A3A] transition-colors cursor-pointer shrink-0"
@@ -215,9 +246,38 @@ export default function AdminCategoriesPage() {
         </button>
       </div>
 
+      {/* Admin Control to Enable / Hide Unisex Section Anytime */}
+      <div className="bg-white border border-black/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-wider text-[#0E0E0E]">
+            Unisex Option on Storefront
+          </p>
+          <p className="text-[11px] text-[#52525B] mt-0.5">
+            Currently {unisexEnabled ? 'enabled' : 'hidden'}. Turn this on anytime you want to add Unisex categories and show Unisex in navigation &amp; filters.
+          </p>
+        </div>
+        <div className="flex items-center gap-3 shrink-0">
+          <span
+            className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 border ${
+              unisexEnabled
+                ? 'bg-[#8B0E18] text-white border-[#8B0E18]'
+                : 'bg-[#FAFAFA] text-[#52525B] border-black/15'
+            }`}
+          >
+            {unisexEnabled ? 'Shown' : 'Hidden'}
+          </span>
+          <ToggleSwitch
+            checked={unisexEnabled}
+            disabled={togglingUnisex}
+            onChange={toggleUnisexOption}
+            label="Toggle Unisex section visibility"
+          />
+        </div>
+      </div>
+
       {/* Main Section Filter Tabs */}
       <div className="flex flex-wrap items-center gap-2 text-xs">
-        {[{ key: 'all', label: 'All Sections' }, ...MAIN_SECTIONS].map((tab) => (
+        {[{ key: 'all', label: 'All Sections' }, ...activeMainSections].map((tab) => (
           <button
             key={tab.key}
             type="button"
@@ -286,7 +346,7 @@ export default function AdminCategoriesPage() {
                   </div>
                   <p className="text-[11px] text-[#52525B]">/{c.slug} • Order: {c.displayOrder}</p>
                   <div className="flex flex-wrap gap-1 mt-1.5">
-                    {MAIN_SECTIONS.filter((s) => catSections.includes(s.key)).map((sec) => (
+                    {activeMainSections.filter((s) => catSections.includes(s.key)).map((sec) => (
                       <span
                         key={sec.key}
                         className="px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-[#FAFAFA] border border-black/15 text-[#0E0E0E]"
@@ -412,7 +472,7 @@ export default function AdminCategoriesPage() {
                   Show under Main Categories *
                 </label>
                 <div className="flex flex-wrap gap-2">
-                  {MAIN_SECTIONS.map((sec) => {
+                  {activeMainSections.map((sec) => {
                     const active = getCategorySections(form).includes(sec.key);
                     return (
                       <button
