@@ -18,9 +18,12 @@ export function AboutPage() {
 
   const rawAboutImg = settings?.homepageSections?.editorialImage || '';
   const aboutImg =
-    rawAboutImg && !rawAboutImg.includes('hero-unisex-4') && !rawAboutImg.includes('hero-2')
+    rawAboutImg &&
+    !rawAboutImg.includes('hero-unisex-4') &&
+    !rawAboutImg.includes('hero-2') &&
+    !rawAboutImg.includes('redvein-brothers-story')
       ? resolveImageUrl(rawAboutImg)
-      : '/redvein-brothers-story.jpg';
+      : '/redvein-story-hoodie.jpg';
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
@@ -38,16 +41,16 @@ export function AboutPage() {
           />
         </div>
         <div className="lg:col-span-5 bg-[#FAFAFA] border-t lg:border-t-0 lg:border-l border-black/10 p-6 sm:p-10 flex items-center justify-center">
-          <div className="w-full max-w-[340px] mx-auto space-y-2.5">
-            <div className="aspect-[4/3] overflow-hidden border border-black/15 bg-neutral-200">
+          <div className="w-full max-w-[300px] mx-auto space-y-2.5">
+            <div className="aspect-square overflow-hidden border border-black/15 bg-neutral-200">
               <img
                 src={aboutImg}
-                alt="The two brothers behind REDVEIN"
-                className="w-full h-full object-cover object-top"
+                alt="REDVEIN Studio Streetwear Hoodie"
+                className="w-full h-full object-cover object-center"
               />
             </div>
             <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-black/55 text-center">
-              Two Brothers • Design Studio
+              REDVEIN • Wear Your Identity
             </p>
           </div>
         </div>

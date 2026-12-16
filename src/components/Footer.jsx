@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import SocialLinks from './SocialLinks';
 import BrandLogo, { BrandWordmark } from './BrandLogo';
@@ -156,11 +157,30 @@ export default function Footer() {
           <h4 className="text-xs font-semibold uppercase tracking-widest text-[#E04B56] mb-4">
             Get in Touch
           </h4>
-          <div className="space-y-2 text-xs text-white/80 leading-relaxed">
-            <p>{contact.address || 'Pudukkottai, Tamil Nadu, India'}</p>
-            <p>Email: {contact.email || 'redvein.co@gmail.com'}</p>
-            <p>Phone: {contact.phone || '+91 9677493165'}</p>
-          </div>
+          <ul className="space-y-3 text-xs text-white/80 leading-relaxed">
+            <li className="flex items-start gap-2.5">
+              <MapPin className="w-3.5 h-3.5 text-white/55 shrink-0 mt-0.5" strokeWidth={1.75} />
+              <span>{contact.address || 'Pudukkottai, Tamil Nadu, India'}</span>
+            </li>
+            <li>
+              <a
+                href={`mailto:${contact.email || 'redvein.co@gmail.com'}`}
+                className="inline-flex items-center gap-2.5 hover:text-white transition-colors"
+              >
+                <Mail className="w-3.5 h-3.5 text-white/55 shrink-0" strokeWidth={1.75} />
+                <span>{contact.email || 'redvein.co@gmail.com'}</span>
+              </a>
+            </li>
+            <li>
+              <a
+                href={`tel:${(contact.phone || '+919677493165').replace(/\s+/g, '')}`}
+                className="inline-flex items-center gap-2.5 hover:text-white transition-colors"
+              >
+                <Phone className="w-3.5 h-3.5 text-white/55 shrink-0" strokeWidth={1.75} />
+                <span>{contact.phone || '+91 9677493165'}</span>
+              </a>
+            </li>
+          </ul>
         </div>
       </div>
 

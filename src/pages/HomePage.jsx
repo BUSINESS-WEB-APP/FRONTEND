@@ -643,33 +643,26 @@ export default function HomePage() {
             : '/redvein-story-hoodie.jpg';
 
         return (
-          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
             <div className="grid grid-cols-1 lg:grid-cols-12 border border-black/15 bg-[#0E0E0E] text-[#FAFAFA] overflow-hidden">
-              <div className="lg:col-span-7 p-7 sm:p-11 lg:p-14 flex flex-col justify-between order-2 lg:order-1">
-                <div>
-                  <div className="inline-flex items-center gap-2.5 mb-3">
-                    <span className="w-5 h-[1.5px] bg-[#E04B56]" />
-                    <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
-                      OUR STORY
-                    </span>
-                  </div>
-                  <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase tracking-tight leading-[1.02]">
-                    {storyTitle}
-                  </h2>
-                  <p className="text-sm text-white/75 mt-4 leading-relaxed max-w-lg">
-                    {storyBody}
-                  </p>
+              <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center order-2 lg:order-1">
+                <div className="inline-flex items-center gap-2 mb-2.5">
+                  <span className="w-4 h-[1.5px] bg-[#E04B56]" />
+                  <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
+                    OUR STORY
+                  </span>
                 </div>
+                <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight leading-[1.05]">
+                  {storyTitle}
+                </h2>
+                <p className="text-xs sm:text-sm text-white/75 mt-3 leading-relaxed max-w-lg">
+                  {storyBody}
+                </p>
 
-                <div className="mt-8 pt-6 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-                  <div className="flex items-center gap-5 text-[10px] font-mono uppercase tracking-widest text-white/60">
-                    <span>240–420 GSM</span>
-                    <span className="w-1 h-1 rounded-full bg-white/30" />
-                    <span>UNISEX FITS</span>
-                  </div>
+                <div className="mt-5">
                   <Link
                     to="/about"
-                    className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/35 bg-white/5 px-6 py-2 text-[11px] font-mono font-semibold uppercase tracking-[0.18em] text-[#FAFAFA] hover:bg-[#8B0E18] hover:border-[#8B0E18] transition-all duration-300 self-start sm:self-auto"
+                    className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/35 bg-white/5 px-5 py-2 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#FAFAFA] hover:bg-[#8B0E18] hover:border-[#8B0E18] transition-all duration-300"
                   >
                     <span>READ OUR STORY</span>
                     <ArrowRight className="w-3.5 h-3.5 text-[#E04B56] group-hover:text-white transition-transform duration-300 group-hover:translate-x-1" />
@@ -677,8 +670,8 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-5 bg-[#151515] border-b lg:border-b-0 lg:border-l border-white/10 p-6 sm:p-8 lg:p-10 flex items-center justify-center order-1 lg:order-2">
-                <div className="w-full max-w-[340px] mx-auto space-y-2.5">
+              <div className="lg:col-span-5 bg-[#151515] border-b lg:border-b-0 lg:border-l border-white/10 p-5 sm:p-7 flex items-center justify-center order-1 lg:order-2">
+                <div className="w-full max-w-[230px] sm:max-w-[250px] mx-auto space-y-2">
                   <div className="aspect-square overflow-hidden border border-white/15 bg-neutral-900">
                     <img
                       src={storyImg}
@@ -688,7 +681,7 @@ export default function HomePage() {
                       className="w-full h-full object-cover object-center"
                     />
                   </div>
-                  <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-white/55 text-center">
+                  <p className="text-[9px] font-mono uppercase tracking-[0.18em] text-white/50 text-center">
                     REDVEIN • Wear Your Identity
                   </p>
                 </div>
