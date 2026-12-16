@@ -21,37 +21,33 @@ export function AboutPage() {
     rawAboutImg &&
     !rawAboutImg.includes('hero-unisex-4') &&
     !rawAboutImg.includes('hero-2') &&
-    !rawAboutImg.includes('redvein-brothers-story')
+    !rawAboutImg.includes('redvein-brothers-story') &&
+    !rawAboutImg.includes('redvein-story-hoodie')
       ? resolveImageUrl(rawAboutImg)
-      : '/redvein-story-hoodie.jpg';
+      : '/redvein-story-wide.jpg';
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-12">
-      <div className="grid grid-cols-1 lg:grid-cols-12 border border-black/15 bg-white">
-        <div className="lg:col-span-7 p-8 sm:p-12 lg:p-14 flex flex-col justify-center">
-          <span className="text-[11px] font-mono uppercase tracking-widest text-[#8B0E18] font-bold mb-2">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 items-center border border-black/15 bg-white">
+        <div className="lg:col-span-6 p-6 sm:p-9 lg:p-10 flex flex-col justify-center">
+          <span className="text-[11px] font-mono uppercase tracking-widest text-[#8B0E18] font-bold mb-1.5">
             THE BRAND
           </span>
-          <h1 className="font-display text-4xl sm:text-5xl font-extrabold uppercase leading-none">
+          <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase leading-none">
             About {settings?.storeName || 'REDVEIN'}
           </h1>
           <div
-            className="mt-6 redvein-richtext text-sm text-black/80"
+            className="mt-4 redvein-richtext text-sm text-black/80"
             dangerouslySetInnerHTML={{ __html: aboutHtml }}
           />
         </div>
-        <div className="lg:col-span-5 bg-[#FAFAFA] border-t lg:border-t-0 lg:border-l border-black/10 p-6 sm:p-10 flex items-center justify-center">
-          <div className="w-full max-w-[255px] mx-auto space-y-2.5">
-            <div className="aspect-[3/4] overflow-hidden border border-black/15 bg-[#0E0E0E]">
-              <img
-                src={aboutImg}
-                alt="REDVEIN Streetwear — Our Story"
-                className="w-full h-full object-contain"
-              />
-            </div>
-            <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-black/55 text-center">
-              REDVEIN • Wear Your Identity
-            </p>
+        <div className="lg:col-span-6 p-4 sm:p-6 lg:p-8 flex items-center justify-center">
+          <div className="w-full max-w-[480px] aspect-[16/9] overflow-hidden rounded-xl bg-[#0E0E0E]">
+            <img
+              src={aboutImg}
+              alt="REDVEIN Streetwear — Our Story"
+              className="w-full h-full object-contain object-center"
+            />
           </div>
         </div>
       </div>

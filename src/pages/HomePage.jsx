@@ -627,31 +627,33 @@ export default function HomePage() {
           rawImg &&
           !rawImg.includes('hero-unisex-4') &&
           !rawImg.includes('hero-2') &&
-          !rawImg.includes('redvein-brothers-story')
+          !rawImg.includes('redvein-brothers-story') &&
+          !rawImg.includes('redvein-story-hoodie')
             ? resolveImageUrl(rawImg)
-            : '/redvein-story-hoodie.jpg';
+            : '/redvein-story-wide.jpg';
 
         return (
-          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-7 sm:py-9">
-            <div className="grid grid-cols-1 lg:grid-cols-12 border border-black/15 bg-[#0E0E0E] text-[#FAFAFA] overflow-hidden">
-              <div className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-center order-2 lg:order-1">
-                <div className="inline-flex items-center gap-2 mb-2.5">
+          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+            <div className="relative overflow-hidden border border-black/15 bg-[#0E0E0E] text-[#FAFAFA] flex flex-col lg:flex-row lg:items-center lg:h-[255px]">
+              {/* Left Copy — seamless, no split divider */}
+              <div className="relative z-10 lg:w-[54%] p-5 sm:p-7 lg:px-9 lg:py-6 flex flex-col justify-center order-2 lg:order-1">
+                <div className="inline-flex items-center gap-2 mb-2">
                   <span className="w-4 h-[1.5px] bg-[#E04B56]" />
                   <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
                     OUR STORY
                   </span>
                 </div>
-                <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight leading-[1.05]">
+                <h2 className="font-display text-xl sm:text-2xl lg:text-[26px] font-extrabold uppercase tracking-tight leading-[1.05]">
                   {storyTitle}
                 </h2>
-                <p className="text-xs sm:text-sm text-white/75 mt-3 leading-relaxed max-w-lg">
+                <p className="text-xs sm:text-[13px] text-white/75 mt-2 leading-relaxed max-w-md">
                   {storyBody}
                 </p>
 
-                <div className="mt-5">
+                <div className="mt-4">
                   <Link
                     to="/about"
-                    className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/35 bg-white/5 px-5 py-2 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#FAFAFA] hover:bg-[#8B0E18] hover:border-[#8B0E18] transition-all duration-300"
+                    className="group inline-flex items-center justify-center gap-2 rounded-full border border-white/35 bg-white/5 px-5 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] text-[#FAFAFA] hover:bg-[#8B0E18] hover:border-[#8B0E18] transition-all duration-300"
                   >
                     <span>READ OUR STORY</span>
                     <ArrowRight className="w-3.5 h-3.5 text-[#E04B56] group-hover:text-white transition-transform duration-300 group-hover:translate-x-1" />
@@ -659,21 +661,19 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <div className="lg:col-span-5 bg-[#151515] border-b lg:border-b-0 lg:border-l border-white/10 p-5 sm:p-7 flex items-center justify-center order-1 lg:order-2">
-                <div className="w-full max-w-[215px] sm:max-w-[235px] mx-auto space-y-2">
-                  <div className="aspect-[3/4] overflow-hidden border border-white/15 bg-[#0E0E0E]">
-                    <img
-                      src={storyImg}
-                      alt="REDVEIN Streetwear — Our Story"
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-contain"
-                    />
-                  </div>
-                  <p className="text-[9px] font-mono uppercase tracking-[0.18em] text-white/50 text-center">
-                    REDVEIN • Wear Your Identity
-                  </p>
-                </div>
+              {/* Right Wide Seamless Image — no box border or vertical split */}
+              <div className="relative w-full lg:w-[46%] aspect-[16/9] lg:aspect-auto lg:h-full overflow-hidden bg-[#0E0E0E] order-1 lg:order-2">
+                <img
+                  src={storyImg}
+                  alt="REDVEIN Streetwear — Our Story"
+                  loading="lazy"
+                  decoding="async"
+                  className="w-full h-full object-contain object-center lg:object-right"
+                />
+                <div
+                  aria-hidden="true"
+                  className="hidden lg:block absolute inset-y-0 left-0 w-16 bg-gradient-to-r from-[#0E0E0E] to-transparent pointer-events-none"
+                />
               </div>
             </div>
           </section>
