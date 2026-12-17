@@ -130,17 +130,13 @@ export default function AdminCustomersPage() {
         </div>
       </div>
 
-      {loading && customers.length === 0 && (
-        <div className="bg-white border border-black/10 p-6 space-y-3 animate-pulse">
-          <div className="h-4 w-56 bg-black/10 rounded" />
-          <div className="h-10 w-full bg-black/5 rounded" />
-          <div className="h-10 w-full bg-black/5 rounded" />
-        </div>
-      )}
-
       {/* Mobile Cards (< 768px) */}
       <div className="md:hidden space-y-3">
-        {customers.length === 0 ? (
+        {loading && customers.length === 0 ? (
+          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#52525B]">
+            Loading customers...
+          </div>
+        ) : customers.length === 0 ? (
           <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#52525B]">
             No customers matching search.
           </div>
@@ -213,7 +209,20 @@ export default function AdminCustomersPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-black/10">
-            {customers.map((c) => (
+            {loading && customers.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="p-8 text-center text-[#52525B]">
+                  Loading customers...
+                </td>
+              </tr>
+            ) : customers.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="p-8 text-center text-[#52525B]">
+                  No customers matching search.
+                </td>
+              </tr>
+            ) : (
+              customers.map((c) => (
               <tr key={c._id} className="hover:bg-[#FAFAFA]/50 transition-colors">
                 <td className="p-3.5">
                   <p className="font-bold uppercase text-[#0E0E0E]">{c.name}</p>
@@ -259,7 +268,8 @@ export default function AdminCustomersPage() {
                   </div>
                 </td>
               </tr>
-            ))}
+              ))
+            )}
           </tbody>
         </table>
       </div>

@@ -146,17 +146,13 @@ export default function AdminInventoryPage() {
         </div>
       </div>
 
-      {loading && products.length === 0 && (
-        <div className="bg-white border border-black/10 p-6 space-y-3 animate-pulse">
-          <div className="h-4 w-48 bg-black/10 rounded" />
-          <div className="h-10 w-full bg-black/5 rounded" />
-          <div className="h-10 w-full bg-black/5 rounded" />
-        </div>
-      )}
-
       {/* Mobile Cards (< 768px) */}
       <div className="md:hidden space-y-2.5">
-        {rows.length === 0 ? (
+        {loading && products.length === 0 ? (
+          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#52525B]">
+            Loading inventory...
+          </div>
+        ) : rows.length === 0 ? (
           <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#52525B]">
             No variants matching filter.
           </div>
@@ -200,29 +196,43 @@ export default function AdminInventoryPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-black/10">
-            {rows.map(({ product, variant, current }) => {
-              const key = `${product._id}::${variant._id}`;
-              return (
-                <tr key={key} className="hover:bg-[#FAFAFA]/50 transition-colors">
-                  <td className="p-3.5 font-bold uppercase text-[#0E0E0E]">{product.name}</td>
-                  <td className="p-3.5 text-[#52525B] whitespace-nowrap">{variant.sku}</td>
-                  <td className="p-3.5 whitespace-nowrap">
-                    {variant.color} • <span className="font-bold text-[#0E0E0E]">{variant.size}</span>
-                  </td>
-                  <td className="p-3.5 text-right">
-                    <input
-                      type="number"
-                      min={0}
-                      value={current}
-                      onChange={(e) => setStockMap({ ...stockMap, [key]: e.target.value })}
-                      className={`w-24 border px-2.5 py-1.5 text-right font-bold tabular-nums ${
-                        Number(current) <= 5 ? 'border-red-500 text-red-700' : 'border-black/20'
-                      }`}
-                    />
-                  </td>
-                </tr>
-              );
-            })}
+            {loading && products.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="p-8 text-center text-[#52525B]">
+                  Loading inventory...
+                </td>
+              </tr>
+            ) : rows.length === 0 ? (
+              <tr>
+                <td colSpan={4} className="p-8 text-center text-[#52525B]">
+                  No variants matching filter.
+                </td>
+              </tr>
+            ) : (
+              rows.map(({ product, variant, current }) => {
+                const key = `${product._id}::${variant._id}`;
+                return (
+                  <tr key={key} className="hover:bg-[#FAFAFA]/50 transition-colors">
+                    <td className="p-3.5 font-bold uppercase text-[#0E0E0E]">{product.name}</td>
+                    <td className="p-3.5 text-[#52525B] whitespace-nowrap">{variant.sku}</td>
+                    <td className="p-3.5 whitespace-nowrap">
+                      {variant.color} • <span className="font-bold text-[#0E0E0E]">{variant.size}</span>
+                    </td>
+                    <td className="p-3.5 text-right">
+                      <input
+                        type="number"
+                        min={0}
+                        value={current}
+                        onChange={(e) => setStockMap({ ...stockMap, [key]: e.target.value })}
+                        className={`w-24 border px-2.5 py-1.5 text-right font-bold tabular-nums ${
+                          Number(current) <= 5 ? 'border-red-500 text-red-700' : 'border-black/20'
+                        }`}
+                      />
+                    </td>
+                  </tr>
+                );
+              })
+            )}
           </tbody>
         </table>
       </div>

@@ -104,17 +104,18 @@ export default function AdminCouponsPage() {
         </button>
       </div>
 
-      {loading && coupons.length === 0 && (
-        <div className="bg-white border border-black/10 p-6 space-y-3 animate-pulse">
-          <div className="h-4 w-48 bg-black/10 rounded" />
-          <div className="h-4 w-full bg-black/5 rounded" />
-          <div className="h-4 w-full bg-black/5 rounded" />
-        </div>
-      )}
-
       {/* Mobile Cards (< 768px) */}
       <div className="md:hidden space-y-3">
-        {coupons.map((c) => (
+        {loading && coupons.length === 0 ? (
+          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#52525B]">
+            Loading coupons...
+          </div>
+        ) : coupons.length === 0 ? (
+          <div className="bg-white border border-black/10 p-6 text-center text-xs text-[#52525B]">
+            No coupons created yet.
+          </div>
+        ) : (
+          coupons.map((c) => (
           <div key={c._id} className="bg-white border border-black/10 p-4 space-y-3 text-xs">
             <div className="flex items-start justify-between gap-2">
               <div className="min-w-0">
@@ -161,7 +162,8 @@ export default function AdminCouponsPage() {
               </div>
             </div>
           </div>
-        ))}
+        ))
+        )}
       </div>
 
       {/* Desktop & Tablet Table (>= 768px) */}
@@ -178,48 +180,62 @@ export default function AdminCouponsPage() {
             </tr>
           </thead>
           <tbody className="divide-y divide-black/10">
-            {coupons.map((c) => (
-              <tr key={c._id} className="hover:bg-[#FAFAFA]/50 transition-colors">
-                <td className="p-3.5">
-                  <p className="font-bold text-sm text-[#0E0E0E]">{c.code}</p>
-                  <p className="text-[11px] text-[#52525B]">{c.description}</p>
-                </td>
-                <td className="p-3.5 font-bold whitespace-nowrap">
-                  {c.discountType === 'percentage' ? `${c.discountValue}%` : formatINR(c.discountValue)}
-                </td>
-                <td className="p-3.5 whitespace-nowrap tabular-nums">{formatINR(c.minOrderAmount)}</td>
-                <td className="p-3.5 text-center tabular-nums whitespace-nowrap">
-                  {c.usedCount} {c.usageLimit ? `/ ${c.usageLimit}` : ''}
-                </td>
-                <td className="p-3.5 text-center">
-                  <input
-                    type="checkbox"
-                    checked={c.isActive}
-                    onChange={() => toggleActive(c)}
-                    className="w-4 h-4 accent-[#0E0E0E] cursor-pointer"
-                  />
-                </td>
-                <td className="p-3.5 text-right whitespace-nowrap">
-                  <button
-                    type="button"
-                    onClick={() => setPreviewCoupon(c)}
-                    aria-label={`Preview coupon ${c.code}`}
-                    title="Checkout Preview"
-                    className="text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white border border-black/15 p-1.5 mr-1.5 transition-colors cursor-pointer"
-                  >
-                    <Eye className="w-3.5 h-3.5 inline" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setDeleteTarget(c)}
-                    aria-label={`Delete coupon ${c.code}`}
-                    className="text-red-700 hover:underline p-1.5 cursor-pointer"
-                  >
-                    <Trash2 className="w-4 h-4 inline" />
-                  </button>
+            {loading && coupons.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="p-8 text-center text-[#52525B]">
+                  Loading coupons...
                 </td>
               </tr>
-            ))}
+            ) : coupons.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="p-8 text-center text-[#52525B]">
+                  No coupons created yet.
+                </td>
+              </tr>
+            ) : (
+              coupons.map((c) => (
+                <tr key={c._id} className="hover:bg-[#FAFAFA]/50 transition-colors">
+                  <td className="p-3.5">
+                    <p className="font-bold text-sm text-[#0E0E0E]">{c.code}</p>
+                    <p className="text-[11px] text-[#52525B]">{c.description}</p>
+                  </td>
+                  <td className="p-3.5 font-bold whitespace-nowrap">
+                    {c.discountType === 'percentage' ? `${c.discountValue}%` : formatINR(c.discountValue)}
+                  </td>
+                  <td className="p-3.5 whitespace-nowrap tabular-nums">{formatINR(c.minOrderAmount)}</td>
+                  <td className="p-3.5 text-center tabular-nums whitespace-nowrap">
+                    {c.usedCount} {c.usageLimit ? `/ ${c.usageLimit}` : ''}
+                  </td>
+                  <td className="p-3.5 text-center">
+                    <input
+                      type="checkbox"
+                      checked={c.isActive}
+                      onChange={() => toggleActive(c)}
+                      className="w-4 h-4 accent-[#0E0E0E] cursor-pointer"
+                    />
+                  </td>
+                  <td className="p-3.5 text-right whitespace-nowrap">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewCoupon(c)}
+                      aria-label={`Preview coupon ${c.code}`}
+                      title="Checkout Preview"
+                      className="text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white border border-black/15 p-1.5 mr-1.5 transition-colors cursor-pointer"
+                    >
+                      <Eye className="w-3.5 h-3.5 inline" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDeleteTarget(c)}
+                      aria-label={`Delete coupon ${c.code}`}
+                      className="text-red-700 hover:underline p-1.5 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4 inline" />
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
