@@ -85,10 +85,10 @@ const FilterPanel = memo(function FilterPanel({
   }, [availableSizes, selectedSizes]);
 
   return (
-    <div className="space-y-6 text-xs font-mono">
+    <div className="space-y-6 text-xs font-mono text-[#0E0E0E]">
       {!routeGender && (
         <div>
-          <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Section</h2>
+          <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono text-[#0E0E0E]">Section</h2>
           <div className="grid grid-cols-2 gap-1.5">
             {[
               { key: 'all', label: 'All' },
@@ -98,10 +98,10 @@ const FilterPanel = memo(function FilterPanel({
                 type="button"
                 key={opt.key}
                 onClick={() => onSelectGender(opt.key)}
-                className={`rounded-full py-1.5 px-2.5 border text-center uppercase transition-colors text-[11px] cursor-pointer ${
+                className={`rounded-full py-1.5 px-2.5 border text-center uppercase transition-colors text-[11px] font-medium cursor-pointer ${
                   selectedGender === opt.key
                     ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] font-semibold'
-                    : 'border-black/20 bg-white hover:border-[#0E0E0E]'
+                    : 'border-black/45 bg-white text-[#0E0E0E] hover:border-[#0E0E0E] hover:bg-black/5'
                 }`}
               >
                 {opt.label}
@@ -113,13 +113,13 @@ const FilterPanel = memo(function FilterPanel({
 
       {mode !== 'category' && (
         <div>
-          <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Category</h2>
+          <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono text-[#0E0E0E]">Category</h2>
           <div className="space-y-1">
             <button
               type="button"
               onClick={() => onSelectCategory('all')}
               className={`w-full text-left px-2.5 py-2 uppercase transition-colors flex items-center justify-between gap-2 cursor-pointer ${
-                selectedCategory === 'all' ? 'bg-[#0E0E0E] text-white font-bold' : 'hover:bg-black/5'
+                selectedCategory === 'all' ? 'bg-[#0E0E0E] text-white font-bold' : 'text-[#0E0E0E] font-medium hover:bg-black/5'
               }`}
             >
               <span className="truncate">
@@ -130,7 +130,7 @@ const FilterPanel = memo(function FilterPanel({
               {totalInSection !== null && (
                 <span
                   className={`text-[10px] shrink-0 ${
-                    selectedCategory === 'all' ? 'text-white/80' : 'text-black/45'
+                    selectedCategory === 'all' ? 'text-white/85' : 'text-black/65'
                   }`}
                 >
                   {totalInSection}
@@ -151,8 +151,8 @@ const FilterPanel = memo(function FilterPanel({
                       isSelected
                         ? 'bg-[#0E0E0E] text-white font-bold'
                         : catCount === 0 && cat.status !== 'coming_soon'
-                        ? 'text-black/45 hover:bg-black/5'
-                        : 'hover:bg-black/5'
+                        ? 'text-[#0E0E0E]/75 font-medium hover:bg-black/5'
+                        : 'text-[#0E0E0E] font-medium hover:bg-black/5'
                     }`}
                   >
                     <span className="truncate">{cat.name}</span>
@@ -161,7 +161,7 @@ const FilterPanel = memo(function FilterPanel({
                         Soon
                       </span>
                     ) : catCount !== null ? (
-                      <span className={`text-[10px] shrink-0 ${isSelected ? 'text-white/80' : 'text-black/45'}`}>
+                      <span className={`text-[10px] shrink-0 ${isSelected ? 'text-white/85' : 'text-black/65'}`}>
                         {catCount}
                       </span>
                     ) : null}
@@ -179,8 +179,8 @@ const FilterPanel = memo(function FilterPanel({
                           isSubSelected
                             ? 'bg-[#0E0E0E] text-white font-bold'
                             : subCount === 0 && sub.status !== 'coming_soon'
-                            ? 'text-black/40 hover:bg-black/5'
-                            : 'text-black/70 hover:bg-black/5'
+                            ? 'text-[#0E0E0E]/70 font-medium hover:bg-black/5'
+                            : 'text-[#0E0E0E]/90 font-medium hover:bg-black/5'
                         }`}
                       >
                         <span className="truncate">— {sub.name}</span>
@@ -191,7 +191,7 @@ const FilterPanel = memo(function FilterPanel({
                         ) : subCount !== null ? (
                           <span
                             className={`text-[10px] shrink-0 ${
-                              isSubSelected ? 'text-white/80' : 'text-black/45'
+                              isSubSelected ? 'text-white/85' : 'text-black/65'
                             }`}
                           >
                             {subCount}
@@ -208,9 +208,9 @@ const FilterPanel = memo(function FilterPanel({
       )}
 
       <div>
-        <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Size</h2>
+        <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono text-[#0E0E0E]">Size</h2>
         {displayedSizes.length === 0 ? (
-          <p className="text-[11px] text-black/45 uppercase">No size options for current filter</p>
+          <p className="text-[11px] text-black/70 uppercase">No size options for current filter</p>
         ) : (
           <div className="grid grid-cols-4 gap-1.5">
             {displayedSizes.map((sz) => (
@@ -218,10 +218,10 @@ const FilterPanel = memo(function FilterPanel({
                 type="button"
                 key={sz}
                 onClick={() => onToggleSize(sz)}
-                className={`rounded-full py-1.5 px-1 border text-center uppercase transition-colors text-[11px] cursor-pointer ${
+                className={`rounded-full py-1.5 px-1 border text-center uppercase transition-colors text-[11px] font-medium cursor-pointer ${
                   selectedSizes.includes(sz)
                     ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] font-semibold'
-                    : 'border-black/20 bg-white hover:border-[#0E0E0E]'
+                    : 'border-black/45 bg-white text-[#0E0E0E] hover:border-[#0E0E0E] hover:bg-black/5'
                 }`}
               >
                 {sz}
@@ -232,7 +232,7 @@ const FilterPanel = memo(function FilterPanel({
       </div>
 
       <div>
-        <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Colour</h2>
+        <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono text-[#0E0E0E]">Colour</h2>
         <div className="flex flex-wrap gap-1.5">
           {displayedColorFamilies.map((col) => {
             const active = selectedColors.includes(col.name);
@@ -241,14 +241,14 @@ const FilterPanel = memo(function FilterPanel({
                 type="button"
                 key={col.name}
                 onClick={() => onToggleColor(col.name)}
-                className={`rounded-full inline-flex items-center gap-1.5 px-2.5 py-1 border text-[11px] uppercase transition-colors cursor-pointer ${
+                className={`rounded-full inline-flex items-center gap-1.5 px-2.5 py-1 border text-[11px] font-medium uppercase transition-colors cursor-pointer ${
                   active
                     ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] font-semibold'
-                    : 'border-black/20 bg-white hover:border-[#0E0E0E]'
+                    : 'border-black/45 bg-white text-[#0E0E0E] hover:border-[#0E0E0E] hover:bg-black/5'
                 }`}
               >
                 <span
-                  className="w-2.5 h-2.5 rounded-full border border-black/25 shrink-0"
+                  className="w-2.5 h-2.5 rounded-full border border-black/35 shrink-0"
                   style={{ backgroundColor: col.hex }}
                 />
                 <span>{col.name}</span>
@@ -257,8 +257,8 @@ const FilterPanel = memo(function FilterPanel({
           })}
         </div>
         {extraShades.length > 0 && (
-          <div className="mt-2.5 pt-2.5 border-t border-black/10">
-            <p className="text-[10px] uppercase tracking-wider text-black/45 mb-1.5">Shades</p>
+          <div className="mt-2.5 pt-2.5 border-t border-black/15">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-black/70 mb-1.5">Shades</p>
             <div className="flex flex-wrap gap-1.5">
               {extraShades.map((sh) => {
                 const active = selectedColors.includes(sh.name);
@@ -267,14 +267,14 @@ const FilterPanel = memo(function FilterPanel({
                     type="button"
                     key={sh.name}
                     onClick={() => onToggleColor(sh.name)}
-                    className={`rounded-full inline-flex items-center gap-1.5 px-2.5 py-1 border text-[10px] uppercase transition-colors cursor-pointer ${
+                    className={`rounded-full inline-flex items-center gap-1.5 px-2.5 py-1 border text-[10px] font-medium uppercase transition-colors cursor-pointer ${
                       active
                         ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] font-semibold'
-                        : 'border-black/15 bg-white text-black/80 hover:border-[#0E0E0E]'
+                        : 'border-black/40 bg-white text-[#0E0E0E] hover:border-[#0E0E0E] hover:bg-black/5'
                     }`}
                   >
                     <span
-                      className="w-2 h-2 rounded-full border border-black/20 shrink-0"
+                      className="w-2 h-2 rounded-full border border-black/30 shrink-0"
                       style={{ backgroundColor: sh.hex }}
                     />
                     <span>{sh.name}</span>
@@ -287,7 +287,7 @@ const FilterPanel = memo(function FilterPanel({
       </div>
 
       <div>
-        <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono">Price (₹)</h2>
+        <h2 className="font-bold uppercase tracking-widest mb-3 text-xs font-mono text-[#0E0E0E]">Price (₹)</h2>
         <div className="grid grid-cols-2 gap-2">
           <input
             type="number"
@@ -295,7 +295,7 @@ const FilterPanel = memo(function FilterPanel({
             placeholder="MIN ₹"
             value={minPrice}
             onChange={(e) => onMinPriceChange(e.target.value)}
-            className="w-full min-w-0 border border-black/25 bg-white px-2.5 py-2 focus:border-black focus:outline-none"
+            className="w-full min-w-0 border border-black/50 bg-white px-2.5 py-2 text-[#0E0E0E] focus:border-black focus:outline-none"
           />
           <input
             type="number"
@@ -303,7 +303,7 @@ const FilterPanel = memo(function FilterPanel({
             placeholder="MAX ₹"
             value={maxPrice}
             onChange={(e) => onMaxPriceChange(e.target.value)}
-            className="w-full min-w-0 border border-black/25 bg-white px-2.5 py-2 focus:border-black focus:outline-none"
+            className="w-full min-w-0 border border-black/50 bg-white px-2.5 py-2 text-[#0E0E0E] focus:border-black focus:outline-none"
           />
         </div>
         <div className="flex flex-wrap gap-1.5 mt-2">
@@ -315,10 +315,10 @@ const FilterPanel = memo(function FilterPanel({
                 type="button"
                 key={preset.label}
                 onClick={() => onApplyPricePreset(preset.min, preset.max)}
-                className={`rounded-full px-2.5 py-1 border text-[10px] uppercase transition-colors cursor-pointer ${
+                className={`rounded-full px-2.5 py-1 border text-[10px] font-medium uppercase transition-colors cursor-pointer ${
                   isPresetActive
                     ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] font-semibold'
-                    : 'border-black/20 bg-white text-black/75 hover:border-[#0E0E0E]'
+                    : 'border-black/45 bg-white text-[#0E0E0E] hover:border-[#0E0E0E] hover:bg-black/5'
                 }`}
               >
                 {preset.label}
@@ -328,37 +328,37 @@ const FilterPanel = memo(function FilterPanel({
         </div>
       </div>
 
-      <div className="space-y-2.5 pt-1 border-t border-black/10">
-        <h2 className="font-bold uppercase tracking-widest pt-2 text-xs font-mono">
+      <div className="space-y-2.5 pt-1 border-t border-black/15">
+        <h2 className="font-bold uppercase tracking-widest pt-2 text-xs font-mono text-[#0E0E0E]">
           Availability &amp; Drops
         </h2>
-        <label className="flex items-center gap-2.5 cursor-pointer select-none">
+        <label className="flex items-center gap-2.5 cursor-pointer select-none text-[#0E0E0E]">
           <input
             type="checkbox"
             checked={inStockOnly}
             onChange={(e) => onInStockChange(e.target.checked)}
-            className="w-4 h-4 accent-black"
+            className="w-4 h-4 accent-[#0E0E0E] border border-[#0E0E0E]"
           />
           <span className="uppercase font-semibold">In Stock Only</span>
         </label>
         {mode !== 'new' && (
-          <label className="flex items-center gap-2.5 cursor-pointer select-none">
+          <label className="flex items-center gap-2.5 cursor-pointer select-none text-[#0E0E0E]">
             <input
               type="checkbox"
               checked={onlyNewArrivals}
               onChange={(e) => onNewArrivalsChange(e.target.checked)}
-              className="w-4 h-4 accent-black"
+              className="w-4 h-4 accent-[#0E0E0E] border border-[#0E0E0E]"
             />
             <span className="uppercase font-semibold">New Arrivals</span>
           </label>
         )}
         {mode !== 'bestsellers' && (
-          <label className="flex items-center gap-2.5 cursor-pointer select-none">
+          <label className="flex items-center gap-2.5 cursor-pointer select-none text-[#0E0E0E]">
             <input
               type="checkbox"
               checked={onlyBestSellers}
               onChange={(e) => onBestSellersChange(e.target.checked)}
-              className="w-4 h-4 accent-black"
+              className="w-4 h-4 accent-[#0E0E0E] border border-[#0E0E0E]"
             />
             <span className="uppercase font-semibold">Best Sellers</span>
           </label>
@@ -368,7 +368,7 @@ const FilterPanel = memo(function FilterPanel({
       <button
         type="button"
         onClick={onReset}
-        className="w-full rounded-full border border-black/25 bg-white py-2 text-[11px] uppercase tracking-wider font-semibold hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors cursor-pointer"
+        className="w-full rounded-full border-[1.5px] border-[#0E0E0E]/65 bg-white text-[#0E0E0E] py-2 text-[11px] uppercase tracking-wider font-semibold hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors cursor-pointer"
       >
         Clear All Filters
       </button>
@@ -944,7 +944,7 @@ export default function CatalogPage({ mode = 'all' }) {
           {!isComingSoonCategory && (
             <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto shrink-0">
               <div className="bright-field-wrap flex items-center px-3 min-h-[42px] w-full sm:w-auto min-w-0">
-                <Search className="w-4 h-4 text-black/45 mr-2 shrink-0" />
+                <Search className="w-4 h-4 text-black/70 mr-2 shrink-0" />
                 <input
                   type="text"
                   placeholder={
@@ -1164,7 +1164,7 @@ export default function CatalogPage({ mode = 'all' }) {
       <div className="flex gap-6 xl:gap-8 items-start">
         {/* Desktop Sidebar */}
         <aside className="hidden lg:block w-60 xl:w-64 shrink-0">
-          <div className="sticky top-28 border border-black/15 bg-white p-5">
+          <div className="sticky top-28 border-[1.5px] border-black/30 bg-white rounded-2xl p-5 shadow-xs">
             <FilterPanel {...filterPanelProps} />
           </div>
         </aside>
@@ -1179,7 +1179,7 @@ export default function CatalogPage({ mode = 'all' }) {
                     type="button"
                     key={chip.key}
                     onClick={() => handleRemoveChip(chip)}
-                    className="rounded-full inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-black/20 hover:border-black text-[11px] font-mono uppercase transition-colors cursor-pointer"
+                    className="rounded-full inline-flex items-center gap-1.5 px-3 py-1 bg-white border-[1.5px] border-black/45 text-[#0E0E0E] hover:border-black text-[11px] font-mono font-medium uppercase transition-colors cursor-pointer"
                   >
                     <span>{chip.label}</span>
                     <X className="w-3 h-3 text-black/60" />
