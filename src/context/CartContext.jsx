@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import api from '../api/client';
 import { useAuth } from './AuthContext';
+import { trackAddToCart } from '../utils/analytics';
 
 const CartContext = createContext(null);
 
@@ -133,6 +134,7 @@ export const CartProvider = ({ children }) => {
         persistRemoteCart(next);
         return next;
       });
+      trackAddToCart(product, variant, cartItem.quantity, unitPrice);
       setDrawerOpen(true);
     },
     [persistRemoteCart]

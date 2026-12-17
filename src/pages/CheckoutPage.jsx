@@ -7,6 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { useToast } from '../context/ToastContext';
 import { savePendingAction } from '../utils/pendingAuthAction';
+import { trackBeginCheckout, trackPurchase } from '../utils/analytics';
 import ExchangePolicyNotice from '../components/ExchangePolicyNotice';
 
 function loadRazorpayScript() {
@@ -30,6 +31,7 @@ export default function CheckoutPage() {
   const { showToast } = useToast();
   const navigate = useNavigate();
   const redirectedRef = useRef(false);
+  const trackedCheckoutRef = useRef(false);
 
   useEffect(() => {
     if (!authLoading && !user && !redirectedRef.current) {
@@ -82,6 +84,17 @@ export default function CheckoutPage() {
       }));
     }
   }, [user]);
+
+  useEffect(() => {
+    if (!authLoading && user && items.length > 0 && !trackedCheckoutRef.current) {
+      trackedCheckoutRef.current = true;
+      trackBeginCheckout(
+        items,
+        quote?.totalAmount,
+        coupon?.code
+      );
+    }
+  }, [authLoading, user, items, quote?.totalAmount, coupon?.code]);
 
   useEffect(() => {
     if (items.length === 0) return;
@@ -149,6 +162,7 @@ export default function CheckoutPage() {
   const finalizeVerifiedOrder = async (payload) => {
     try {
       const { data } = await api.post('/orders/razorpay/verify', payload);
+      trackPurchase(data.order);
       invalidateApiCache('/products');
       clearCart();
       if (user) refreshUser();

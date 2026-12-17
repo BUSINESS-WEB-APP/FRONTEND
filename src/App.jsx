@@ -11,6 +11,7 @@ import CartDrawer from './components/CartDrawer';
 import ChatWidget from './components/ChatWidget';
 import ScrollToTop from './components/ScrollToTop';
 import BackNavigation from './components/BackNavigation';
+import AnalyticsTracker from './components/AnalyticsTracker';
 
 import HomePage from './pages/HomePage';
 
@@ -74,6 +75,7 @@ export default function App() {
   return (
     <BrowserRouter>
       <ScrollToTop />
+      <AnalyticsTracker />
       <ToastProvider>
         <AuthProvider>
           <StoreProvider>

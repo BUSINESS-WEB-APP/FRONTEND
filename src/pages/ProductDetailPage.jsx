@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
   Heart,
@@ -25,6 +25,7 @@ import api, {
   setStructuredData,
 } from '../api/client';
 import { savePendingAction } from '../utils/pendingAuthAction';
+import { trackViewItem } from '../utils/analytics';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
@@ -93,6 +94,7 @@ export default function ProductDetailPage() {
   const [reviewTitle, setReviewTitle] = useState('');
   const [reviewComment, setReviewComment] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
+  const trackedViewSlugRef = useRef('');
 
   useEffect(() => {
     let active = true;
@@ -100,6 +102,10 @@ export default function ProductDetailPage() {
     const applyProductData = (data) => {
       const p = data.product;
       setProduct(p);
+      if (p?.slug && trackedViewSlugRef.current !== p.slug) {
+        trackedViewSlugRef.current = p.slug;
+        trackViewItem(p);
+      }
       setRelated(data.related || []);
       setReviews(data.reviews || []);
 
