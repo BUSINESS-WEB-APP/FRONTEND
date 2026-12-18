@@ -61,34 +61,56 @@ export default function CartPage() {
   };
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-      <h1 className="font-display text-3xl sm:text-5xl font-extrabold uppercase tracking-tight mb-8">
-        Shopping Bag
-      </h1>
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
+      <section className="rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-9 flex flex-col sm:flex-row sm:items-end justify-between gap-4 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.3)]">
+        <div>
+          <div className="inline-flex items-center gap-2.5 mb-2">
+            <span className="w-5 h-[1.5px] bg-[#E04B56]" />
+            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
+              Your Order Review
+            </span>
+          </div>
+          <h1 className="font-display text-3xl sm:text-5xl font-black uppercase tracking-tight">
+            Shopping Bag
+          </h1>
+        </div>
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-[10px] font-mono uppercase tracking-widest text-white/85 shrink-0 self-start sm:self-auto">
+          <ShoppingBag className="w-3.5 h-3.5 text-[#E04B56]" /> {items.length}{' '}
+          {items.length === 1 ? 'Item' : 'Items'}
+        </span>
+      </section>
 
       {items.length === 0 ? (
-        <div className="bg-white border border-black/15 p-12 sm:p-16 text-center">
-          <ShoppingBag className="w-12 h-12 mx-auto text-black/25 mb-4" />
-          <p className="font-display text-xl font-bold uppercase">Your bag is empty</p>
-          <p className="text-xs font-mono text-black/60 mt-2 mb-6">
-            Add heavyweight essentials from Drop 04 to get started.
+        <div className="bg-white rounded-2xl border border-black/10 p-12 sm:p-16 text-center shadow-[0_20px_50px_-28px_rgba(14,14,14,0.08)]">
+          <div className="w-14 h-14 rounded-full bg-[#0E0E0E] text-[#E04B56] flex items-center justify-center mx-auto mb-5">
+            <ShoppingBag className="w-6 h-6" />
+          </div>
+          <p className="font-display text-xl sm:text-2xl font-bold uppercase text-[#0E0E0E]">
+            Your bag is empty
+          </p>
+          <p className="text-xs font-mono text-[#52525B] mt-2 mb-6">
+            Add heavyweight streetwear essentials to your bag to get started.
           </p>
           <Link
             to="/shop"
-            className="inline-block rounded-full bg-[#0E0E0E] text-white px-7 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] transition-colors"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0E0E0E] text-white px-7 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest hover:bg-[#8B0E18] transition-colors"
           >
-            Continue Shopping
+            <span>Continue Shopping</span>
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
       ) : (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
           <div className="lg:col-span-8 space-y-4">
             {items.map((item) => (
               <div
                 key={`${item.productId}-${item.size}-${item.color}`}
-                className="flex gap-4 sm:gap-6 bg-white border border-black/15 p-4"
+                className="flex gap-4 sm:gap-6 bg-white rounded-2xl border border-black/10 p-4 sm:p-5 shadow-[0_14px_38px_-26px_rgba(14,14,14,0.12)]"
               >
-                <Link to={`/product/${item.slug}`} className="w-24 sm:w-28 aspect-[3/4] bg-neutral-100 shrink-0">
+                <Link
+                  to={`/product/${item.slug}`}
+                  className="w-24 sm:w-28 aspect-[3/4] rounded-xl overflow-hidden bg-neutral-100 shrink-0"
+                >
                   <img
                     src={resolveImageUrl(item.image)}
                     alt={item.name}
@@ -157,7 +179,7 @@ export default function CartPage() {
                   <Tag className="w-3.5 h-3.5 text-black/55 mr-2 shrink-0" />
                   <input
                     type="text"
-                    placeholder="COUPON (E.G. RAW10)"
+                    placeholder="COUPON (E.G. RV10)"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                     className="w-full py-2.5 text-xs font-mono uppercase bg-transparent focus:outline-none min-w-0"
@@ -218,7 +240,7 @@ export default function CartPage() {
               <button
                 type="button"
                 onClick={handleCheckout}
-                className="w-full rounded-full bg-[#0E0E0E] text-white py-3 text-[11px] font-mono font-semibold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#3A3A3A] transition-colors cursor-pointer"
+                className="w-full rounded-full bg-[#0E0E0E] text-white py-3 text-[11px] font-mono font-semibold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#8B0E18] transition-colors cursor-pointer"
               >
                 Proceed To Checkout <ArrowRight className="w-4 h-4" />
               </button>

@@ -262,27 +262,80 @@ export function ContactPage() {
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="border-b border-black/15 pb-5 mb-8">
-        <p className="text-[11px] font-mono uppercase tracking-widest text-black/50">CUSTOMER SUPPORT</p>
-        <h1 className="font-display text-3xl sm:text-5xl font-extrabold uppercase mt-1">Contact Us</h1>
-      </div>
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
+      {/* Dark Architectural Header */}
+      <section className="rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.3)]">
+        <div>
+          <div className="inline-flex items-center gap-2.5 mb-2">
+            <span className="w-5 h-[1.5px] bg-[#E04B56]" />
+            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
+              Customer Support
+            </span>
+          </div>
+          <h1 className="font-display text-3xl sm:text-5xl font-black uppercase tracking-tight">
+            Contact Us
+          </h1>
+          <p className="text-xs sm:text-sm text-white/70 mt-2 max-w-lg">
+            Questions about orders, sizing, or exchanges? Reach out to our studio team directly.
+          </p>
+        </div>
+        <span className="inline-flex items-center rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-[10px] font-mono uppercase tracking-widest text-white/85 shrink-0 self-start sm:self-auto">
+          Replies Within 24 Hours
+        </span>
+      </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        <div className="lg:col-span-5 bg-[#0E0E0E] text-white p-7 space-y-5 font-mono text-xs flex flex-col justify-between">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+        <div className="lg:col-span-5 rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-8 space-y-6 font-mono text-xs flex flex-col justify-between">
           <div className="space-y-5">
-            <h2 className="font-display text-xl font-bold uppercase">Studio Desk</h2>
-            <div className="flex items-start gap-3">
-              <MapPin className="w-4 h-4 text-white/80 shrink-0 mt-0.5" />
-              <span>{contact.address || 'Pudukkottai, Tamil Nadu, India'}</span>
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-[#E04B56] font-bold">Direct Desk</p>
+              <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase mt-1">
+                Studio Support
+              </h2>
             </div>
-            <div className="flex items-center gap-3">
-              <Mail className="w-4 h-4 text-white/80 shrink-0" />
-              <span>{contact.email || 'redvein.co@gmail.com'}</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <Phone className="w-4 h-4 text-white/80 shrink-0" />
-              <span>{contact.phone || '+91 9677493165'}</span>
+
+            <div className="space-y-4">
+              <div className="flex items-start gap-3.5">
+                <span className="w-9 h-9 rounded-full bg-white/10 text-[#E04B56] flex items-center justify-center shrink-0">
+                  <MapPin className="w-4 h-4" />
+                </span>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-white/50">Location</p>
+                  <p className="text-white/90 mt-0.5 leading-relaxed">
+                    {contact.address || 'Pudukkottai, Tamil Nadu, India'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3.5">
+                <span className="w-9 h-9 rounded-full bg-white/10 text-[#E04B56] flex items-center justify-center shrink-0">
+                  <Mail className="w-4 h-4" />
+                </span>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-white/50">Email</p>
+                  <a
+                    href={`mailto:${contact.email || 'redvein.co@gmail.com'}`}
+                    className="text-white/90 hover:text-[#E04B56] transition-colors mt-0.5 inline-block"
+                  >
+                    {contact.email || 'redvein.co@gmail.com'}
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3.5">
+                <span className="w-9 h-9 rounded-full bg-white/10 text-[#E04B56] flex items-center justify-center shrink-0">
+                  <Phone className="w-4 h-4" />
+                </span>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-white/50">Phone</p>
+                  <a
+                    href={`tel:${(contact.phone || '+91 9677493165').replace(/\s+/g, '')}`}
+                    className="text-white/90 hover:text-[#E04B56] transition-colors mt-0.5 inline-block"
+                  >
+                    {contact.phone || '+91 9677493165'}
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -294,52 +347,89 @@ export function ContactPage() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="lg:col-span-7 bg-white rounded-2xl border border-black/15 p-7 space-y-4 text-xs font-mono">
-          <h2 className="font-display text-xl font-extrabold uppercase">Send an Enquiry</h2>
+        <form
+          onSubmit={handleSubmit}
+          className="lg:col-span-7 bg-white rounded-2xl border border-black/10 p-6 sm:p-8 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.08)] space-y-5 text-xs font-mono"
+        >
+          <div className="border-b border-black/10 pb-4">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#8B0E18] font-bold">Message Us</p>
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase mt-0.5 text-[#0E0E0E]">
+              Send an Enquiry
+            </h2>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <input
+            <div>
+              <label className="block text-[10px] uppercase font-bold tracking-wider text-[#3F3F46] mb-1.5">
+                Your Name *
+              </label>
+              <input
+                required
+                placeholder="Full name"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+                className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] uppercase font-bold tracking-wider text-[#3F3F46] mb-1.5">
+                Email Address *
+              </label>
+              <input
+                type="email"
+                required
+                placeholder="you@example.com"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-[10px] uppercase font-bold tracking-wider text-[#3F3F46] mb-1.5">
+                Phone Number
+              </label>
+              <input
+                placeholder="+91 98765 43210"
+                value={form.phone}
+                onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-[10px] uppercase font-bold tracking-wider text-[#3F3F46] mb-1.5">
+                Subject *
+              </label>
+              <input
+                required
+                placeholder="Order, size, or product enquiry"
+                value={form.subject}
+                onChange={(e) => setForm({ ...form, subject: e.target.value })}
+                className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-[10px] uppercase font-bold tracking-wider text-[#3F3F46] mb-1.5">
+              Message *
+            </label>
+            <textarea
+              rows={5}
               required
-              placeholder="YOUR NAME *"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="rounded-xl bg-white border border-black/20 px-3.5 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
-            />
-            <input
-              type="email"
-              required
-              placeholder="EMAIL ADDRESS *"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="rounded-xl bg-white border border-black/20 px-3.5 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
+              placeholder="Tell us how we can help..."
+              value={form.message}
+              onChange={(e) => setForm({ ...form, message: e.target.value })}
+              className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
             />
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <input
-              placeholder="PHONE NUMBER"
-              value={form.phone}
-              onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              className="rounded-xl bg-white border border-black/20 px-3.5 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
-            />
-            <input
-              required
-              placeholder="SUBJECT *"
-              value={form.subject}
-              onChange={(e) => setForm({ ...form, subject: e.target.value })}
-              className="rounded-xl bg-white border border-black/20 px-3.5 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
-            />
-          </div>
-          <textarea
-            rows={5}
-            required
-            placeholder="HOW CAN WE HELP? *"
-            value={form.message}
-            onChange={(e) => setForm({ ...form, message: e.target.value })}
-            className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
-          />
+
           <button
             type="submit"
             disabled={sending}
-            className="rounded-full bg-[#0E0E0E] text-white px-7 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest inline-flex items-center gap-2 hover:bg-[#3A3A3A] transition-colors cursor-pointer"
+            className="rounded-full bg-[#0E0E0E] text-white px-7 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest inline-flex items-center gap-2 hover:bg-[#8B0E18] transition-colors cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" /> {sending ? 'Sending...' : 'Submit Enquiry'}
           </button>
@@ -375,64 +465,93 @@ export function PolicyPage({ type }) {
   const richHtml = normalizeToHtml(config.content);
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="bg-white border border-black/20 p-6 sm:p-12 space-y-8">
-        <div className="border-b border-black/15 pb-5">
-          <p className="text-[11px] font-mono uppercase tracking-widest text-black/50">
-            REDVEIN STORE POLICY
-          </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase mt-1">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
+      <section className="rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-10 flex flex-col md:flex-row md:items-end justify-between gap-4 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.3)]">
+        <div>
+          <div className="inline-flex items-center gap-2.5 mb-2">
+            <span className="w-5 h-[1.5px] bg-[#E04B56]" />
+            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
+              REDVEIN Store Policy
+            </span>
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl font-black uppercase tracking-tight">
             {config.title}
           </h1>
         </div>
 
+        <div className="flex flex-wrap gap-2">
+          {[
+            { key: 'returns', to: '/return-refund-policy', label: 'Exchange Policy' },
+            { key: 'privacy', to: '/privacy-policy', label: 'Privacy Policy' },
+            { key: 'terms', to: '/terms-conditions', label: 'Terms' },
+          ].map((tab) => (
+            <Link
+              key={tab.key}
+              to={tab.to}
+              className={`rounded-full px-3.5 py-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider border transition-colors ${
+                type === tab.key
+                  ? 'bg-white text-[#0E0E0E] border-white'
+                  : 'border-white/25 text-white/80 hover:border-white hover:text-white'
+              }`}
+            >
+              {tab.label}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      <div className="bg-white rounded-2xl border border-black/10 p-6 sm:p-10 lg:p-12 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.08)] space-y-8">
         {type === 'returns' && (
           <div className="space-y-6">
-            <div className="bg-[#0E0E0E] text-white p-6 space-y-2">
-              <div className="flex items-center gap-2.5">
-                <RefreshCw className="w-5 h-5" />
-                <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase">
+            <div className="rounded-xl bg-[#0E0E0E] text-white p-6 space-y-2.5">
+              <div className="flex items-center gap-3">
+                <span className="w-9 h-9 rounded-full bg-white/10 text-[#E04B56] flex items-center justify-center shrink-0">
+                  <RefreshCw className="w-4 h-4" />
+                </span>
+                <h2 className="font-display text-lg sm:text-xl font-extrabold uppercase">
                   {exchange.headline || '7-DAY SIZE EXCHANGE POLICY'}
                 </h2>
               </div>
-              <p className="text-sm text-white/85 leading-relaxed">
+              <p className="text-sm text-white/80 leading-relaxed">
                 {exchange.shortNotice ||
                   'We do not accept returns, but you can easily exchange your size within 7 days of delivery.'}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
-              <div className="border border-black/15 bg-[#FAFAFA] p-5 space-y-1.5">
-                <h3 className="font-mono text-xs font-bold uppercase tracking-wider">
+              <div className="rounded-xl border border-black/10 bg-[#FAFAFA] p-5 space-y-1.5">
+                <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
                   Exchange Eligibility Window
                 </h3>
-                <p className="font-display text-2xl font-extrabold">
+                <p className="font-display text-2xl font-extrabold text-[#0E0E0E]">
                   {exchange.eligibilityWindowDays || 7} Days from Delivery
                 </p>
               </div>
-              <div className="border border-black/15 bg-[#FAFAFA] p-5 space-y-1.5">
-                <h3 className="font-mono text-xs font-bold uppercase tracking-wider">
+              <div className="rounded-xl border border-black/10 bg-[#FAFAFA] p-5 space-y-1.5">
+                <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
                   Payment Policy
                 </h3>
-                <p className="font-semibold">Prepaid Online Only (COD Not Available)</p>
+                <p className="font-bold text-[#0E0E0E] text-base pt-1">
+                  Prepaid Online Only (COD Not Available)
+                </p>
               </div>
             </div>
 
-            <div className="space-y-4 text-sm text-black/80 leading-relaxed">
+            <div className="space-y-4 text-sm text-[#3F3F46] leading-relaxed">
               <div>
-                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-black mb-1.5">
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0E0E0E] mb-1.5">
                   Exchange Conditions
                 </h3>
                 <p>{exchange.conditions}</p>
               </div>
               <div>
-                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-black mb-1.5">
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0E0E0E] mb-1.5">
                   How To Request An Exchange
                 </h3>
                 <p>{exchange.instructions}</p>
               </div>
-              <div className="flex items-start gap-2.5 bg-[#EFEFF1] border border-black/15 p-4 text-xs">
-                <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 rounded-xl bg-[#F4F4F5] border border-black/10 p-4 text-xs text-[#27272A]">
+                <ShieldAlert className="w-4 h-4 text-[#8B0E18] shrink-0 mt-0.5" />
                 <p>{exchange.nonExchangeableNote}</p>
               </div>
             </div>
@@ -440,7 +559,9 @@ export function PolicyPage({ type }) {
         )}
 
         <div
-          className="redvein-richtext text-sm text-black/80 border-t border-black/10 pt-6"
+          className={`redvein-richtext text-sm sm:text-[15px] text-[#27272A] leading-relaxed ${
+            type === 'returns' ? 'border-t border-black/10 pt-6' : ''
+          }`}
           dangerouslySetInnerHTML={{ __html: richHtml }}
         />
       </div>
