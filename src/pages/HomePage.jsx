@@ -611,19 +611,23 @@ export default function HomePage() {
       )}
 
       {/* TRUST PILLARS & EXCHANGE POLICY */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border border-black/15 bg-white divide-y sm:divide-y-0 sm:divide-x divide-black/10">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-4 sm:space-y-5">
+        <div className="rounded-2xl border border-black/10 bg-white overflow-hidden shadow-[0_14px_38px_-26px_rgba(14,14,14,0.18)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-black/10">
           {[
             { icon: Truck, title: '24-Hour Dispatch', desc: 'Free express shipping on orders ₹1,999+' },
             { icon: ShieldCheck, title: 'Safe Online Payment', desc: 'Pay using UPI, cards & netbanking via Razorpay' },
             { icon: RefreshCw, title: '7-Day Size Exchange', desc: 'Easy size exchange within 7 days of delivery' },
             { icon: Zap, title: '240–420 GSM Cotton', desc: 'Thick, soft cotton fabric made to last' },
           ].map((item) => (
-            <div key={item.title} className="p-5 sm:p-6 flex items-start gap-3.5">
-              <item.icon className="w-5 h-5 sm:w-6 sm:h-6 shrink-0 mt-0.5 text-[#0E0E0E]" />
+            <div key={item.title} className="p-5 sm:p-6 flex items-start gap-3.5 hover:bg-[#FAFAFA] transition-colors">
+              <div className="w-10 h-10 rounded-full bg-[#0E0E0E] text-white flex items-center justify-center shrink-0">
+                <item.icon className="w-4 h-4 text-[#E04B56]" />
+              </div>
               <div>
-                <h3 className="font-mono text-xs font-bold uppercase tracking-wider">{item.title}</h3>
-                <p className="text-xs text-black/65 mt-1">{item.desc}</p>
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0E0E0E]">
+                  {item.title}
+                </h3>
+                <p className="text-xs text-[#52525B] mt-1 leading-relaxed">{item.desc}</p>
               </div>
             </div>
           ))}
