@@ -13,7 +13,8 @@ import {
   Sparkles,
   Truck,
 } from 'lucide-react';
-import api, { resolveImageUrl, setPageSEO } from '../api/client';
+import api, { setPageSEO } from '../api/client';
+import BrandLogo, { BrandWordmark } from '../components/BrandLogo';
 import { useStore } from '../context/StoreContext';
 import { useToast } from '../context/ToastContext';
 import SocialLinks from '../components/SocialLinks';
@@ -28,84 +29,103 @@ export function AboutPage() {
   }, []);
 
   const aboutHtml = normalizeToHtml(settings?.pages?.aboutContent);
-
-  const rawAboutImg = settings?.homepageSections?.editorialImage || '';
-  const aboutImg =
-    rawAboutImg &&
-    !rawAboutImg.includes('hero-unisex-4') &&
-    !rawAboutImg.includes('hero-2') &&
-    !rawAboutImg.includes('redvein-brothers-story') &&
-    !rawAboutImg.includes('redvein-story-hoodie') &&
-    !rawAboutImg.includes('redvein-story-wide') &&
-    !rawAboutImg.includes('redvein-our-story')
-      ? resolveImageUrl(rawAboutImg)
-      : '/redvein-brothers-duo.jpg';
+  const storeName = settings?.storeName || 'REDVEIN';
+  const studioCity = settings?.contactInfo?.address || 'Pudukkottai, Tamil Nadu';
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
-      {/* Editorial Two-Column Brand Showcase */}
-      <section className="overflow-hidden rounded-2xl border border-black/10 bg-white shadow-[0_24px_60px_-28px_rgba(14,14,14,0.12)] grid grid-cols-1 lg:grid-cols-12">
-        <div className="lg:col-span-6 p-6 sm:p-10 lg:p-12 xl:p-14 flex flex-col justify-between gap-6 order-2 lg:order-1">
-          <div>
-            <div className="inline-flex items-center gap-2.5 mb-3">
-              <span className="w-6 h-[1.5px] bg-[#8B0E18]" />
-              <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#8B0E18] font-bold">
+      {/* Dark Architectural Typographic Header */}
+      <section className="rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-10 lg:p-14 shadow-[0_24px_60px_-28px_rgba(14,14,14,0.35)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="inline-flex items-center gap-2.5">
+              <span className="w-6 h-[1.5px] bg-[#E04B56]" />
+              <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
                 The Brand
               </span>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-black uppercase tracking-tight text-[#0E0E0E] leading-[0.98]">
-              About {settings?.storeName || 'REDVEIN'}
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-[52px] font-black uppercase tracking-tight leading-[0.96] text-white">
+              About {storeName}
             </h1>
 
-            <div className="w-12 h-[2px] bg-[#0E0E0E] mt-5 mb-5" />
+            <p className="text-sm sm:text-base text-white/75 max-w-xl leading-relaxed">
+              Modern everyday streetwear crafted for men and women — built around heavyweight
+              cotton fabrics, clean silhouettes, and wearing your own identity.
+            </p>
 
-            <div
-              className="redvein-richtext text-sm sm:text-[15px] text-[#27272A] leading-relaxed [&>h1:first-child]:mt-0 [&>h1]:text-xl sm:[&>h1]:text-2xl [&>h1]:tracking-tight [&>p:last-child]:mb-0"
-              dangerouslySetInnerHTML={{ __html: aboutHtml }}
-            />
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <Link
+                to="/shop"
+                className="inline-flex items-center gap-2 rounded-full bg-white text-[#0E0E0E] px-6 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#8B0E18] hover:text-white transition-colors"
+              >
+                <span>Explore Drops</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/5 text-white px-5 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-white hover:text-[#0E0E0E] hover:border-white transition-colors"
+              >
+                Contact Studio
+              </Link>
+            </div>
           </div>
 
-          <div className="pt-4 border-t border-black/10 flex flex-wrap items-center gap-3">
-            <Link
-              to="/shop"
-              className="inline-flex items-center gap-2 rounded-full bg-[#0E0E0E] text-white px-6 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#8B0E18] transition-colors"
-            >
-              <span>Explore Drops</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-            <Link
-              to="/contact"
-              className="inline-flex items-center gap-2 rounded-full border border-black/25 bg-white text-[#0E0E0E] px-5 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:border-[#0E0E0E] hover:bg-[#FAFAFA] transition-colors"
-            >
-              Contact Studio
-            </Link>
+          {/* Typographic Brand Specification Panel (No Image) */}
+          <div className="lg:col-span-5 rounded-xl border border-white/15 bg-white/[0.04] p-6 sm:p-7 space-y-5">
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div className="flex items-center gap-2.5">
+                <BrandLogo variant="light" className="w-6 h-6" alt={storeName} />
+                <BrandWordmark name={storeName} variant="light" className="text-sm tracking-[0.22em]" />
+              </div>
+              <span className="rounded-full border border-white/20 px-3 py-0.5 text-[10px] font-mono uppercase tracking-widest text-white/80">
+                Men &amp; Women
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 text-xs font-mono">
+              <div className="border-l-2 border-[#E04B56] pl-3">
+                <p className="text-[10px] text-white/50 uppercase tracking-wider">Founded By</p>
+                <p className="font-bold text-white mt-0.5 uppercase">Two Brothers</p>
+              </div>
+              <div className="border-l-2 border-white/25 pl-3">
+                <p className="text-[10px] text-white/50 uppercase tracking-wider">Fabric Weight</p>
+                <p className="font-bold text-white mt-0.5 uppercase">240–420 GSM</p>
+              </div>
+              <div className="border-l-2 border-white/25 pl-3">
+                <p className="text-[10px] text-white/50 uppercase tracking-wider">Dispatch</p>
+                <p className="font-bold text-white mt-0.5 uppercase">Within 24 Hrs</p>
+              </div>
+              <div className="border-l-2 border-[#E04B56] pl-3">
+                <p className="text-[10px] text-white/50 uppercase tracking-wider">Studio</p>
+                <p className="font-bold text-white mt-0.5 uppercase leading-snug">{studioCity}</p>
+              </div>
+            </div>
           </div>
         </div>
+      </section>
 
-        {/* Full-Bleed Edge-to-Edge Editorial Duo Image */}
-        <div className="lg:col-span-6 relative min-h-[300px] sm:min-h-[380px] lg:min-h-[520px] bg-[#0E0E0E] overflow-hidden order-1 lg:order-2">
-          <img
-            src={aboutImg}
-            alt="REDVEIN Streetwear — Our Story"
-            className="w-full h-full object-cover object-top"
-          />
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent pointer-events-none"
-          />
-          <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7 flex items-end justify-between gap-4 text-white">
-            <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
-                Wear Your Identity
-              </p>
-              <p className="font-display text-sm sm:text-base font-extrabold uppercase tracking-tight mt-0.5">
-                {settings?.storeName || 'REDVEIN'} Studio • India
-              </p>
-            </div>
-            <span className="hidden sm:inline-flex items-center rounded-full border border-white/25 bg-black/40 backdrop-blur-xs px-3 py-1 text-[10px] font-mono uppercase tracking-widest text-white/90">
-              Men &amp; Women
-            </span>
+      {/* Editorial Story Manifesto (Clean Typographic Two-Column) */}
+      <section className="rounded-2xl border border-black/10 bg-white p-6 sm:p-10 lg:p-14 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.08)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+          <div className="lg:col-span-4 space-y-3">
+            <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#8B0E18] font-bold">
+              Our Story
+            </p>
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-[#0E0E0E] leading-tight">
+              Two Brothers. One Vision.
+            </h2>
+            <div className="w-10 h-[2px] bg-[#0E0E0E] pt-0.5" />
+            <p className="text-xs text-[#52525B] leading-relaxed">
+              Every piece starts with proportion, heavyweight comfort, and everyday wearability.
+            </p>
+          </div>
+
+          <div className="lg:col-span-8">
+            <div
+              className="redvein-richtext text-sm sm:text-[16px] text-[#27272A] leading-[1.75] [&>h1:first-child]:hidden [&>p:last-child]:mb-0"
+              dangerouslySetInnerHTML={{ __html: aboutHtml }}
+            />
           </div>
         </div>
       </section>
