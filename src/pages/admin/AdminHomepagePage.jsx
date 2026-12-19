@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   Save,
-  Upload,
   Eye,
   Pencil,
   Columns2,
@@ -15,7 +14,7 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
-import api, { resolveImageUrl, setPageSEO } from '../../api/client';
+import api, { setPageSEO } from '../../api/client';
 import { useStore } from '../../context/StoreContext';
 import { useToast } from '../../context/ToastContext';
 import RichTextEditor from '../../components/RichTextEditor';
@@ -65,11 +64,11 @@ const CMS_TABS = [
   },
   {
     id: 'storefront',
-    label: 'Storefront & Editorial',
+    label: 'Storefront & Sections',
     pageKey: null,
     publicPath: '/',
-    title: 'Homepage Sections & Editorial',
-    subtitle: 'Announcement bar, marquee ticker, section visibility toggles, and manifesto lookbook.',
+    title: 'Homepage Sections',
+    subtitle: 'Announcement bar, marquee ticker, and homepage section visibility toggles.',
     icon: LayoutTemplate,
   },
 ];
@@ -111,30 +110,19 @@ function StorefrontPolicyPreview({ activeTab, form, previewHtml }) {
       <div className="bg-[#FAFAFA] p-4 sm:p-7">
         {activeTab.id === 'about' ? (
           <div className="space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-2 border border-black/15 bg-white">
-              <div className="p-6 sm:p-10 flex flex-col justify-center">
-                <span className="text-[10px] font-mono uppercase tracking-widest text-[#8B0E18] font-bold mb-2">
-                  THE BRAND
-                </span>
-                <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase leading-none text-[#0E0E0E]">
-                  About {storeName}
-                </h2>
-                <div
-                  className="mt-5 redvein-richtext text-sm text-black/80"
-                  dangerouslySetInnerHTML={{
-                    __html: previewHtml || '<p class="text-neutral-400">No content yet.</p>',
-                  }}
-                />
-              </div>
-              <div className="aspect-[4/3] lg:aspect-auto min-h-[240px] bg-neutral-200">
-                <img
-                  src={resolveImageUrl(
-                    form?.homepageSections?.editorialImage || '/uploads/catalog/hero-1.jpg'
-                  )}
-                  alt="REDVEIN Studio"
-                  className="w-full h-full object-cover"
-                />
-              </div>
+            <div className="border border-black/15 bg-white p-6 sm:p-10">
+              <span className="text-[10px] font-mono uppercase tracking-widest text-[#8B0E18] font-bold mb-2 block">
+                THE BRAND
+              </span>
+              <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase leading-none text-[#0E0E0E]">
+                About {storeName}
+              </h2>
+              <div
+                className="mt-5 redvein-richtext text-sm text-black/80"
+                dangerouslySetInnerHTML={{
+                  __html: previewHtml || '<p class="text-neutral-400">No content yet.</p>',
+                }}
+              />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -256,7 +244,6 @@ export default function AdminHomepagePage() {
   const [viewMode, setViewMode] = useState('edit'); // 'edit' | 'split' | 'preview'
   const [exchangeExpanded, setExchangeExpanded] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [uploadingEditorial, setUploadingEditorial] = useState(false);
   const [savedSnapshot, setSavedSnapshot] = useState('');
 
   const initializedRef = useRef(false);
@@ -289,7 +276,6 @@ export default function AdminHomepagePage() {
                 showOffers: settings.homepageSections.showOffers,
                 showBestSellers: settings.homepageSections.showBestSellers,
                 showMidBanner: settings.homepageSections.showMidBanner,
-                showEditorial: settings.homepageSections.showEditorial,
               },
             }
           : prev
@@ -306,30 +292,6 @@ export default function AdminHomepagePage() {
     () => CMS_TABS.find((t) => t.id === activeTabId) || CMS_TABS[0],
     [activeTabId]
   );
-
-  const handleEditorialUpload = async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    setUploadingEditorial(true);
-    const fd = new FormData();
-    fd.append('images', file);
-    try {
-      const { data } = await api.post('/upload?folder=cms', fd, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      });
-      if (data.files?.[0]) {
-        setForm((p) => ({
-          ...p,
-          homepageSections: { ...p.homepageSections, editorialImage: data.files[0].url },
-        }));
-        showToast('Editorial image uploaded');
-      }
-    } catch {
-      showToast('Upload failed', 'error');
-    } finally {
-      setUploadingEditorial(false);
-    }
-  };
 
   const handleSave = async (e) => {
     e?.preventDefault();
@@ -402,7 +364,7 @@ export default function AdminHomepagePage() {
               Homepage &amp; Policy CMS
             </h1>
             <p className="text-xs sm:text-sm text-neutral-500 mt-1">
-              Manage customer-facing brand stories, store policies, and homepage editorial blocks.
+              Manage customer-facing brand info, store policies, and homepage sections.
             </p>
           </div>
 
@@ -688,7 +650,7 @@ export default function AdminHomepagePage() {
           )}
         </div>
       ) : (
-        /* TAB CONTENT 5: Storefront Layout, Announcement & Editorial Lookbook */
+        /* TAB CONTENT 5: Storefront Layout & Announcement */
         <div
           className={
             viewMode === 'split'
@@ -745,14 +707,14 @@ export default function AdminHomepagePage() {
                 </div>
               </div>
 
-              {/* Homepage Sections Visibility & Editorial Lookbook Card */}
+              {/* Homepage Sections Visibility Card */}
               <div className="bg-white border border-black/10 rounded-xl p-5 sm:p-6 shadow-xs space-y-5 text-xs">
                 <div className="border-b border-black/10 pb-3">
                   <h3 className="font-display text-base font-bold text-[#0E0E0E]">
-                    Homepage Sections &amp; Editorial Lookbook
+                    Homepage Sections
                   </h3>
                   <p className="text-[11px] text-neutral-500 mt-0.5">
-                    Toggle homepage blocks and customize the REDVEIN Manifesto showcase.
+                    Toggle which sections are visible on the storefront homepage.
                   </p>
                 </div>
 
@@ -764,7 +726,6 @@ export default function AdminHomepagePage() {
                     ['showOffers', 'Active Offers'],
                     ['showBestSellers', 'Best Sellers'],
                     ['showMidBanner', 'Mid-Page Promo Banner'],
-                    ['showEditorial', 'Our Story Section'],
                   ].map(([key, label]) => (
                     <div
                       key={key}
@@ -787,82 +748,11 @@ export default function AdminHomepagePage() {
                     </div>
                   ))}
                 </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
-                  <div>
-                    <label className="block font-semibold text-neutral-700 mb-1.5">
-                      Editorial Title
-                    </label>
-                    <input
-                      value={form.homepageSections?.editorialTitle || ''}
-                      onChange={(e) =>
-                        setForm({
-                          ...form,
-                          homepageSections: {
-                            ...form.homepageSections,
-                            editorialTitle: e.target.value,
-                          },
-                        })
-                      }
-                      className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-neutral-700 mb-1.5">
-                      Editorial Image
-                    </label>
-                    <div className="flex flex-col sm:flex-row gap-2">
-                      <input
-                        value={form.homepageSections?.editorialImage || ''}
-                        onChange={(e) =>
-                          setForm({
-                            ...form,
-                            homepageSections: {
-                              ...form.homepageSections,
-                              editorialImage: e.target.value,
-                            },
-                          })
-                        }
-                        className="flex-1 min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 min-w-0 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
-                      />
-                      <label className="min-h-[40px] rounded-full bg-[#0E0E0E] text-white px-4 py-2 cursor-pointer flex items-center justify-center gap-1.5 font-semibold shrink-0 hover:bg-neutral-800 transition-colors">
-                        <Upload className="w-3.5 h-3.5 text-[#E04B56]" />
-                        {uploadingEditorial ? 'Uploading...' : 'Upload'}
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={handleEditorialUpload}
-                          className="hidden"
-                        />
-                      </label>
-                    </div>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-neutral-700 mb-1.5">
-                    Editorial Subtitle
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={form.homepageSections?.editorialSubtitle || ''}
-                    onChange={(e) =>
-                      setForm({
-                        ...form,
-                        homepageSections: {
-                          ...form.homepageSections,
-                          editorialSubtitle: e.target.value,
-                        },
-                      })
-                    }
-                    className="w-full rounded-xl bg-white border border-black/15 px-3 py-2.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
-                  />
-                </div>
               </div>
             </div>
           )}
 
-          {/* Storefront Editorial & Bar Live Preview */}
+          {/* Storefront Bar Live Preview */}
           {(viewMode === 'preview' || viewMode === 'split') && (
             <div className={viewMode === 'split' ? 'lg:col-span-6 lg:sticky lg:top-20' : ''}>
               <div className="bg-white border border-black/10 rounded-xl shadow-xs overflow-hidden">
@@ -898,42 +788,9 @@ export default function AdminHomepagePage() {
                     </div>
                   )}
 
-                  {form.homepageSections?.showEditorial !== false ? (
-                    <div className="grid grid-cols-1 md:grid-cols-2 border border-black/15 bg-white">
-                      <div className="aspect-[16/9] w-full bg-[#0E0E0E] overflow-hidden">
-                        <img
-                          src={resolveImageUrl(
-                            form.homepageSections?.editorialImage || '/redvein-story-wide.jpg'
-                          )}
-                          alt={form.homepageSections?.editorialTitle || 'Editorial Lookbook'}
-                          className="w-full h-full object-contain"
-                        />
-                      </div>
-                      <div className="p-6 flex flex-col justify-center">
-                        <span className="text-[10px] font-mono uppercase tracking-widest text-[#8B0E18] font-bold mb-1.5">
-                          REDVEIN MANIFESTO
-                        </span>
-                        <h3 className="font-display text-xl sm:text-2xl font-extrabold uppercase leading-tight text-[#0E0E0E]">
-                          {form.homepageSections?.editorialTitle ||
-                            'BUILT FOR THE CONCRETE ARCHIVE'}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-black/75 mt-3 leading-relaxed">
-                          {form.homepageSections?.editorialSubtitle ||
-                            'Cut from custom-milled 240–420 GSM organic cottons, garment-washed for lived-in structure and architectural drape.'}
-                        </p>
-                        <div className="mt-5 flex flex-wrap gap-2">
-                          <span className="bg-[#0E0E0E] text-white px-4 py-2 text-[10px] font-bold uppercase tracking-wider">
-                            {form.homepageSections?.editorialCtaText || 'EXPLORE THE ARCHIVE'}
-                          </span>
-                          <span className="border border-black/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-[#0E0E0E]">
-                            Our Story
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-                  ) : (
+                  {!form.announcementEnabled && activeMarqueeList.length === 0 && (
                     <div className="bg-white border border-dashed border-black/20 p-6 text-center text-xs text-neutral-500">
-                      Editorial Lookbook section is currently hidden on the homepage.
+                      Top announcement bar and marquee ticker are currently hidden.
                     </div>
                   )}
                 </div>

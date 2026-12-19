@@ -217,14 +217,13 @@ export default function AdminBannersPage() {
             Show / Hide Sections on Website
           </p>
           <p className="text-[#52525B] mt-0.5">
-            Choose whether each homepage banner or story section is visible to customers.
+            Choose whether each homepage banner section is visible to customers.
           </p>
         </div>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           {[
             ['showHero', 'Hero Banner Section'],
             ['showMidBanner', 'Mid-Page Bottom Wear Banner'],
-            ['showEditorial', 'Our Story / Brand Section'],
           ].map(([key, label]) => {
             const isOn = isSectionShown(key);
             return (
