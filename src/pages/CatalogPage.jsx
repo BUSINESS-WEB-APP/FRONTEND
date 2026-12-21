@@ -1223,7 +1223,7 @@ export default function CatalogPage({ mode = 'all' }) {
             </div>
           ) : (
             <>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-2.5 gap-y-6 sm:gap-x-4 sm:gap-y-8 lg:gap-x-5 lg:gap-y-10">
                 {products.map((p) => (
                   <ProductCard key={p._id} product={p} />
                 ))}

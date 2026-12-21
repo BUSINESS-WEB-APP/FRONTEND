@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: 'Archivo', 'DM Sans', system-ui, sans-serif;
-  --font-brand: 'Syncopate', 'Archivo', system-ui, sans-serif;
-  --font-sans: 'DM Sans', system-ui, sans-serif;
-  --font-mono: 'DM Sans', system-ui, sans-serif;
-  --color-primary: #0E0E0E;
-  --color-secondary: #FAFAFA;
+  --font-display: 'EB Garamond', Georgia, serif;
+  --font-brand: 'Syncopate', system-ui, sans-serif;
+  --font-sans: 'EB Garamond', Georgia, serif;
+  --font-mono: 'EB Garamond', Georgia, serif;
+  --color-primary: #111111;
+  --color-secondary: #FFFFFF;
   --color-surface: #FFFFFF;
-  --color-accent: #8B0E18;
-  --color-charcoal: #0E0E0E;
-  --color-stone: #3A3A3A;
-  --color-ivory: #FAFAFA;
-  --color-canvas: #F5F6F8;
-  --color-muted: #52525B;
+  --color-accent: #111111;
+  --color-charcoal: #111111;
+  --color-stone: #111111;
+  --color-ivory: #FFFFFF;
+  --color-canvas: #FFFFFF;
+  --color-muted: #525252;
 }
 
 @layer base {
@@ -22,8 +22,8 @@
     overflow-x: clip;
     max-width: 100%;
     font-family: var(--font-sans);
-    background-color: #FAFAFA;
-    color: #3A3A3A;
+    background-color: #FFFFFF;
+    color: #111111;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -34,7 +34,7 @@
   h3,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.025em;
+    letter-spacing: 0.01em;
   }
 
   .font-brand {
@@ -43,8 +43,22 @@
 
   .font-mono {
     font-family: var(--font-sans);
-    font-variant-numeric: tabular-nums;
+    font-variant-numeric: lining-nums tabular-nums;
     letter-spacing: 0.05em;
+  }
+
+  .admin-shell {
+    font-family: 'Inter', system-ui, sans-serif;
+    background-color: #F5F6F8;
+    color: #0E0E0E;
+  }
+
+  .admin-shell h1,
+  .admin-shell h2,
+  .admin-shell h3,
+  .admin-shell .font-display,
+  .admin-shell .font-mono {
+    font-family: 'Inter', system-ui, sans-serif;
   }
 
   input:-webkit-autofill,
@@ -146,7 +160,7 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #FAFAFA;
+  background: #FFFFFF;
 }
 ::-webkit-scrollbar-thumb {
   background: #0E0E0E;

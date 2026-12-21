@@ -132,7 +132,7 @@ export default function HomePage() {
   );
 
   return (
-    <div className="min-h-screen w-full">
+    <div className="min-h-screen w-full bg-white text-[#111111]">
       {/* 1. HERO SECTION — Floating Category Dock + Brutalist Courtyard Editorial */}
       {sections.showHero !== false ? (
         <section
@@ -200,11 +200,11 @@ export default function HomePage() {
       )}
 
       {/* 2. MINIMAL MARQUEE TICKER */}
-      <div className="w-full bg-[#EFEFF1] text-[#0E0E0E] border-b border-black/10 py-2.5 overflow-hidden">
-        <div className="animate-marquee flex items-center gap-10 text-[11px] font-mono font-semibold uppercase tracking-widest">
+      <div className="w-full bg-white text-[#111111] border-b border-black/10 py-2.5 overflow-hidden">
+        <div className="animate-marquee flex items-center gap-10 text-[12px] font-medium uppercase tracking-[0.14em]">
           {[...marqueeList, ...marqueeList, ...marqueeList, ...marqueeList].map((item, idx) => (
             <span key={idx} className="flex items-center gap-3 whitespace-nowrap">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#0E0E0E] shrink-0" />
+              <span className="w-1 h-1 rounded-full bg-[#111111] shrink-0" />
               {item}
             </span>
           ))}
@@ -213,58 +213,56 @@ export default function HomePage() {
 
       {/* 3. CATEGORIES GRID */}
       {sections.showCategories !== false && topHomeCategories.length > 0 && (
-        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10">
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10 bg-white">
           <div>
-            <div className="flex items-end justify-between gap-4 mb-6 sm:mb-7">
+            <div className="flex items-end justify-between gap-4 mb-5 sm:mb-7">
               <div>
-                <p className="text-[11px] font-mono uppercase tracking-widest text-black/50">
-                  COLLECTIONS
+                <p className="text-[11px] uppercase tracking-[0.18em] text-[#111111]/65">
+                  Collections
                 </p>
-                <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight">
+                <h2 className="font-display text-2xl sm:text-3xl font-medium uppercase tracking-[0.02em] text-[#111111] mt-0.5">
                   Shop By Category
                 </h2>
               </div>
               <Link
                 to="/shop"
-                className="inline-flex items-center gap-1.5 rounded-full border border-black/15 bg-white px-4 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider text-[#0E0E0E] hover:border-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white transition-colors shrink-0"
+                className="inline-flex items-center gap-1.5 border-b border-[#111111] pb-0.5 text-[12px] uppercase tracking-[0.1em] text-[#111111] hover:opacity-70 transition-opacity shrink-0"
               >
                 All Collections <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-2.5 gap-y-6 sm:gap-x-4 sm:gap-y-8">
               {topHomeCategories.map((cat) => {
                 const isSoon = cat.status === 'coming_soon';
                 return (
                   <Link
                     key={cat._id}
                     to={`/category/${cat.slug}`}
-                    className="group flex flex-col overflow-hidden border border-black/15 bg-[#0E0E0E]"
+                    className="group flex flex-col bg-white"
                   >
-                    <div className="aspect-[3/4] overflow-hidden bg-neutral-200">
+                    <div className="relative aspect-[4/5] overflow-hidden bg-[#F3F3F3]">
                       <img
                         src={resolveImageUrl(cat.image)}
                         alt={`${cat.name} Unisex Streetwear Collection`}
                         loading="lazy"
                         decoding="async"
                         className={`w-full h-full object-cover object-top transition-transform duration-500 ${
-                          isSoon ? 'grayscale-[25%] group-hover:scale-105' : 'group-hover:scale-105'
+                          isSoon ? 'grayscale-[25%] group-hover:scale-[1.03]' : 'group-hover:scale-[1.03]'
                         }`}
                       />
+                      {isSoon && (
+                        <span className="absolute bottom-2.5 left-2.5 bg-[#111111] text-white text-[10px] font-medium px-2.5 py-0.5 rounded-full">
+                          Coming Soon
+                        </span>
+                      )}
                     </div>
 
-                    <div className="p-2.5 sm:p-3.5 flex items-center justify-between gap-2 text-white border-t border-white/10">
-                      <div className="min-w-0">
-                        <h3 className="font-display font-bold text-xs sm:text-sm uppercase tracking-tight truncate">
-                          {cat.name}
-                        </h3>
-                        {isSoon && (
-                          <p className="text-[9px] sm:text-[10px] text-[#E04B56] font-bold uppercase tracking-wider mt-0.5">
-                            Coming Soon
-                          </p>
-                        )}
-                      </div>
-                      <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white group-hover:translate-x-1 transition-transform shrink-0" />
+                    <div className="pt-2.5 flex items-center justify-between gap-2 text-[#111111]">
+                      <h3 className="text-[12px] sm:text-[13px] font-medium uppercase tracking-[0.06em] truncate group-hover:underline">
+                        {cat.name}
+                      </h3>
+                      <ArrowRight className="w-3.5 h-3.5 text-[#111111] group-hover:translate-x-0.5 transition-transform shrink-0" />
                     </div>
                   </Link>
                 );
@@ -274,13 +272,13 @@ export default function HomePage() {
 
           {/* Dynamic Sub-Collections (e.g. Track Pants, Cargo Pants, Baggy Jeans, etc.) */}
           {subCategories.length > 0 && (
-            <div className="pt-2 border-t border-black/10">
+            <div className="pt-6 border-t border-black/10">
               <div className="flex items-end justify-between gap-4 mb-4 sm:mb-5">
                 <div>
-                  <p className="text-[10px] font-mono uppercase tracking-widest text-black/50">
-                    MORE FITS
+                  <p className="text-[11px] uppercase tracking-[0.18em] text-[#111111]/65">
+                    More Fits
                   </p>
-                  <h3 className="font-display text-lg sm:text-xl font-extrabold uppercase tracking-tight">
+                  <h3 className="font-display text-xl sm:text-2xl font-medium uppercase tracking-[0.02em] text-[#111111]">
                     More Styles
                   </h3>
                 </div>
@@ -292,9 +290,9 @@ export default function HomePage() {
                     <Link
                       key={sub._id}
                       to={`/category/${sub.slug}`}
-                      className="group bg-white border border-black/10 hover:border-[#0E0E0E] p-2.5 flex items-center gap-3 transition-all"
+                      className="group bg-white border-b border-black/10 hover:border-[#111111] py-2 flex items-center gap-3 transition-colors"
                     >
-                      <div className="w-12 h-14 bg-[#FAFAFA] overflow-hidden shrink-0">
+                      <div className="w-12 h-14 bg-[#F3F3F3] overflow-hidden shrink-0">
                         <img
                           src={resolveImageUrl(sub.image)}
                           alt={sub.name}
@@ -303,18 +301,18 @@ export default function HomePage() {
                         />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[9px] uppercase tracking-wider text-[#52525B] truncate">
+                        <p className="text-[10px] uppercase tracking-wider text-[#525252] truncate">
                           {sub.parentCategory?.name || 'Collection'}
                         </p>
-                        <p className="font-display font-bold text-xs uppercase text-[#0E0E0E] truncate">
+                        <p className="text-[12px] font-medium uppercase text-[#111111] truncate">
                           {sub.name}
                         </p>
                         {isSoon ? (
-                          <span className="inline-block mt-0.5 text-[9px] font-bold uppercase text-[#8B0E18]">
+                          <span className="inline-block mt-0.5 text-[10px] uppercase text-[#111111] underline">
                             Coming Soon
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] text-[#52525B] group-hover:text-[#0E0E0E]">
+                          <span className="inline-flex items-center gap-1 mt-0.5 text-[11px] text-[#525252] group-hover:text-[#111111]">
                             Explore <ArrowRight className="w-3 h-3" />
                           </span>
                         )}
@@ -330,25 +328,25 @@ export default function HomePage() {
 
       {/* 4. NEW ARRIVALS */}
       {sections.showNewArrivals !== false && newArrivals.length > 0 && (
-        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-          <div className="flex items-end justify-between gap-4 mb-6 sm:mb-7 border-b border-black/15 pb-4">
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 bg-white">
+          <div className="flex items-end justify-between gap-4 mb-5 sm:mb-7 border-b border-black/10 pb-3.5">
             <div>
-              <span className="inline-block bg-[#0E0E0E] text-white text-[10px] font-mono px-2.5 py-0.5 uppercase tracking-widest mb-1.5">
-                JUST DROPPED
-              </span>
-              <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase tracking-tight">
+              <p className="text-[11px] sm:text-xs text-[#111111]/70 tracking-[0.04em] mb-1">
+                New silhouettes. Fresh drops.
+              </p>
+              <h2 className="font-display text-2xl sm:text-4xl font-medium uppercase tracking-[0.02em] text-[#111111]">
                 New Arrivals
               </h2>
             </div>
             <Link
               to="/new-arrivals"
-              className="rounded-full border border-black/20 bg-white px-4 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors shrink-0"
+              className="border-b border-[#111111] pb-0.5 text-[12px] uppercase tracking-[0.1em] text-[#111111] hover:opacity-70 transition-opacity shrink-0"
             >
               View All
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-2.5 gap-y-6 sm:gap-x-4 sm:gap-y-8 lg:gap-x-5 lg:gap-y-10">
             {newArrivals.map((p) => (
               <ProductCard key={p._id} product={p} />
             ))}
@@ -421,25 +419,25 @@ export default function HomePage() {
 
       {/* 6. BEST SELLERS */}
       {sections.showBestSellers !== false && bestSellers.length > 0 && (
-        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-          <div className="flex items-end justify-between gap-4 mb-6 sm:mb-7 border-b border-black/15 pb-4">
+        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 bg-white">
+          <div className="flex items-end justify-between gap-4 mb-5 sm:mb-7 border-b border-black/10 pb-3.5">
             <div>
-              <p className="text-[11px] font-mono uppercase tracking-widest text-black/50">
-                MOST LOVED
+              <p className="text-[11px] sm:text-xs text-[#111111]/70 tracking-[0.04em] mb-1">
+                Most loved silhouettes.
               </p>
-              <h2 className="font-display text-2xl sm:text-4xl font-extrabold uppercase tracking-tight">
+              <h2 className="font-display text-2xl sm:text-4xl font-medium uppercase tracking-[0.02em] text-[#111111]">
                 Best Sellers
               </h2>
             </div>
             <Link
               to="/best-sellers"
-              className="rounded-full border border-black/20 bg-white px-4 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors shrink-0"
+              className="border-b border-[#111111] pb-0.5 text-[12px] uppercase tracking-[0.1em] text-[#111111] hover:opacity-70 transition-opacity shrink-0"
             >
               View All
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-2.5 gap-y-6 sm:gap-x-4 sm:gap-y-8 lg:gap-x-5 lg:gap-y-10">
             {bestSellers.map((p) => (
               <ProductCard key={p._id} product={p} />
             ))}
@@ -485,23 +483,23 @@ export default function HomePage() {
       )}
 
       {/* TRUST PILLARS & EXCHANGE POLICY */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-4 sm:space-y-5">
-        <div className="rounded-2xl border border-black/10 bg-white overflow-hidden shadow-[0_14px_38px_-26px_rgba(14,14,14,0.18)] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-black/10">
+      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-5 bg-white">
+        <div className="border-y border-black/10 bg-white grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-black/10">
           {[
             { icon: Truck, title: '24-Hour Dispatch', desc: 'Free express shipping on orders ₹1,999+' },
             { icon: ShieldCheck, title: 'Safe Online Payment', desc: 'Pay using UPI, cards & netbanking via Razorpay' },
             { icon: RefreshCw, title: '7-Day Size Exchange', desc: 'Easy size exchange within 7 days of delivery' },
             { icon: Zap, title: '240–420 GSM Cotton', desc: 'Thick, soft cotton fabric made to last' },
           ].map((item) => (
-            <div key={item.title} className="p-5 sm:p-6 flex items-start gap-3.5 hover:bg-[#FAFAFA] transition-colors">
-              <div className="w-10 h-10 rounded-full bg-[#0E0E0E] text-white flex items-center justify-center shrink-0">
-                <item.icon className="w-4 h-4 text-[#E04B56]" />
+            <div key={item.title} className="p-5 sm:p-6 flex items-start gap-3.5">
+              <div className="w-9 h-9 rounded-full border border-black/20 text-[#111111] flex items-center justify-center shrink-0">
+                <item.icon className="w-4 h-4 text-[#111111]" />
               </div>
               <div>
-                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0E0E0E]">
+                <h3 className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#111111]">
                   {item.title}
                 </h3>
-                <p className="text-xs text-[#52525B] mt-1 leading-relaxed">{item.desc}</p>
+                <p className="text-[13px] text-[#333333] mt-0.5 leading-relaxed">{item.desc}</p>
               </div>
             </div>
           ))}

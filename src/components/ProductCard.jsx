@@ -101,9 +101,9 @@ const ProductCard = memo(function ProductCard({ product }) {
     <article
       onMouseEnter={handlePrefetch}
       onFocus={handlePrefetch}
-      className="group flex flex-col bg-white border border-black/10 hover:border-black/40 transition-all duration-300 min-w-0"
+      className="group flex flex-col bg-white min-w-0"
     >
-      <div className="relative aspect-[3/4] overflow-hidden bg-[#E9EAEE]">
+      <div className="relative aspect-[4/5] overflow-hidden bg-[#F3F3F3]">
         <Link to={`/product/${product.slug}`} className="block w-full h-full">
           <img
             key={`primary-${product._id}-${firstUrl}`}
@@ -111,8 +111,8 @@ const ProductCard = memo(function ProductCard({ product }) {
             alt={product.images?.[0]?.alt || `${product.name} - REDVEIN Unisex Streetwear`}
             loading="lazy"
             decoding="async"
-            className={`w-full h-full object-cover object-top transition-all duration-500 ${
-              hasSecondary ? 'group-hover:opacity-0' : 'group-hover:scale-105'
+            className={`w-full h-full object-cover object-center transition-all duration-500 ${
+              hasSecondary ? 'group-hover:opacity-0' : 'group-hover:scale-[1.03]'
             }`}
           />
           {hasSecondary && hovered && (
@@ -121,28 +121,35 @@ const ProductCard = memo(function ProductCard({ product }) {
               src={secondaryImg}
               alt={product.images?.[1]?.alt || `${product.name} alternate view`}
               decoding="async"
-              className="w-full h-full object-cover object-top absolute inset-0 opacity-0 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
+              className="w-full h-full object-cover object-center absolute inset-0 opacity-0 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500"
             />
           )}
         </Link>
 
-        {/* Wishlist button (top-right only so garment remains 100% visible on mobile & desktop) */}
+        {/* Minimal Status Pill (bottom-left over photo, matching clean editorial look) */}
+        {(isComingSoon || product.totalStock <= 0 || discountPct > 0) && (
+          <span className="absolute bottom-2.5 left-2.5 bg-[#111111] text-white text-[11px] font-medium px-3 py-0.5 rounded-full leading-tight z-10 pointer-events-none">
+            {isComingSoon ? 'Coming Soon' : product.totalStock <= 0 ? 'Sold Out' : 'Sale'}
+          </span>
+        )}
+
+        {/* Minimal Wishlist Heart (subtle top-right) */}
         <button
           onClick={handleWishlist}
           aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
-          className={`absolute top-2 right-2 sm:top-2.5 sm:right-2.5 p-1.5 sm:p-2 rounded-full border transition-colors z-10 ${
+          className={`absolute top-2 right-2 p-1.5 rounded-full transition-all z-10 ${
             wishlisted
-              ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
-              : 'bg-white/90 text-[#0E0E0E] border-black/15 hover:bg-[#0E0E0E] hover:text-white'
+              ? 'bg-[#111111] text-white opacity-100'
+              : 'bg-white/80 text-[#111111] opacity-0 group-hover:opacity-100 focus:opacity-100 hover:bg-[#111111] hover:text-white'
           }`}
         >
-          <Heart className="w-3.5 h-3.5 sm:w-4 sm:h-4" style={wishlisted ? { fill: 'currentColor' } : undefined} />
+          <Heart className="w-3.5 h-3.5" style={wishlisted ? { fill: 'currentColor' } : undefined} />
         </button>
 
         {/* Quick Size Add Bar on Desktop Hover (hidden for Coming Soon drops) */}
         {!isComingSoon && uniqueSizes.length > 0 && (
-          <div className="hidden lg:flex flex-col gap-1.5 absolute inset-x-2.5 bottom-2.5 bg-white/95 backdrop-blur-sm border border-black/25 p-2 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-200 z-10">
-            <span className="text-[10px] font-mono uppercase tracking-widest text-black/60 flex items-center gap-1">
+          <div className="hidden lg:flex flex-col gap-1.5 absolute inset-x-2.5 bottom-2.5 bg-white/95 backdrop-blur-sm border border-black/15 p-2 translate-y-3 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-200 z-20">
+            <span className="text-[10px] uppercase tracking-widest text-[#111111] flex items-center gap-1">
               <ShoppingBag className="w-3 h-3" /> Quick Add Size
             </span>
             <div className="flex flex-wrap gap-1">
@@ -150,7 +157,7 @@ const ProductCard = memo(function ProductCard({ product }) {
                 <button
                   key={sz}
                   onClick={() => handleQuickAdd(sz)}
-                  className="flex-1 min-w-[28px] py-1 rounded-full text-[11px] font-mono font-semibold border border-black/20 hover:bg-[#0E0E0E] hover:text-white transition-colors"
+                  className="flex-1 min-w-[28px] py-1 rounded-full text-[11px] font-medium border border-black/20 text-[#111111] hover:bg-[#111111] hover:text-white transition-colors"
                 >
                   {sz}
                 </button>
@@ -160,76 +167,26 @@ const ProductCard = memo(function ProductCard({ product }) {
         )}
       </div>
 
-      {/* Info */}
-      <div className="p-2.5 sm:p-3.5 flex-1 flex flex-col justify-between gap-2 min-w-0">
-        <div className="min-w-0">
-          {(isComingSoon || product.totalStock <= 0 || product.isNewArrival || product.isBestSeller) && (
-            <div className="flex flex-wrap items-center gap-1 mb-1.5">
-              {isComingSoon ? (
-                <span className="bg-[#8B0E18] text-[#FAFAFA] text-[8px] sm:text-[9px] font-bold px-1.5 py-0.5 uppercase tracking-wider">
-                  Coming Soon
-                </span>
-              ) : product.totalStock <= 0 ? (
-                <span className="bg-[#0E0E0E] text-white text-[8px] sm:text-[9px] font-mono font-bold px-1.5 py-0.5 uppercase tracking-wider">
-                  Sold Out
-                </span>
-              ) : (
-                <>
-                  {product.isNewArrival && (
-                    <span className="bg-[#FAFAFA] text-[#0E0E0E] border border-black/20 text-[8px] sm:text-[9px] font-mono font-bold px-1.5 py-0.5 uppercase tracking-wider">
-                      New Drop
-                    </span>
-                  )}
-                  {product.isBestSeller && (
-                    <span className="bg-[#0E0E0E] text-white text-[8px] sm:text-[9px] font-mono font-semibold px-1.5 py-0.5 uppercase tracking-wider">
-                      Best Seller
-                    </span>
-                  )}
-                </>
-              )}
-            </div>
+      {/* Pure White Minimal Typography Info */}
+      <div className="pt-2.5 sm:pt-3 pb-1 flex flex-col gap-0.5 min-w-0">
+        <h3 className="min-w-0">
+          <Link
+            to={`/product/${product.slug}`}
+            className="text-[12px] sm:text-[13px] font-medium uppercase tracking-[0.06em] text-[#111111] leading-snug hover:underline line-clamp-1 block"
+          >
+            {product.name}
+          </Link>
+        </h3>
+
+        <div className="flex flex-wrap items-baseline gap-2 text-[#111111] tabular-nums min-w-0">
+          {discountPct > 0 && (
+            <span className="text-[12px] sm:text-[13px] text-[#6B6B6B] line-through">
+              {formatINR(product.price)}
+            </span>
           )}
-
-          <p className="text-[10px] font-mono uppercase tracking-widest text-black/50 truncate">
-            {product.category?.name || 'Streetwear'}
-          </p>
-          <h3 className="mt-0.5">
-            <Link
-              to={`/product/${product.slug}`}
-              className="text-xs sm:text-[13px] font-bold uppercase tracking-tight leading-snug hover:underline line-clamp-2 block"
-            >
-              {product.name}
-            </Link>
-          </h3>
-        </div>
-
-        <div className="flex items-center justify-between gap-1.5 pt-1">
-          <div className="flex flex-wrap items-baseline gap-1 sm:gap-1.5 font-mono min-w-0">
-            <span className="text-xs sm:text-sm font-bold">{formatINR(effectivePrice)}</span>
-            {discountPct > 0 && (
-              <>
-                <span className="text-[10px] sm:text-[11px] text-black/45 line-through">
-                  {formatINR(product.price)}
-                </span>
-                <span className="text-[9px] sm:text-[10px] font-bold text-[#8B0E18] bg-[#8B0E18]/10 px-1 py-0.5 leading-none">
-                  -{discountPct}%
-                </span>
-              </>
-            )}
-          </div>
-
-          {product.colors?.length > 0 && (
-            <div className="flex items-center gap-1 shrink-0">
-              {product.colors.slice(0, 3).map((c) => (
-                <span
-                  key={c.name}
-                  title={c.name}
-                  className="w-3 h-3 rounded-full border border-black/30"
-                  style={{ backgroundColor: c.hex }}
-                />
-              ))}
-            </div>
-          )}
+          <span className="text-[13px] sm:text-[15px] font-normal text-[#111111]">
+            {formatINR(effectivePrice)}
+          </span>
         </div>
       </div>
     </article>
