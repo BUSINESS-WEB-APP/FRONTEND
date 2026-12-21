@@ -6,7 +6,6 @@ import {
   Star,
   Truck,
   ShieldCheck,
-  RefreshCw,
   ZoomIn,
   X,
   Plus,
@@ -285,7 +284,6 @@ export default function ProductDetailPage() {
       ? 'One size fits most with adjustable back closure. Measurements in inches.'
       : 'Garment measurements in inches. Fits are intentionally boxy/oversized — take your true size.');
   const currentImgUrl = product.images?.[activeImg]?.url || product.images?.[0]?.url;
-  const policy = settings?.exchangePolicy || {};
 
   const handleAddToCart = (redirectCheckout = false) => {
     if (!activeVariant || activeVariant.stock <= 0) {
@@ -417,17 +415,17 @@ export default function ProductDetailPage() {
         <span className="text-black font-semibold truncate">{product.name}</span>
       </nav>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-        {/* Gallery */}
-        <div className="lg:col-span-6 flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 min-w-0 justify-center">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Sticky Gallery */}
+        <div className="lg:col-span-6 lg:sticky lg:top-28 lg:self-start flex flex-col-reverse sm:flex-row gap-3 sm:gap-4 min-w-0 justify-center">
           {product.images?.length > 1 && (
             <div className="flex sm:flex-col gap-2.5 sm:gap-3 overflow-x-auto sm:w-20 shrink-0">
               {product.images.map((img, idx) => (
                 <button
                   key={`${product._id}-thumb-${idx}`}
                   onClick={() => setActiveImg(idx)}
-                  className={`aspect-[4/5] w-16 sm:w-full border bg-white overflow-hidden shrink-0 flex items-center justify-center ${
-                    activeImg === idx ? 'border-black ring-1 ring-black' : 'border-black/15 opacity-70 hover:opacity-100'
+                  className={`aspect-[4/5] w-16 sm:w-full rounded-lg border bg-white overflow-hidden shrink-0 flex items-center justify-center transition-all ${
+                    activeImg === idx ? 'border-black ring-1 ring-black' : 'border-black/10 opacity-65 hover:opacity-100'
                   }`}
                 >
                   <img
@@ -445,7 +443,7 @@ export default function ProductDetailPage() {
               setLightboxUrl('');
               setZoomOpen(true);
             }}
-            className="relative flex-1 w-full max-w-[460px] aspect-[4/5] max-h-[540px] bg-white overflow-hidden cursor-zoom-in group flex items-center justify-center"
+            className="relative flex-1 w-full max-w-[460px] aspect-[4/5] max-h-[500px] bg-white overflow-hidden cursor-zoom-in group flex items-center justify-center"
           >
             <img
               key={`${product._id}-main-${currentImgUrl}`}
@@ -454,8 +452,8 @@ export default function ProductDetailPage() {
               fetchPriority="high"
               className="w-full h-full object-contain object-center group-hover:scale-[1.03] transition-transform duration-500"
             />
-            <span className="absolute bottom-3 right-3 bg-white/95 border border-black/25 px-2.5 py-1.5 text-[10px] font-mono uppercase flex items-center gap-1.5">
-              <ZoomIn className="w-3.5 h-3.5" /> Click to Zoom
+            <span className="absolute bottom-3 right-3 rounded-full bg-white/95 backdrop-blur-sm border border-black/15 shadow-xs px-3 py-1.5 text-[10px] font-medium uppercase tracking-wider text-[#111111] flex items-center gap-1.5 group-hover:border-black/40 transition-colors">
+              <ZoomIn className="w-3.5 h-3.5" /> Zoom
             </span>
           </div>
         </div>
@@ -591,20 +589,20 @@ export default function ProductDetailPage() {
           {/* Qty & CTA */}
           <div className="mt-6 space-y-3">
             <div className="flex gap-2.5 sm:gap-3">
-              <div className="flex items-center rounded-full border border-black/25 bg-white shrink-0 overflow-hidden">
+              <div className="h-11 flex items-center rounded-full border border-black/20 bg-white shrink-0 overflow-hidden">
                 <button
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
                   disabled={product.category?.status === 'coming_soon'}
-                  className="px-3 py-2.5 hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 transition-colors"
+                  className="h-full px-3.5 hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 transition-colors"
                   aria-label="Decrease quantity"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
-                <span className="px-3 text-xs font-mono font-bold">{qty}</span>
+                <span className="px-3 text-xs font-mono font-semibold tabular-nums">{qty}</span>
                 <button
                   onClick={() => setQty((q) => Math.min(activeVariant?.stock || 1, q + 1))}
                   disabled={product.category?.status === 'coming_soon'}
-                  className="px-3 py-2.5 hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 transition-colors"
+                  className="h-full px-3.5 hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 transition-colors"
                   aria-label="Increase quantity"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -618,9 +616,13 @@ export default function ProductDetailPage() {
                   !activeVariant ||
                   activeVariant.stock <= 0
                 }
-                className="flex-1 rounded-full bg-[#0E0E0E] text-white py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] disabled:opacity-50 transition-colors"
+                className="flex-1 h-11 rounded-full bg-[#0E0E0E] text-white text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#3A3A3A] disabled:bg-neutral-200 disabled:text-neutral-500 disabled:cursor-not-allowed transition-colors"
               >
-                {product.category?.status === 'coming_soon' ? 'Coming Soon' : 'Add to Bag'}
+                {product.category?.status === 'coming_soon'
+                  ? 'Coming Soon'
+                  : !activeVariant || activeVariant.stock <= 0
+                  ? 'Out of Stock'
+                  : 'Add to Bag'}
               </button>
 
               <button
@@ -639,8 +641,8 @@ export default function ProductDetailPage() {
                   const added = await toggleWishlist(product);
                   showToast(added ? 'Saved to wishlist' : 'Removed from wishlist', 'info');
                 }}
-                className={`px-3.5 rounded-full border border-black/25 flex items-center justify-center transition-colors shrink-0 ${
-                  wishlisted ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]' : 'bg-white hover:bg-black/5'
+                className={`h-11 w-11 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
+                  wishlisted ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]' : 'bg-white border-black/20 hover:border-[#0E0E0E]'
                 }`}
                 aria-label="Toggle Wishlist"
               >
@@ -651,61 +653,54 @@ export default function ProductDetailPage() {
             <button
               onClick={() => handleAddToCart(true)}
               disabled={!activeVariant || activeVariant.stock <= 0}
-              className="w-full rounded-full bg-white text-[#0E0E0E] border border-black/25 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] disabled:opacity-40 transition-colors"
+              className="w-full h-11 rounded-full bg-white text-[#0E0E0E] border border-black/20 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
             >
               Buy Now — Express Checkout
             </button>
           </div>
 
           {/* COD Unavailable & Exchange Policy Notices */}
-          <div className="mt-5 space-y-2.5">
-            <div className="flex items-center gap-2.5 border border-black/15 bg-white px-3.5 py-2.5 text-xs font-mono">
+          <div className="mt-6 space-y-2.5">
+            <div className="flex items-center gap-2.5 rounded-lg border border-black/10 bg-[#FAFAFA] px-4 py-2.5 text-xs text-[#3A3A3A]">
               <Ban className="w-4 h-4 text-[#8B0E18] shrink-0" />
               <span>
-                <strong>Cash on Delivery Not Available</strong> — Prepaid Online Payments Only
+                <strong className="text-[#111111]">Cash on Delivery Not Available</strong> — Prepaid Online Payments Only
               </span>
             </div>
             <ExchangePolicyNotice />
           </div>
 
           {/* Product Information Accordions */}
-          <div className="mt-6 border-t border-black/15 divide-y divide-black/15 text-xs font-mono">
-            <details open className="py-3.5 group">
-              <summary className="flex items-center justify-between font-bold uppercase cursor-pointer list-none">
-                Fabric, Fit &amp; Care <ChevronDown className="w-4 h-4 group-open:rotate-180 transition-transform" />
+          <div className="mt-6 border-t border-black/10 divide-y divide-black/10 text-xs">
+            {(product.fitType || product.fabricAndCare?.trim()) && (
+              <details open className="py-4 group">
+                <summary className="flex items-center justify-between font-semibold uppercase tracking-[0.12em] text-[#111111] cursor-pointer list-none">
+                  Fabric, Fit &amp; Care <ChevronDown className="w-4 h-4 text-black/60 group-open:rotate-180 transition-transform" />
+                </summary>
+                <div className="mt-2.5 text-[#525252] space-y-1 leading-relaxed text-[13px]">
+                  {product.fitType && (
+                    <p><strong className="text-[#111111]">Fit:</strong> {product.fitType}</p>
+                  )}
+                  {product.fabricAndCare?.trim() && (
+                    <p>{product.fabricAndCare}</p>
+                  )}
+                </div>
+              </details>
+            )}
+            <details open className="py-4 group">
+              <summary className="flex items-center justify-between font-semibold uppercase tracking-[0.12em] text-[#111111] cursor-pointer list-none">
+                Shipping &amp; Payment <ChevronDown className="w-4 h-4 text-black/60 group-open:rotate-180 transition-transform" />
               </summary>
-              <div className="mt-2.5 text-black/75 space-y-1 leading-relaxed font-sans">
-                {product.fitType && (
-                  <p><strong>Fit:</strong> {product.fitType}</p>
-                )}
-                {product.fabricAndCare?.trim() && (
-                  <p>{product.fabricAndCare}</p>
-                )}
-              </div>
-            </details>
-            <details open className="py-3.5 group">
-              <summary className="flex items-center justify-between font-bold uppercase cursor-pointer list-none">
-                Shipping, Payment &amp; Exchange Info <ChevronDown className="w-4 h-4 group-open:rotate-180 transition-transform" />
-              </summary>
-              <div className="mt-2.5 text-black/75 space-y-2 leading-relaxed font-sans">
-                <p className="flex items-start gap-2">
-                  <Truck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+              <div className="mt-2.5 text-[#525252] space-y-2 leading-relaxed text-[13px]">
+                <p className="flex items-start gap-2.5">
+                  <Truck className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
                   <span>Free express delivery on orders ₹1,999+ across India.</span>
                 </p>
-                <p className="flex items-start gap-2">
-                  <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                <p className="flex items-start gap-2.5">
+                  <ShieldCheck className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
                   <span>
                     Pay safely online via Razorpay (UPI, Cards &amp; Netbanking).{' '}
                     <strong className="text-[#111111]">Prepaid orders only.</strong>
-                  </span>
-                </p>
-                <p className="flex items-start gap-2">
-                  <RefreshCw className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                  <span>
-                    <strong>{policy.headline || '7-DAY SIZE EXCHANGE POLICY'}:</strong>{' '}
-                    {policy.shortNotice ||
-                      'We do not accept returns, but you can easily exchange your size within 7 days of delivery.'}{' '}
-                    ({policy.eligibilityWindowDays || 7}-day exchange window).
                   </span>
                 </p>
               </div>
@@ -723,7 +718,7 @@ export default function ProductDetailPage() {
               {reviews.length} Verified &amp; Community Reviews
             </p>
 
-            <form onSubmit={handleReviewSubmit} className="mt-6 bg-white border border-black/15 p-5 space-y-3">
+            <form onSubmit={handleReviewSubmit} className="mt-6 bg-white rounded-xl border border-black/10 p-5 sm:p-6 space-y-3.5">
               <h3 className="text-xs font-mono font-bold uppercase tracking-wider">Write a Review</h3>
               <div className="flex items-center gap-1.5">
                 {[1, 2, 3, 4, 5].map((star) => (
@@ -809,12 +804,12 @@ export default function ProductDetailPage() {
 
           <div className="lg:col-span-7 space-y-4">
             {reviews.length === 0 ? (
-              <div className="bg-white border border-black/15 p-8 text-center text-xs font-mono text-black/60">
+              <div className="bg-white rounded-xl border border-black/10 p-8 text-center text-xs text-black/60">
                 No reviews yet. Be the first to review this drop!
               </div>
             ) : (
               reviews.map((rev) => (
-                <div key={rev._id} className="bg-white border border-black/15 p-5">
+                <div key={rev._id} className="bg-white rounded-xl border border-black/10 p-5 sm:p-6">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold uppercase">{rev.userName}</span>
