@@ -917,11 +917,11 @@ export default function CatalogPage({ mode = 'all' }) {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 mt-1.5">
-              <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-black uppercase tracking-tight leading-none">
+              <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold uppercase tracking-tight leading-none text-[#111111]">
                 {pageTitle}
               </h1>
               {isComingSoonCategory && (
-                <span className="bg-[#8B0E18] text-[#FAFAFA] border border-[#8B0E18]/50 px-3 py-1 text-[11px] font-bold uppercase tracking-widest">
+                <span className="bg-[#8B0E18] text-[#FAFAFA] border border-[#8B0E18]/50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em]">
                   Coming Soon
                 </span>
               )}
@@ -1134,10 +1134,10 @@ export default function CatalogPage({ mode = 'all' }) {
             </div>
           </div>
           <div className="lg:col-span-8 flex flex-col justify-center space-y-4">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#525252]">
-              <Lock className="w-4 h-4 text-[#111111]" /> Upcoming Drop — Purchases Locked
+            <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-[#525252]">
+              <Lock className="w-3.5 h-3.5 text-[#111111]" /> Upcoming Drop — Purchases Locked
             </div>
-            <h2 className="font-display text-2xl sm:text-4xl font-black uppercase text-[#111111] leading-tight">
+            <h2 className="font-display text-xl sm:text-3xl font-semibold uppercase text-[#111111] tracking-tight leading-tight">
               {activeCategoryDoc.name} Collection Dropping Soon.
             </h2>
             {!activeCategoryDoc.description && (

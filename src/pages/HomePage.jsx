@@ -39,10 +39,6 @@ export default function HomePage() {
     () => homeCategories.filter((c) => !c.parentCategory),
     [homeCategories]
   );
-  const subCategories = useMemo(
-    () => homeCategories.filter((c) => Boolean(c.parentCategory)),
-    [homeCategories]
-  );
   const dockLinks = useMemo(() => {
     const activeCats = (topHomeCategories.length > 0 ? topHomeCategories : homeCategories).filter(
       (c) => c.slug
@@ -211,122 +207,7 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* 3. CATEGORIES GRID */}
-      {sections.showCategories !== false && topHomeCategories.length > 0 && (
-        <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-10 bg-white">
-          <div>
-            <div className="flex items-end justify-between gap-4 mb-5 sm:mb-7">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.18em] text-[#111111]/65">
-                  Collections
-                </p>
-                <h2 className="font-display text-2xl sm:text-3xl font-medium uppercase tracking-[0.02em] text-[#111111] mt-0.5">
-                  Shop By Category
-                </h2>
-              </div>
-              <Link
-                to="/shop"
-                className="inline-flex items-center gap-1.5 border-b border-[#111111] pb-0.5 text-[12px] uppercase tracking-[0.1em] text-[#111111] hover:opacity-70 transition-opacity shrink-0"
-              >
-                All Collections <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-x-2.5 gap-y-6 sm:gap-x-4 sm:gap-y-8">
-              {topHomeCategories.map((cat) => {
-                const isSoon = cat.status === 'coming_soon';
-                return (
-                  <Link
-                    key={cat._id}
-                    to={`/category/${cat.slug}`}
-                    className="group flex flex-col bg-white"
-                  >
-                    <div className="relative aspect-[4/5] overflow-hidden bg-[#F3F3F3]">
-                      <img
-                        src={resolveImageUrl(cat.image)}
-                        alt={`${cat.name} Unisex Streetwear Collection`}
-                        loading="lazy"
-                        decoding="async"
-                        className={`w-full h-full object-cover object-top transition-transform duration-500 ${
-                          isSoon ? 'grayscale-[25%] group-hover:scale-[1.03]' : 'group-hover:scale-[1.03]'
-                        }`}
-                      />
-                      {isSoon && (
-                        <span className="absolute bottom-2.5 left-2.5 bg-[#111111] text-white text-[10px] font-medium px-2.5 py-0.5 rounded-full">
-                          Coming Soon
-                        </span>
-                      )}
-                    </div>
-
-                    <div className="pt-2.5 flex items-center justify-between gap-2 text-[#111111]">
-                      <h3 className="text-[12px] sm:text-[13px] font-medium uppercase tracking-[0.06em] truncate group-hover:underline">
-                        {cat.name}
-                      </h3>
-                      <ArrowRight className="w-3.5 h-3.5 text-[#111111] group-hover:translate-x-0.5 transition-transform shrink-0" />
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Dynamic Sub-Collections (e.g. Track Pants, Cargo Pants, Baggy Jeans, etc.) */}
-          {subCategories.length > 0 && (
-            <div className="pt-6 border-t border-black/10">
-              <div className="flex items-end justify-between gap-4 mb-4 sm:mb-5">
-                <div>
-                  <p className="text-[11px] uppercase tracking-[0.18em] text-[#111111]/65">
-                    More Fits
-                  </p>
-                  <h3 className="font-display text-xl sm:text-2xl font-medium uppercase tracking-[0.02em] text-[#111111]">
-                    More Styles
-                  </h3>
-                </div>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3">
-                {subCategories.map((sub) => {
-                  const isSoon = sub.status === 'coming_soon';
-                  return (
-                    <Link
-                      key={sub._id}
-                      to={`/category/${sub.slug}`}
-                      className="group bg-white border-b border-black/10 hover:border-[#111111] py-2 flex items-center gap-3 transition-colors"
-                    >
-                      <div className="w-12 h-14 bg-[#F3F3F3] overflow-hidden shrink-0">
-                        <img
-                          src={resolveImageUrl(sub.image)}
-                          alt={sub.name}
-                          loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                        />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[10px] uppercase tracking-wider text-[#525252] truncate">
-                          {sub.parentCategory?.name || 'Collection'}
-                        </p>
-                        <p className="text-[12px] font-medium uppercase text-[#111111] truncate">
-                          {sub.name}
-                        </p>
-                        {isSoon ? (
-                          <span className="inline-block mt-0.5 text-[10px] uppercase text-[#111111] underline">
-                            Coming Soon
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 mt-0.5 text-[11px] text-[#525252] group-hover:text-[#111111]">
-                            Explore <ArrowRight className="w-3 h-3" />
-                          </span>
-                        )}
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-        </section>
-      )}
-
-      {/* 4. NEW ARRIVALS */}
+      {/* 3. NEW ARRIVALS */}
       {sections.showNewArrivals !== false && newArrivals.length > 0 && (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 bg-white">
           <div className="flex items-end justify-between gap-4 mb-5 sm:mb-7 border-b border-black/10 pb-3.5">
