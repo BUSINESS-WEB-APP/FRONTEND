@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Mail,
@@ -39,8 +39,8 @@ export function AboutPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-4">
             <div className="inline-flex items-center gap-2.5">
-              <span className="w-6 h-[1.5px] bg-white" />
-              <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-white font-bold">
+              <span className="w-6 h-[1.5px] bg-[#E04B56]" />
+              <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
                 The Brand
               </span>
             </div>
@@ -50,14 +50,14 @@ export function AboutPage() {
             </h1>
 
             <p className="text-sm sm:text-base text-white/75 max-w-xl leading-relaxed">
-              Modern everyday streetwear crafted for men and women â€” built around heavyweight
+              Modern everyday streetwear crafted for men and women — built around heavyweight
               cotton fabrics, clean silhouettes, and wearing your own identity.
             </p>
 
             <div className="pt-2 flex flex-wrap items-center gap-3">
               <Link
                 to="/shop"
-                className="inline-flex items-center gap-2 rounded-full bg-white text-[#0E0E0E] px-6 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#333333] hover:text-white transition-colors"
+                className="inline-flex items-center gap-2 rounded-full bg-white text-[#0E0E0E] px-6 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#8B0E18] hover:text-white transition-colors"
               >
                 <span>Explore Drops</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -84,19 +84,19 @@ export function AboutPage() {
             </div>
 
             <div className="grid grid-cols-2 gap-4 text-xs font-mono">
-              <div className="border-l-2 border-white pl-3">
+              <div className="border-l-2 border-[#E04B56] pl-3">
                 <p className="text-[10px] text-white/50 uppercase tracking-wider">Founded By</p>
                 <p className="font-bold text-white mt-0.5 uppercase">Two Brothers</p>
               </div>
               <div className="border-l-2 border-white/25 pl-3">
                 <p className="text-[10px] text-white/50 uppercase tracking-wider">Fabric Weight</p>
-                <p className="font-bold text-white mt-0.5 uppercase">240â€“420 GSM</p>
+                <p className="font-bold text-white mt-0.5 uppercase">240–420 GSM</p>
               </div>
               <div className="border-l-2 border-white/25 pl-3">
                 <p className="text-[10px] text-white/50 uppercase tracking-wider">Dispatch</p>
                 <p className="font-bold text-white mt-0.5 uppercase">Within 24 Hrs</p>
               </div>
-              <div className="border-l-2 border-white pl-3">
+              <div className="border-l-2 border-[#E04B56] pl-3">
                 <p className="text-[10px] text-white/50 uppercase tracking-wider">Studio</p>
                 <p className="font-bold text-white mt-0.5 uppercase leading-snug">{studioCity}</p>
               </div>
@@ -109,7 +109,7 @@ export function AboutPage() {
       <section className="rounded-2xl border border-black/10 bg-white p-6 sm:p-10 lg:p-14 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.08)]">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
           <div className="lg:col-span-4 space-y-3">
-            <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#111111] font-bold">
+            <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#8B0E18] font-bold">
               Our Story
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-[#0E0E0E] leading-tight">
@@ -135,7 +135,7 @@ export function AboutPage() {
         {[
           {
             icon: Layers,
-            title: '240â€“420 GSM Cotton',
+            title: '240–420 GSM Cotton',
             desc: 'Thick, structured fabrics built for everyday comfort.',
           },
           {
@@ -156,7 +156,7 @@ export function AboutPage() {
         ].map((item) => (
           <div key={item.title} className="p-5 sm:p-6 flex items-start gap-3.5">
             <div className="w-9 h-9 rounded-full bg-[#0E0E0E] text-white flex items-center justify-center shrink-0">
-              <item.icon className="w-4 h-4 text-white" />
+              <item.icon className="w-4 h-4 text-[#E04B56]" />
             </div>
             <div>
               <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0E0E0E]">
@@ -186,9 +186,9 @@ export function AboutPage() {
         ].map((item) => (
           <div
             key={item.stat}
-            className="rounded-2xl bg-[#0E0E0E] text-white p-7 sm:p-8 border border-black/20 flex flex-col gap-4 hover:border-[#333333]/70 transition-colors"
+            className="rounded-2xl bg-[#0E0E0E] text-white p-7 sm:p-8 border border-black/20 flex flex-col gap-4 hover:border-[#8B0E18]/70 transition-colors"
           >
-            <div className="w-8 h-[2px] bg-[#111111]" />
+            <div className="w-8 h-[2px] bg-[#8B0E18]" />
             <div>
               <p className="font-display text-xl lg:text-2xl font-extrabold tracking-tight uppercase">
                 {item.stat}
@@ -202,9 +202,9 @@ export function AboutPage() {
       </section>
 
       {/* Bottom Editorial Shop CTA */}
-      <section className="rounded-2xl border border-black/10 bg-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="rounded-2xl border border-black/10 bg-[#F4F4F5] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#111111] font-bold">
+          <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#8B0E18] font-bold">
             REDVEIN Collection
           </p>
           <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase tracking-tight text-[#0E0E0E] mt-1">
@@ -217,7 +217,7 @@ export function AboutPage() {
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Link
             to="/shop"
-            className="inline-flex items-center gap-2 rounded-full bg-[#0E0E0E] text-white px-6 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#333333] transition-colors"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0E0E0E] text-white px-6 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#8B0E18] transition-colors"
           >
             <span>Shop All</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -267,8 +267,8 @@ export function ContactPage() {
       <section className="rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.3)]">
         <div>
           <div className="inline-flex items-center gap-2.5 mb-2">
-            <span className="w-5 h-[1.5px] bg-white" />
-            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-white font-bold">
+            <span className="w-5 h-[1.5px] bg-[#E04B56]" />
+            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
               Customer Support
             </span>
           </div>
@@ -288,7 +288,7 @@ export function ContactPage() {
         <div className="lg:col-span-5 rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-8 space-y-6 font-mono text-xs flex flex-col justify-between">
           <div className="space-y-5">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-white font-bold">Direct Desk</p>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-[#E04B56] font-bold">Direct Desk</p>
               <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase mt-1">
                 Studio Support
               </h2>
@@ -296,7 +296,7 @@ export function ContactPage() {
 
             <div className="space-y-4">
               <div className="flex items-start gap-3.5">
-                <span className="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-white/10 text-[#E04B56] flex items-center justify-center shrink-0">
                   <MapPin className="w-4 h-4" />
                 </span>
                 <div>
@@ -308,14 +308,14 @@ export function ContactPage() {
               </div>
 
               <div className="flex items-start gap-3.5">
-                <span className="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-white/10 text-[#E04B56] flex items-center justify-center shrink-0">
                   <Mail className="w-4 h-4" />
                 </span>
                 <div>
                   <p className="text-[10px] uppercase tracking-wider text-white/50">Email</p>
                   <a
                     href={`mailto:${contact.email || 'redvein.co@gmail.com'}`}
-                    className="text-white/90 hover:text-white transition-colors mt-0.5 inline-block"
+                    className="text-white/90 hover:text-[#E04B56] transition-colors mt-0.5 inline-block"
                   >
                     {contact.email || 'redvein.co@gmail.com'}
                   </a>
@@ -323,14 +323,14 @@ export function ContactPage() {
               </div>
 
               <div className="flex items-start gap-3.5">
-                <span className="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-white/10 text-[#E04B56] flex items-center justify-center shrink-0">
                   <Phone className="w-4 h-4" />
                 </span>
                 <div>
                   <p className="text-[10px] uppercase tracking-wider text-white/50">Phone</p>
                   <a
                     href={`tel:${(contact.phone || '+91 9677493165').replace(/\s+/g, '')}`}
-                    className="text-white/90 hover:text-white transition-colors mt-0.5 inline-block"
+                    className="text-white/90 hover:text-[#E04B56] transition-colors mt-0.5 inline-block"
                   >
                     {contact.phone || '+91 9677493165'}
                   </a>
@@ -352,7 +352,7 @@ export function ContactPage() {
           className="lg:col-span-7 bg-white rounded-2xl border border-black/10 p-6 sm:p-8 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.08)] space-y-5 text-xs font-mono"
         >
           <div className="border-b border-black/10 pb-4">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#111111] font-bold">Message Us</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#8B0E18] font-bold">Message Us</p>
             <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase mt-0.5 text-[#0E0E0E]">
               Send an Enquiry
             </h2>
@@ -429,7 +429,7 @@ export function ContactPage() {
           <button
             type="submit"
             disabled={sending}
-            className="rounded-full bg-[#0E0E0E] text-white px-7 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest inline-flex items-center gap-2 hover:bg-[#333333] transition-colors cursor-pointer"
+            className="rounded-full bg-[#0E0E0E] text-white px-7 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest inline-flex items-center gap-2 hover:bg-[#8B0E18] transition-colors cursor-pointer"
           >
             <Send className="w-3.5 h-3.5" /> {sending ? 'Sending...' : 'Submit Enquiry'}
           </button>
@@ -469,8 +469,8 @@ export function PolicyPage({ type }) {
       <section className="rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-10 flex flex-col md:flex-row md:items-end justify-between gap-4 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.3)]">
         <div>
           <div className="inline-flex items-center gap-2.5 mb-2">
-            <span className="w-5 h-[1.5px] bg-white" />
-            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-white font-bold">
+            <span className="w-5 h-[1.5px] bg-[#E04B56]" />
+            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
               REDVEIN Store Policy
             </span>
           </div>
@@ -505,7 +505,7 @@ export function PolicyPage({ type }) {
           <div className="space-y-6">
             <div className="rounded-xl bg-[#0E0E0E] text-white p-6 space-y-2.5">
               <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-full bg-white/10 text-white flex items-center justify-center shrink-0">
+                <span className="w-9 h-9 rounded-full bg-white/10 text-[#E04B56] flex items-center justify-center shrink-0">
                   <RefreshCw className="w-4 h-4" />
                 </span>
                 <h2 className="font-display text-lg sm:text-xl font-extrabold uppercase">
@@ -519,7 +519,7 @@ export function PolicyPage({ type }) {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
-              <div className="rounded-xl border border-black/10 bg-white p-5 space-y-1.5">
+              <div className="rounded-xl border border-black/10 bg-[#FAFAFA] p-5 space-y-1.5">
                 <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
                   Exchange Eligibility Window
                 </h3>
@@ -527,7 +527,7 @@ export function PolicyPage({ type }) {
                   {exchange.eligibilityWindowDays || 7} Days from Delivery
                 </p>
               </div>
-              <div className="rounded-xl border border-black/10 bg-white p-5 space-y-1.5">
+              <div className="rounded-xl border border-black/10 bg-[#FAFAFA] p-5 space-y-1.5">
                 <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
                   Payment Policy
                 </h3>
@@ -550,8 +550,8 @@ export function PolicyPage({ type }) {
                 </h3>
                 <p>{exchange.instructions}</p>
               </div>
-              <div className="flex items-start gap-3 rounded-xl bg-white border border-black/10 p-4 text-xs text-[#27272A]">
-                <ShieldAlert className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 rounded-xl bg-[#F4F4F5] border border-black/10 p-4 text-xs text-[#27272A]">
+                <ShieldAlert className="w-4 h-4 text-[#8B0E18] shrink-0 mt-0.5" />
                 <p>{exchange.nonExchangeableNote}</p>
               </div>
             </div>

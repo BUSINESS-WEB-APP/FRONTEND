@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Package,
@@ -136,7 +136,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
       const status = err.response?.status;
       const msg = err.response?.data?.message || 'Authentication failed';
       if (authTab === 'register' && status === 409) {
-        showToast('Account already exists for this email â€” please sign in', 'info');
+        showToast('Account already exists for this email — please sign in', 'info');
         setAuthTab('login');
         setAuthForm((p) => ({ ...p, password: '' }));
       } else {
@@ -292,7 +292,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
               className="absolute inset-0 w-full h-full object-cover opacity-35"
             />
             <div className="relative z-10">
-              <span className="inline-block bg-[#111111] text-[#FAFAFA] text-[10px] font-bold uppercase tracking-widest px-2.5 py-1">
+              <span className="inline-block bg-[#8B0E18] text-[#FAFAFA] text-[10px] font-bold uppercase tracking-widest px-2.5 py-1">
                 Member Access
               </span>
               <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight mt-4 leading-tight">
@@ -306,11 +306,11 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
 
             <div className="relative z-10 space-y-3 pt-8 border-t border-white/15 text-xs text-white/80">
               <p className="flex items-center gap-2.5">
-                <Sparkles className="w-4 h-4 text-white shrink-0" />
+                <Sparkles className="w-4 h-4 text-[#E04B56] shrink-0" />
                 Early access to limited small-batch streetwear drops
               </p>
               <p className="flex items-center gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-white shrink-0" />
+                <ShieldCheck className="w-4 h-4 text-[#E04B56] shrink-0" />
                 100% secure Razorpay prepaid checkout &amp; order history
               </p>
             </div>
@@ -330,7 +330,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 </div>
 
                 {(pendingPreview || authReason) && (
-                  <div className="mb-5 rounded-xl border border-black/20 bg-white px-4 py-3 text-xs text-[#3A3A3A]">
+                  <div className="mb-5 rounded-xl border border-[#8B0E18]/25 bg-[#FAFAFA] px-4 py-3 text-xs text-[#3A3A3A]">
                     <p className="font-semibold text-[#0E0E0E]">
                       {pendingPreview?.type === 'checkout' || authReason === 'checkout'
                         ? 'Account verification required for checkout'
@@ -340,14 +340,14 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                     </p>
                     <p className="text-[11px] text-[#52525B] mt-0.5">
                       {pendingPreview?.productName
-                        ? `Selected: ${pendingPreview.productName}${pendingPreview.item ? ` (${pendingPreview.item.size} / ${pendingPreview.item.color} Ã— ${pendingPreview.item.quantity})` : ''}. We will complete this automatically right after you sign in.`
+                        ? `Selected: ${pendingPreview.productName}${pendingPreview.item ? ` (${pendingPreview.item.size} / ${pendingPreview.item.color} × ${pendingPreview.item.quantity})` : ''}. We will complete this automatically right after you sign in.`
                         : 'Your selected items will stay preserved and resume right where you left off.'}
                     </p>
                   </div>
                 )}
 
                 {/* Tabs */}
-                <div className="grid grid-cols-2 rounded-full bg-white p-1 border border-black/10 mb-7">
+                <div className="grid grid-cols-2 rounded-full bg-[#FAFAFA] p-1 border border-black/10 mb-7">
                   <button
                     type="button"
                     onClick={() => setAuthTab('login')}
@@ -510,7 +510,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 </button>
 
                 <div>
-                  <div className="w-10 h-10 bg-white border border-black/10 flex items-center justify-center mb-3">
+                  <div className="w-10 h-10 bg-[#FAFAFA] border border-black/10 flex items-center justify-center mb-3">
                     <KeyRound className="w-5 h-5 text-[#0E0E0E]" />
                   </div>
                   <h2 className="font-display text-2xl font-extrabold text-[#0E0E0E]">
@@ -549,7 +549,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 ) : (
                   <form onSubmit={handleConfirmResetPassword} className="space-y-4">
                     {devResetHint && (
-                      <div className="bg-white border border-black/20 p-3 text-xs text-[#3A3A3A]">
+                      <div className="bg-[#FAFAFA] border border-[#8B0E18]/40 p-3 text-xs text-[#3A3A3A]">
                         <span className="font-semibold">Verification Code: </span>
                         <span className="font-bold tracking-widest text-[#0E0E0E]">{devResetHint}</span>
                       </div>
@@ -614,7 +614,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-5 mb-8">
         <div>
           <p className="text-[11px] uppercase tracking-widest text-[#52525B] font-semibold">
-            MEMBER ARCHIVE â€¢ {user.email}
+            MEMBER ARCHIVE • {user.email}
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase mt-1 text-[#0E0E0E]">
             Hello, {user.name}
@@ -659,7 +659,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 <h2 className="font-display text-xl font-extrabold uppercase text-[#0E0E0E]">
                   Your Orders ({orders.length})
                 </h2>
-                <span className="text-[11px] font-semibold bg-white border border-black/20 px-3 py-1 text-[#3A3A3A]">
+                <span className="text-[11px] font-semibold bg-[#FAFAFA] border border-[#8B0E18]/40 px-3 py-1 text-[#3A3A3A]">
                   7-DAY SIZE EXCHANGE POLICY
                 </span>
               </div>
@@ -685,7 +685,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                           {ord.orderStatus.replace(/_/g, ' ')}
                         </span>
                         <span className="border border-black/15 px-2.5 py-0.5 text-[#3A3A3A]">
-                          {ord.paymentMethod} â€¢ {ord.paymentStatus}
+                          {ord.paymentMethod} • {ord.paymentStatus}
                         </span>
                       </div>
                     </div>
@@ -696,12 +696,12 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                           <img
                             src={resolveImageUrl(it.image)}
                             alt={it.name}
-                            className="w-12 h-14 object-cover bg-white"
+                            className="w-12 h-14 object-contain object-center p-0.5 bg-[#FAFAFA]"
                           />
                           <div className="flex-1 text-xs">
                             <p className="font-bold uppercase text-[#0E0E0E]">{it.name}</p>
                             <p className="text-[11px] text-[#52525B]">
-                              {it.size} / {it.color} Ã— {it.quantity}
+                              {it.size} / {it.color} × {it.quantity}
                             </p>
                           </div>
                           <span className="text-xs font-bold text-[#0E0E0E]">
@@ -725,7 +725,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         {['placed', 'confirmed', 'packed'].includes(ord.orderStatus) && (
                           <button
                             onClick={() => handleCancelOrder(ord._id)}
-                            className="rounded-full border border-black/30 text-[#111111] px-3.5 py-1.5 text-[11px] uppercase font-semibold flex items-center gap-1 hover:bg-[#111111] hover:text-white transition-colors"
+                            className="rounded-full border border-red-700/70 text-red-700 px-3.5 py-1.5 text-[11px] uppercase font-semibold flex items-center gap-1 hover:bg-red-700 hover:text-white transition-colors"
                           >
                             <XCircle className="w-3.5 h-3.5" /> Cancel
                           </button>
@@ -758,20 +758,20 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                       <span className="font-bold uppercase text-[#0E0E0E]">
                         {a.label}{' '}
                         {a.isDefault && (
-                          <span className="bg-white border border-black/20 px-1.5 py-0.5 ml-1 text-[10px]">
+                          <span className="bg-[#FAFAFA] border border-[#8B0E18]/40 px-1.5 py-0.5 ml-1 text-[10px]">
                             DEFAULT
                           </span>
                         )}
                       </span>
                       <button
                         onClick={() => handleDeleteAddress(a._id)}
-                        className="text-[#52525B] hover:text-[#111111]"
+                        className="text-[#52525B] hover:text-red-700"
                         aria-label="Delete address"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
-                    <p className="font-semibold text-[#3A3A3A]">{a.fullName} â€¢ {a.phone}</p>
+                    <p className="font-semibold text-[#3A3A3A]">{a.fullName} • {a.phone}</p>
                     <p className="text-[#52525B] mt-1">
                       {a.line1}{a.line2 ? `, ${a.line2}` : ''}, {a.city}, {a.state} - {a.pincode}
                     </p>
@@ -902,7 +902,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   <button
                     type="button"
                     onClick={handleMarkNotificationsRead}
-                    className="rounded-full border border-[#0E0E0E] bg-[#0E0E0E] text-white px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#333333] hover:border-[#333333] transition-colors cursor-pointer"
+                    className="rounded-full border border-[#0E0E0E] bg-[#0E0E0E] text-white px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#8B0E18] hover:border-[#8B0E18] transition-colors cursor-pointer"
                   >
                     Mark All as Read ({unreadNotifs})
                   </button>
@@ -917,14 +917,14 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   <div
                     key={idx}
                     className={`bg-white border p-4 text-xs ${
-                      n.isRead ? 'border-black/10 opacity-75' : 'border-black/20'
+                      n.isRead ? 'border-black/10 opacity-75' : 'border-[#8B0E18]/40'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <p className="font-bold uppercase text-[#0E0E0E]">{n.title}</p>
                       <span
                         className={`text-[10px] font-semibold uppercase tracking-wider ${
-                          n.isRead ? 'text-[#52525B]' : 'text-[#111111]'
+                          n.isRead ? 'text-[#52525B]' : 'text-[#8B0E18]'
                         }`}
                       >
                         {n.isRead ? 'Read' : 'Unread'}

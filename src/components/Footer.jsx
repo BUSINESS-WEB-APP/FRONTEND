@@ -54,7 +54,7 @@ export default function Footer() {
           </p>
 
           <div className="mt-5">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-white mb-2.5">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-[#E04B56] mb-2.5">
               Connect With Us
             </p>
             <SocialLinks />
@@ -63,7 +63,7 @@ export default function Footer() {
 
         {/* Collections */}
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-widest text-white mb-4">
+          <h4 className="text-xs font-semibold uppercase tracking-widest text-[#E04B56] mb-4">
             Collections
           </h4>
           <ul className="space-y-2.5 text-sm text-white/80">
@@ -104,7 +104,7 @@ export default function Footer() {
 
         {/* Customer Care & Policy */}
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-widest text-white mb-4">
+          <h4 className="text-xs font-semibold uppercase tracking-widest text-[#E04B56] mb-4">
             Support &amp; Policy
           </h4>
           <ul className="space-y-2.5 text-sm text-white/80">
@@ -143,7 +143,7 @@ export default function Footer() {
 
         {/* Contact Info (No Admin links) */}
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-widest text-white mb-4">
+          <h4 className="text-xs font-semibold uppercase tracking-widest text-[#E04B56] mb-4">
             Get in Touch
           </h4>
           <ul className="space-y-3 text-xs text-white/80 leading-relaxed">

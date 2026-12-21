@@ -1035,6 +1035,7 @@ export default function AdminProductsPage() {
                     <option value="tops">Tops / Tees / Shirts</option>
                     <option value="hoodies">Hoodies &amp; Sweatshirts</option>
                     <option value="bottoms">Bottom Wear / Cargos</option>
+                    <option value="accessories">Caps &amp; Accessories (Free Size)</option>
                   </select>
                 </div>
                 <div>

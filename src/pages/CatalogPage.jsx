@@ -1000,7 +1000,7 @@ export default function CatalogPage({ mode = 'all' }) {
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" /> Filters
                   {activeFilterChips.length > 0 && (
-                    <span className="ml-0.5 bg-white text-[#111111] text-[10px] font-bold px-1.5 py-0.2 rounded-full">
+                    <span className="ml-0.5 bg-[#8B0E18] text-[#FAFAFA] text-[10px] font-bold px-1.5 py-0.2 rounded-full">
                       {activeFilterChips.length}
                     </span>
                   )}
@@ -1020,8 +1020,10 @@ export default function CatalogPage({ mode = 'all' }) {
                   to={`/${sec.key}`}
                   className={`rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider border transition-colors shrink-0 ${
                     routeGender === sec.key
-                      ? 'bg-[#111111] text-white border-[#111111]'
-                      : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#111111]'
+                      ? sec.key === 'women'
+                        ? 'bg-[#8B0E18] text-[#FAFAFA] border-[#8B0E18]'
+                        : 'bg-[#0E0E0E] text-[#FAFAFA] border-[#0E0E0E]'
+                      : 'bg-white text-[#3A3A3A] border-black/20 hover:border-[#0E0E0E]'
                   }`}
                 >
                   {sec.label}
@@ -1124,7 +1126,7 @@ export default function CatalogPage({ mode = 'all' }) {
               <img
                 src={resolveImageUrl(activeCategoryDoc.image)}
                 alt={activeCategoryDoc.name}
-                className="w-full h-full object-cover object-top"
+                className="w-full h-full object-contain object-center p-2"
               />
               <span className="absolute top-3 left-3 rounded-full bg-[#8B0E18] text-[#FAFAFA] px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
                 Coming Soon

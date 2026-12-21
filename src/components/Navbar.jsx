@@ -844,7 +844,7 @@ export default function Navbar() {
                                 src={resolveImageUrl(prod.images?.[0]?.url)}
                                 alt={prod.name}
                                 loading="lazy"
-                                className="w-11 h-14 object-cover bg-[#FAFAFA] shrink-0 border border-black/10"
+                                className="w-11 h-14 object-contain object-center p-0.5 bg-[#FAFAFA] shrink-0 border border-black/10"
                               />
                               <div className="flex-1 min-w-0">
                                 <p className="text-xs font-bold uppercase truncate text-[#0E0E0E]">

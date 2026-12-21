@@ -352,7 +352,7 @@ export default function HomePage() {
               </p>
               <Link
                 to={midBanners[0].ctaLink || '/shop'}
-                className="group mt-5 sm:mt-6 inline-flex items-center gap-2 rounded-full border border-white/40 bg-white text-[#111111] px-6 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-white/85 transition-colors"
+                className="group mt-5 sm:mt-6 inline-flex items-center gap-2 rounded-full border border-white/40 bg-white text-[#0E0E0E] px-6 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#8B0E18] hover:border-[#8B0E18] hover:text-white transition-colors"
               >
                 <span>{midBanners[0].ctaText || 'SHOP NOW'}</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />

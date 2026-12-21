@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Trash2, Plus, Minus, Tag, ArrowRight, ShoppingBag, Ban } from 'lucide-react';
 import { useCart } from '../context/CartContext';
@@ -65,8 +65,8 @@ export default function CartPage() {
       <section className="rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-9 flex flex-col sm:flex-row sm:items-end justify-between gap-4 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.3)]">
         <div>
           <div className="inline-flex items-center gap-2.5 mb-2">
-            <span className="w-5 h-[1.5px] bg-white" />
-            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-white font-bold">
+            <span className="w-5 h-[1.5px] bg-[#E04B56]" />
+            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
               Your Order Review
             </span>
           </div>
@@ -75,14 +75,14 @@ export default function CartPage() {
           </h1>
         </div>
         <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-[10px] font-mono uppercase tracking-widest text-white/85 shrink-0 self-start sm:self-auto">
-          <ShoppingBag className="w-3.5 h-3.5 text-white" /> {items.length}{' '}
+          <ShoppingBag className="w-3.5 h-3.5 text-[#E04B56]" /> {items.length}{' '}
           {items.length === 1 ? 'Item' : 'Items'}
         </span>
       </section>
 
       {items.length === 0 ? (
         <div className="bg-white rounded-2xl border border-black/10 p-12 sm:p-16 text-center shadow-[0_20px_50px_-28px_rgba(14,14,14,0.08)]">
-          <div className="w-14 h-14 rounded-full bg-[#0E0E0E] text-white flex items-center justify-center mx-auto mb-5">
+          <div className="w-14 h-14 rounded-full bg-[#0E0E0E] text-[#E04B56] flex items-center justify-center mx-auto mb-5">
             <ShoppingBag className="w-6 h-6" />
           </div>
           <p className="font-display text-xl sm:text-2xl font-bold uppercase text-[#0E0E0E]">
@@ -93,7 +93,7 @@ export default function CartPage() {
           </p>
           <Link
             to="/shop"
-            className="inline-flex items-center gap-2 rounded-full bg-[#0E0E0E] text-white px-7 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest hover:bg-[#333333] transition-colors"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0E0E0E] text-white px-7 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest hover:bg-[#8B0E18] transition-colors"
           >
             <span>Continue Shopping</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -114,7 +114,7 @@ export default function CartPage() {
                   <img
                     src={resolveImageUrl(item.image)}
                     alt={item.name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain object-center p-0.5 bg-[#FAFAFA]"
                   />
                 </Link>
                 <div className="flex-1 flex flex-col justify-between min-w-0">
@@ -127,12 +127,12 @@ export default function CartPage() {
                         {item.name}
                       </Link>
                       <p className="text-xs font-mono text-black/60 mt-1">
-                        SIZE: {item.size} â€¢ COLOR: {item.color} â€¢ SKU: {item.sku}
+                        SIZE: {item.size} • COLOR: {item.color} • SKU: {item.sku}
                       </p>
                     </div>
                     <button
                       onClick={() => removeItem(item.productId, item.size, item.color)}
-                      className="text-black/40 hover:text-[#111111] p-1 shrink-0"
+                      className="text-black/40 hover:text-[#8B0E18] p-1 shrink-0"
                       aria-label="Remove item"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -195,7 +195,7 @@ export default function CartPage() {
               </form>
 
               {coupon && (
-                <div className="flex items-center justify-between bg-white border border-black/20 px-3 py-2 text-xs font-mono">
+                <div className="flex items-center justify-between bg-[#EFEFF1] border border-black/20 px-3 py-2 text-xs font-mono">
                   <span>Applied: {coupon.code}</span>
                   <button
                     onClick={() => {
@@ -215,7 +215,7 @@ export default function CartPage() {
                   <span className="font-bold">{formatINR(subtotal)}</span>
                 </div>
                 {discountAmount > 0 && (
-                  <div className="flex justify-between text-[#111111]">
+                  <div className="flex justify-between text-emerald-700">
                     <span>COUPON DISCOUNT</span>
                     <span className="font-bold">-{formatINR(discountAmount)}</span>
                   </div>
@@ -230,9 +230,9 @@ export default function CartPage() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 border border-black/15 bg-white px-3 py-2 text-[11px] font-mono">
-                <Ban className="w-3.5 h-3.5 text-[#111111] shrink-0" />
-                <span>Cash on Delivery Not Available â€¢ Online Payment Only</span>
+              <div className="flex items-center gap-2 border border-black/15 bg-[#FAFAFA] px-3 py-2 text-[11px] font-mono">
+                <Ban className="w-3.5 h-3.5 text-[#8B0E18] shrink-0" />
+                <span>Cash on Delivery Not Available • Online Payment Only</span>
               </div>
 
               <ExchangePolicyNotice />
@@ -240,7 +240,7 @@ export default function CartPage() {
               <button
                 type="button"
                 onClick={handleCheckout}
-                className="w-full rounded-full bg-[#0E0E0E] text-white py-3 text-[11px] font-mono font-semibold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#333333] transition-colors cursor-pointer"
+                className="w-full rounded-full bg-[#0E0E0E] text-white py-3 text-[11px] font-mono font-semibold uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-[#8B0E18] transition-colors cursor-pointer"
               >
                 Proceed To Checkout <ArrowRight className="w-4 h-4" />
               </button>

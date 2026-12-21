@@ -110,7 +110,7 @@ export default function CartDrawer() {
                   <img
                     src={resolveImageUrl(item.image)}
                     alt={item.name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain object-center p-0.5 bg-[#FAFAFA]"
                   />
                 </Link>
                 <div className="flex-1 min-w-0 flex flex-col justify-between">
@@ -125,7 +125,7 @@ export default function CartDrawer() {
                       </Link>
                       <button
                         onClick={() => removeItem(item.productId, item.size, item.color)}
-                        className="text-black/40 hover:text-[#111111]"
+                        className="text-black/40 hover:text-[#8B0E18]"
                         aria-label="Remove item"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   MessageCircle,
@@ -75,7 +75,7 @@ function InlineOrderLookup({ pendingOrderNumber = '', onLookup, disabled }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-2.5 bg-white border border-black/20 p-2.5 space-y-2"
+      className="mt-2.5 bg-[#FAFAFA] border border-black/20 p-2.5 space-y-2"
     >
       <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#0E0E0E]">
         <PackageSearch className="w-3.5 h-3.5" />
@@ -153,8 +153,8 @@ function InlineSupportForm({ user, onSubmitted }) {
 
   if (submitted) {
     return (
-      <div className="mt-2.5 bg-white border border-[#0E0E0E] p-3 flex items-center gap-2 text-[11px] text-[#0E0E0E]">
-        <CheckCircle2 className="w-4 h-4 shrink-0 text-[#111111]" />
+      <div className="mt-2.5 bg-[#FAFAFA] border border-[#0E0E0E] p-3 flex items-center gap-2 text-[11px] text-[#0E0E0E]">
+        <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-700" />
         <span>Ticket received! Our team will respond via email shortly.</span>
       </div>
     );
@@ -163,7 +163,7 @@ function InlineSupportForm({ user, onSubmitted }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="mt-2.5 bg-white border border-black/20 p-2.5 space-y-2"
+      className="mt-2.5 bg-[#FAFAFA] border border-black/20 p-2.5 space-y-2"
     >
       <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#0E0E0E]">
         <Headphones className="w-3.5 h-3.5" /> Raise Support Ticket
@@ -394,12 +394,12 @@ function ChatWidgetInner({
       {open ? (
         <section
           aria-label={botName}
-          className="w-[calc(100vw-1.5rem)] sm:w-[390px] h-[min(480px,calc(100dvh-7.5rem))] sm:h-[min(540px,calc(100dvh-8rem))] bg-white border border-[#0E0E0E] rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.28)] flex flex-col overflow-hidden"
+          className="w-[calc(100vw-1.5rem)] sm:w-[390px] h-[min(480px,calc(100dvh-7.5rem))] sm:h-[min(540px,calc(100dvh-8rem))] bg-[#FAFAFA] border border-[#0E0E0E] rounded-xl shadow-[0_20px_50px_rgba(0,0,0,0.28)] flex flex-col overflow-hidden"
         >
           {/* Header */}
           <header className="bg-[#0E0E0E] text-white px-4 py-3 flex items-center justify-between border-b border-black/20 shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-7 h-7 rounded-lg bg-[#111111] text-[#FAFAFA] flex items-center justify-center shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-[#8B0E18] text-[#FAFAFA] flex items-center justify-center shrink-0">
                 <Bot className="w-4 h-4" />
               </div>
               <div className="min-w-0">
@@ -407,7 +407,7 @@ function ChatWidgetInner({
                   <span className="font-display text-xs font-extrabold uppercase tracking-wider truncate">
                     {botName}
                   </span>
-                  <span className="w-1.5 h-1.5 rounded-full bg-white shrink-0" />
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
                 </div>
                 <p className="text-[10px] text-white/60 uppercase tracking-widest">
                   Instant Store Assistant
@@ -467,12 +467,12 @@ function ChatWidgetInner({
                               key={prod._id}
                               to={`/product/${prod.slug}`}
                               onClick={() => setOpen(false)}
-                              className="flex items-center gap-2.5 bg-white border border-black/15 hover:border-black p-2 transition-colors group"
+                              className="flex items-center gap-2.5 bg-[#FAFAFA] border border-black/15 hover:border-black p-2 transition-colors group"
                             >
                               <img
                                 src={resolveImageUrl(prod.image)}
                                 alt={prod.name}
-                                className="w-12 h-14 object-cover bg-[#E9EAEE] shrink-0"
+                                className="w-12 h-14 object-contain object-center p-0.5 bg-[#FAFAFA] shrink-0"
                               />
                               <div className="min-w-0 flex-1">
                                 {prod.categoryName && (
@@ -488,7 +488,7 @@ function ChatWidgetInner({
                                     {formatINR(price)}
                                   </span>
                                   {prod.isComingSoon ? (
-                                    <span className="text-[9px] font-bold uppercase px-1 bg-[#111111] text-[#FAFAFA]">
+                                    <span className="text-[9px] font-bold uppercase px-1 bg-[#8B0E18] text-[#FAFAFA]">
                                       Coming Soon
                                     </span>
                                   ) : prod.totalStock <= 0 ? (
@@ -511,27 +511,27 @@ function ChatWidgetInner({
                         {msg.orders.map((ord) => (
                           <div
                             key={ord.orderNumber}
-                            className="bg-white border border-black/20 p-2.5 text-[11px] space-y-1"
+                            className="bg-[#FAFAFA] border border-black/20 p-2.5 text-[11px] space-y-1"
                           >
                             <div className="flex items-center justify-between gap-2">
                               <span className="font-mono font-bold text-[#0E0E0E]">
                                 #{ord.orderNumber}
                               </span>
-                              <span className="bg-[#111111] text-[#FAFAFA] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
+                              <span className="bg-[#8B0E18] text-[#FAFAFA] px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider">
                                 {ord.orderStatus.replace(/_/g, ' ')}
                               </span>
                             </div>
                             <p className="text-[#555555]">
-                              {ord.itemsCount} item{ord.itemsCount === 1 ? '' : 's'} â€¢{' '}
+                              {ord.itemsCount} item{ord.itemsCount === 1 ? '' : 's'} •{' '}
                               <span className="font-semibold text-[#0E0E0E]">
                                 {formatINR(ord.totalAmount)}
                               </span>
                             </p>
                             <p className="text-[10px] text-[#52525B]">
-                              {ord.carrier} â€¢ AWB: <span className="font-mono">{ord.trackingNumber}</span>
+                              {ord.carrier} • AWB: <span className="font-mono">{ord.trackingNumber}</span>
                             </p>
                             {ord.latestNote && (
-                              <p className="text-[10px] text-[#3A3A3A] italic">â€œ{ord.latestNote}â€</p>
+                              <p className="text-[10px] text-[#3A3A3A] italic">“{ord.latestNote}”</p>
                             )}
                           </div>
                         ))}
@@ -544,21 +544,21 @@ function ChatWidgetInner({
                         {msg.coupons.map((c) => (
                           <div
                             key={c.code}
-                            className="flex items-center justify-between gap-2 bg-white border border-dashed border-[#0E0E0E] px-2.5 py-2"
+                            className="flex items-center justify-between gap-2 bg-[#FAFAFA] border border-dashed border-[#0E0E0E] px-2.5 py-2"
                           >
                             <div className="min-w-0">
                               <div className="flex items-center gap-1.5">
                                 <span className="font-mono font-extrabold text-[11px] text-[#0E0E0E]">
                                   {c.code}
                                 </span>
-                                <span className="bg-[#111111] text-[#FAFAFA] px-1.5 py-0.5 text-[9px] font-bold uppercase">
+                                <span className="bg-[#8B0E18] text-[#FAFAFA] px-1.5 py-0.5 text-[9px] font-bold uppercase">
                                   {c.discountLabel}
                                 </span>
                               </div>
                               <p className="text-[10px] text-[#666666] truncate mt-0.5">
                                 {c.description}
                                 {c.minOrderAmount > 0
-                                  ? ` â€¢ Min ${formatINR(c.minOrderAmount)}`
+                                  ? ` • Min ${formatINR(c.minOrderAmount)}`
                                   : ''}
                               </p>
                             </div>
@@ -662,7 +662,7 @@ function ChatWidgetInner({
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about tees, sizing, orders, coupons..."
-              className="flex-1 min-w-0 bg-white border border-black/20 rounded-lg px-3 py-2 text-base sm:text-xs text-[#0E0E0E] placeholder:text-[#52525B] focus:border-[#0E0E0E] focus:outline-none"
+              className="flex-1 min-w-0 bg-[#FAFAFA] border border-black/20 rounded-lg px-3 py-2 text-base sm:text-xs text-[#0E0E0E] placeholder:text-[#52525B] focus:border-[#0E0E0E] focus:outline-none"
             />
             <button
               type="submit"
@@ -670,7 +670,7 @@ function ChatWidgetInner({
               aria-label="Send message"
               className="bg-[#0E0E0E] text-white p-2.5 rounded-lg hover:bg-[#3A3A3A] transition-colors cursor-pointer disabled:opacity-40 shrink-0"
             >
-              <Send className="w-4 h-4 text-white" />
+              <Send className="w-4 h-4 text-[#E04B56]" />
             </button>
           </form>
         </section>
