@@ -1120,40 +1120,41 @@ export default function CatalogPage({ mode = 'all' }) {
 
       {/* Coming Soon Drop Lock View */}
       {isComingSoonCategory ? (
-        <div className="bg-white border border-black/15 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-          <div className="lg:col-span-4 bg-[#F4F4F5] border-b lg:border-b-0 lg:border-r border-black/10 p-6 sm:p-8 flex items-center justify-center">
-            <div className="w-full max-w-[230px] sm:max-w-[250px] aspect-[3/4] bg-white border border-black/10 relative overflow-hidden">
+        <div className="bg-white grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center pt-2">
+          <div className="lg:col-span-4">
+            <div className="w-full max-w-[320px] mx-auto lg:mx-0 aspect-[3/4] bg-[#F3F3F3] relative overflow-hidden">
               <img
                 src={resolveImageUrl(activeCategoryDoc.image)}
                 alt={activeCategoryDoc.name}
-                className="w-full h-full object-contain"
+                className="w-full h-full object-cover object-top"
               />
               <span className="absolute top-3 left-3 rounded-full bg-[#8B0E18] text-[#FAFAFA] px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
                 Coming Soon
               </span>
             </div>
           </div>
-          <div className="lg:col-span-8 p-7 sm:p-10 lg:p-12 flex flex-col justify-center space-y-5">
-            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#52525B]">
-              <Lock className="w-4 h-4 text-[#0E0E0E]" /> Upcoming Drop — Purchases Locked
+          <div className="lg:col-span-8 flex flex-col justify-center space-y-4">
+            <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[#525252]">
+              <Lock className="w-4 h-4 text-[#111111]" /> Upcoming Drop — Purchases Locked
             </div>
-            <h2 className="font-display text-2xl sm:text-4xl font-black uppercase text-[#0E0E0E] leading-tight">
+            <h2 className="font-display text-2xl sm:text-4xl font-black uppercase text-[#111111] leading-tight">
               {activeCategoryDoc.name} Collection Dropping Soon.
             </h2>
-            <p className="text-sm text-[#3A3A3A] leading-relaxed max-w-xl">
-              {activeCategoryDoc.description ||
-                `Our ${activeCategoryDoc.name} release is currently in final production & quality review. Purchasing is disabled until the collection goes live.`}
-            </p>
+            {!activeCategoryDoc.description && (
+              <p className="text-sm text-[#3A3A3A] leading-relaxed max-w-xl">
+                Our {activeCategoryDoc.name} release is currently in final production &amp; quality review. Purchasing is disabled until the collection goes live.
+              </p>
+            )}
             <div className="flex flex-wrap gap-2.5 pt-2">
               <Link
                 to="/shop"
-                className="rounded-full bg-[#0E0E0E] text-white px-6 py-2 text-[11px] font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] transition-colors"
+                className="rounded-full bg-[#111111] text-white px-6 py-2.5 text-[11px] font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] transition-colors"
               >
                 Explore Live Drops
               </Link>
               <Link
                 to="/new-arrivals"
-                className="rounded-full border border-black/20 bg-white text-[#0E0E0E] px-6 py-2 text-[11px] font-semibold uppercase tracking-widest hover:border-[#0E0E0E] transition-colors"
+                className="rounded-full border border-black/20 bg-white text-[#111111] px-6 py-2.5 text-[11px] font-semibold uppercase tracking-widest hover:border-[#111111] transition-colors"
               >
                 Shop New Arrivals
               </Link>
