@@ -14,6 +14,7 @@ import {
   Check,
   ChevronDown,
   Ban,
+  Upload,
 } from 'lucide-react';
 import api, {
   cachedGet,
@@ -106,6 +107,9 @@ export default function ProductDetailPage() {
   const [rating, setRating] = useState(5);
   const [reviewTitle, setReviewTitle] = useState('');
   const [reviewComment, setReviewComment] = useState('');
+  const [reviewImages, setReviewImages] = useState([]);
+  const [uploadingReviewImages, setUploadingReviewImages] = useState(false);
+  const [lightboxUrl, setLightboxUrl] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
   const trackedViewSlugRef = useRef('');
 
@@ -268,7 +272,18 @@ export default function ProductDetailPage() {
       : 0;
 
   const wishlisted = isWishlisted(product._id);
-  const guide = SIZE_GUIDES[product.sizeGuideType || 'tops'] || SIZE_GUIDES.tops;
+  const guideKey = product.sizeGuideType || 'tops';
+  const liveGuide = settings?.sizeGuides?.[guideKey];
+  const guide =
+    liveGuide && Array.isArray(liveGuide.headers) && liveGuide.headers.length > 0
+      ? liveGuide
+      : SIZE_GUIDES[guideKey] || SIZE_GUIDES.tops;
+  const guideLabel = liveGuide?.label || SIZE_GUIDE_LABELS[guideKey] || 'Tops / Tees / Shirts';
+  const guideNote =
+    liveGuide?.note ||
+    (guideKey === 'accessories'
+      ? 'One size fits most with adjustable back closure. Measurements in inches.'
+      : 'Garment measurements in inches. Fits are intentionally boxy/oversized — take your true size.');
   const currentImgUrl = product.images?.[activeImg]?.url || product.images?.[0]?.url;
   const policy = settings?.exchangePolicy || {};
 
@@ -312,6 +327,40 @@ export default function ProductDetailPage() {
     if (redirectCheckout) navigate('/checkout');
   };
 
+  const handleReviewImageUpload = async (e) => {
+    const selected = Array.from(e.target.files || []);
+    e.target.value = '';
+    if (selected.length === 0) return;
+    if (!user) {
+      showToast('Please sign in to upload review photos', 'info');
+      navigate('/account');
+      return;
+    }
+    const remaining = 4 - reviewImages.length;
+    if (remaining <= 0) {
+      showToast('You can attach up to 4 photos per review', 'info');
+      return;
+    }
+    const toUpload = selected.slice(0, remaining);
+    const fd = new FormData();
+    toUpload.forEach((file) => fd.append('images', file));
+    setUploadingReviewImages(true);
+    try {
+      const { data } = await api.post('/upload/review-images', fd, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      const uploadedUrls = (data.files || []).map((f) => f.url).filter(Boolean);
+      if (uploadedUrls.length > 0) {
+        setReviewImages((prev) => [...prev, ...uploadedUrls].slice(0, 4));
+        showToast(`${uploadedUrls.length} photo${uploadedUrls.length === 1 ? '' : 's'} attached`);
+      }
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Could not upload photos', 'error');
+    } finally {
+      setUploadingReviewImages(false);
+    }
+  };
+
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
     if (!user) {
@@ -326,11 +375,13 @@ export default function ProductDetailPage() {
         rating,
         title: reviewTitle,
         comment: reviewComment,
+        images: reviewImages,
       });
       setReviews((prev) => [data.review, ...prev]);
       invalidateApiCache(productUrl);
       setReviewTitle('');
       setReviewComment('');
+      setReviewImages([]);
       showToast('Review posted! Thank you.');
     } catch (err) {
       showToast(err.response?.data?.message || 'Could not submit review', 'error');
@@ -390,7 +441,10 @@ export default function ProductDetailPage() {
           )}
 
           <div
-            onClick={() => setZoomOpen(true)}
+            onClick={() => {
+              setLightboxUrl('');
+              setZoomOpen(true);
+            }}
             className="relative flex-1 w-full max-w-[460px] aspect-[4/5] max-h-[540px] bg-white overflow-hidden cursor-zoom-in group flex items-center justify-center"
           >
             <img
@@ -699,10 +753,54 @@ export default function ProductDetailPage() {
                 onChange={(e) => setReviewComment(e.target.value)}
                 className="w-full border border-black/25 px-3 py-2 text-xs font-mono focus:border-black focus:outline-none"
               />
+              {/* Optional customer photo upload */}
+              <div className="space-y-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] font-mono text-black/65">
+                    Add Photos (optional, max 4)
+                  </span>
+                  <label
+                    className={`inline-flex items-center gap-1.5 rounded-full border border-black/25 bg-white px-3.5 py-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-[#0E0E0E] hover:border-black cursor-pointer transition-colors ${
+                      uploadingReviewImages || reviewImages.length >= 4 ? 'opacity-50 pointer-events-none' : ''
+                    }`}
+                  >
+                    <Upload className="w-3 h-3" />
+                    {uploadingReviewImages ? 'Uploading...' : 'Upload Photo'}
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleReviewImageUpload}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+                {reviewImages.length > 0 && (
+                  <div className="flex flex-wrap gap-2">
+                    {reviewImages.map((imgUrl, idx) => (
+                      <div key={imgUrl} className="relative w-16 h-16 border border-black/15 bg-white overflow-hidden">
+                        <img
+                          src={resolveImageUrl(imgUrl)}
+                          alt={`Review upload ${idx + 1}`}
+                          className="w-full h-full object-cover"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setReviewImages((prev) => prev.filter((_, i) => i !== idx))}
+                          aria-label="Remove photo"
+                          className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black text-white flex items-center justify-center"
+                        >
+                          <X className="w-2.5 h-2.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
               <button
                 type="submit"
-                disabled={submittingReview}
-                className="rounded-full bg-[#0E0E0E] text-white px-6 py-2 text-[11px] font-mono font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] transition-colors"
+                disabled={submittingReview || uploadingReviewImages}
+                className="rounded-full bg-[#0E0E0E] text-white px-6 py-2 text-[11px] font-mono font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] transition-colors disabled:opacity-50"
               >
                 {submittingReview ? 'Submitting...' : 'Post Review'}
               </button>
@@ -734,6 +832,28 @@ export default function ProductDetailPage() {
                   </div>
                   {rev.title && <h3 className="text-sm font-bold mt-2">{rev.title}</h3>}
                   <p className="text-xs sm:text-sm text-black/75 mt-1 leading-relaxed">{rev.comment}</p>
+                  {rev.images?.length > 0 && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {rev.images.map((imgUrl, idx) => (
+                        <button
+                          key={`${rev._id}-img-${idx}`}
+                          type="button"
+                          onClick={() => {
+                            setLightboxUrl(imgUrl);
+                            setZoomOpen(true);
+                          }}
+                          className="w-20 h-20 sm:w-24 sm:h-24 border border-black/15 overflow-hidden bg-white cursor-zoom-in hover:border-black transition-colors"
+                        >
+                          <img
+                            src={resolveImageUrl(imgUrl)}
+                            alt={`${rev.userName} review photo ${idx + 1}`}
+                            loading="lazy"
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {rev.adminReply && (
                     <div className="mt-3 bg-[#FAFAFA] border-l-2 border-black p-3 text-xs font-mono">
                       <span className="font-bold uppercase">REDVEIN Reply: </span>
@@ -765,17 +885,23 @@ export default function ProductDetailPage() {
       {zoomOpen && (
         <div
           className="fixed inset-0 z-[90] bg-black/90 flex items-center justify-center p-4"
-          onClick={() => setZoomOpen(false)}
+          onClick={() => {
+            setZoomOpen(false);
+            setLightboxUrl('');
+          }}
         >
           <button
-            onClick={() => setZoomOpen(false)}
+            onClick={() => {
+              setZoomOpen(false);
+              setLightboxUrl('');
+            }}
             className="absolute top-5 right-5 text-white bg-black/60 p-2 border border-white/30"
             aria-label="Close zoom"
           >
             <X className="w-6 h-6" />
           </button>
           <img
-            src={resolveImageUrl(currentImgUrl)}
+            src={resolveImageUrl(lightboxUrl || currentImgUrl)}
             alt={product.name}
             className="max-h-[90vh] max-w-full object-contain"
           />
@@ -788,16 +914,14 @@ export default function ProductDetailPage() {
           <div className="bg-white border border-black max-w-lg w-full p-6">
             <div className="flex items-center justify-between border-b border-black/15 pb-3 mb-4">
               <h3 className="font-display font-bold text-lg uppercase">
-                Size Guide ({SIZE_GUIDE_LABELS[product.sizeGuideType] || 'Tops / Tees / Shirts'})
+                Size Guide ({guideLabel})
               </h3>
               <button onClick={() => setSizeGuideOpen(false)} aria-label="Close size guide">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <p className="text-xs font-mono text-black/60 mb-4">
-              {product.sizeGuideType === 'accessories'
-                ? 'One size fits most with adjustable back closure. Measurements in inches.'
-                : 'Garment measurements in inches. Fits are intentionally boxy/oversized — take your true size.'}
+              {guideNote}
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-xs font-mono border border-black/15">

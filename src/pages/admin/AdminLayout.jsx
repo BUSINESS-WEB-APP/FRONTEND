@@ -234,13 +234,23 @@ export default function AdminLayout() {
   }, []);
 
   useEffect(() => {
-    if (user?.role === 'admin') {
-      prefetchAdminRoutes();
-      cachedGet('/admin/dashboard', { ttlMs: 30000 })
-        .then((res) => setNotifications(res.notifications || []))
+    if (user?.role !== 'admin') return undefined;
+    prefetchAdminRoutes();
+    let active = true;
+    const fetchAlerts = (force = false) => {
+      cachedGet('/admin/dashboard', { ttlMs: 30000, force })
+        .then((res) => {
+          if (active) setNotifications(res.notifications || []);
+        })
         .catch(() => {});
-    }
-  }, [user]);
+    };
+    fetchAlerts(true);
+    const interval = setInterval(() => fetchAlerts(true), 45000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [user, location.pathname]);
 
   // Lock background scroll when mobile slide-out drawer is open and support Escape close
   useEffect(() => {
@@ -391,8 +401,8 @@ export default function AdminLayout() {
               >
                 <Bell className="w-4 h-4 text-[#0E0E0E]" />
                 {unreadCount > 0 && (
-                  <span className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#8B0E18] text-[#FAFAFA] text-[10px] font-bold flex items-center justify-center">
-                    {unreadCount}
+                  <span className="absolute top-0.5 right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[#8B0E18] text-[#FAFAFA] text-[10px] font-bold flex items-center justify-center">
+                    {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}
               </button>
@@ -445,9 +455,14 @@ export default function AdminLayout() {
                               }}
                               className="min-w-0 flex-1"
                             >
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex flex-wrap items-center gap-1.5">
                                 {!isRead && (
                                   <span className="w-1.5 h-1.5 rounded-full bg-[#8B0E18] shrink-0" />
+                                )}
+                                {n.type && (
+                                  <span className="rounded bg-black/5 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#3A3A3A] shrink-0">
+                                    {n.type}
+                                  </span>
                                 )}
                                 <p className="text-xs font-bold text-[#0E0E0E]">{n.title}</p>
                               </div>

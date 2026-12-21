@@ -13,6 +13,9 @@ import {
   ShieldAlert,
   ChevronDown,
   ChevronUp,
+  Ruler,
+  Plus,
+  Trash2,
 } from 'lucide-react';
 import api, { setPageSEO } from '../../api/client';
 import { useStore } from '../../context/StoreContext';
@@ -63,6 +66,15 @@ const CMS_TABS = [
     placeholder: 'Specify terms of service, pricing rules, and order conditions...',
   },
   {
+    id: 'size-guides',
+    label: 'Size Guides',
+    pageKey: null,
+    publicPath: '/shop',
+    title: 'Product Size Guides',
+    subtitle: 'Manage measurement tables shown in the Size Guide modal across all product pages.',
+    icon: Ruler,
+  },
+  {
     id: 'storefront',
     label: 'Storefront & Sections',
     pageKey: null,
@@ -73,6 +85,67 @@ const CMS_TABS = [
   },
 ];
 
+const DEFAULT_SIZE_GUIDES = {
+  tops: {
+    label: 'Tops / Tees / Shirts',
+    note: 'Garment measurements in inches. Fits are intentionally boxy/oversized — take your true size.',
+    headers: ['Size', 'Chest (in)', 'Length (in)', 'Shoulder (in)'],
+    rows: [
+      ['S', '42"', '27.5"', '20.5"'],
+      ['M', '44"', '28.5"', '21.5"'],
+      ['L', '46"', '29.5"', '22.5"'],
+      ['XL', '48"', '30.5"', '23.5"'],
+      ['XXL', '50"', '31.5"', '24.5"'],
+    ],
+  },
+  hoodies: {
+    label: 'Hoodies & Sweatshirts',
+    note: 'Garment measurements in inches. Heavyweight boxy fit — take your true size.',
+    headers: ['Size', 'Chest (in)', 'Length (in)', 'Sleeve (in)'],
+    rows: [
+      ['S', '45"', '26.5"', '23.0"'],
+      ['M', '47"', '27.5"', '23.5"'],
+      ['L', '49"', '28.5"', '24.0"'],
+      ['XL', '52"', '29.5"', '24.5"'],
+    ],
+  },
+  bottoms: {
+    label: 'Bottom Wear / Cargos',
+    note: 'Garment measurements in inches. Relaxed wide-leg utility silhouette.',
+    headers: ['Size', 'Waist (in)', 'Inseam (in)', 'Leg Opening (in)'],
+    rows: [
+      ['28', '29"', '30.5"', '9.5"'],
+      ['30', '31"', '31.0"', '9.8"'],
+      ['32', '33"', '31.5"', '10.2"'],
+      ['34', '35"', '32.0"', '10.5"'],
+      ['36', '37"', '32.0"', '10.8"'],
+    ],
+  },
+  accessories: {
+    label: 'Caps & Accessories',
+    note: 'One size fits most with adjustable back closure. Measurements in inches.',
+    headers: ['Size', 'Head Circumference (in)', 'Closure / Fit'],
+    rows: [['Free Size', '21.5" – 23.5"', 'Adjustable Strap']],
+  },
+};
+
+const SIZE_GUIDE_KEYS = ['tops', 'hoodies', 'bottoms', 'accessories'];
+
+function mergeSizeGuides(incoming) {
+  const out = {};
+  SIZE_GUIDE_KEYS.forEach((key) => {
+    const def = DEFAULT_SIZE_GUIDES[key];
+    const src = incoming?.[key];
+    out[key] = {
+      label: src?.label || def.label,
+      note: src?.note || def.note,
+      headers: Array.isArray(src?.headers) && src.headers.length > 0 ? src.headers : [...def.headers],
+      rows: Array.isArray(src?.rows) && src.rows.length > 0 ? src.rows : def.rows.map((r) => [...r]),
+    };
+  });
+  return out;
+}
+
 function serializeSnapshot(form, marqueeText) {
   if (!form) return '';
   return JSON.stringify({
@@ -82,6 +155,7 @@ function serializeSnapshot(form, marqueeText) {
     homepageSections: form.homepageSections,
     exchangePolicy: form.exchangePolicy,
     pages: form.pages,
+    sizeGuides: form.sizeGuides,
   });
 }
 
@@ -241,6 +315,7 @@ export default function AdminHomepagePage() {
   const [form, setForm] = useState(null);
   const [marqueeText, setMarqueeText] = useState('');
   const [activeTabId, setActiveTabId] = useState('about');
+  const [activeGuideKey, setActiveGuideKey] = useState('tops');
   const [viewMode, setViewMode] = useState('edit'); // 'edit' | 'split' | 'preview'
   const [exchangeExpanded, setExchangeExpanded] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -256,9 +331,13 @@ export default function AdminHomepagePage() {
     if (!settings) return;
     if (!initializedRef.current) {
       const nextMarquee = (settings.marqueeItems || []).join('\n');
-      setForm(settings);
+      const nextForm = {
+        ...settings,
+        sizeGuides: mergeSizeGuides(settings.sizeGuides),
+      };
+      setForm(nextForm);
       setMarqueeText(nextMarquee);
-      setSavedSnapshot(serializeSnapshot(settings, nextMarquee));
+      setSavedSnapshot(serializeSnapshot(nextForm, nextMarquee));
       initializedRef.current = true;
       return;
     }
@@ -308,6 +387,7 @@ export default function AdminHomepagePage() {
         homepageSections: form.homepageSections,
         exchangePolicy: form.exchangePolicy,
         pages: form.pages,
+        sizeGuides: form.sizeGuides,
       };
       await api.put('/settings', payload);
       await refreshStore();
@@ -649,6 +729,195 @@ export default function AdminHomepagePage() {
             </div>
           )}
         </div>
+      ) : activeTabId === 'size-guides' ? (
+        /* TAB CONTENT: Editable Size Guides Manager */
+        (() => {
+          const allGuides = mergeSizeGuides(form.sizeGuides);
+          const currentGuide = allGuides[activeGuideKey] || allGuides.tops;
+          const updateCurrentGuide = (patch) => {
+            setForm((prev) => {
+              const merged = mergeSizeGuides(prev.sizeGuides);
+              return {
+                ...prev,
+                sizeGuides: {
+                  ...merged,
+                  [activeGuideKey]: { ...merged[activeGuideKey], ...patch },
+                },
+              };
+            });
+          };
+          return (
+            <div
+              className={
+                viewMode === 'split'
+                  ? 'grid grid-cols-1 lg:grid-cols-12 gap-6 items-start'
+                  : 'space-y-6'
+              }
+            >
+              {viewMode !== 'preview' && (
+                <div className={viewMode === 'split' ? 'lg:col-span-7 space-y-5' : 'space-y-5'}>
+                  <div className="flex flex-wrap items-center gap-2">
+                    {SIZE_GUIDE_KEYS.map((key) => {
+                      const active = key === activeGuideKey;
+                      return (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setActiveGuideKey(key)}
+                          className={`px-4 py-2 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                            active
+                              ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+                              : 'bg-white text-[#3A3A3A] border-black/15 hover:border-[#0E0E0E]'
+                          }`}
+                        >
+                          {allGuides[key].label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <div className="bg-white border border-black/10 rounded-xl p-5 sm:p-6 shadow-xs space-y-4 text-xs">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div>
+                        <label className="block font-semibold text-neutral-700 mb-1.5">
+                          Guide Label
+                        </label>
+                        <input
+                          value={currentGuide.label}
+                          onChange={(e) => updateCurrentGuide({ label: e.target.value })}
+                          className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
+                        />
+                      </div>
+                      <div>
+                        <label className="block font-semibold text-neutral-700 mb-1.5">
+                          Measurement Note
+                        </label>
+                        <input
+                          value={currentGuide.note}
+                          onChange={(e) => updateCurrentGuide({ note: e.target.value })}
+                          className="w-full min-h-[40px] rounded-xl bg-white border border-black/15 px-3 py-2 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 pt-2 border-t border-black/10">
+                      <p className="font-semibold text-neutral-700">Column Headers</p>
+                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                        {currentGuide.headers.map((header, hIdx) => (
+                          <input
+                            key={`h-${hIdx}`}
+                            value={header}
+                            onChange={(e) => {
+                              const nextHeaders = [...currentGuide.headers];
+                              nextHeaders[hIdx] = e.target.value;
+                              updateCurrentGuide({ headers: nextHeaders });
+                            }}
+                            className="w-full min-h-[38px] rounded-lg bg-neutral-50 border border-black/15 px-2.5 py-1.5 text-[#0E0E0E] font-semibold focus:border-[#0E0E0E] focus:outline-none"
+                          />
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 pt-2 border-t border-black/10">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="font-semibold text-neutral-700">Measurement Rows</p>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateCurrentGuide({
+                              rows: [...currentGuide.rows, currentGuide.headers.map(() => '')],
+                            })
+                          }
+                          className="inline-flex items-center gap-1 rounded-full bg-[#0E0E0E] text-white px-3.5 py-1.5 text-[11px] font-semibold hover:bg-[#3A3A3A] cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" /> Add Row
+                        </button>
+                      </div>
+                      <div className="space-y-2">
+                        {currentGuide.rows.map((row, rIdx) => (
+                          <div key={`r-${rIdx}`} className="flex items-center gap-2">
+                            <div className="flex-1 grid grid-cols-2 sm:grid-cols-4 gap-2 min-w-0">
+                              {currentGuide.headers.map((_, cIdx) => (
+                                <input
+                                  key={`c-${rIdx}-${cIdx}`}
+                                  value={row[cIdx] || ''}
+                                  placeholder={currentGuide.headers[cIdx]}
+                                  onChange={(e) => {
+                                    const nextRows = currentGuide.rows.map((r, i) => {
+                                      if (i !== rIdx) return r;
+                                      const copy = [...r];
+                                      copy[cIdx] = e.target.value;
+                                      return copy;
+                                    });
+                                    updateCurrentGuide({ rows: nextRows });
+                                  }}
+                                  className="w-full min-h-[38px] rounded-lg bg-white border border-black/15 px-2.5 py-1.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
+                                />
+                              ))}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                updateCurrentGuide({
+                                  rows: currentGuide.rows.filter((_, i) => i !== rIdx),
+                                })
+                              }
+                              disabled={currentGuide.rows.length <= 1}
+                              aria-label="Remove row"
+                              className="p-2 text-red-700 border border-red-200 bg-red-50 hover:bg-red-700 hover:text-white rounded-lg disabled:opacity-40 cursor-pointer shrink-0"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {(viewMode === 'preview' || viewMode === 'split') && (
+                <div className={viewMode === 'split' ? 'lg:col-span-5 lg:sticky lg:top-20' : ''}>
+                  <div className="bg-white border border-black/15 rounded-xl p-5 sm:p-6 shadow-xs space-y-4">
+                    <div className="border-b border-black/15 pb-3">
+                      <p className="text-[10px] font-semibold uppercase tracking-widest text-neutral-500">
+                        Live Modal Preview
+                      </p>
+                      <h3 className="font-display font-bold text-base uppercase text-[#0E0E0E] mt-0.5">
+                        Size Guide ({currentGuide.label})
+                      </h3>
+                    </div>
+                    <p className="text-xs text-neutral-600">{currentGuide.note}</p>
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-xs border border-black/15">
+                        <thead className="bg-[#0E0E0E] text-white">
+                          <tr>
+                            {currentGuide.headers.map((h, i) => (
+                              <th key={`ph-${i}`} className="p-2.5 text-left uppercase">
+                                {h || `Col ${i + 1}`}
+                              </th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-black/10">
+                          {currentGuide.rows.map((row, rIdx) => (
+                            <tr key={`pr-${rIdx}`}>
+                              {currentGuide.headers.map((_, cIdx) => (
+                                <td key={`pc-${rIdx}-${cIdx}`} className={`p-2.5 ${cIdx === 0 ? 'font-bold' : ''}`}>
+                                  {row[cIdx] || '—'}
+                                </td>
+                              ))}
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()
       ) : (
         /* TAB CONTENT 5: Storefront Layout & Announcement */
         <div

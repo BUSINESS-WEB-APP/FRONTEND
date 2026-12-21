@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Star, Trash2, MessageSquare, Eye } from 'lucide-react';
-import api, { cachedGet, getCachedSnapshot, invalidateApiCache, setPageSEO } from '../../api/client';
+import api, { cachedGet, getCachedSnapshot, invalidateApiCache, resolveImageUrl, setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import WebsitePreviewModal from '../../components/WebsitePreviewModal';
@@ -120,6 +120,26 @@ export default function AdminReviewsPage() {
             </div>
             {r.title && <p className="font-bold text-sm text-[#0E0E0E]">{r.title}</p>}
             <p className="text-[#3A3A3A] leading-relaxed">{r.comment}</p>
+            {r.images?.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {r.images.map((imgUrl, idx) => (
+                  <a
+                    key={`${r._id}-img-${idx}`}
+                    href={resolveImageUrl(imgUrl)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    title="Open full image"
+                    className="w-16 h-16 border border-black/15 overflow-hidden bg-white hover:border-[#0E0E0E] transition-colors"
+                  >
+                    <img
+                      src={resolveImageUrl(imgUrl)}
+                      alt={`Review photo ${idx + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </a>
+                ))}
+              </div>
+            )}
             {r.adminReply && (
               <p className="bg-[#FAFAFA] p-3 border-l-2 border-[#0E0E0E] text-[#3A3A3A]">
                 <strong className="text-[#0E0E0E]">Reply:</strong> {r.adminReply}
@@ -228,6 +248,25 @@ export default function AdminReviewsPage() {
               <p className="text-xs sm:text-sm text-neutral-700 leading-relaxed">
                 {previewReview.comment}
               </p>
+              {previewReview.images?.length > 0 && (
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {previewReview.images.map((imgUrl, idx) => (
+                    <a
+                      key={`prev-${idx}`}
+                      href={resolveImageUrl(imgUrl)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-20 h-20 border border-black/15 overflow-hidden bg-white"
+                    >
+                      <img
+                        src={resolveImageUrl(imgUrl)}
+                        alt={`Review preview ${idx + 1}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </a>
+                  ))}
+                </div>
+              )}
               {previewReview.adminReply && (
                 <div className="bg-[#FAFAFA] border-l-2 border-[#0E0E0E] p-3.5 text-xs text-neutral-800">
                   <p className="font-bold uppercase text-[10px] tracking-wider text-[#0E0E0E] mb-1">
