@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronLeft, ChevronRight, Zap, ShieldCheck, Truck, RefreshCw } from 'lucide-react';
+import { ArrowRight, Zap, ShieldCheck, Truck, RefreshCw } from 'lucide-react';
 import { cachedGet, getCachedSnapshot, resolveImageUrl, setPageSEO, setStructuredData } from '../api/client';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
@@ -9,23 +9,17 @@ import { useToast } from '../context/ToastContext';
 
 const NEW_ARRIVALS_URL = '/products?isNewArrival=true&limit=8';
 const BEST_SELLERS_URL = '/products?isBestSeller=true&limit=8';
-const INITIAL_HERO_PLACEHOLDER = {
-  _id: 'initial-hero-placeholder',
-  badgeText: 'EVERYDAY WEAR',
-  title: 'EVERYDAY WEAR // EVERYDAY\nESSENTIALS.',
-  subtitle: 'Simple streetwear made for daily comfort.',
-  ctaText: 'SHOP COLLECTION',
-  ctaLink: '/shop',
-  imageDesktop: '/hero/Monochrome Concrete Duo-1.png',
-  imageMobile: '/hero/Monochrome Concrete Duo-1.png',
-};
+const HERO_IMAGE_SRC = '/hero/redvein-brutalist-courtyard.jpg';
+const DEFAULT_DOCK_LINKS = [
+  { _id: 'dock-new', label: 'New Arrivals', to: '/new-arrivals' },
+  { _id: 'dock-best', label: 'Best Sellers', to: '/best-sellers' },
+  { _id: 'dock-men', label: 'Men', to: '/men' },
+  { _id: 'dock-women', label: 'Women', to: '/women' },
+];
 
 export default function HomePage() {
-  const { settings, categories, banners, offers, loading: storeLoading } = useStore();
+  const { settings, categories, banners, offers } = useStore();
   const { showToast } = useToast();
-  const [heroIdx, setHeroIdx] = useState(0);
-  const [heroPaused, setHeroPaused] = useState(false);
-  const touchStartX = useRef(null);
   const [newArrivals, setNewArrivals] = useState(
     () => getCachedSnapshot(NEW_ARRIVALS_URL)?.products || []
   );
@@ -33,14 +27,6 @@ export default function HomePage() {
     () => getCachedSnapshot(BEST_SELLERS_URL)?.products || []
   );
 
-  const heroBanners = useMemo(() => {
-    const live = banners.filter((b) => b.placement === 'hero' && b.isActive);
-    if (live.length > 0) return live;
-    if (storeLoading && settings?.homepageSections?.showHero !== false) {
-      return [INITIAL_HERO_PLACEHOLDER];
-    }
-    return [];
-  }, [banners, storeLoading, settings]);
   const midBanners = useMemo(
     () => banners.filter((b) => b.placement === 'mid_banner' && b.isActive),
     [banners]
@@ -57,6 +43,17 @@ export default function HomePage() {
     () => homeCategories.filter((c) => Boolean(c.parentCategory)),
     [homeCategories]
   );
+  const dockLinks = useMemo(() => {
+    const activeCats = (topHomeCategories.length > 0 ? topHomeCategories : homeCategories).filter(
+      (c) => c.slug
+    );
+    if (activeCats.length === 0) return DEFAULT_DOCK_LINKS;
+    return activeCats.slice(0, 4).map((c) => ({
+      _id: c._id,
+      label: c.name,
+      to: `/category/${c.slug}`,
+    }));
+  }, [topHomeCategories, homeCategories]);
   const sections = settings?.homepageSections || {};
 
   useEffect(() => {
@@ -100,14 +97,6 @@ export default function HomePage() {
   }, [settings]);
 
   useEffect(() => {
-    if (heroBanners.length <= 1 || heroPaused) return;
-    const t = setInterval(() => {
-      setHeroIdx((i) => (i + 1) % heroBanners.length);
-    }, 6000);
-    return () => clearInterval(t);
-  }, [heroBanners.length, heroPaused]);
-
-  useEffect(() => {
     let active = true;
     const fetchHomeProducts = async () => {
       try {
@@ -128,13 +117,6 @@ export default function HomePage() {
     };
   }, []);
 
-  const currentHero = heroBanners[heroIdx] || heroBanners[0];
-  const heroTitleParts = useMemo(() => {
-    const raw = String(currentHero?.title || '').trim();
-    if (!raw.includes('//')) return { kicker: '', headline: raw };
-    const [first, ...rest] = raw.split('//');
-    return { kicker: first.trim(), headline: rest.join('//').trim() || first.trim() };
-  }, [currentHero]);
   const marqueeList = useMemo(
     () =>
       settings?.marqueeItems?.length
@@ -151,175 +133,67 @@ export default function HomePage() {
 
   return (
     <div className="min-h-screen w-full">
-      {/* 1. HERO SECTION — Option 1: Cinema Dark Gradient Showcase */}
-      {sections.showHero !== false && currentHero ? (
+      {/* 1. HERO SECTION — Floating Category Dock + Brutalist Courtyard Editorial */}
+      {sections.showHero !== false ? (
         <section
-          aria-label="Featured REDVEIN Campaigns"
-          onMouseEnter={() => setHeroPaused(true)}
-          onMouseLeave={() => setHeroPaused(false)}
-          onTouchStart={(e) => {
-            touchStartX.current = e.touches[0]?.clientX ?? null;
-          }}
-          onTouchEnd={(e) => {
-            if (touchStartX.current === null || heroBanners.length <= 1) return;
-            const diff = e.changedTouches[0]?.clientX - touchStartX.current;
-            touchStartX.current = null;
-            if (Math.abs(diff) < 40) return;
-            setHeroIdx((i) =>
-              diff > 0
-                ? (i - 1 + heroBanners.length) % heroBanners.length
-                : (i + 1) % heroBanners.length
-            );
-          }}
-          className="relative w-full overflow-hidden bg-[#0E0E0E] text-[#FAFAFA] border-b border-[#3A3A3A]/50 select-none min-h-[370px] sm:min-h-[440px] md:min-h-[540px] lg:h-[620px] xl:h-[660px] flex flex-col justify-end md:justify-center"
+          aria-label="Featured REDVEIN Campaign"
+          className="relative w-full overflow-hidden bg-[#0E0E0E] text-[#FAFAFA] border-b border-black/15 select-none h-[440px] sm:h-[490px] md:h-[520px] lg:h-[560px] xl:h-[600px] flex flex-col justify-between items-center px-4 sm:px-6 lg:px-8 pt-7 sm:pt-9 md:pt-10 pb-5 sm:pb-6 md:pb-8"
         >
-          {/* Full-Bleed Background Media Frame on Mobile & Desktop */}
-          <div className="absolute inset-0 overflow-hidden bg-[#0E0E0E]">
-            {heroBanners.map((banner, idx) => {
-              const isActive = idx === heroIdx;
-              const srcDesk = String(banner.imageDesktop || '');
-              const mobilePosClass = srcDesk.includes('Concrete Duo-1')
-                ? 'object-[95%_12%]'
-                : srcDesk.includes('Archway Fashion Editorial-2')
-                ? 'object-[64%_10%]'
-                : 'object-[50%_10%]';
-              return (
-                <picture
-                  key={banner._id}
-                  aria-hidden={!isActive}
-                  className={`block absolute inset-0 w-full h-full transition-opacity duration-1000 ease-out ${
-                    isActive ? 'opacity-100 z-0' : 'opacity-0 pointer-events-none z-0'
-                  }`}
-                >
-                    <source
-                      media="(min-width: 768px)"
-                      srcSet={encodeURI(resolveImageUrl(banner.imageDesktop))}
-                    />
-                    <img
-                      src={encodeURI(resolveImageUrl(banner.imageMobile || banner.imageDesktop))}
-                      alt={`${banner.title} — REDVEIN Unisex Streetwear`}
-                      fetchPriority={idx === 0 ? 'high' : 'auto'}
-                      loading={idx === 0 ? 'eager' : 'lazy'}
-                      decoding="async"
-                      className={`w-full h-full object-cover ${mobilePosClass} md:object-[center_18%] grayscale contrast-[1.06] ${
-                        isActive ? 'md:animate-hero-kenburns' : ''
-                      }`}
-                    />
-                  </picture>
-                );
-              })}
+          {/* Full-Bleed Brutalist Courtyard Campaign Photo */}
+          <div className="absolute inset-0 overflow-hidden bg-[#1A1B1E]">
+            <img
+              src={HERO_IMAGE_SRC}
+              alt="REDVEIN Unisex Streetwear — Brutalist Courtyard Campaign"
+              fetchPriority="high"
+              loading="eager"
+              decoding="async"
+              className="w-full h-full object-cover object-[center_24%] animate-hero-kenburns"
+            />
 
-            {/* Mobile bottom-up & Desktop left-to-right contrast scrims */}
+            {/* Balanced top & bottom contrast scrims leaving the concrete duo crisp & unobstructed */}
             <div
               aria-hidden="true"
-              className="md:hidden absolute inset-0 bg-gradient-to-t from-[#0E0E0E] via-[#0E0E0E]/60 via-42% to-transparent z-[1]"
+              className="absolute inset-0 bg-gradient-to-b from-[#0E0E0E]/68 via-[#0E0E0E]/18 via-36% to-transparent"
             />
             <div
               aria-hidden="true"
-              className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#0E0E0E]/95 via-[#0E0E0E]/68 via-40% to-transparent z-[1]"
-            />
-            <div
-              aria-hidden="true"
-              className="hidden md:block absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/60 via-transparent to-black/20 z-[1]"
+              className="absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/75 via-[#0E0E0E]/15 via-32% to-transparent"
             />
           </div>
 
-          {/* Foreground Container aligned with Navbar max-w-[1440px] */}
-          <div className="relative z-10 max-w-[1440px] mx-auto w-full px-4 sm:px-6 lg:px-8 pt-36 sm:pt-44 pb-4 sm:pb-6 md:py-12 flex flex-col md:flex-row md:items-end justify-between gap-3 sm:gap-5">
-            {/* Mobile-only Meta Row (without slide counter box) */}
-            <div className="flex md:hidden items-center gap-2">
-              <span className="w-4 h-[1px] bg-[#FAFAFA]/80 shrink-0" />
-              <span className="text-[9px] font-mono font-semibold uppercase tracking-[0.2em] text-[#FAFAFA]/85 truncate">
-                {heroTitleParts.kicker || currentHero.badgeText || 'PREMIUM STREETWEAR'}
-              </span>
-            </div>
+          {/* Top Centered Editorial Headline */}
+          <div className="relative z-10 text-center max-w-3xl mx-auto">
+            <p className="hero-stagger-1 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-[0.28em] text-white/85 drop-shadow-sm">
+              Season 04 Capsule
+            </p>
+            <h1 className="hero-stagger-2 font-display text-2xl sm:text-4xl md:text-[2.75rem] lg:text-[3.35rem] font-extrabold uppercase tracking-[-0.025em] leading-[0.96] text-white mt-2 drop-shadow-[0_4px_20px_rgba(0,0,0,0.45)]">
+              Wear Your Own Style.
+            </h1>
+          </div>
 
-            <div key={currentHero._id} className="max-w-xl">
-              {/* Desktop Minimal Kicker Rule */}
-              <div className="hero-stagger-1 hidden md:inline-flex items-center gap-3 mb-4">
-                <span className="w-6 h-[1.5px] bg-[#FAFAFA]/85 shrink-0" />
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-[0.24em] text-[#FAFAFA]/85">
-                  {heroTitleParts.kicker || currentHero.badgeText || 'PREMIUM STREETWEAR'}
-                </span>
-              </div>
-
-              <h1 className="hero-stagger-2 font-display text-2xl sm:text-4xl lg:text-5xl xl:text-[3.35rem] font-extrabold text-[#FAFAFA] uppercase tracking-[-0.025em] leading-[0.95] whitespace-pre-line">
-                {heroTitleParts.headline}
-              </h1>
-
-              {currentHero.subtitle && (
-                <p className="hero-stagger-3 text-[11px] sm:text-sm md:text-[15px] text-[#FAFAFA]/80 max-w-md mt-2 sm:mt-3.5 leading-snug sm:leading-relaxed whitespace-pre-line">
-                  {currentHero.subtitle}
-                </p>
-              )}
-
-              <div className="hero-stagger-4 mt-4 sm:mt-6 flex items-center">
+          {/* Bottom Centered Frosted Floating Category Dock */}
+          <nav
+            aria-label="Quick Category Navigation"
+            className="hero-stagger-3 relative z-10 max-w-full overflow-x-auto bg-white/15 backdrop-blur-md border border-white/25 rounded-full p-1.5 sm:p-2 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.5)]"
+          >
+            <div className="flex items-center gap-1 sm:gap-1.5 whitespace-nowrap text-[11px] sm:text-xs font-semibold tracking-wide">
+              <Link
+                to="/shop"
+                className="bg-white text-[#0E0E0E] px-4 sm:px-5 py-1.5 sm:py-2 rounded-full hover:bg-[#FAFAFA] transition-colors shrink-0"
+              >
+                All Drops
+              </Link>
+              {dockLinks.map((item) => (
                 <Link
-                  to="/shop"
-                  className="group inline-flex items-center gap-2.5 rounded-full border border-white/45 bg-black/45 backdrop-blur-sm text-[#FAFAFA] px-6 sm:px-8 py-2.5 sm:py-3 text-[10px] sm:text-[11px] font-mono font-semibold uppercase tracking-[0.22em] hover:bg-[#8B0E18] hover:border-[#8B0E18] hover:text-white transition-all duration-300"
+                  key={item._id}
+                  to={item.to}
+                  className="text-white/95 hover:text-white hover:bg-white/15 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full transition-colors shrink-0"
                 >
-                  <span>EXPLORE</span>
-                  <ArrowRight className="w-3.5 h-3.5 text-[#E04B56] group-hover:text-white transition-transform duration-300 group-hover:translate-x-1" />
+                  {item.label}
                 </Link>
-              </div>
+              ))}
             </div>
-
-            {/* Bottom-right Controls: Progress + Arrows + Counter */}
-            {heroBanners.length > 1 && (
-              <div className="flex items-center justify-between md:justify-end gap-3 shrink-0 pt-2 md:pt-0 md:self-end">
-                <div className="flex items-center gap-1.5 w-24 sm:w-28 md:hidden">
-                  {heroBanners.map((b, i) => {
-                    const active = i === heroIdx;
-                    return (
-                      <button
-                        key={b._id}
-                        type="button"
-                        onClick={() => setHeroIdx(i)}
-                        aria-label={`View slide ${i + 1}: ${b.title}`}
-                        className={`relative h-[3px] flex-1 overflow-hidden transition-all cursor-pointer ${
-                          active ? 'bg-white/30' : 'bg-white/20 hover:bg-white/40'
-                        }`}
-                      >
-                        {active && !heroPaused && (
-                          <span
-                            key={`prog-${heroIdx}`}
-                            className="block absolute inset-0 bg-[#8B0E18] animate-hero-progress"
-                          />
-                        )}
-                        {active && heroPaused && (
-                          <span className="block absolute inset-0 bg-[#8B0E18]" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setHeroIdx((i) => (i - 1 + heroBanners.length) % heroBanners.length)
-                    }
-                    className="w-8 h-8 flex items-center justify-center border border-white/20 bg-black/45 text-[#FAFAFA] hover:border-[#8B0E18] hover:bg-[#8B0E18] transition-colors cursor-pointer"
-                    aria-label="Previous hero slide"
-                  >
-                    <ChevronLeft className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setHeroIdx((i) => (i + 1) % heroBanners.length)}
-                    className="w-8 h-8 flex items-center justify-center border border-white/20 bg-black/45 text-[#FAFAFA] hover:border-[#8B0E18] hover:bg-[#8B0E18] transition-colors cursor-pointer"
-                    aria-label="Next hero slide"
-                  >
-                    <ChevronRight className="w-4 h-4" />
-                  </button>
-                  <span className="hidden md:inline-block ml-1 text-xs font-mono tracking-[0.16em] text-[#FAFAFA]/80 tabular-nums whitespace-nowrap">
-                    {String(heroIdx + 1).padStart(2, '0')} / {String(heroBanners.length).padStart(2, '0')}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
+          </nav>
         </section>
       ) : (
         <h1 className="sr-only">REDVEIN Streetwear for Men &amp; Women</h1>
