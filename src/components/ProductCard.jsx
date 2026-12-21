@@ -103,8 +103,8 @@ const ProductCard = memo(function ProductCard({ product }) {
       onFocus={handlePrefetch}
       className="group flex flex-col bg-white min-w-0"
     >
-      <div className="relative aspect-[4/5] overflow-hidden bg-[#FAFAFA] flex items-center justify-center">
-        <Link to={`/product/${product.slug}`} className="flex items-center justify-center w-full h-full p-2 sm:p-3">
+      <div className="relative aspect-[4/5] overflow-hidden bg-white flex items-center justify-center">
+        <Link to={`/product/${product.slug}`} className="flex items-center justify-center w-full h-full">
           <img
             key={`primary-${product._id}-${firstUrl}`}
             src={primaryImg}
@@ -121,7 +121,7 @@ const ProductCard = memo(function ProductCard({ product }) {
               src={secondaryImg}
               alt={product.images?.[1]?.alt || `${product.name} alternate view`}
               decoding="async"
-              className="w-full h-full object-contain object-center p-2 sm:p-3 absolute inset-0 opacity-0 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500"
+              className="w-full h-full object-contain object-center absolute inset-0 opacity-0 group-hover:opacity-100 group-hover:scale-[1.03] transition-all duration-500"
             />
           )}
         </Link>

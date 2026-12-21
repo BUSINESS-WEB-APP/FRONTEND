@@ -375,7 +375,7 @@ export default function ProductDetailPage() {
                 <button
                   key={`${product._id}-thumb-${idx}`}
                   onClick={() => setActiveImg(idx)}
-                  className={`aspect-[4/5] w-16 sm:w-full border bg-[#FAFAFA] p-1 overflow-hidden shrink-0 flex items-center justify-center ${
+                  className={`aspect-[4/5] w-16 sm:w-full border bg-white overflow-hidden shrink-0 flex items-center justify-center ${
                     activeImg === idx ? 'border-black ring-1 ring-black' : 'border-black/15 opacity-70 hover:opacity-100'
                   }`}
                 >
@@ -391,7 +391,7 @@ export default function ProductDetailPage() {
 
           <div
             onClick={() => setZoomOpen(true)}
-            className="relative flex-1 w-full max-w-[460px] aspect-[4/5] max-h-[540px] bg-[#FAFAFA] border border-black/10 p-3 sm:p-5 overflow-hidden cursor-zoom-in group flex items-center justify-center"
+            className="relative flex-1 w-full max-w-[460px] aspect-[4/5] max-h-[540px] bg-white overflow-hidden cursor-zoom-in group flex items-center justify-center"
           >
             <img
               key={`${product._id}-main-${currentImgUrl}`}
@@ -421,7 +421,7 @@ export default function ProductDetailPage() {
             )}
           </div>
 
-          <h1 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight mt-2">
+          <h1 className="font-display text-xl sm:text-2xl lg:text-3xl font-semibold uppercase tracking-tight mt-2 text-[#111111]">
             {product.name}
           </h1>
 
@@ -621,8 +621,12 @@ export default function ProductDetailPage() {
                 Fabric, Fit &amp; Care <ChevronDown className="w-4 h-4 group-open:rotate-180 transition-transform" />
               </summary>
               <div className="mt-2.5 text-black/75 space-y-1 leading-relaxed font-sans">
-                <p><strong>Fit:</strong> {product.fitType || 'Boxy Streetwear Fit'}</p>
-                <p>{product.fabricAndCare}</p>
+                {product.fitType && (
+                  <p><strong>Fit:</strong> {product.fitType}</p>
+                )}
+                {product.fabricAndCare?.trim() && (
+                  <p>{product.fabricAndCare}</p>
+                )}
               </div>
             </details>
             <details open className="py-3.5 group">
@@ -630,8 +634,17 @@ export default function ProductDetailPage() {
                 Shipping, Payment &amp; Exchange Info <ChevronDown className="w-4 h-4 group-open:rotate-180 transition-transform" />
               </summary>
               <div className="mt-2.5 text-black/75 space-y-2 leading-relaxed font-sans">
-                <p className="flex items-center gap-2"><Truck className="w-3.5 h-3.5 shrink-0" /> Free express delivery on orders ₹1,999+ across India.</p>
-                <p className="flex items-center gap-2"><ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Pay safely online via Razorpay (UPI, Cards &amp; Netbanking). <strong>Prepaid orders only.</strong></p>
+                <p className="flex items-start gap-2">
+                  <Truck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  <span>Free express delivery on orders ₹1,999+ across India.</span>
+                </p>
+                <p className="flex items-start gap-2">
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  <span>
+                    Pay safely online via Razorpay (UPI, Cards &amp; Netbanking).{' '}
+                    <strong className="text-[#111111]">Prepaid orders only.</strong>
+                  </span>
+                </p>
                 <p className="flex items-start gap-2">
                   <RefreshCw className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                   <span>
@@ -651,7 +664,7 @@ export default function ProductDetailPage() {
       <section className="mt-14 sm:mt-16 pt-10 sm:pt-12 border-t border-black/15">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
           <div className="lg:col-span-5">
-            <h2 className="font-display text-2xl font-extrabold uppercase">Customer Reviews</h2>
+            <h2 className="font-display text-xl sm:text-2xl font-semibold uppercase text-[#111111]">Customer Reviews</h2>
             <p className="text-xs font-mono text-black/60 mt-1">
               {reviews.length} Verified &amp; Community Reviews
             </p>

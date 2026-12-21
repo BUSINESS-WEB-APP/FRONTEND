@@ -27,7 +27,7 @@ const emptyForm = () => ({
   shortDescription: '',
   description: '',
   fitType: 'Boxy Streetwear Fit',
-  fabricAndCare: '100% Heavyweight Combed Cotton (240 GSM). Cold machine wash.',
+  fabricAndCare: '',
   sizeGuideType: 'tops',
   tags: '',
   isNewArrival: true,
@@ -1046,6 +1046,18 @@ export default function AdminProductsPage() {
                     className="w-full min-h-[40px] border border-black/20 px-3 py-2"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold uppercase mb-1 text-[#3A3A3A]">
+                  Fabric &amp; Care <span className="font-normal normal-case text-[#52525B]">(optional)</span>
+                </label>
+                <input
+                  placeholder="e.g. 100% Cotton (240 GSM). Cold machine wash. (leave blank if not applicable)"
+                  value={form.fabricAndCare}
+                  onChange={(e) => setForm({ ...form, fabricAndCare: e.target.value })}
+                  className="w-full min-h-[40px] border border-black/20 px-3 py-2"
+                />
               </div>
 
               {/* Multi Image Upload */}
