@@ -8,7 +8,6 @@ import { prefetchRouteForPath } from '../utils/prefetch';
 export default function Footer() {
   const { settings, categories } = useStore();
   const contact = settings?.contactInfo || {};
-  const policy = settings?.exchangePolicy || {};
   const brandName = settings?.storeName || 'REDVEIN';
 
   const handleFooterClick = (e) => {
@@ -55,7 +54,7 @@ export default function Footer() {
           </p>
 
           <div className="mt-5">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-[#E04B56] mb-2.5">
+            <p className="text-[10px] font-semibold uppercase tracking-widest text-white mb-2.5">
               Connect With Us
             </p>
             <SocialLinks />
@@ -64,7 +63,7 @@ export default function Footer() {
 
         {/* Collections */}
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-widest text-[#E04B56] mb-4">
+          <h4 className="text-xs font-semibold uppercase tracking-widest text-white mb-4">
             Collections
           </h4>
           <ul className="space-y-2.5 text-sm text-white/80">
@@ -105,7 +104,7 @@ export default function Footer() {
 
         {/* Customer Care & Policy */}
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-widest text-[#E04B56] mb-4">
+          <h4 className="text-xs font-semibold uppercase tracking-widest text-white mb-4">
             Support &amp; Policy
           </h4>
           <ul className="space-y-2.5 text-sm text-white/80">
@@ -140,21 +139,11 @@ export default function Footer() {
               </Link>
             </li>
           </ul>
-
-          <div className="mt-5 p-3.5 border border-white/15 bg-white/5 text-[11px]">
-            <p className="font-bold uppercase text-[#E04B56]">
-              {policy.headline || '7-DAY SIZE EXCHANGE POLICY'}
-            </p>
-            <p className="text-white/75 mt-1 leading-relaxed">
-              {policy.shortNotice ||
-                'No returns — easy size exchange is available within 7 days of delivery.'}
-            </p>
-          </div>
         </div>
 
         {/* Contact Info (No Admin links) */}
         <div>
-          <h4 className="text-xs font-semibold uppercase tracking-widest text-[#E04B56] mb-4">
+          <h4 className="text-xs font-semibold uppercase tracking-widest text-white mb-4">
             Get in Touch
           </h4>
           <ul className="space-y-3 text-xs text-white/80 leading-relaxed">
@@ -186,7 +175,7 @@ export default function Footer() {
 
       <div className="border-t border-white/10 py-4 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/60 text-center sm:text-left">
         <p>© {new Date().getFullYear()} {brandName}. All Rights Reserved.</p>
-        <p>Safe Online Payments via Razorpay • Exchange Only</p>
+        <p>Safe Online Payments via Razorpay</p>
       </div>
     </footer>
   );

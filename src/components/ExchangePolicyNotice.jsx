@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+﻿import { Link } from 'react-router-dom';
 import { RefreshCw, ArrowRight } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 
@@ -12,14 +12,14 @@ export default function ExchangePolicyNotice({ variant = 'compact', showLink = t
 
   if (variant === 'banner') {
     return (
-      <div className={`rounded-2xl bg-[#F4F4F5] border border-black/10 p-5 sm:p-7 ${className}`}>
+      <div className={`rounded-2xl bg-white border border-black/10 p-5 sm:p-7 ${className}`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div className="w-10 h-10 rounded-full bg-[#0E0E0E] text-white flex items-center justify-center shrink-0 mt-0.5">
-              <RefreshCw className="w-4 h-4 text-[#E04B56]" />
+              <RefreshCw className="w-4 h-4 text-white" />
             </div>
             <div>
-              <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#8B0E18] font-bold">
+              <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#111111] font-bold">
                 Store Guarantee
               </p>
               <p className="font-display text-sm sm:text-base font-extrabold uppercase tracking-tight text-[#0E0E0E] mt-0.5">
@@ -43,9 +43,9 @@ export default function ExchangePolicyNotice({ variant = 'compact', showLink = t
   }
 
   return (
-    <div className={`rounded-xl bg-[#F4F4F5] border border-black/10 p-3.5 text-xs ${className}`}>
+    <div className={`rounded-xl bg-white border border-black/10 p-3.5 text-xs ${className}`}>
       <div className="flex items-start gap-2.5">
-        <RefreshCw className="w-4 h-4 text-[#8B0E18] shrink-0 mt-0.5" />
+        <RefreshCw className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
         <div className="space-y-1">
           <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0E0E0E]">
             {headline}
@@ -54,7 +54,7 @@ export default function ExchangePolicyNotice({ variant = 'compact', showLink = t
           {showLink && (
             <Link
               to="/return-refund-policy"
-              className="inline-block font-mono text-[11px] font-semibold underline underline-offset-2 text-[#0E0E0E] hover:text-[#8B0E18] pt-0.5"
+              className="inline-block font-mono text-[11px] font-semibold underline underline-offset-2 text-[#0E0E0E] hover:text-[#111111] pt-0.5"
             >
               View Exchange Terms
             </Link>

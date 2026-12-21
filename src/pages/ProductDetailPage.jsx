@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
   Heart,
@@ -417,7 +417,7 @@ export default function ProductDetailPage() {
             {discountPct > 0 && (
               <>
                 <span className="text-base text-black/45 line-through">{formatINR(product.price)}</span>
-                <span className="bg-[#8B0E18] text-white text-[11px] font-bold px-2 py-0.5 uppercase">
+                <span className="bg-[#111111] text-white text-[11px] font-bold px-2 py-0.5 uppercase">
                   SAVE {discountPct}%
                 </span>
               </>
@@ -504,17 +504,17 @@ export default function ProductDetailPage() {
 
             <p className="text-[11px] font-mono mt-2">
               {product.category?.status === 'coming_soon' ? (
-                <span className="inline-block bg-[#8B0E18] text-[#FAFAFA] px-2.5 py-1 font-bold uppercase tracking-wider">
-                  COMING SOON — DROP NOT RELEASED FOR PURCHASE YET
+                <span className="inline-block bg-[#111111] text-[#FAFAFA] px-2.5 py-1 font-bold uppercase tracking-wider">
+                  COMING SOON â€” DROP NOT RELEASED FOR PURCHASE YET
                 </span>
               ) : !activeVariant || activeVariant.stock <= 0 ? (
-                <span className="text-[#8B0E18] font-semibold">OUT OF STOCK</span>
+                <span className="text-[#111111] font-semibold">OUT OF STOCK</span>
               ) : activeVariant.stock <= 5 ? (
-                <span className="text-[#8B0E18] font-semibold">
+                <span className="text-[#111111] font-semibold">
                   HURRY! ONLY {activeVariant.stock} LEFT IN STOCK
                 </span>
               ) : (
-                <span className="text-emerald-700 font-semibold flex items-center gap-1">
+                <span className="text-[#111111] font-semibold flex items-center gap-1">
                   <Check className="w-3.5 h-3.5" /> IN STOCK ({activeVariant.stock} AVAILABLE)
                 </span>
               )}
@@ -586,16 +586,16 @@ export default function ProductDetailPage() {
               disabled={!activeVariant || activeVariant.stock <= 0}
               className="w-full rounded-full bg-white text-[#0E0E0E] border border-black/25 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] disabled:opacity-40 transition-colors"
             >
-              Buy Now — Express Checkout
+              Buy Now â€” Express Checkout
             </button>
           </div>
 
           {/* COD Unavailable & Exchange Policy Notices */}
           <div className="mt-5 space-y-2.5">
             <div className="flex items-center gap-2.5 border border-black/15 bg-white px-3.5 py-2.5 text-xs font-mono">
-              <Ban className="w-4 h-4 text-[#8B0E18] shrink-0" />
+              <Ban className="w-4 h-4 text-[#111111] shrink-0" />
               <span>
-                <strong>Cash on Delivery Not Available</strong> — Prepaid Online Payments Only
+                <strong>Cash on Delivery Not Available</strong> â€” Prepaid Online Payments Only
               </span>
             </div>
             <ExchangePolicyNotice />
@@ -617,7 +617,7 @@ export default function ProductDetailPage() {
                 Shipping, Payment &amp; Exchange Info <ChevronDown className="w-4 h-4 group-open:rotate-180 transition-transform" />
               </summary>
               <div className="mt-2.5 text-black/75 space-y-2 leading-relaxed font-sans">
-                <p className="flex items-center gap-2"><Truck className="w-3.5 h-3.5 shrink-0" /> Free express delivery on orders ₹1,999+ across India.</p>
+                <p className="flex items-center gap-2"><Truck className="w-3.5 h-3.5 shrink-0" /> Free express delivery on orders â‚¹1,999+ across India.</p>
                 <p className="flex items-center gap-2"><ShieldCheck className="w-3.5 h-3.5 shrink-0" /> Pay safely online via Razorpay (UPI, Cards &amp; Netbanking). <strong>Prepaid orders only.</strong></p>
                 <p className="flex items-start gap-2">
                   <RefreshCw className="w-3.5 h-3.5 shrink-0 mt-0.5" />
@@ -695,7 +695,7 @@ export default function ProductDetailPage() {
                     <div className="flex items-center gap-2">
                       <span className="text-xs font-bold uppercase">{rev.userName}</span>
                       {rev.isVerifiedBuyer && (
-                        <span className="bg-[#EFEFF1] text-[#0E0E0E] border border-black/15 text-[10px] font-mono font-bold px-2 py-0.5 uppercase">
+                        <span className="bg-white text-[#0E0E0E] border border-black/15 text-[10px] font-mono font-bold px-2 py-0.5 uppercase">
                           Verified Buyer
                         </span>
                       )}
@@ -709,7 +709,7 @@ export default function ProductDetailPage() {
                   {rev.title && <h3 className="text-sm font-bold mt-2">{rev.title}</h3>}
                   <p className="text-xs sm:text-sm text-black/75 mt-1 leading-relaxed">{rev.comment}</p>
                   {rev.adminReply && (
-                    <div className="mt-3 bg-[#FAFAFA] border-l-2 border-black p-3 text-xs font-mono">
+                    <div className="mt-3 bg-white border-l-2 border-black p-3 text-xs font-mono">
                       <span className="font-bold uppercase">REDVEIN Reply: </span>
                       {rev.adminReply}
                     </div>
@@ -769,7 +769,7 @@ export default function ProductDetailPage() {
               </button>
             </div>
             <p className="text-xs font-mono text-black/60 mb-4">
-              Garment measurements in inches. Fits are intentionally boxy/oversized — take your true size.
+              Garment measurements in inches. Fits are intentionally boxy/oversized â€” take your true size.
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-xs font-mono border border-black/15">

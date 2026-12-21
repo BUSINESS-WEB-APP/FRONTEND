@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+﻿import { useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Heart, Lock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -24,8 +24,8 @@ export default function WishlistPage() {
       <section className="rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-9 flex flex-col sm:flex-row sm:items-end justify-between gap-4 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.3)]">
         <div>
           <div className="inline-flex items-center gap-2.5 mb-2">
-            <span className="w-5 h-[1.5px] bg-[#E04B56]" />
-            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
+            <span className="w-5 h-[1.5px] bg-white" />
+            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-white font-bold">
               Saved Drops
             </span>
           </div>
@@ -34,13 +34,13 @@ export default function WishlistPage() {
           </h1>
         </div>
         <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-[10px] font-mono uppercase tracking-widest text-white/85 shrink-0 self-start sm:self-auto">
-          <Heart className="w-3.5 h-3.5 text-[#E04B56]" /> {user ? wishlistItems.length : 0} Saved
+          <Heart className="w-3.5 h-3.5 text-white" /> {user ? wishlistItems.length : 0} Saved
         </span>
       </section>
 
       {!loading && !user ? (
         <div className="bg-white rounded-2xl border border-black/10 p-10 sm:p-14 text-center max-w-xl mx-auto shadow-[0_20px_50px_-28px_rgba(14,14,14,0.08)]">
-          <div className="w-14 h-14 rounded-full bg-[#0E0E0E] text-[#E04B56] flex items-center justify-center mx-auto mb-5">
+          <div className="w-14 h-14 rounded-full bg-[#0E0E0E] text-white flex items-center justify-center mx-auto mb-5">
             <Lock className="w-6 h-6" />
           </div>
           <p className="font-display text-2xl font-bold uppercase text-[#0E0E0E]">
@@ -53,7 +53,7 @@ export default function WishlistPage() {
             <button
               type="button"
               onClick={() => goSignIn('login')}
-              className="rounded-full bg-[#0E0E0E] text-white px-7 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest hover:bg-[#8B0E18] transition-colors cursor-pointer"
+              className="rounded-full bg-[#0E0E0E] text-white px-7 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest hover:bg-[#333333] transition-colors cursor-pointer"
             >
               Sign In
             </button>
@@ -68,7 +68,7 @@ export default function WishlistPage() {
         </div>
       ) : wishlistItems.length === 0 ? (
         <div className="bg-white rounded-2xl border border-black/10 p-12 sm:p-16 text-center shadow-[0_20px_50px_-28px_rgba(14,14,14,0.08)]">
-          <div className="w-14 h-14 rounded-full bg-[#0E0E0E] text-[#E04B56] flex items-center justify-center mx-auto mb-5">
+          <div className="w-14 h-14 rounded-full bg-[#0E0E0E] text-white flex items-center justify-center mx-auto mb-5">
             <Heart className="w-6 h-6" />
           </div>
           <p className="font-display text-xl sm:text-2xl font-bold uppercase text-[#0E0E0E]">
@@ -79,7 +79,7 @@ export default function WishlistPage() {
           </p>
           <Link
             to="/shop"
-            className="inline-block rounded-full bg-[#0E0E0E] text-white px-7 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest hover:bg-[#8B0E18] transition-colors"
+            className="inline-block rounded-full bg-[#0E0E0E] text-white px-7 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-widest hover:bg-[#333333] transition-colors"
           >
             Explore Drops
           </Link>

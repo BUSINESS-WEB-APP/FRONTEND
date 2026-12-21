@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { PackageSearch, Truck, CheckCircle2, Clock } from 'lucide-react';
 import api, { formatINR, resolveImageUrl, setPageSEO } from '../api/client';
@@ -60,8 +60,8 @@ export default function TrackOrderPage() {
       <section className="rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.3)]">
         <div>
           <div className="inline-flex items-center gap-2.5 mb-2">
-            <span className="w-5 h-[1.5px] bg-[#E04B56]" />
-            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
+            <span className="w-5 h-[1.5px] bg-white" />
+            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-white font-bold">
               Shipment Tracker
             </span>
           </div>
@@ -73,7 +73,7 @@ export default function TrackOrderPage() {
           </p>
         </div>
         <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-[10px] font-mono uppercase tracking-widest text-white/85 shrink-0 self-start sm:self-auto">
-          <Truck className="w-3.5 h-3.5 text-[#E04B56]" /> Real-Time Status
+          <Truck className="w-3.5 h-3.5 text-white" /> Real-Time Status
         </span>
       </section>
 
@@ -110,7 +110,7 @@ export default function TrackOrderPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-full bg-[#0E0E0E] text-white py-2.5 px-4 text-[11px] font-mono font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#8B0E18] transition-colors cursor-pointer"
+            className="w-full rounded-full bg-[#0E0E0E] text-white py-2.5 px-4 text-[11px] font-mono font-semibold uppercase tracking-wider flex items-center justify-center gap-1.5 hover:bg-[#333333] transition-colors cursor-pointer"
           >
             <PackageSearch className="w-3.5 h-3.5" /> {loading ? 'Checking...' : 'Track'}
           </button>
@@ -147,11 +147,11 @@ export default function TrackOrderPage() {
                     className={`rounded-xl p-3 border text-center font-mono text-[10px] uppercase transition-colors ${
                       done
                         ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] font-bold'
-                        : 'bg-[#FAFAFA] text-black/45 border-black/10'
+                        : 'bg-white text-black/45 border-black/10'
                     }`}
                   >
                     {done ? (
-                      <CheckCircle2 className="w-4 h-4 mx-auto mb-1 text-[#E04B56]" />
+                      <CheckCircle2 className="w-4 h-4 mx-auto mb-1 text-white" />
                     ) : (
                       <Clock className="w-4 h-4 mx-auto mb-1" />
                     )}
@@ -165,7 +165,7 @@ export default function TrackOrderPage() {
           {/* Timeline */}
           <div>
             <h3 className="text-xs font-mono font-bold uppercase tracking-widest mb-3 flex items-center gap-2 text-[#0E0E0E]">
-              <Truck className="w-4 h-4 text-[#8B0E18]" /> Shipment Timeline
+              <Truck className="w-4 h-4 text-[#111111]" /> Shipment Timeline
             </h3>
             <div className="space-y-3 border-l-2 border-[#0E0E0E] pl-4">
               {(order.trackingDetails?.history || [])
@@ -199,7 +199,7 @@ export default function TrackOrderPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold uppercase text-[#0E0E0E] truncate">{it.name}</p>
                     <p className="text-[11px] font-mono text-[#52525B]">
-                      {it.size} / {it.color} × {it.quantity}
+                      {it.size} / {it.color} Ã— {it.quantity}
                     </p>
                   </div>
                   <span className="font-mono text-xs font-bold text-[#0E0E0E]">

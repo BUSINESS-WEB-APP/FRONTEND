@@ -125,7 +125,7 @@ export default function CartDrawer() {
                       </Link>
                       <button
                         onClick={() => removeItem(item.productId, item.size, item.color)}
-                        className="text-black/40 hover:text-[#8B0E18]"
+                        className="text-black/40 hover:text-[#111111]"
                         aria-label="Remove item"
                       >
                         <Trash2 className="w-3.5 h-3.5" />

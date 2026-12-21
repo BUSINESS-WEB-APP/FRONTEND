@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ShieldCheck, CreditCard, Lock, Tag, CheckCircle2, X, Ban } from 'lucide-react';
 import api, { formatINR, invalidateApiCache, resolveImageUrl, setPageSEO } from '../api/client';
@@ -275,7 +275,7 @@ export default function CheckoutPage() {
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/15 pb-5 mb-8">
         <div>
           <p className="text-[11px] font-mono uppercase tracking-widest text-black/50">
-            VERIFIED ACCOUNT • {user.email}
+            VERIFIED ACCOUNT â€¢ {user.email}
           </p>
           <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase">Secure Checkout</h1>
         </div>
@@ -295,9 +295,9 @@ export default function CheckoutPage() {
                     type="button"
                     key={addr._id}
                     onClick={() => handleSelectSavedAddress(addr)}
-                    className="rounded-xl text-left bg-white border border-black/20 p-3.5 hover:border-[#0E0E0E] hover:bg-[#FAFAFA] text-xs font-mono transition-colors cursor-pointer"
+                    className="rounded-xl text-left bg-white border border-black/20 p-3.5 hover:border-[#0E0E0E] hover:bg-white text-xs font-mono transition-colors cursor-pointer"
                   >
-                    <p className="font-bold uppercase">{addr.label} — {addr.fullName}</p>
+                    <p className="font-bold uppercase">{addr.label} â€” {addr.fullName}</p>
                     <p className="text-black/70 mt-1">
                       {addr.line1}, {addr.city}, {addr.state} - {addr.pincode}
                     </p>
@@ -399,7 +399,7 @@ export default function CheckoutPage() {
           <div className="bg-white rounded-2xl border border-black/15 p-6 space-y-3">
             <h2 className="font-display text-lg font-extrabold uppercase mb-2">Payment Method</h2>
 
-            <div className="flex items-start gap-3 p-4 rounded-xl border border-[#0E0E0E] bg-[#FAFAFA]">
+            <div className="flex items-start gap-3 p-4 rounded-xl border border-[#0E0E0E] bg-white">
               <CreditCard className="w-5 h-5 mt-0.5 text-[#0E0E0E] shrink-0" />
               <div className="flex-1">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -417,7 +417,7 @@ export default function CheckoutPage() {
             </div>
 
             <div className="flex items-start gap-2.5 p-3.5 border border-black/15 bg-[#F3F1EC] text-xs font-mono">
-              <Ban className="w-4 h-4 text-[#8B0E18] shrink-0 mt-0.5" />
+              <Ban className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
               <div>
                 <p className="font-bold uppercase text-[#0E0E0E]">Cash on Delivery Not Available</p>
                 <p className="text-black/70 mt-0.5 font-sans">
@@ -444,7 +444,7 @@ export default function CheckoutPage() {
                   <div className="flex-1 min-w-0">
                     <p className="text-xs font-bold uppercase truncate">{item.name}</p>
                     <p className="text-[11px] font-mono text-black/60">
-                      {item.size} / {item.color} × {item.quantity}
+                      {item.size} / {item.color} Ã— {item.quantity}
                     </p>
                   </div>
                   <span className="text-xs font-mono font-bold">
@@ -481,7 +481,7 @@ export default function CheckoutPage() {
                   <span>{formatINR(quote.subtotal)}</span>
                 </div>
                 {quote.discountAmount > 0 && (
-                  <div className="flex justify-between text-emerald-700">
+                  <div className="flex justify-between text-[#111111]">
                     <span>DISCOUNT ({quote.appliedCoupon})</span>
                     <span>-{formatINR(quote.discountAmount)}</span>
                   </div>
@@ -533,7 +533,7 @@ export default function CheckoutPage() {
               </button>
             </div>
             <div className="p-6 space-y-4">
-              <div className="bg-[#FAFAFA] p-4 border border-black/15 flex items-center justify-between font-mono">
+              <div className="bg-white p-4 border border-black/15 flex items-center justify-between font-mono">
                 <span className="text-xs text-black/70">ORDER AMOUNT</span>
                 <span className="text-xl font-bold">{formatINR(demoModal.summary.totalAmount)}</span>
               </div>
