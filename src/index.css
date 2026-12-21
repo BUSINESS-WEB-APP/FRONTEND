@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  --font-display: 'Manrope', 'Inter', system-ui, sans-serif;
-  --font-brand: 'Syncopate', 'Manrope', system-ui, sans-serif;
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-mono: 'Inter', system-ui, sans-serif;
+  --font-display: 'Archivo', 'DM Sans', system-ui, sans-serif;
+  --font-brand: 'Syncopate', 'Archivo', system-ui, sans-serif;
+  --font-sans: 'DM Sans', system-ui, sans-serif;
+  --font-mono: 'DM Sans', system-ui, sans-serif;
   --color-primary: #0E0E0E;
   --color-secondary: #FAFAFA;
   --color-surface: #FFFFFF;
@@ -34,7 +34,7 @@
   h3,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
   }
 
   .font-brand {
@@ -44,7 +44,7 @@
   .font-mono {
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
   }
 
   input:-webkit-autofill,

@@ -13,7 +13,7 @@ export function BrandWordmark({
 }) {
   const clean = String(name || 'REDVEIN').replace(/®/g, '').trim() || 'REDVEIN';
   const textColor = variant === 'light' ? 'text-[#FAFAFA]' : 'text-[#0E0E0E]';
-  const veinAccent = variant === 'light' ? 'text-[#D91E2E]' : 'text-[#8B0E18]';
+  const veinAccent = 'text-[#8B0E18]';
 
   if (clean.toUpperCase() === 'REDVEIN') {
     return (
