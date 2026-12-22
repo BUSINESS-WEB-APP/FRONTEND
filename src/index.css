@@ -152,6 +152,14 @@
   background: #0E0E0E;
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Rich text CMS typography (shared by Admin Editor, Live Preview, and Public Storefront Pages) */
 .redvein-richtext {
   color: #3A3A3A;

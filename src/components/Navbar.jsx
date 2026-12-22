@@ -249,12 +249,17 @@ export default function Navbar() {
               role="dialog"
               aria-modal="true"
               aria-label="Mobile Navigation"
-              className={`fixed top-0 left-0 bottom-0 w-80 max-w-[85vw] bg-[#FFFFFF] text-[#3A3A3A] border-r border-[#0E0E0E]/15 shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${
+              className={`fixed top-0 left-0 bottom-0 w-[300px] max-w-[84vw] bg-[#FFFFFF] text-[#0E0E0E] shadow-2xl flex flex-col transform transition-transform duration-300 ease-out ${
                 mobileOpen ? 'translate-x-0' : '-translate-x-full'
               }`}
             >
-              <div className="p-4 border-b border-black/10 flex items-center justify-between bg-[#0E0E0E] text-white shrink-0">
-                <div className="flex items-center gap-2">
+              {/* Header */}
+              <div className="px-5 py-4 flex items-center justify-between bg-[#0E0E0E] text-white shrink-0">
+                <Link
+                  to="/"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center gap-2.5"
+                >
                   <BrandLogo
                     src={settings?.logoUrl}
                     variant="light"
@@ -264,75 +269,67 @@ export default function Navbar() {
                   <BrandWordmark
                     name={rawBrand}
                     variant="light"
-                    className="text-xs sm:text-sm tracking-[0.2em]"
+                    className="text-xs tracking-[0.22em]"
                   />
-                </div>
+                </Link>
                 <button
                   type="button"
                   onClick={() => setMobileOpen(false)}
-                  className="p-2 text-white/80 hover:text-white hover:bg-white/10 transition-colors"
+                  className="w-8 h-8 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
                   aria-label="Close navigation menu"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-4 h-4" />
                 </button>
               </div>
 
-              <nav className="flex-1 overflow-y-auto p-5 flex flex-col gap-1 text-sm font-semibold uppercase tracking-wide">
+              {/* Scrollable Navigation (no visible scrollbar line) */}
+              <nav className="flex-1 overflow-y-auto no-scrollbar px-5 py-3 flex flex-col">
                 {/* Main Section Accordions */}
                 {activeMainSections.map((sec) => {
                   const sectionCats = navCategories.filter((c) => categoryMatchesSection(c, sec.key));
                   const isOpen = mobileGenderOpen === sec.key;
                   return (
-                    <div key={`mob-${sec.key}`} className="border-b border-black/10">
+                    <div key={`mob-${sec.key}`} className="border-b border-black/[0.07]">
                       <div className="flex items-center justify-between">
                         <Link
                           to={`/${sec.key}`}
                           onClick={() => setMobileOpen(false)}
-                          className="flex-1 py-3 text-[#0E0E0E] flex items-center gap-2"
+                          className="flex-1 py-3.5 text-[13px] font-semibold uppercase tracking-[0.08em] text-[#0E0E0E] hover:text-[#8B0E18] transition-colors"
                         >
-                          <span
-                            className={`w-1.5 h-1.5 rounded-full ${
-                              sec.key === 'women'
-                                ? 'bg-[#8B0E18]'
-                                : sec.key === 'unisex'
-                                ? 'bg-neutral-500'
-                                : 'bg-[#0E0E0E]'
-                            }`}
-                          />
                           {sec.label}
                         </Link>
                         <button
                           type="button"
                           onClick={() => setMobileGenderOpen((g) => (g === sec.key ? null : sec.key))}
                           aria-label={`Toggle ${sec.label} categories`}
-                          className="p-2 text-[#52525B] hover:text-[#0E0E0E] cursor-pointer"
+                          className="w-8 h-8 -mr-1.5 rounded-full flex items-center justify-center text-[#52525B] hover:text-[#0E0E0E] hover:bg-black/[0.04] transition-colors cursor-pointer"
                         >
                           <ChevronDown
-                            className={`w-4 h-4 transition-transform ${
+                            className={`w-4 h-4 transition-transform duration-200 ${
                               isOpen ? 'rotate-180' : ''
                             }`}
                           />
                         </button>
                       </div>
                       {isOpen && (
-                        <div className="pl-3.5 pb-3 space-y-1">
+                        <div className="pb-3 pl-3 space-y-0.5">
                           <Link
                             to={`/${sec.key}`}
                             onClick={() => setMobileOpen(false)}
-                            className="block py-1.5 text-xs font-bold text-[#8B0E18]"
+                            className="block py-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#8B0E18]"
                           >
-                            All {sec.label}&apos;s Streetwear
+                            View All {sec.label}
                           </Link>
                           {sectionCats.map((cat) => (
                             <Link
                               key={`${sec.key}-${cat._id}`}
                               to={`/${sec.key}/${cat.slug}`}
                               onClick={() => setMobileOpen(false)}
-                              className="flex items-center justify-between py-1.5 text-xs font-medium text-[#3A3A3A] hover:text-[#0E0E0E]"
+                              className="flex items-center justify-between py-2 text-xs font-medium uppercase tracking-[0.06em] text-[#3F3F46] hover:text-[#0E0E0E] transition-colors"
                             >
                               <span>{cat.parentCategory ? `— ${cat.name}` : cat.name}</span>
                               {cat.status === 'coming_soon' && (
-                                <span className="bg-[#8B0E18] text-[#FAFAFA] text-[8px] px-1.5 py-0.5 font-bold uppercase">
+                                <span className="rounded-full bg-[#8B0E18] text-white text-[9px] px-2 py-0.5 font-semibold uppercase tracking-wider leading-none">
                                   Soon
                                 </span>
                               )}
@@ -345,116 +342,82 @@ export default function Navbar() {
                 })}
 
                 <Link
-                  to="/shop"
-                  onClick={() => setMobileOpen(false)}
-                  className="py-3 border-b border-black/10 text-[#0E0E0E] hover:pl-1.5 transition-all"
-                >
-                  Shop All
-                </Link>
-                <Link
                   to="/new-arrivals"
                   onClick={() => setMobileOpen(false)}
-                  className="py-3 border-b border-black/10 text-[#0E0E0E] flex items-center gap-2 hover:pl-1.5 transition-all"
+                  className="py-3.5 border-b border-black/[0.07] text-[13px] font-semibold uppercase tracking-[0.08em] text-[#0E0E0E] hover:text-[#8B0E18] transition-colors"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#8B0E18]" />
                   New Arrivals
                 </Link>
                 <Link
                   to="/best-sellers"
                   onClick={() => setMobileOpen(false)}
-                  className="py-3 border-b border-black/10 text-[#0E0E0E] hover:pl-1.5 transition-all"
+                  className="py-3.5 border-b border-black/[0.07] text-[13px] font-semibold uppercase tracking-[0.08em] text-[#0E0E0E] hover:text-[#8B0E18] transition-colors"
                 >
                   Best Sellers
                 </Link>
-
-                <p className="pt-4 pb-1 text-[10px] font-semibold text-[#52525B] tracking-widest">
-                  Collections
-                </p>
-                {topCategories.map((cat) => {
-                  const children = getChildCats(cat);
-                  return (
-                    <div key={cat._id} className="border-b border-black/10">
-                      <Link
-                        to={`/category/${cat.slug}`}
-                        onClick={() => setMobileOpen(false)}
-                        className="py-2.5 text-xs text-[#0E0E0E] flex items-center justify-between hover:pl-1.5 transition-all"
-                      >
-                        <span>{cat.name}</span>
-                        {cat.status === 'coming_soon' && (
-                          <span className="bg-[#8B0E18] text-[#FAFAFA] text-[9px] px-1.5 py-0.5 font-bold">
-                            Soon
-                          </span>
-                        )}
-                      </Link>
-                      {children.length > 0 && (
-                        <div className="pl-3 pb-2 space-y-1">
-                          {children.map((sub) => (
-                            <Link
-                              key={sub._id}
-                              to={`/category/${sub.slug}`}
-                              onClick={() => setMobileOpen(false)}
-                              className="flex items-center justify-between py-1 text-[11px] font-medium text-[#52525B] hover:text-[#0E0E0E]"
-                            >
-                              <span>— {sub.name}</span>
-                              {sub.status === 'coming_soon' && (
-                                <span className="bg-[#8B0E18] text-[#FAFAFA] text-[8px] px-1 py-0.5 font-bold uppercase">
-                                  Soon
-                                </span>
-                              )}
-                            </Link>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-
-                <p className="pt-4 pb-1 text-[10px] font-semibold text-[#52525B] tracking-widest">
-                  Account &amp; Care
-                </p>
                 <Link
-                  to="/track-order"
+                  to="/shop"
                   onClick={() => setMobileOpen(false)}
-                  className="py-2.5 border-b border-black/10 text-xs text-[#3A3A3A]"
+                  className="py-3.5 border-b border-black/[0.07] text-[13px] font-semibold uppercase tracking-[0.08em] text-[#0E0E0E] hover:text-[#8B0E18] transition-colors"
                 >
-                  Track Order
+                  Shop All
                 </Link>
+
+                {/* Concise Support Links */}
+                <div className="pt-5 pb-2 space-y-0.5">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#71717A] pb-1.5">
+                    Support
+                  </p>
+                  <Link
+                    to="/track-order"
+                    onClick={() => setMobileOpen(false)}
+                    className="block py-2 text-xs font-medium text-[#3F3F46] hover:text-[#0E0E0E] transition-colors"
+                  >
+                    Track Order
+                  </Link>
+                  <Link
+                    to="/about"
+                    onClick={() => setMobileOpen(false)}
+                    className="block py-2 text-xs font-medium text-[#3F3F46] hover:text-[#0E0E0E] transition-colors"
+                  >
+                    About Us
+                  </Link>
+                  <Link
+                    to="/contact"
+                    onClick={() => setMobileOpen(false)}
+                    className="block py-2 text-xs font-medium text-[#3F3F46] hover:text-[#0E0E0E] transition-colors"
+                  >
+                    Contact Us
+                  </Link>
+                  <Link
+                    to="/return-refund-policy"
+                    onClick={() => setMobileOpen(false)}
+                    className="block py-2 text-xs font-medium text-[#3F3F46] hover:text-[#0E0E0E] transition-colors"
+                  >
+                    Exchange Policy
+                  </Link>
+                </div>
+              </nav>
+
+              {/* Pinned Quick Account Bar */}
+              <div className="px-4 py-3 border-t border-black/10 bg-[#FAFAFA] grid grid-cols-2 gap-2 shrink-0">
                 <Link
                   to="/account"
                   onClick={() => setMobileOpen(false)}
-                  className="py-2.5 border-b border-black/10 text-xs text-[#3A3A3A]"
+                  className="flex items-center justify-center gap-2 rounded-full border border-black/15 bg-white py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0E0E0E] hover:border-[#0E0E0E] transition-colors"
                 >
-                  My Account
+                  <User className="w-3.5 h-3.5" />
+                  <span>Account</span>
                 </Link>
                 <Link
                   to="/wishlist"
                   onClick={() => setMobileOpen(false)}
-                  className="py-2.5 border-b border-black/10 text-xs text-[#3A3A3A]"
+                  className="flex items-center justify-center gap-2 rounded-full border border-black/15 bg-white py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#0E0E0E] hover:border-[#0E0E0E] transition-colors"
                 >
-                  Wishlist ({wishlistItems.length})
+                  <Heart className="w-3.5 h-3.5" />
+                  <span>Wishlist ({wishlistItems.length})</span>
                 </Link>
-                <Link
-                  to="/return-refund-policy"
-                  onClick={() => setMobileOpen(false)}
-                  className="py-2.5 border-b border-black/10 text-xs text-[#3A3A3A]"
-                >
-                  Exchange Policy
-                </Link>
-                <Link
-                  to="/about"
-                  onClick={() => setMobileOpen(false)}
-                  className="py-2.5 border-b border-black/10 text-xs text-[#3A3A3A]"
-                >
-                  About Us
-                </Link>
-                <Link
-                  to="/contact"
-                  onClick={() => setMobileOpen(false)}
-                  className="py-2.5 border-b border-black/10 text-xs text-[#3A3A3A]"
-                >
-                  Contact Us
-                </Link>
-              </nav>
+              </div>
             </aside>
           </div>,
           document.body
