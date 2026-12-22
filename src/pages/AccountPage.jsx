@@ -23,6 +23,7 @@ import { mergeCartLists, useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { consumePendingAction, peekPendingAction } from '../utils/pendingAuthAction';
 import ConfirmDialog from '../components/ConfirmDialog';
+import { BrandWordmark } from '../components/BrandLogo';
 
 export default function AccountPage({ defaultAuthMode = 'login' }) {
   const { user, loading, login, register, logout, refreshUser, ensureWishlistItem } = useAuth();
@@ -282,8 +283,22 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
 
   if (!user) {
     return (
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-16">
-        <div className="bg-white rounded-2xl border border-black/15 shadow-sm grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-12 lg:py-16">
+        <div className="bg-white rounded-2xl border-2 border-[#0E0E0E]/15 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.16)] grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+          {/* Mobile Editorial Brand Header */}
+          <div className="lg:hidden bg-[#F7F7F8] border-b-2 border-[#0E0E0E]/10 px-5 py-6 text-center space-y-2">
+            <div className="flex items-center justify-center">
+              <BrandWordmark name="REDVEIN" variant="dark" className="text-base tracking-[0.26em]" />
+            </div>
+            <p className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-[0.22em] text-[#8B0E18]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#8B0E18]" />
+              Member Access
+            </p>
+            <p className="text-xs text-[#52525B] max-w-xs mx-auto leading-relaxed">
+              Track orders, manage addresses, save your wishlist, and get early drop access.
+            </p>
+          </div>
+
           {/* Editorial Left Column (Desktop) */}
           <div className="hidden lg:flex lg:col-span-5 bg-[#0E0E0E] text-white relative flex-col justify-between p-10">
             <img
@@ -317,20 +332,20 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
           </div>
 
           {/* Auth Form Right Column */}
-          <div className="lg:col-span-7 p-6 sm:p-10 lg:p-12">
+          <div className="lg:col-span-7 p-5 sm:p-10 lg:p-12">
             {authTab !== 'forgot' ? (
               <>
-                <div className="mb-6">
-                  <p className="text-[11px] uppercase tracking-widest text-[#52525B] font-semibold">
+                <div className="mb-5 sm:mb-6">
+                  <p className="hidden lg:block text-[11px] uppercase tracking-widest text-[#52525B] font-semibold">
                     Customer Portal
                   </p>
-                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0E0E0E] mt-1">
+                  <h2 className="font-display text-xl sm:text-3xl font-bold text-[#0E0E0E] lg:mt-1 text-center lg:text-left">
                     {authTab === 'login' ? 'Sign In to Your Account' : 'Create Your Account'}
                   </h2>
                 </div>
 
                 {(pendingPreview || authReason) && (
-                  <div className="mb-5 rounded-xl border border-[#8B0E18]/25 bg-[#FAFAFA] px-4 py-3 text-xs text-[#3A3A3A]">
+                  <div className="mb-5 rounded-xl border-2 border-[#8B0E18]/25 bg-[#F7F7F8] px-4 py-3 text-xs text-[#3A3A3A]">
                     <p className="font-semibold text-[#0E0E0E]">
                       {pendingPreview?.type === 'checkout' || authReason === 'checkout'
                         ? 'Account verification required for checkout'
@@ -338,7 +353,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         ? 'Sign in or create an account to add this item to your bag'
                         : 'Sign in or create an account to save items to your wishlist'}
                     </p>
-                    <p className="text-[11px] text-[#52525B] mt-0.5">
+                    <p className="text-[11px] text-[#52525B] mt-0.5 leading-relaxed">
                       {pendingPreview?.productName
                         ? `Selected: ${pendingPreview.productName}${pendingPreview.item ? ` (${pendingPreview.item.size} / ${pendingPreview.item.color} × ${pendingPreview.item.quantity})` : ''}. We will complete this automatically right after you sign in.`
                         : 'Your selected items will stay preserved and resume right where you left off.'}
@@ -346,12 +361,12 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   </div>
                 )}
 
-                {/* Tabs */}
-                <div className="grid grid-cols-2 rounded-full bg-[#FAFAFA] p-1 border border-black/10 mb-7">
+                {/* Segmented Tabs */}
+                <div className="grid grid-cols-2 rounded-full bg-[#F7F7F8] p-1 border-2 border-[#0E0E0E]/15 mb-6 sm:mb-7">
                   <button
                     type="button"
                     onClick={() => setAuthTab('login')}
-                    className={`rounded-full py-2 text-[11px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                    className={`h-10 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
                       authTab === 'login'
                         ? 'bg-[#0E0E0E] text-white shadow-sm'
                         : 'text-[#52525B] hover:text-[#0E0E0E]'
@@ -362,7 +377,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   <button
                     type="button"
                     onClick={() => setAuthTab('register')}
-                    className={`rounded-full py-2 text-[11px] font-semibold uppercase tracking-wider transition-all cursor-pointer ${
+                    className={`h-10 rounded-full text-[11px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
                       authTab === 'register'
                         ? 'bg-[#0E0E0E] text-white shadow-sm'
                         : 'text-[#52525B] hover:text-[#0E0E0E]'
@@ -376,48 +391,52 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   {authTab === 'register' && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
                           Full Name *
                         </label>
                         <input
                           required
+                          autoComplete="name"
                           placeholder="Arjun Mehta"
                           value={authForm.name}
                           onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
-                          className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                          className="w-full h-12 rounded-xl bg-white border-2 border-[#0E0E0E]/20 px-4 text-base sm:text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
+                        <label className="block text-[11px] font-bold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
                           Phone Number
                         </label>
                         <input
+                          type="tel"
+                          autoComplete="tel"
                           placeholder="+91 98XXXXXXXX"
                           value={authForm.phone}
                           onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })}
-                          className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                          className="w-full h-12 rounded-xl bg-white border-2 border-[#0E0E0E]/20 px-4 text-base sm:text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
                         />
                       </div>
                     </div>
                   )}
 
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
                       Email Address *
                     </label>
                     <input
                       type="email"
                       required
+                      autoComplete="email"
                       placeholder="you@example.com"
                       value={authForm.email}
                       onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
-                      className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                      className="w-full h-12 rounded-xl bg-white border-2 border-[#0E0E0E]/20 px-4 text-base sm:text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
                     />
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-xs font-semibold uppercase tracking-wider text-[#3A3A3A]">
+                      <label className="text-[11px] font-bold uppercase tracking-wider text-[#3A3A3A]">
                         Password *
                       </label>
                       {authTab === 'login' && (
@@ -428,7 +447,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                             setForgotEmail(authForm.email);
                             setForgotStep(1);
                           }}
-                          className="text-xs font-medium text-[#52525B] hover:text-[#0E0E0E] underline underline-offset-2"
+                          className="text-xs font-semibold text-[#52525B] hover:text-[#0E0E0E] underline underline-offset-2"
                         >
                           Forgot password?
                         </button>
@@ -439,16 +458,17 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         type={showPassword ? 'text' : 'password'}
                         required
                         minLength={6}
+                        autoComplete={authTab === 'login' ? 'current-password' : 'new-password'}
                         placeholder="Minimum 6 characters"
                         value={authForm.password}
                         onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-                        className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 pr-11 text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                        className="w-full h-12 rounded-xl bg-white border-2 border-[#0E0E0E]/20 px-4 pr-12 text-base sm:text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword((s) => !s)}
                         aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52525B] hover:text-[#0E0E0E] p-1"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52525B] hover:text-[#0E0E0E] p-1.5"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                       </button>
@@ -458,7 +478,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   <button
                     type="submit"
                     disabled={authSubmitting}
-                    className="w-full rounded-full bg-[#0E0E0E] text-white py-2.5 text-[11px] font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] disabled:opacity-50 transition-colors mt-2 cursor-pointer"
+                    className="w-full h-12 rounded-full bg-[#0E0E0E] text-white text-xs font-bold uppercase tracking-[0.18em] hover:bg-[#3A3A3A] active:scale-[0.99] disabled:opacity-50 transition-all mt-2 cursor-pointer"
                   >
                     {authSubmitting
                       ? 'Please wait...'
@@ -474,7 +494,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         <button
                           type="button"
                           onClick={() => setAuthTab('register')}
-                          className="font-semibold text-[#0E0E0E] underline underline-offset-2 cursor-pointer"
+                          className="font-bold text-[#0E0E0E] underline underline-offset-2 cursor-pointer"
                         >
                           Create an account
                         </button>
@@ -485,7 +505,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         <button
                           type="button"
                           onClick={() => setAuthTab('login')}
-                          className="font-semibold text-[#0E0E0E] underline underline-offset-2 cursor-pointer"
+                          className="font-bold text-[#0E0E0E] underline underline-offset-2 cursor-pointer"
                         >
                           Sign in
                         </button>
@@ -493,6 +513,18 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                     )}
                   </p>
                 </form>
+
+                {/* Mobile Trust Reassurance Strip */}
+                <div className="lg:hidden mt-6 pt-5 border-t-2 border-[#0E0E0E]/10 space-y-2.5 text-[11px] text-[#52525B]">
+                  <p className="flex items-center gap-2.5">
+                    <ShieldCheck className="w-4 h-4 text-[#0E0E0E] shrink-0" strokeWidth={2.2} />
+                    100% secure Razorpay prepaid checkout &amp; order tracking
+                  </p>
+                  <p className="flex items-center gap-2.5">
+                    <Sparkles className="w-4 h-4 text-[#0E0E0E] shrink-0" strokeWidth={2.2} />
+                    Early access to drops &amp; easy 7-day size exchanges
+                  </p>
+                </div>
               </>
             ) : (
               /* Forgot Password Flow */
@@ -510,13 +542,13 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 </button>
 
                 <div>
-                  <div className="w-10 h-10 bg-[#FAFAFA] border border-black/10 flex items-center justify-center mb-3">
+                  <div className="w-11 h-11 rounded-xl bg-[#F7F7F8] border-2 border-[#0E0E0E]/15 flex items-center justify-center mb-3">
                     <KeyRound className="w-5 h-5 text-[#0E0E0E]" />
                   </div>
-                  <h2 className="font-display text-2xl font-extrabold text-[#0E0E0E]">
+                  <h2 className="font-display text-2xl font-bold text-[#0E0E0E]">
                     Reset Your Password
                   </h2>
-                  <p className="text-xs text-[#52525B] mt-1">
+                  <p className="text-xs text-[#52525B] mt-1 leading-relaxed">
                     {forgotStep === 1
                       ? 'Enter your registered email address to receive a 6-digit verification code.'
                       : `Enter the 6-digit code generated for ${forgotEmail} and choose a new password.`}
@@ -526,22 +558,23 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 {forgotStep === 1 ? (
                   <form onSubmit={handleRequestResetCode} className="space-y-4">
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
                         Registered Email *
                       </label>
                       <input
                         type="email"
                         required
+                        autoComplete="email"
                         placeholder="you@example.com"
                         value={forgotEmail}
                         onChange={(e) => setForgotEmail(e.target.value)}
-                        className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
+                        className="w-full h-12 rounded-xl bg-white border-2 border-[#0E0E0E]/20 px-4 text-base sm:text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                       />
                     </div>
                     <button
                       type="submit"
                       disabled={authSubmitting}
-                      className="w-full rounded-full bg-[#0E0E0E] text-white py-2.5 text-[11px] font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] transition-colors cursor-pointer"
+                      className="w-full h-12 rounded-full bg-[#0E0E0E] text-white text-xs font-bold uppercase tracking-[0.18em] hover:bg-[#3A3A3A] transition-colors cursor-pointer"
                     >
                       {authSubmitting ? 'Sending Code...' : 'Send Reset Code'}
                     </button>
@@ -549,25 +582,26 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 ) : (
                   <form onSubmit={handleConfirmResetPassword} className="space-y-4">
                     {devResetHint && (
-                      <div className="bg-[#FAFAFA] border border-[#8B0E18]/40 p-3 text-xs text-[#3A3A3A]">
+                      <div className="rounded-xl bg-[#F7F7F8] border-2 border-[#8B0E18]/30 p-3.5 text-xs text-[#3A3A3A]">
                         <span className="font-semibold">Verification Code: </span>
                         <span className="font-bold tracking-widest text-[#0E0E0E]">{devResetHint}</span>
                       </div>
                     )}
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
                         6-Digit Reset Code *
                       </label>
                       <input
                         required
+                        inputMode="numeric"
                         placeholder="123456"
                         value={resetCode}
                         onChange={(e) => setResetCode(e.target.value)}
-                        className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 text-sm text-[#0E0E0E] tracking-widest focus:border-[#0E0E0E] focus:outline-none"
+                        className="w-full h-12 rounded-xl bg-white border-2 border-[#0E0E0E]/20 px-4 text-base sm:text-sm text-[#0E0E0E] tracking-widest focus:border-[#0E0E0E] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
+                      <label className="block text-[11px] font-bold uppercase tracking-wider text-[#3A3A3A] mb-1.5">
                         New Password *
                       </label>
                       <div className="relative">
@@ -575,16 +609,17 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                           type={showNewForgotPassword ? 'text' : 'password'}
                           required
                           minLength={6}
+                          autoComplete="new-password"
                           placeholder="Minimum 6 characters"
                           value={newForgotPassword}
                           onChange={(e) => setNewForgotPassword(e.target.value)}
-                          className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 pr-11 text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
+                          className="w-full h-12 rounded-xl bg-white border-2 border-[#0E0E0E]/20 px-4 pr-12 text-base sm:text-sm text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={() => setShowNewForgotPassword((s) => !s)}
                           aria-label={showNewForgotPassword ? 'Hide password' : 'Show password'}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52525B] hover:text-[#0E0E0E] p-1"
+                          className="absolute right-3 top-1/2 -translate-y-1/2 text-[#52525B] hover:text-[#0E0E0E] p-1.5"
                         >
                           {showNewForgotPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                         </button>
@@ -593,7 +628,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                     <button
                       type="submit"
                       disabled={authSubmitting}
-                      className="w-full rounded-full bg-[#0E0E0E] text-white py-2.5 text-[11px] font-semibold uppercase tracking-widest hover:bg-[#3A3A3A] transition-colors cursor-pointer"
+                      className="w-full h-12 rounded-full bg-[#0E0E0E] text-white text-xs font-bold uppercase tracking-[0.18em] hover:bg-[#3A3A3A] transition-colors cursor-pointer"
                     >
                       {authSubmitting ? 'Updating...' : 'Reset Password'}
                     </button>
