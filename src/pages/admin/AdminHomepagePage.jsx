@@ -16,6 +16,12 @@ import {
   Ruler,
   Plus,
   Trash2,
+  Truck,
+  Zap,
+  Award,
+  Headphones,
+  Package,
+  Sparkles,
 } from 'lucide-react';
 import api, { setPageSEO } from '../../api/client';
 import { useStore } from '../../context/StoreContext';
@@ -131,6 +137,37 @@ const DEFAULT_SIZE_GUIDES = {
 
 const SIZE_GUIDE_KEYS = ['tops', 'hoodies', 'bottoms', 'accessories'];
 
+const TRUST_ICON_OPTIONS = [
+  { value: 'truck', label: 'Shipping Truck', icon: Truck },
+  { value: 'shield', label: 'Secure Shield', icon: ShieldCheck },
+  { value: 'refresh', label: 'Exchange Arrows', icon: RefreshCw },
+  { value: 'zap', label: 'Quality Bolt', icon: Zap },
+  { value: 'award', label: 'Badge / Guarantee', icon: Award },
+  { value: 'headphones', label: 'Support Headset', icon: Headphones },
+  { value: 'package', label: 'Package / Dispatch', icon: Package },
+  { value: 'sparkles', label: 'Fresh Drops', icon: Sparkles },
+];
+
+const TRUST_ICON_MAP = Object.fromEntries(TRUST_ICON_OPTIONS.map((o) => [o.value, o.icon]));
+
+const DEFAULT_TRUST_BADGES = [
+  { icon: 'truck', title: '24-Hour Dispatch', desc: 'Free express shipping on orders ₹1,999+' },
+  { icon: 'shield', title: 'Safe Online Payment', desc: 'Pay using UPI, cards & netbanking via Razorpay' },
+  { icon: 'refresh', title: '7-Day Size Exchange', desc: 'Easy size exchange within 7 days of delivery' },
+  { icon: 'zap', title: '240–420 GSM Cotton', desc: 'Thick, soft cotton fabric made to last' },
+];
+
+function normalizeTrustBadges(incoming) {
+  if (Array.isArray(incoming) && incoming.length > 0) {
+    return incoming.map((item) => ({
+      icon: TRUST_ICON_MAP[item?.icon] ? item.icon : 'truck',
+      title: String(item?.title || ''),
+      desc: String(item?.desc || ''),
+    }));
+  }
+  return DEFAULT_TRUST_BADGES.map((b) => ({ ...b }));
+}
+
 function mergeSizeGuides(incoming) {
   const out = {};
   SIZE_GUIDE_KEYS.forEach((key) => {
@@ -152,6 +189,7 @@ function serializeSnapshot(form, marqueeText) {
     announcementEnabled: form.announcementEnabled,
     announcementText: form.announcementText,
     marqueeText,
+    trustBadges: form.trustBadges,
     homepageSections: form.homepageSections,
     exchangePolicy: form.exchangePolicy,
     pages: form.pages,
@@ -333,6 +371,7 @@ export default function AdminHomepagePage() {
       const nextMarquee = (settings.marqueeItems || []).join('\n');
       const nextForm = {
         ...settings,
+        trustBadges: normalizeTrustBadges(settings.trustBadges),
         sizeGuides: mergeSizeGuides(settings.sizeGuides),
       };
       setForm(nextForm);
@@ -384,6 +423,13 @@ export default function AdminHomepagePage() {
           .split('\n')
           .map((s) => s.trim())
           .filter(Boolean),
+        trustBadges: (form.trustBadges || [])
+          .map((b) => ({
+            icon: b.icon || 'truck',
+            title: String(b.title || '').trim(),
+            desc: String(b.desc || '').trim(),
+          }))
+          .filter((b) => b.title || b.desc),
         homepageSections: form.homepageSections,
         exchangePolicy: form.exchangePolicy,
         pages: form.pages,
@@ -976,6 +1022,126 @@ export default function AdminHomepagePage() {
                 </div>
               </div>
 
+              {/* Trust Highlights Strip Editor Card */}
+              <div className="bg-white border border-black/10 rounded-xl p-5 sm:p-6 shadow-xs space-y-4 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-3">
+                  <div>
+                    <h3 className="font-display text-base font-bold text-[#0E0E0E]">
+                      Homepage Trust Highlights
+                    </h3>
+                    <p className="text-[11px] text-neutral-500 mt-0.5">
+                      Edit the icon, heading, and description of the 4-item trust strip above the footer.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={(form.trustBadges || []).length >= 6}
+                    onClick={() =>
+                      setForm({
+                        ...form,
+                        trustBadges: [
+                          ...(form.trustBadges || []),
+                          { icon: 'truck', title: '', desc: '' },
+                        ],
+                      })
+                    }
+                    className="inline-flex items-center gap-1 rounded-full bg-[#0E0E0E] text-white px-3.5 py-1.5 text-[11px] font-semibold hover:bg-[#3A3A3A] disabled:opacity-40 cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" /> Add Item
+                  </button>
+                </div>
+
+                <div className="space-y-3">
+                  {(form.trustBadges || []).map((badge, bIdx) => {
+                    const PreviewIcon = TRUST_ICON_MAP[badge.icon] || Truck;
+                    return (
+                      <div
+                        key={`tb-${bIdx}`}
+                        className="rounded-xl border border-black/10 bg-neutral-50/70 p-3.5 space-y-3"
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-[#0E0E0E]">
+                            <PreviewIcon className="w-4 h-4" strokeWidth={1.9} />
+                            <span>Item {bIdx + 1}</span>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={(form.trustBadges || []).length <= 1}
+                            onClick={() =>
+                              setForm({
+                                ...form,
+                                trustBadges: form.trustBadges.filter((_, i) => i !== bIdx),
+                              })
+                            }
+                            aria-label="Remove trust highlight"
+                            className="p-1.5 text-red-700 border border-red-200 bg-red-50 hover:bg-red-700 hover:text-white rounded-lg disabled:opacity-40 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div>
+                            <label className="block font-semibold text-neutral-700 mb-1">
+                              Icon
+                            </label>
+                            <select
+                              value={badge.icon || 'truck'}
+                              onChange={(e) => {
+                                const next = form.trustBadges.map((item, i) =>
+                                  i === bIdx ? { ...item, icon: e.target.value } : item
+                                );
+                                setForm({ ...form, trustBadges: next });
+                              }}
+                              className="w-full min-h-[38px] rounded-lg bg-white border border-black/15 px-3 py-1.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
+                            >
+                              {TRUST_ICON_OPTIONS.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                  {opt.label}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div>
+                            <label className="block font-semibold text-neutral-700 mb-1">
+                              Heading
+                            </label>
+                            <input
+                              value={badge.title || ''}
+                              placeholder="e.g. 24-Hour Dispatch"
+                              onChange={(e) => {
+                                const next = form.trustBadges.map((item, i) =>
+                                  i === bIdx ? { ...item, title: e.target.value } : item
+                                );
+                                setForm({ ...form, trustBadges: next });
+                              }}
+                              className="w-full min-h-[38px] rounded-lg bg-white border border-black/15 px-3 py-1.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
+                            />
+                          </div>
+                        </div>
+
+                        <div>
+                          <label className="block font-semibold text-neutral-700 mb-1">
+                            Description
+                          </label>
+                          <input
+                            value={badge.desc || ''}
+                            placeholder="Short supporting line..."
+                            onChange={(e) => {
+                              const next = form.trustBadges.map((item, i) =>
+                                i === bIdx ? { ...item, desc: e.target.value } : item
+                              );
+                              setForm({ ...form, trustBadges: next });
+                            }}
+                            className="w-full min-h-[38px] rounded-lg bg-white border border-black/15 px-3 py-1.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+
               {/* Homepage Sections Visibility Card */}
               <div className="bg-white border border-black/10 rounded-xl p-5 sm:p-6 shadow-xs space-y-5 text-xs">
                 <div className="border-b border-black/10 pb-3">
@@ -1054,6 +1220,27 @@ export default function AdminHomepagePage() {
                           {item}
                         </span>
                       ))}
+                    </div>
+                  )}
+
+                  {(form.trustBadges || []).length > 0 && (
+                    <div className="bg-white border border-black/10 p-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {form.trustBadges.map((badge, idx) => {
+                        const Icon = TRUST_ICON_MAP[badge.icon] || Truck;
+                        return (
+                          <div key={`prev-tb-${idx}`} className="flex items-center gap-3">
+                            <Icon className="w-6 h-6 text-[#0E0E0E] shrink-0" strokeWidth={1.75} />
+                            <div className="min-w-0">
+                              <p className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#0E0E0E] truncate">
+                                {badge.title || 'Untitled'}
+                              </p>
+                              <p className="text-[11px] text-[#52525B] leading-snug">
+                                {badge.desc || 'Short description'}
+                              </p>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
 

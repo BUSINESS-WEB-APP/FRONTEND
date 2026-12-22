@@ -1,6 +1,16 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Zap, ShieldCheck, Truck, RefreshCw } from 'lucide-react';
+import {
+  ArrowRight,
+  Zap,
+  ShieldCheck,
+  Truck,
+  RefreshCw,
+  Award,
+  Headphones,
+  Package,
+  Sparkles,
+} from 'lucide-react';
 import { cachedGet, getCachedSnapshot, resolveImageUrl, setPageSEO, setStructuredData } from '../api/client';
 import { useStore } from '../context/StoreContext';
 import ProductCard from '../components/ProductCard';
@@ -363,36 +373,66 @@ export default function HomePage() {
       )}
 
       {/* TRUST PILLARS & EXCHANGE POLICY */}
-      <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 bg-white">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-y-2 sm:gap-y-6 lg:gap-y-0">
-          {[
-            { icon: Truck, title: '24-Hour Dispatch', desc: 'Free express shipping on orders ₹1,999+' },
-            { icon: ShieldCheck, title: 'Safe Online Payment', desc: 'Pay using UPI, cards & netbanking via Razorpay' },
-            { icon: RefreshCw, title: '7-Day Size Exchange', desc: 'Easy size exchange within 7 days of delivery' },
-            { icon: Zap, title: '240–420 GSM Cotton', desc: 'Thick, soft cotton fabric made to last' },
-          ].map((item, idx) => (
-            <div
-              key={item.title}
-              className={`py-4 sm:py-2 px-2 sm:px-5 lg:px-7 flex items-center gap-4 ${
-                idx > 0 ? 'lg:border-l lg:border-dashed lg:border-black/40' : 'lg:pl-2'
-              } ${idx % 2 === 1 ? 'sm:border-l sm:border-dashed sm:border-black/25 lg:border-black/40' : ''} ${
-                idx > 0 ? 'border-t border-dashed border-black/15 sm:border-t-0' : ''
-              }`}
-            >
-              <item.icon
-                className="w-8 h-8 sm:w-9 sm:h-9 text-[#0E0E0E] shrink-0"
-                strokeWidth={1.75}
-              />
-              <div className="min-w-0">
-                <h3 className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#0E0E0E]">
-                  {item.title}
-                </h3>
-                <p className="text-[12.5px] text-[#52525B] mt-0.5 leading-snug">{item.desc}</p>
-              </div>
+      {(() => {
+        const TRUST_ICONS = {
+          truck: Truck,
+          shield: ShieldCheck,
+          refresh: RefreshCw,
+          zap: Zap,
+          award: Award,
+          headphones: Headphones,
+          package: Package,
+          sparkles: Sparkles,
+        };
+        const DEFAULT_TRUST_BADGES = [
+          { icon: 'truck', title: '24-Hour Dispatch', desc: 'Free express shipping on orders ₹1,999+' },
+          { icon: 'shield', title: 'Safe Online Payment', desc: 'Pay using UPI, cards & netbanking via Razorpay' },
+          { icon: 'refresh', title: '7-Day Size Exchange', desc: 'Easy size exchange within 7 days of delivery' },
+          { icon: 'zap', title: '240–420 GSM Cotton', desc: 'Thick, soft cotton fabric made to last' },
+        ];
+        const badges =
+          Array.isArray(settings?.trustBadges) && settings.trustBadges.length > 0
+            ? settings.trustBadges
+            : DEFAULT_TRUST_BADGES;
+        const gridColsClass =
+          badges.length === 1
+            ? 'lg:grid-cols-1'
+            : badges.length === 2
+            ? 'lg:grid-cols-2'
+            : badges.length === 3
+            ? 'lg:grid-cols-3'
+            : 'lg:grid-cols-4';
+        return (
+          <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 bg-white">
+            <div className={`grid grid-cols-1 sm:grid-cols-2 ${gridColsClass} gap-y-2 sm:gap-y-6 lg:gap-y-0`}>
+              {badges.map((item, idx) => {
+                const Icon = TRUST_ICONS[item.icon] || Truck;
+                return (
+                  <div
+                    key={`${item.title}-${idx}`}
+                    className={`py-4 sm:py-2 px-2 sm:px-5 lg:px-7 flex items-center gap-4 ${
+                      idx > 0 ? 'lg:border-l lg:border-dashed lg:border-black/40' : 'lg:pl-2'
+                    } ${idx % 2 === 1 ? 'sm:border-l sm:border-dashed sm:border-black/25 lg:border-black/40' : ''} ${
+                      idx > 0 ? 'border-t border-dashed border-black/15 sm:border-t-0' : ''
+                    }`}
+                  >
+                    <Icon
+                      className="w-8 h-8 sm:w-9 sm:h-9 text-[#0E0E0E] shrink-0"
+                      strokeWidth={1.75}
+                    />
+                    <div className="min-w-0">
+                      <h3 className="text-[12px] font-bold uppercase tracking-[0.06em] text-[#0E0E0E]">
+                        {item.title}
+                      </h3>
+                      <p className="text-[12.5px] text-[#52525B] mt-0.5 leading-snug">{item.desc}</p>
+                    </div>
+                  </div>
+                );
+              })}
             </div>
-          ))}
-        </div>
-      </section>
+          </section>
+        );
+      })()}
     </div>
   );
 }
