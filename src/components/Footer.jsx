@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Mail, MapPin, Phone } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import SocialLinks from './SocialLinks';
 import BrandLogo, { BrandWordmark, renderBrandText } from './BrandLogo';
@@ -59,30 +59,30 @@ export default function Footer() {
             Heavyweight fabrics, clean fits, and fresh drops made in India.
           </p>
 
-          <div className="space-y-1.5 text-xs text-white/80 pt-1">
-            <p>
-              <span className="text-white/55">Phone: </span>
+          <ul className="space-y-2.5 text-xs text-white/80 pt-1">
+            <li>
               <a
                 href={`tel:${phone.replace(/\s+/g, '')}`}
-                className="hover:text-[#E04B56] transition-colors"
+                className="inline-flex items-center gap-2.5 hover:text-[#E04B56] transition-colors"
               >
-                {phone}
+                <Phone className="w-3.5 h-3.5 text-white/55 shrink-0" strokeWidth={1.75} />
+                <span>{phone}</span>
               </a>
-            </p>
-            <p>
-              <span className="text-white/55">Email: </span>
+            </li>
+            <li>
               <a
                 href={`mailto:${email}`}
-                className="hover:text-[#E04B56] transition-colors"
+                className="inline-flex items-center gap-2.5 hover:text-[#E04B56] transition-colors"
               >
-                {email}
+                <Mail className="w-3.5 h-3.5 text-white/55 shrink-0" strokeWidth={1.75} />
+                <span>{email}</span>
               </a>
-            </p>
-            <p>
-              <span className="text-white/55">Studio: </span>
+            </li>
+            <li className="flex items-start gap-2.5">
+              <MapPin className="w-3.5 h-3.5 text-white/55 shrink-0 mt-0.5" strokeWidth={1.75} />
               <span>{address}</span>
-            </p>
-          </div>
+            </li>
+          </ul>
         </div>
 
         {/* Our Company */}

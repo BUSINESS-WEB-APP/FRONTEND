@@ -57,23 +57,23 @@ export default function TrackOrderPage() {
   const currentIdx = order ? STEPS.indexOf(order.orderStatus) : -1;
 
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
-      <section className="rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.3)]">
-        <div>
-          <div className="inline-flex items-center gap-2.5 mb-2">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-5 sm:space-y-6">
+      <section className="rounded-2xl bg-[#0E0E0E] text-white border border-black/20 px-6 py-5 sm:px-8 sm:py-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-[0_16px_40px_-24px_rgba(14,14,14,0.3)]">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2">
             <span className="w-5 h-[1.5px] bg-[#E04B56]" />
-            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
+            <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
               Shipment Tracker
             </span>
           </div>
-          <h1 className="font-display text-3xl sm:text-5xl font-black uppercase tracking-tight">
+          <h1 className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide leading-tight text-white">
             Track Your Order
           </h1>
-          <p className="text-xs sm:text-sm text-white/70 mt-2">
+          <p className="text-xs sm:text-sm text-white/75 max-w-lg leading-relaxed">
             Enter your order number and checkout email to check live dispatch and delivery updates.
           </p>
         </div>
-        <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-[10px] font-mono uppercase tracking-widest text-white/85 shrink-0 self-start sm:self-auto">
+        <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/5 px-4 py-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-white/85 shrink-0 self-start sm:self-auto">
           <Truck className="w-3.5 h-3.5 text-[#E04B56]" /> Real-Time Status
         </span>
       </section>
