@@ -311,7 +311,13 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 Member Access
               </span>
               <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight mt-4 leading-tight">
-                Welcome To The REDVEIN Archive
+                Welcome To The{' '}
+                <BrandWordmark
+                  name="REDVEIN"
+                  variant="light"
+                  className="text-[0.86em] tracking-[0.12em]"
+                />{' '}
+                Archive
               </h1>
               <p className="text-sm text-white/75 mt-3 leading-relaxed">
                 Track your orders in real time, manage saved delivery addresses, curate your wishlist,
@@ -490,7 +496,13 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   <p className="text-center text-xs text-[#52525B] pt-2">
                     {authTab === 'login' ? (
                       <>
-                        New to REDVEIN?{' '}
+                        New to{' '}
+                        <BrandWordmark
+                          name="REDVEIN"
+                          variant="dark"
+                          className="text-[0.95em] tracking-[0.1em]"
+                        />
+                        ?{' '}
                         <button
                           type="button"
                           onClick={() => setAuthTab('register')}

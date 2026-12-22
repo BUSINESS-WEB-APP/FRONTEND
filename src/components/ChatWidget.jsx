@@ -17,6 +17,7 @@ import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { useToast } from '../context/ToastContext';
 import { runLocalStorefrontFallback } from '../utils/chatFallback';
+import { renderBrandText } from './BrandLogo';
 
 const DEFAULT_WELCOME =
   'Welcome to REDVEIN. Ask me about heavyweight drops, sizing, order tracking, active coupons, or store policies.';
@@ -41,7 +42,7 @@ function renderFormattedText(text) {
           if (seg.startsWith('**') && seg.endsWith('**')) {
             return (
               <strong key={segIdx} className="font-bold text-[#0E0E0E]">
-                {seg.slice(2, -2)}
+                {renderBrandText(seg.slice(2, -2), { className: 'tracking-[0.06em]' })}
               </strong>
             );
           }
@@ -55,7 +56,11 @@ function renderFormattedText(text) {
               </code>
             );
           }
-          return <span key={segIdx}>{seg}</span>;
+          return (
+            <span key={segIdx}>
+              {renderBrandText(seg, { className: 'tracking-[0.06em]' })}
+            </span>
+          );
         })}
       </span>
     );
@@ -405,7 +410,7 @@ function ChatWidgetInner({
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
                   <span className="font-display text-xs font-extrabold uppercase tracking-wider truncate">
-                    {botName}
+                    {renderBrandText(botName, { variant: 'light', className: 'tracking-[0.12em]' })}
                   </span>
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" />
                 </div>

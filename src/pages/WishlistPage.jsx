@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { setPageSEO } from '../api/client';
 import { savePendingAction } from '../utils/pendingAuthAction';
 import ProductCard from '../components/ProductCard';
+import { BrandWordmark } from '../components/BrandLogo';
 
 export default function WishlistPage() {
   const { user, loading, wishlistItems } = useAuth();
@@ -47,7 +48,13 @@ export default function WishlistPage() {
             Sign In to View Your Wishlist
           </p>
           <p className="text-xs font-mono text-[#52525B] mt-2 mb-6 leading-relaxed">
-            Save and manage your favourite drops under your REDVEIN account.
+            Save and manage your favourite drops under your{' '}
+            <BrandWordmark
+              name="REDVEIN"
+              variant="dark"
+              className="text-[0.92em] tracking-[0.1em]"
+            />{' '}
+            account.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
             <button

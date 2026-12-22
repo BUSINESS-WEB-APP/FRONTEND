@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { BrandWordmark } from '../components/BrandLogo';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import {
   Heart,
@@ -851,7 +852,14 @@ export default function ProductDetailPage() {
                   )}
                   {rev.adminReply && (
                     <div className="mt-3 bg-[#FAFAFA] border-l-2 border-black p-3 text-xs font-mono">
-                      <span className="font-bold uppercase">REDVEIN Reply: </span>
+                      <span className="font-bold uppercase">
+                        <BrandWordmark
+                          name="REDVEIN"
+                          variant="dark"
+                          className="text-[0.92em] tracking-[0.1em]"
+                        />{' '}
+                        Reply:{' '}
+                      </span>
                       {rev.adminReply}
                     </div>
                   )}

@@ -4,6 +4,7 @@ import { PackageSearch, Truck, CheckCircle2, Clock } from 'lucide-react';
 import api, { formatINR, resolveImageUrl, setPageSEO } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { renderBrandText } from '../components/BrandLogo';
 
 const STEPS = ['placed', 'confirmed', 'packed', 'shipped', 'out_for_delivery', 'delivered'];
 
@@ -129,7 +130,13 @@ export default function TrackOrderPage() {
               </h2>
             </div>
             <div className="text-left sm:text-right font-mono text-xs">
-              <p className="text-[#52525B]">CARRIER: {order.trackingDetails?.carrier || 'REDVEIN Express'}</p>
+              <p className="text-[#52525B]">
+                CARRIER:{' '}
+                {renderBrandText(order.trackingDetails?.carrier || 'REDVEIN Express', {
+                  variant: 'dark',
+                  className: 'text-[0.92em] tracking-[0.1em]',
+                })}
+              </p>
               <p className="font-bold text-[#0E0E0E] mt-0.5">
                 AWB: {order.trackingDetails?.trackingNumber || 'Pending'}
               </p>

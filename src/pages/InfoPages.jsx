@@ -13,7 +13,8 @@ import api, { setPageSEO } from '../api/client';
 import { useStore } from '../context/StoreContext';
 import { useToast } from '../context/ToastContext';
 import SocialLinks from '../components/SocialLinks';
-import { normalizeToHtml } from '../utils/richText';
+import { normalizeToHtml, formatBrandInHtml } from '../utils/richText';
+import { BrandWordmark, renderBrandText } from '../components/BrandLogo';
 
 export function AboutPage() {
   const { settings } = useStore();
@@ -23,7 +24,7 @@ export function AboutPage() {
     });
   }, []);
 
-  const aboutHtml = normalizeToHtml(settings?.pages?.aboutContent);
+  const aboutHtml = formatBrandInHtml(normalizeToHtml(settings?.pages?.aboutContent));
   const storeName = settings?.storeName || 'REDVEIN';
 
   return (
@@ -37,8 +38,13 @@ export function AboutPage() {
               The Brand
             </span>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight leading-tight text-white">
-            About {storeName}
+          <h1 className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide leading-tight text-white">
+            About{' '}
+            <BrandWordmark
+              name={storeName}
+              variant="light"
+              className="text-[0.9em] tracking-[0.14em]"
+            />
           </h1>
           <p className="text-xs sm:text-sm text-white/75 max-w-lg leading-relaxed">
             Modern everyday streetwear crafted for men and women — heavyweight cotton, clean silhouettes.
@@ -128,7 +134,7 @@ export function ContactPage() {
               Customer Support
             </span>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight leading-tight text-white">
+          <h1 className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide leading-tight text-white">
             Contact Us
           </h1>
           <p className="text-xs sm:text-sm text-white/75 max-w-lg leading-relaxed">
@@ -318,7 +324,7 @@ export function PolicyPage({ type }) {
     setPageSEO(`${config.title} | REDVEIN`);
   }, [config.title]);
 
-  const richHtml = normalizeToHtml(config.content);
+  const richHtml = formatBrandInHtml(normalizeToHtml(config.content));
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-5 sm:space-y-6">
@@ -328,10 +334,13 @@ export function PolicyPage({ type }) {
           <div className="inline-flex items-center gap-2">
             <span className="w-5 h-[1.5px] bg-[#E04B56]" />
             <span className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
-              REDVEIN Store Policy
+              {renderBrandText('REDVEIN Store Policy', {
+                variant: 'light',
+                className: 'tracking-[0.14em]',
+              })}
             </span>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-black uppercase tracking-tight leading-tight text-white">
+          <h1 className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide leading-tight text-white">
             {config.title}
           </h1>
         </div>

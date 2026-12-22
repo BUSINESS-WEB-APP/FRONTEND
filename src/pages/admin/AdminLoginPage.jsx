@@ -239,7 +239,15 @@ export default function AdminLoginPage() {
 
       {/* Subtle Footer Meta */}
       <footer className="w-full max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#52525B]">
-        <span>© {new Date().getFullYear()} REDVEIN Apparel India. All rights reserved.</span>
+        <span>
+          © {new Date().getFullYear()}{' '}
+          <BrandWordmark
+            name="REDVEIN"
+            variant="dark"
+            className="text-[0.92em] tracking-[0.1em]"
+          />{' '}
+          Apparel India. All rights reserved.
+        </span>
         <span>Protected administrative endpoint • Role-based access control enabled</span>
       </footer>
     </div>

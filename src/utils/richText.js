@@ -134,3 +134,65 @@ export function getTextStats(html) {
   const words = text.split(' ').filter(Boolean).length;
   return { words, chars: text.length };
 }
+
+/**
+ * Styles standalone "REDVEIN" words inside already-sanitized HTML text nodes
+ * using the official Syncopate brand wordmark font with a crimson V (#8B0E18).
+ * Safe against HTML attributes, emails, and URLs.
+ */
+export function formatBrandInHtml(html) {
+  const input = String(html || '');
+  if (!input || !/redvein/i.test(input)) return input;
+  if (typeof window === 'undefined' || typeof DOMParser === 'undefined') {
+    return input;
+  }
+
+  const brandRegex = /(?<![@.\w/-])REDVEIN(?!\.\w|[@\w/-])/gi;
+  const parser = new DOMParser();
+  const parsed = parser.parseFromString(input, 'text/html');
+  const walker = parsed.createTreeWalker(parsed.body, window.NodeFilter.SHOW_TEXT);
+  const nodesToReplace = [];
+
+  let current = walker.nextNode();
+  while (current) {
+    const parentTag = current.parentElement?.tagName?.toUpperCase();
+    if (parentTag !== 'A' && brandRegex.test(current.nodeValue || '')) {
+      nodesToReplace.push(current);
+    }
+    brandRegex.lastIndex = 0;
+    current = walker.nextNode();
+  }
+
+  nodesToReplace.forEach((textNode) => {
+    const value = textNode.nodeValue || '';
+    const frag = parsed.createDocumentFragment();
+    let lastIndex = 0;
+    brandRegex.lastIndex = 0;
+    let match = brandRegex.exec(value);
+
+    while (match) {
+      if (match.index > lastIndex) {
+        frag.appendChild(parsed.createTextNode(value.slice(lastIndex, match.index)));
+      }
+      const span = parsed.createElement('span');
+      span.className = 'font-brand font-bold uppercase tracking-[0.06em] not-italic';
+      span.appendChild(parsed.createTextNode('RED'));
+      const v = parsed.createElement('span');
+      v.className = 'text-[#8B0E18]';
+      v.textContent = 'V';
+      span.appendChild(v);
+      span.appendChild(parsed.createTextNode('EIN'));
+      frag.appendChild(span);
+
+      lastIndex = match.index + match[0].length;
+      match = brandRegex.exec(value);
+    }
+
+    if (lastIndex < value.length) {
+      frag.appendChild(parsed.createTextNode(value.slice(lastIndex)));
+    }
+    textNode.parentNode?.replaceChild(frag, textNode);
+  });
+
+  return parsed.body.innerHTML;
+}

@@ -824,7 +824,15 @@ export default function Navbar() {
                   {quickLoading && quickResults.length === 0 ? (
                     <div className="p-4 text-xs font-mono text-[#52525B] flex items-center gap-2">
                       <span className="w-3.5 h-3.5 border-2 border-[#0E0E0E] border-t-transparent rounded-full animate-spin shrink-0" />
-                      <span>Searching REDVEIN catalog...</span>
+                      <span>
+                        Searching{' '}
+                        <BrandWordmark
+                          name={rawBrand}
+                          variant="dark"
+                          className="text-[10px] tracking-[0.12em]"
+                        />{' '}
+                        catalog...
+                      </span>
                     </div>
                   ) : quickResults.length > 0 ? (
                     <>

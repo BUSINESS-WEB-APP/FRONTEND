@@ -174,7 +174,15 @@ export default function Footer() {
       </div>
 
       <div className="border-t border-white/10 py-4 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/60 text-center sm:text-left">
-        <p>© {new Date().getFullYear()} {brandName}. All Rights Reserved.</p>
+        <p>
+          © {new Date().getFullYear()}{' '}
+          <BrandWordmark
+            name={brandName}
+            variant="light"
+            className="text-[10px] tracking-[0.14em]"
+          />
+          . All Rights Reserved.
+        </p>
         <p>Safe Online Payments via Razorpay</p>
       </div>
     </footer>

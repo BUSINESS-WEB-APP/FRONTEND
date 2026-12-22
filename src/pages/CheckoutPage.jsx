@@ -9,6 +9,7 @@ import { useToast } from '../context/ToastContext';
 import { savePendingAction } from '../utils/pendingAuthAction';
 import { trackBeginCheckout, trackPurchase } from '../utils/analytics';
 import ExchangePolicyNotice from '../components/ExchangePolicyNotice';
+import { BrandWordmark } from '../components/BrandLogo';
 
 function loadRazorpayScript() {
   if (typeof window === 'undefined' || window.Razorpay) return Promise.resolve(true);
@@ -421,7 +422,13 @@ export default function CheckoutPage() {
               <div>
                 <p className="font-bold uppercase text-[#0E0E0E]">Cash on Delivery Not Available</p>
                 <p className="text-black/70 mt-0.5 font-sans">
-                  All REDVEIN orders require prepaid online payment at checkout.
+                  All{' '}
+                  <BrandWordmark
+                    name="REDVEIN"
+                    variant="dark"
+                    className="text-[0.92em] tracking-[0.1em]"
+                  />{' '}
+                  orders require prepaid online payment at checkout.
                 </p>
               </div>
             </div>
@@ -525,7 +532,11 @@ export default function CheckoutPage() {
                   RAZORPAY TEST GATEWAY
                 </span>
                 <h3 className="font-display text-lg font-bold">
-                  {settings?.storeName || 'REDVEIN'}
+                  <BrandWordmark
+                    name={settings?.storeName || 'REDVEIN'}
+                    variant="light"
+                    className="text-sm tracking-[0.16em]"
+                  />
                 </h3>
               </div>
               <button onClick={() => setDemoModal(null)} aria-label="Close payment gateway">
