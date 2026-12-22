@@ -679,11 +679,14 @@ function ChatWidgetInner({
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open REDVEIN Chatbot"
-          className="group relative flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-white text-[#111111] border border-black/15 shadow-[0_8px_24px_rgba(0,0,0,0.12)] hover:border-black/40 hover:scale-[1.02] active:scale-95 transition-all cursor-pointer"
+          className="group relative flex items-center justify-center gap-2.5 w-12 h-12 sm:w-auto sm:h-auto sm:px-4 sm:py-3 rounded-full bg-[#0E0E0E] text-white border border-[#8B0E18] shadow-[0_10px_28px_rgba(0,0,0,0.3)] hover:bg-[#262626] hover:scale-[1.03] active:scale-95 transition-all cursor-pointer"
         >
-          <MessageCircle className="w-4 h-4 text-[#111111]" strokeWidth={1.8} />
-          <span className="text-[13px] font-medium tracking-wide text-[#111111] whitespace-nowrap">
-            contact team
+          <span className="relative flex items-center justify-center">
+            <MessageCircle className="w-5 h-5 sm:w-4 sm:h-4 text-[#E04B56]" strokeWidth={2.2} />
+            <span className="sm:hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-[#8B0E18] ring-2 ring-[#0E0E0E]" />
+          </span>
+          <span className="hidden sm:inline font-display text-xs font-extrabold uppercase tracking-wider">
+            Need Help?
           </span>
         </button>
       )}

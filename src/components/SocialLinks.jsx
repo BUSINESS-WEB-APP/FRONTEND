@@ -7,7 +7,7 @@ const safeSocialUrl = (raw, fallback = '') => {
   return fallback;
 };
 
-export default function SocialLinks({ size = 'md', showLabels = false, variant = 'light' }) {
+export default function SocialLinks({ size = 'md', showLabels = false }) {
   const { settings } = useStore();
   const contact = settings?.contactInfo || {};
   const iconClass = size === 'lg' ? 'w-6 h-6' : 'w-5 h-5';
@@ -69,11 +69,7 @@ export default function SocialLinks({ size = 'md', showLabels = false, variant =
           rel="noopener noreferrer"
           aria-label={`Connect with REDVEIN on ${item.name}`}
           title={item.name}
-          className={`group inline-flex items-center justify-center gap-2 transition-all duration-200 hover:scale-110 ${
-            variant === 'dark'
-              ? 'text-[#0E0E0E]/80 hover:text-[#0E0E0E]'
-              : 'text-white/85 hover:text-white'
-          } ${
+          className={`group inline-flex items-center justify-center gap-2 text-white/85 hover:text-white transition-all duration-200 hover:scale-110 ${
             showLabels ? 'text-xs font-medium' : 'p-1'
           }`}
         >

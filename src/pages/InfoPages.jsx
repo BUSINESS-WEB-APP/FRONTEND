@@ -14,6 +14,7 @@ import {
   Truck,
 } from 'lucide-react';
 import api, { setPageSEO } from '../api/client';
+import BrandLogo, { BrandWordmark } from '../components/BrandLogo';
 import { useStore } from '../context/StoreContext';
 import { useToast } from '../context/ToastContext';
 import SocialLinks from '../components/SocialLinks';
@@ -32,65 +33,105 @@ export function AboutPage() {
   const studioCity = settings?.contactInfo?.address || 'Pudukkottai, Tamil Nadu';
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 sm:space-y-12">
-      {/* Open Centered Editorial Header */}
-      <section className="text-center max-w-2xl mx-auto space-y-3 pb-2">
-        <p className="text-[11px] font-mono uppercase tracking-[0.24em] text-[#8B0E18] font-bold">
-          The Brand
-        </p>
-        <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold uppercase tracking-tight text-[#0E0E0E]">
-          About {storeName}
-        </h1>
-        <p className="text-sm text-[#52525B] leading-relaxed">
-          Modern everyday streetwear crafted for men and women — built around heavyweight
-          cotton fabrics, clean silhouettes, and wearing your own identity.
-        </p>
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
+      {/* Dark Architectural Typographic Header */}
+      <section className="rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-10 lg:p-14 shadow-[0_24px_60px_-28px_rgba(14,14,14,0.35)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="inline-flex items-center gap-2.5">
+              <span className="w-6 h-[1.5px] bg-[#E04B56]" />
+              <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
+                The Brand
+              </span>
+            </div>
+
+            <h1 className="font-display text-3xl sm:text-5xl lg:text-[52px] font-black uppercase tracking-tight leading-[0.96] text-white">
+              About {storeName}
+            </h1>
+
+            <p className="text-sm sm:text-base text-white/75 max-w-xl leading-relaxed">
+              Modern everyday streetwear crafted for men and women — built around heavyweight
+              cotton fabrics, clean silhouettes, and wearing your own identity.
+            </p>
+
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <Link
+                to="/shop"
+                className="inline-flex items-center gap-2 rounded-full bg-white text-[#0E0E0E] px-6 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#8B0E18] hover:text-white transition-colors"
+              >
+                <span>Explore Drops</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link
+                to="/contact"
+                className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/5 text-white px-5 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-white hover:text-[#0E0E0E] hover:border-white transition-colors"
+              >
+                Contact Studio
+              </Link>
+            </div>
+          </div>
+
+          {/* Typographic Brand Specification Panel (No Image) */}
+          <div className="lg:col-span-5 rounded-xl border border-white/15 bg-white/[0.04] p-6 sm:p-7 space-y-5">
+            <div className="flex items-center justify-between border-b border-white/10 pb-4">
+              <div className="flex items-center gap-2.5">
+                <BrandLogo variant="light" className="w-6 h-6" alt={storeName} />
+                <BrandWordmark name={storeName} variant="light" className="text-sm tracking-[0.22em]" />
+              </div>
+              <span className="rounded-full border border-white/20 px-3 py-0.5 text-[10px] font-mono uppercase tracking-widest text-white/80">
+                Men &amp; Women
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 text-xs font-mono">
+              <div className="border-l-2 border-[#E04B56] pl-3">
+                <p className="text-[10px] text-white/50 uppercase tracking-wider">Founded By</p>
+                <p className="font-bold text-white mt-0.5 uppercase">Two Brothers</p>
+              </div>
+              <div className="border-l-2 border-white/25 pl-3">
+                <p className="text-[10px] text-white/50 uppercase tracking-wider">Fabric Weight</p>
+                <p className="font-bold text-white mt-0.5 uppercase">240–420 GSM</p>
+              </div>
+              <div className="border-l-2 border-white/25 pl-3">
+                <p className="text-[10px] text-white/50 uppercase tracking-wider">Dispatch</p>
+                <p className="font-bold text-white mt-0.5 uppercase">Within 24 Hrs</p>
+              </div>
+              <div className="border-l-2 border-[#E04B56] pl-3">
+                <p className="text-[10px] text-white/50 uppercase tracking-wider">Studio</p>
+                <p className="font-bold text-white mt-0.5 uppercase leading-snug">{studioCity}</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </section>
 
-      {/* 4-Column Quick Spec Strip */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 border-y-2 border-[#0E0E0E]/20 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#0E0E0E]/15">
-        {[
-          { label: 'Founded By', value: 'Two Brothers' },
-          { label: 'Fabric Weight', value: '240–420 GSM' },
-          { label: 'Dispatch', value: 'Within 24 Hrs' },
-          { label: 'Studio', value: studioCity },
-        ].map((spec) => (
-          <div key={spec.label} className="py-5 px-4 text-center">
-            <p className="text-[10px] font-mono uppercase tracking-widest text-[#52525B]">
-              {spec.label}
+      {/* Editorial Story Manifesto (Clean Typographic Two-Column) */}
+      <section className="rounded-2xl border border-black/10 bg-white p-6 sm:p-10 lg:p-14 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.08)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+          <div className="lg:col-span-4 space-y-3">
+            <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#8B0E18] font-bold">
+              Our Story
             </p>
-            <p className="text-xs sm:text-sm font-semibold uppercase text-[#0E0E0E] mt-1">
-              {spec.value}
+            <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-[#0E0E0E] leading-tight">
+              Two Brothers. One Vision.
+            </h2>
+            <div className="w-10 h-[2px] bg-[#0E0E0E] pt-0.5" />
+            <p className="text-xs text-[#52525B] leading-relaxed">
+              Every piece starts with proportion, heavyweight comfort, and everyday wearability.
             </p>
           </div>
-        ))}
-      </section>
 
-      {/* Editorial Story Manifesto */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        <div className="lg:col-span-4 space-y-3">
-          <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#8B0E18] font-bold">
-            Our Story
-          </p>
-          <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#0E0E0E] leading-tight">
-            Two Brothers. One Vision.
-          </h2>
-          <div className="w-12 h-[3px] bg-[#0E0E0E]" />
-          <p className="text-xs sm:text-sm text-[#52525B] leading-relaxed">
-            Every piece starts with proportion, heavyweight comfort, and everyday wearability.
-          </p>
-        </div>
-
-        <div className="lg:col-span-8 bg-white rounded-2xl border-2 border-[#0E0E0E]/20 p-6 sm:p-8 lg:p-10">
-          <div
-            className="redvein-richtext text-sm sm:text-[16px] text-[#27272A] leading-[1.75] [&>h1:first-child]:hidden [&>p:last-child]:mb-0"
-            dangerouslySetInnerHTML={{ __html: aboutHtml }}
-          />
+          <div className="lg:col-span-8">
+            <div
+              className="redvein-richtext text-sm sm:text-[16px] text-[#27272A] leading-[1.75] [&>h1:first-child]:hidden [&>p:last-child]:mb-0"
+              dangerouslySetInnerHTML={{ __html: aboutHtml }}
+            />
+          </div>
         </div>
       </section>
 
       {/* Brand Craft Metrics Strip */}
-      <section className="border-y-2 border-[#0E0E0E]/20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-[#0E0E0E]/15">
+      <section className="rounded-2xl border border-black/10 bg-white overflow-hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-black/10">
         {[
           {
             icon: Layers,
@@ -114,8 +155,8 @@ export function AboutPage() {
           },
         ].map((item) => (
           <div key={item.title} className="p-5 sm:p-6 flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-full border-2 border-[#0E0E0E]/25 text-[#0E0E0E] flex items-center justify-center shrink-0">
-              <item.icon className="w-4 h-4" strokeWidth={2.2} />
+            <div className="w-9 h-9 rounded-full bg-[#0E0E0E] text-white flex items-center justify-center shrink-0">
+              <item.icon className="w-4 h-4 text-[#E04B56]" />
             </div>
             <div>
               <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0E0E0E]">
@@ -127,8 +168,8 @@ export function AboutPage() {
         ))}
       </section>
 
-      {/* Three Bright Brand Philosophy Cards */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-5">
+      {/* Three Core Brand Philosophy Pillars */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-5">
         {[
           {
             stat: 'FORM & FUNCTION',
@@ -145,14 +186,14 @@ export function AboutPage() {
         ].map((item) => (
           <div
             key={item.stat}
-            className="rounded-2xl bg-[#F7F7F8] border-2 border-[#0E0E0E]/20 p-6 sm:p-7 flex flex-col gap-3"
+            className="rounded-2xl bg-[#0E0E0E] text-white p-7 sm:p-8 border border-black/20 flex flex-col gap-4 hover:border-[#8B0E18]/70 transition-colors"
           >
-            <div className="w-10 h-[3px] bg-[#8B0E18]" />
+            <div className="w-8 h-[2px] bg-[#8B0E18]" />
             <div>
-              <p className="font-display text-lg lg:text-xl font-bold tracking-tight uppercase text-[#0E0E0E]">
+              <p className="font-display text-xl lg:text-2xl font-extrabold tracking-tight uppercase">
                 {item.stat}
               </p>
-              <p className="text-xs font-mono text-[#52525B] mt-2 uppercase leading-relaxed tracking-wide">
+              <p className="text-xs font-mono text-white/75 mt-2 uppercase leading-relaxed tracking-wide">
                 {item.label}
               </p>
             </div>
@@ -160,13 +201,13 @@ export function AboutPage() {
         ))}
       </section>
 
-      {/* Bright Bottom Shop CTA */}
-      <section className="rounded-2xl border-2 border-[#0E0E0E]/20 bg-[#F7F7F8] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Bottom Editorial Shop CTA */}
+      <section className="rounded-2xl border border-black/10 bg-[#F4F4F5] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#8B0E18] font-bold">
             REDVEIN Collection
           </p>
-          <h2 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight text-[#0E0E0E] mt-1">
+          <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase tracking-tight text-[#0E0E0E] mt-1">
             Wear Your Own Style
           </h2>
           <p className="text-xs sm:text-sm text-[#52525B] mt-1">
@@ -176,14 +217,14 @@ export function AboutPage() {
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Link
             to="/shop"
-            className="inline-flex items-center gap-2 rounded-full bg-[#0E0E0E] text-white px-6 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#3A3A3A] transition-colors"
+            className="inline-flex items-center gap-2 rounded-full bg-[#0E0E0E] text-white px-6 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#8B0E18] transition-colors"
           >
             <span>Shop All</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
           <Link
             to="/new-arrivals"
-            className="inline-flex items-center gap-2 rounded-full border-2 border-[#0E0E0E]/25 bg-white text-[#0E0E0E] px-5 py-2.5 text-[11px] font-mono font-bold uppercase tracking-[0.16em] hover:border-[#0E0E0E] transition-colors"
+            className="inline-flex items-center gap-2 rounded-full border border-black/25 bg-white text-[#0E0E0E] px-5 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:border-[#0E0E0E] transition-colors"
           >
             New Arrivals
           </Link>
@@ -221,76 +262,98 @@ export function ContactPage() {
   };
 
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 sm:space-y-10">
-      {/* Open Editorial Header */}
-      <section className="text-center max-w-2xl mx-auto space-y-3 pb-2">
-        <p className="text-[11px] font-mono uppercase tracking-[0.24em] text-[#8B0E18] font-bold">
-          Support
-        </p>
-        <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold uppercase tracking-tight text-[#0E0E0E]">
-          Contact Us
-        </h1>
-        <p className="text-sm text-[#52525B] leading-relaxed">
-          Questions about orders, sizing, or exchanges? Reach out below — our team replies within 24 hours.
-        </p>
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
+      {/* Dark Architectural Header */}
+      <section className="rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.3)]">
+        <div>
+          <div className="inline-flex items-center gap-2.5 mb-2">
+            <span className="w-5 h-[1.5px] bg-[#E04B56]" />
+            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
+              Customer Support
+            </span>
+          </div>
+          <h1 className="font-display text-3xl sm:text-5xl font-black uppercase tracking-tight">
+            Contact Us
+          </h1>
+          <p className="text-xs sm:text-sm text-white/70 mt-2 max-w-lg">
+            Questions about orders, sizing, or exchanges? Reach out to our studio team directly.
+          </p>
+        </div>
+        <span className="inline-flex items-center rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-[10px] font-mono uppercase tracking-widest text-white/85 shrink-0 self-start sm:self-auto">
+          Replies Within 24 Hours
+        </span>
       </section>
 
-      {/* 3-Column Quick Contact Strip */}
-      <section className="grid grid-cols-1 md:grid-cols-3 border-y-2 border-[#0E0E0E]/20 divide-y-2 md:divide-y-0 md:divide-x-2 divide-[#0E0E0E]/15">
-        <div className="py-5 px-4 sm:px-6 flex items-center gap-3.5 md:justify-center">
-          <span className="w-10 h-10 rounded-full border-2 border-[#0E0E0E]/25 flex items-center justify-center shrink-0 text-[#0E0E0E]">
-            <MapPin className="w-4 h-4" strokeWidth={2.2} />
-          </span>
-          <div className="min-w-0">
-            <p className="text-[10px] font-mono uppercase tracking-widest text-[#52525B] font-semibold">Location</p>
-            <p className="text-xs sm:text-sm font-semibold text-[#0E0E0E] mt-0.5">
-              {contact.address || 'Pudukkottai, Tamil Nadu, India'}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
+        <div className="lg:col-span-5 rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-8 space-y-6 font-mono text-xs flex flex-col justify-between">
+          <div className="space-y-5">
+            <div>
+              <p className="text-[10px] uppercase tracking-[0.2em] text-[#E04B56] font-bold">Direct Desk</p>
+              <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase mt-1">
+                Studio Support
+              </h2>
+            </div>
+
+            <div className="space-y-4">
+              <div className="flex items-start gap-3.5">
+                <span className="w-9 h-9 rounded-full bg-white/10 text-[#E04B56] flex items-center justify-center shrink-0">
+                  <MapPin className="w-4 h-4" />
+                </span>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-white/50">Location</p>
+                  <p className="text-white/90 mt-0.5 leading-relaxed">
+                    {contact.address || 'Pudukkottai, Tamil Nadu, India'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3.5">
+                <span className="w-9 h-9 rounded-full bg-white/10 text-[#E04B56] flex items-center justify-center shrink-0">
+                  <Mail className="w-4 h-4" />
+                </span>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-white/50">Email</p>
+                  <a
+                    href={`mailto:${contact.email || 'redvein.co@gmail.com'}`}
+                    className="text-white/90 hover:text-[#E04B56] transition-colors mt-0.5 inline-block"
+                  >
+                    {contact.email || 'redvein.co@gmail.com'}
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3.5">
+                <span className="w-9 h-9 rounded-full bg-white/10 text-[#E04B56] flex items-center justify-center shrink-0">
+                  <Phone className="w-4 h-4" />
+                </span>
+                <div>
+                  <p className="text-[10px] uppercase tracking-wider text-white/50">Phone</p>
+                  <a
+                    href={`tel:${(contact.phone || '+91 9677493165').replace(/\s+/g, '')}`}
+                    className="text-white/90 hover:text-[#E04B56] transition-colors mt-0.5 inline-block"
+                  >
+                    {contact.phone || '+91 9677493165'}
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="pt-5 border-t border-white/15">
+            <p className="text-[10px] uppercase tracking-widest text-white/55 mb-3">
+              Follow Our Channels
             </p>
+            <SocialLinks size="lg" />
           </div>
         </div>
 
-        <div className="py-5 px-4 sm:px-6 flex items-center gap-3.5 md:justify-center">
-          <span className="w-10 h-10 rounded-full border-2 border-[#0E0E0E]/25 flex items-center justify-center shrink-0 text-[#0E0E0E]">
-            <Mail className="w-4 h-4" strokeWidth={2.2} />
-          </span>
-          <div className="min-w-0">
-            <p className="text-[10px] font-mono uppercase tracking-widest text-[#52525B] font-semibold">Email</p>
-            <a
-              href={`mailto:${contact.email || 'redvein.co@gmail.com'}`}
-              className="text-xs sm:text-sm font-semibold text-[#0E0E0E] hover:underline mt-0.5 inline-block break-all"
-            >
-              {contact.email || 'redvein.co@gmail.com'}
-            </a>
-          </div>
-        </div>
-
-        <div className="py-5 px-4 sm:px-6 flex items-center gap-3.5 md:justify-center">
-          <span className="w-10 h-10 rounded-full border-2 border-[#0E0E0E]/25 flex items-center justify-center shrink-0 text-[#0E0E0E]">
-            <Phone className="w-4 h-4" strokeWidth={2.2} />
-          </span>
-          <div className="min-w-0">
-            <p className="text-[10px] font-mono uppercase tracking-widest text-[#52525B] font-semibold">Phone</p>
-            <a
-              href={`tel:${(contact.phone || '+91 9677493165').replace(/\s+/g, '')}`}
-              className="text-xs sm:text-sm font-semibold text-[#0E0E0E] hover:underline mt-0.5 inline-block"
-            >
-              {contact.phone || '+91 9677493165'}
-            </a>
-          </div>
-        </div>
-      </section>
-
-      {/* Main Split: Form + Customer Care Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-8 bg-white rounded-2xl border-2 border-[#0E0E0E]/20 p-6 sm:p-8 lg:p-10 space-y-5 text-xs font-mono"
+          className="lg:col-span-7 bg-white rounded-2xl border border-black/10 p-6 sm:p-8 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.08)] space-y-5 text-xs font-mono"
         >
-          <div className="border-b-2 border-[#0E0E0E]/15 pb-4">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#8B0E18] font-bold">
-              Write to Us
-            </p>
-            <h2 className="font-display text-xl sm:text-2xl font-bold uppercase mt-0.5 text-[#0E0E0E]">
+          <div className="border-b border-black/10 pb-4">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#8B0E18] font-bold">Message Us</p>
+            <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase mt-0.5 text-[#0E0E0E]">
               Send an Enquiry
             </h2>
           </div>
@@ -371,54 +434,6 @@ export function ContactPage() {
             <Send className="w-3.5 h-3.5" /> {sending ? 'Sending...' : 'Submit Enquiry'}
           </button>
         </form>
-
-        <aside className="lg:col-span-4 rounded-2xl bg-[#F7F7F8] border-2 border-[#0E0E0E]/20 text-[#0E0E0E] p-7 sm:p-8 space-y-6 font-mono text-xs">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#8B0E18] font-bold">
-              Help Desk
-            </p>
-            <h2 className="font-display text-xl sm:text-2xl font-bold uppercase mt-1 text-[#0E0E0E]">
-              Customer Care
-            </h2>
-            <p className="text-[#52525B] mt-2.5 leading-relaxed font-sans text-sm">
-              Need help picking a size, checking an order status, or requesting a 7-day size exchange? Our team responds within 24 hours.
-            </p>
-          </div>
-
-          <div className="border-t-2 border-[#0E0E0E]/15 pt-5 space-y-2.5">
-            <p className="text-[10px] uppercase tracking-widest text-[#52525B] font-semibold">Quick Links</p>
-            <div className="flex flex-col gap-1">
-              <Link
-                to="/track-order"
-                className="flex items-center justify-between py-2.5 border-b-2 border-[#0E0E0E]/10 text-[#0E0E0E] font-semibold hover:opacity-70 transition-opacity group"
-              >
-                <span>Track Your Order</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-              <Link
-                to="/return-refund-policy"
-                className="flex items-center justify-between py-2.5 border-b-2 border-[#0E0E0E]/10 text-[#0E0E0E] font-semibold hover:opacity-70 transition-opacity group"
-              >
-                <span>Size Exchange Policy</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-              <Link
-                to="/about"
-                className="flex items-center justify-between py-2.5 text-[#0E0E0E] font-semibold hover:opacity-70 transition-opacity group"
-              >
-                <span>About REDVEIN</span>
-                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
-              </Link>
-            </div>
-          </div>
-
-          <div className="pt-4 border-t-2 border-[#0E0E0E]/15">
-            <p className="text-[10px] uppercase tracking-widest text-[#52525B] mb-3">
-              Connect With Us
-            </p>
-            <SocialLinks size="lg" variant="dark" />
-          </div>
-        </aside>
       </div>
     </div>
   );
@@ -450,70 +465,69 @@ export function PolicyPage({ type }) {
   const richHtml = normalizeToHtml(config.content);
 
   return (
-    <div className="max-w-[1120px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8">
-      {/* Open Centered Editorial Header */}
-      <section className="text-center max-w-2xl mx-auto space-y-3 pb-2">
-        <p className="text-[11px] font-mono uppercase tracking-[0.24em] text-[#8B0E18] font-bold">
-          Store Policy
-        </p>
-        <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold uppercase tracking-tight text-[#0E0E0E]">
-          {config.title}
-        </h1>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
+      <section className="rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-10 flex flex-col md:flex-row md:items-end justify-between gap-4 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.3)]">
+        <div>
+          <div className="inline-flex items-center gap-2.5 mb-2">
+            <span className="w-5 h-[1.5px] bg-[#E04B56]" />
+            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
+              REDVEIN Store Policy
+            </span>
+          </div>
+          <h1 className="font-display text-3xl sm:text-4xl font-black uppercase tracking-tight">
+            {config.title}
+          </h1>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          {[
+            { key: 'returns', to: '/return-refund-policy', label: 'Exchange Policy' },
+            { key: 'privacy', to: '/privacy-policy', label: 'Privacy Policy' },
+            { key: 'terms', to: '/terms-conditions', label: 'Terms' },
+          ].map((tab) => (
+            <Link
+              key={tab.key}
+              to={tab.to}
+              className={`rounded-full px-3.5 py-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider border transition-colors ${
+                type === tab.key
+                  ? 'bg-white text-[#0E0E0E] border-white'
+                  : 'border-white/25 text-white/80 hover:border-white hover:text-white'
+              }`}
+            >
+              {tab.label}
+            </Link>
+          ))}
+        </div>
       </section>
 
-      {/* Hairline Policy Navigation Strip */}
-      <nav
-        aria-label="Store Policy Navigation"
-        className="border-y-2 border-[#0E0E0E]/20 py-3.5 flex flex-wrap items-center justify-center gap-2 sm:gap-3"
-      >
-        {[
-          { key: 'returns', to: '/return-refund-policy', label: 'Exchange Policy' },
-          { key: 'privacy', to: '/privacy-policy', label: 'Privacy Policy' },
-          { key: 'terms', to: '/terms-conditions', label: 'Terms & Conditions' },
-        ].map((tab) => (
-          <Link
-            key={tab.key}
-            to={tab.to}
-            className={`rounded-full px-4 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider border-2 transition-colors ${
-              type === tab.key
-                ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
-                : 'bg-white border-[#0E0E0E]/25 text-[#3A3A3A] hover:border-[#0E0E0E] hover:text-[#0E0E0E]'
-            }`}
-          >
-            {tab.label}
-          </Link>
-        ))}
-      </nav>
-
-      {/* Main Policy Content */}
-      <div className="bg-white rounded-2xl border-2 border-[#0E0E0E]/20 p-6 sm:p-10 lg:p-12 space-y-8">
+      <div className="bg-white rounded-2xl border border-black/10 p-6 sm:p-10 lg:p-12 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.08)] space-y-8">
         {type === 'returns' && (
           <div className="space-y-6">
-            <div className="rounded-2xl bg-[#F7F7F8] border-2 border-[#0E0E0E]/20 p-6 space-y-2.5">
+            <div className="rounded-xl bg-[#0E0E0E] text-white p-6 space-y-2.5">
               <div className="flex items-center gap-3">
-                <span className="w-10 h-10 rounded-full border-2 border-[#0E0E0E]/25 bg-white text-[#0E0E0E] flex items-center justify-center shrink-0">
-                  <RefreshCw className="w-4 h-4" strokeWidth={2.2} />
+                <span className="w-9 h-9 rounded-full bg-white/10 text-[#E04B56] flex items-center justify-center shrink-0">
+                  <RefreshCw className="w-4 h-4" />
                 </span>
-                <h2 className="font-display text-lg sm:text-xl font-bold uppercase text-[#0E0E0E]">
+                <h2 className="font-display text-lg sm:text-xl font-extrabold uppercase">
                   {exchange.headline || '7-DAY SIZE EXCHANGE POLICY'}
                 </h2>
               </div>
-              <p className="text-sm text-[#52525B] leading-relaxed">
+              <p className="text-sm text-white/80 leading-relaxed">
                 {exchange.shortNotice ||
                   'We do not accept returns, but you can easily exchange your size within 7 days of delivery.'}
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
-              <div className="rounded-xl border-2 border-[#0E0E0E]/20 bg-[#F7F7F8] p-5 space-y-1.5">
+              <div className="rounded-xl border border-black/10 bg-[#FAFAFA] p-5 space-y-1.5">
                 <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
                   Exchange Eligibility Window
                 </h3>
-                <p className="font-display text-2xl font-bold text-[#0E0E0E]">
+                <p className="font-display text-2xl font-extrabold text-[#0E0E0E]">
                   {exchange.eligibilityWindowDays || 7} Days from Delivery
                 </p>
               </div>
-              <div className="rounded-xl border-2 border-[#0E0E0E]/20 bg-[#F7F7F8] p-5 space-y-1.5">
+              <div className="rounded-xl border border-black/10 bg-[#FAFAFA] p-5 space-y-1.5">
                 <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
                   Payment Policy
                 </h3>
@@ -536,8 +550,8 @@ export function PolicyPage({ type }) {
                 </h3>
                 <p>{exchange.instructions}</p>
               </div>
-              <div className="flex items-start gap-3 rounded-xl bg-[#F7F7F8] border-2 border-[#0E0E0E]/20 p-4 text-xs text-[#27272A]">
-                <ShieldAlert className="w-4 h-4 text-[#8B0E18] shrink-0 mt-0.5" strokeWidth={2.2} />
+              <div className="flex items-start gap-3 rounded-xl bg-[#F4F4F5] border border-black/10 p-4 text-xs text-[#27272A]">
+                <ShieldAlert className="w-4 h-4 text-[#8B0E18] shrink-0 mt-0.5" />
                 <p>{exchange.nonExchangeableNote}</p>
               </div>
             </div>
@@ -546,25 +560,11 @@ export function PolicyPage({ type }) {
 
         <div
           className={`redvein-richtext text-sm sm:text-[15px] text-[#27272A] leading-relaxed ${
-            type === 'returns' ? 'border-t-2 border-[#0E0E0E]/15 pt-6' : ''
+            type === 'returns' ? 'border-t border-black/10 pt-6' : ''
           }`}
           dangerouslySetInnerHTML={{ __html: richHtml }}
         />
       </div>
-
-      {/* Bright Help Footer Strip */}
-      <section className="rounded-2xl border-2 border-[#0E0E0E]/20 bg-[#F7F7F8] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <p className="text-xs sm:text-sm text-[#3A3A3A]">
-          Have a question about this policy? Our Customer Care team is happy to help.
-        </p>
-        <Link
-          to="/contact"
-          className="w-fit inline-flex items-center gap-2 rounded-full bg-[#0E0E0E] text-white px-5 py-2 text-[11px] font-mono font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] transition-colors shrink-0"
-        >
-          <span>Contact Us</span>
-          <ArrowRight className="w-3.5 h-3.5" />
-        </Link>
-      </section>
     </div>
   );
 }
