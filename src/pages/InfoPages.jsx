@@ -48,7 +48,7 @@ export function AboutPage() {
       </section>
 
       {/* 4-Column Quick Spec Strip */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 border-y border-black/10 divide-y lg:divide-y-0 lg:divide-x divide-black/10">
+      <section className="grid grid-cols-2 lg:grid-cols-4 border-y-2 border-[#0E0E0E]/20 divide-y-2 lg:divide-y-0 lg:divide-x-2 divide-[#0E0E0E]/15">
         {[
           { label: 'Founded By', value: 'Two Brothers' },
           { label: 'Fabric Weight', value: '240–420 GSM' },
@@ -72,16 +72,16 @@ export function AboutPage() {
           <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#8B0E18] font-bold">
             Our Story
           </p>
-          <h2 className="font-display text-2xl sm:text-3xl font-semibold uppercase tracking-tight text-[#0E0E0E] leading-tight">
+          <h2 className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-tight text-[#0E0E0E] leading-tight">
             Two Brothers. One Vision.
           </h2>
-          <div className="w-10 h-[1.5px] bg-[#0E0E0E]" />
+          <div className="w-12 h-[3px] bg-[#0E0E0E]" />
           <p className="text-xs sm:text-sm text-[#52525B] leading-relaxed">
             Every piece starts with proportion, heavyweight comfort, and everyday wearability.
           </p>
         </div>
 
-        <div className="lg:col-span-8 bg-white rounded-2xl border border-black/10 p-6 sm:p-8 lg:p-10">
+        <div className="lg:col-span-8 bg-white rounded-2xl border-2 border-[#0E0E0E]/20 p-6 sm:p-8 lg:p-10">
           <div
             className="redvein-richtext text-sm sm:text-[16px] text-[#27272A] leading-[1.75] [&>h1:first-child]:hidden [&>p:last-child]:mb-0"
             dangerouslySetInnerHTML={{ __html: aboutHtml }}
@@ -90,7 +90,7 @@ export function AboutPage() {
       </section>
 
       {/* Brand Craft Metrics Strip */}
-      <section className="border-y border-black/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-black/10">
+      <section className="border-y-2 border-[#0E0E0E]/20 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-[#0E0E0E]/15">
         {[
           {
             icon: Layers,
@@ -114,11 +114,11 @@ export function AboutPage() {
           },
         ].map((item) => (
           <div key={item.title} className="p-5 sm:p-6 flex items-start gap-3.5">
-            <div className="w-9 h-9 rounded-full border border-black/15 text-[#0E0E0E] flex items-center justify-center shrink-0">
-              <item.icon className="w-4 h-4" />
+            <div className="w-10 h-10 rounded-full border-2 border-[#0E0E0E]/25 text-[#0E0E0E] flex items-center justify-center shrink-0">
+              <item.icon className="w-4 h-4" strokeWidth={2.2} />
             </div>
             <div>
-              <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#0E0E0E]">
+              <h2 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0E0E0E]">
                 {item.title}
               </h2>
               <p className="text-xs text-[#52525B] mt-1 leading-relaxed">{item.desc}</p>
@@ -145,11 +145,11 @@ export function AboutPage() {
         ].map((item) => (
           <div
             key={item.stat}
-            className="rounded-2xl bg-[#F7F7F8] border border-black/10 p-6 sm:p-7 flex flex-col gap-3"
+            className="rounded-2xl bg-[#F7F7F8] border-2 border-[#0E0E0E]/20 p-6 sm:p-7 flex flex-col gap-3"
           >
-            <div className="w-8 h-[2px] bg-[#8B0E18]" />
+            <div className="w-10 h-[3px] bg-[#8B0E18]" />
             <div>
-              <p className="font-display text-lg lg:text-xl font-semibold tracking-tight uppercase text-[#0E0E0E]">
+              <p className="font-display text-lg lg:text-xl font-bold tracking-tight uppercase text-[#0E0E0E]">
                 {item.stat}
               </p>
               <p className="text-xs font-mono text-[#52525B] mt-2 uppercase leading-relaxed tracking-wide">
@@ -161,12 +161,12 @@ export function AboutPage() {
       </section>
 
       {/* Bright Bottom Shop CTA */}
-      <section className="rounded-2xl border border-black/10 bg-[#F7F7F8] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <section className="rounded-2xl border-2 border-[#0E0E0E]/20 bg-[#F7F7F8] p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-[10px] font-mono uppercase tracking-[0.22em] text-[#8B0E18] font-bold">
             REDVEIN Collection
           </p>
-          <h2 className="font-display text-xl sm:text-2xl font-semibold uppercase tracking-tight text-[#0E0E0E] mt-1">
+          <h2 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-tight text-[#0E0E0E] mt-1">
             Wear Your Own Style
           </h2>
           <p className="text-xs sm:text-sm text-[#52525B] mt-1">
@@ -183,7 +183,7 @@ export function AboutPage() {
           </Link>
           <Link
             to="/new-arrivals"
-            className="inline-flex items-center gap-2 rounded-full border border-black/20 bg-white text-[#0E0E0E] px-5 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:border-[#0E0E0E] transition-colors"
+            className="inline-flex items-center gap-2 rounded-full border-2 border-[#0E0E0E]/25 bg-white text-[#0E0E0E] px-5 py-2.5 text-[11px] font-mono font-bold uppercase tracking-[0.16em] hover:border-[#0E0E0E] transition-colors"
           >
             New Arrivals
           </Link>
@@ -236,28 +236,28 @@ export function ContactPage() {
       </section>
 
       {/* 3-Column Quick Contact Strip */}
-      <section className="grid grid-cols-1 md:grid-cols-3 border-y border-black/10 divide-y md:divide-y-0 md:divide-x divide-black/10">
+      <section className="grid grid-cols-1 md:grid-cols-3 border-y-2 border-[#0E0E0E]/20 divide-y-2 md:divide-y-0 md:divide-x-2 divide-[#0E0E0E]/15">
         <div className="py-5 px-4 sm:px-6 flex items-center gap-3.5 md:justify-center">
-          <span className="w-10 h-10 rounded-full border border-black/15 flex items-center justify-center shrink-0 text-[#0E0E0E]">
-            <MapPin className="w-4 h-4" />
+          <span className="w-10 h-10 rounded-full border-2 border-[#0E0E0E]/25 flex items-center justify-center shrink-0 text-[#0E0E0E]">
+            <MapPin className="w-4 h-4" strokeWidth={2.2} />
           </span>
           <div className="min-w-0">
-            <p className="text-[10px] font-mono uppercase tracking-widest text-[#52525B]">Location</p>
-            <p className="text-xs sm:text-sm font-medium text-[#0E0E0E] mt-0.5">
+            <p className="text-[10px] font-mono uppercase tracking-widest text-[#52525B] font-semibold">Location</p>
+            <p className="text-xs sm:text-sm font-semibold text-[#0E0E0E] mt-0.5">
               {contact.address || 'Pudukkottai, Tamil Nadu, India'}
             </p>
           </div>
         </div>
 
         <div className="py-5 px-4 sm:px-6 flex items-center gap-3.5 md:justify-center">
-          <span className="w-10 h-10 rounded-full border border-black/15 flex items-center justify-center shrink-0 text-[#0E0E0E]">
-            <Mail className="w-4 h-4" />
+          <span className="w-10 h-10 rounded-full border-2 border-[#0E0E0E]/25 flex items-center justify-center shrink-0 text-[#0E0E0E]">
+            <Mail className="w-4 h-4" strokeWidth={2.2} />
           </span>
           <div className="min-w-0">
-            <p className="text-[10px] font-mono uppercase tracking-widest text-[#52525B]">Email</p>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-[#52525B] font-semibold">Email</p>
             <a
               href={`mailto:${contact.email || 'redvein.co@gmail.com'}`}
-              className="text-xs sm:text-sm font-medium text-[#0E0E0E] hover:underline mt-0.5 inline-block break-all"
+              className="text-xs sm:text-sm font-semibold text-[#0E0E0E] hover:underline mt-0.5 inline-block break-all"
             >
               {contact.email || 'redvein.co@gmail.com'}
             </a>
@@ -265,14 +265,14 @@ export function ContactPage() {
         </div>
 
         <div className="py-5 px-4 sm:px-6 flex items-center gap-3.5 md:justify-center">
-          <span className="w-10 h-10 rounded-full border border-black/15 flex items-center justify-center shrink-0 text-[#0E0E0E]">
-            <Phone className="w-4 h-4" />
+          <span className="w-10 h-10 rounded-full border-2 border-[#0E0E0E]/25 flex items-center justify-center shrink-0 text-[#0E0E0E]">
+            <Phone className="w-4 h-4" strokeWidth={2.2} />
           </span>
           <div className="min-w-0">
-            <p className="text-[10px] font-mono uppercase tracking-widest text-[#52525B]">Phone</p>
+            <p className="text-[10px] font-mono uppercase tracking-widest text-[#52525B] font-semibold">Phone</p>
             <a
               href={`tel:${(contact.phone || '+91 9677493165').replace(/\s+/g, '')}`}
-              className="text-xs sm:text-sm font-medium text-[#0E0E0E] hover:underline mt-0.5 inline-block"
+              className="text-xs sm:text-sm font-semibold text-[#0E0E0E] hover:underline mt-0.5 inline-block"
             >
               {contact.phone || '+91 9677493165'}
             </a>
@@ -284,13 +284,13 @@ export function ContactPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-8 bg-white rounded-2xl border border-black/10 p-6 sm:p-8 lg:p-10 space-y-5 text-xs font-mono"
+          className="lg:col-span-8 bg-white rounded-2xl border-2 border-[#0E0E0E]/20 p-6 sm:p-8 lg:p-10 space-y-5 text-xs font-mono"
         >
-          <div className="border-b border-black/10 pb-4">
+          <div className="border-b-2 border-[#0E0E0E]/15 pb-4">
             <p className="text-[10px] uppercase tracking-[0.2em] text-[#8B0E18] font-bold">
               Write to Us
             </p>
-            <h2 className="font-display text-xl sm:text-2xl font-semibold uppercase mt-0.5 text-[#0E0E0E]">
+            <h2 className="font-display text-xl sm:text-2xl font-bold uppercase mt-0.5 text-[#0E0E0E]">
               Send an Enquiry
             </h2>
           </div>
@@ -372,12 +372,12 @@ export function ContactPage() {
           </button>
         </form>
 
-        <aside className="lg:col-span-4 rounded-2xl bg-[#F7F7F8] border border-black/10 text-[#0E0E0E] p-7 sm:p-8 space-y-6 font-mono text-xs">
+        <aside className="lg:col-span-4 rounded-2xl bg-[#F7F7F8] border-2 border-[#0E0E0E]/20 text-[#0E0E0E] p-7 sm:p-8 space-y-6 font-mono text-xs">
           <div>
             <p className="text-[10px] uppercase tracking-[0.2em] text-[#8B0E18] font-bold">
               Help Desk
             </p>
-            <h2 className="font-display text-xl sm:text-2xl font-semibold uppercase mt-1 text-[#0E0E0E]">
+            <h2 className="font-display text-xl sm:text-2xl font-bold uppercase mt-1 text-[#0E0E0E]">
               Customer Care
             </h2>
             <p className="text-[#52525B] mt-2.5 leading-relaxed font-sans text-sm">
@@ -385,26 +385,26 @@ export function ContactPage() {
             </p>
           </div>
 
-          <div className="border-t border-black/10 pt-5 space-y-2.5">
-            <p className="text-[10px] uppercase tracking-widest text-[#52525B]">Quick Links</p>
+          <div className="border-t-2 border-[#0E0E0E]/15 pt-5 space-y-2.5">
+            <p className="text-[10px] uppercase tracking-widest text-[#52525B] font-semibold">Quick Links</p>
             <div className="flex flex-col gap-1">
               <Link
                 to="/track-order"
-                className="flex items-center justify-between py-2.5 border-b border-black/10 text-[#0E0E0E] hover:opacity-70 transition-opacity group"
+                className="flex items-center justify-between py-2.5 border-b-2 border-[#0E0E0E]/10 text-[#0E0E0E] font-semibold hover:opacity-70 transition-opacity group"
               >
                 <span>Track Your Order</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
                 to="/return-refund-policy"
-                className="flex items-center justify-between py-2.5 border-b border-black/10 text-[#0E0E0E] hover:opacity-70 transition-opacity group"
+                className="flex items-center justify-between py-2.5 border-b-2 border-[#0E0E0E]/10 text-[#0E0E0E] font-semibold hover:opacity-70 transition-opacity group"
               >
                 <span>Size Exchange Policy</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
               </Link>
               <Link
                 to="/about"
-                className="flex items-center justify-between py-2.5 text-[#0E0E0E] hover:opacity-70 transition-opacity group"
+                className="flex items-center justify-between py-2.5 text-[#0E0E0E] font-semibold hover:opacity-70 transition-opacity group"
               >
                 <span>About REDVEIN</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -412,7 +412,7 @@ export function ContactPage() {
             </div>
           </div>
 
-          <div className="pt-4 border-t border-black/10">
+          <div className="pt-4 border-t-2 border-[#0E0E0E]/15">
             <p className="text-[10px] uppercase tracking-widest text-[#52525B] mb-3">
               Connect With Us
             </p>
@@ -464,7 +464,7 @@ export function PolicyPage({ type }) {
       {/* Hairline Policy Navigation Strip */}
       <nav
         aria-label="Store Policy Navigation"
-        className="border-y border-black/10 py-3.5 flex flex-wrap items-center justify-center gap-2 sm:gap-3"
+        className="border-y-2 border-[#0E0E0E]/20 py-3.5 flex flex-wrap items-center justify-center gap-2 sm:gap-3"
       >
         {[
           { key: 'returns', to: '/return-refund-policy', label: 'Exchange Policy' },
@@ -474,10 +474,10 @@ export function PolicyPage({ type }) {
           <Link
             key={tab.key}
             to={tab.to}
-            className={`rounded-full px-4 py-1.5 text-[11px] font-mono font-semibold uppercase tracking-wider border transition-colors ${
+            className={`rounded-full px-4 py-1.5 text-[11px] font-mono font-bold uppercase tracking-wider border-2 transition-colors ${
               type === tab.key
                 ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
-                : 'bg-white border-black/15 text-[#3A3A3A] hover:border-[#0E0E0E] hover:text-[#0E0E0E]'
+                : 'bg-white border-[#0E0E0E]/25 text-[#3A3A3A] hover:border-[#0E0E0E] hover:text-[#0E0E0E]'
             }`}
           >
             {tab.label}
@@ -486,15 +486,15 @@ export function PolicyPage({ type }) {
       </nav>
 
       {/* Main Policy Content */}
-      <div className="bg-white rounded-2xl border border-black/10 p-6 sm:p-10 lg:p-12 space-y-8">
+      <div className="bg-white rounded-2xl border-2 border-[#0E0E0E]/20 p-6 sm:p-10 lg:p-12 space-y-8">
         {type === 'returns' && (
           <div className="space-y-6">
-            <div className="rounded-2xl bg-[#F7F7F8] border border-black/10 p-6 space-y-2.5">
+            <div className="rounded-2xl bg-[#F7F7F8] border-2 border-[#0E0E0E]/20 p-6 space-y-2.5">
               <div className="flex items-center gap-3">
-                <span className="w-9 h-9 rounded-full border border-black/15 bg-white text-[#0E0E0E] flex items-center justify-center shrink-0">
-                  <RefreshCw className="w-4 h-4" />
+                <span className="w-10 h-10 rounded-full border-2 border-[#0E0E0E]/25 bg-white text-[#0E0E0E] flex items-center justify-center shrink-0">
+                  <RefreshCw className="w-4 h-4" strokeWidth={2.2} />
                 </span>
-                <h2 className="font-display text-lg sm:text-xl font-semibold uppercase text-[#0E0E0E]">
+                <h2 className="font-display text-lg sm:text-xl font-bold uppercase text-[#0E0E0E]">
                   {exchange.headline || '7-DAY SIZE EXCHANGE POLICY'}
                 </h2>
               </div>
@@ -505,19 +505,19 @@ export function PolicyPage({ type }) {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs sm:text-sm">
-              <div className="rounded-xl border border-black/10 bg-[#F7F7F8] p-5 space-y-1.5">
-                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#52525B]">
+              <div className="rounded-xl border-2 border-[#0E0E0E]/20 bg-[#F7F7F8] p-5 space-y-1.5">
+                <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
                   Exchange Eligibility Window
                 </h3>
-                <p className="font-display text-2xl font-semibold text-[#0E0E0E]">
+                <p className="font-display text-2xl font-bold text-[#0E0E0E]">
                   {exchange.eligibilityWindowDays || 7} Days from Delivery
                 </p>
               </div>
-              <div className="rounded-xl border border-black/10 bg-[#F7F7F8] p-5 space-y-1.5">
-                <h3 className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#52525B]">
+              <div className="rounded-xl border-2 border-[#0E0E0E]/20 bg-[#F7F7F8] p-5 space-y-1.5">
+                <h3 className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#52525B]">
                   Payment Policy
                 </h3>
-                <p className="font-semibold text-[#0E0E0E] text-base pt-1">
+                <p className="font-bold text-[#0E0E0E] text-base pt-1">
                   Prepaid Online Only (COD Not Available)
                 </p>
               </div>
@@ -525,19 +525,19 @@ export function PolicyPage({ type }) {
 
             <div className="space-y-4 text-sm text-[#3F3F46] leading-relaxed">
               <div>
-                <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#0E0E0E] mb-1.5">
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0E0E0E] mb-1.5">
                   Exchange Conditions
                 </h3>
                 <p>{exchange.conditions}</p>
               </div>
               <div>
-                <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-[#0E0E0E] mb-1.5">
+                <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-[#0E0E0E] mb-1.5">
                   How To Request An Exchange
                 </h3>
                 <p>{exchange.instructions}</p>
               </div>
-              <div className="flex items-start gap-3 rounded-xl bg-[#F7F7F8] border border-black/10 p-4 text-xs text-[#27272A]">
-                <ShieldAlert className="w-4 h-4 text-[#8B0E18] shrink-0 mt-0.5" />
+              <div className="flex items-start gap-3 rounded-xl bg-[#F7F7F8] border-2 border-[#0E0E0E]/20 p-4 text-xs text-[#27272A]">
+                <ShieldAlert className="w-4 h-4 text-[#8B0E18] shrink-0 mt-0.5" strokeWidth={2.2} />
                 <p>{exchange.nonExchangeableNote}</p>
               </div>
             </div>
@@ -546,14 +546,14 @@ export function PolicyPage({ type }) {
 
         <div
           className={`redvein-richtext text-sm sm:text-[15px] text-[#27272A] leading-relaxed ${
-            type === 'returns' ? 'border-t border-black/10 pt-6' : ''
+            type === 'returns' ? 'border-t-2 border-[#0E0E0E]/15 pt-6' : ''
           }`}
           dangerouslySetInnerHTML={{ __html: richHtml }}
         />
       </div>
 
       {/* Bright Help Footer Strip */}
-      <section className="rounded-2xl border border-black/10 bg-[#F7F7F8] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <section className="rounded-2xl border-2 border-[#0E0E0E]/20 bg-[#F7F7F8] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <p className="text-xs sm:text-sm text-[#3A3A3A]">
           Have a question about this policy? Our Customer Care team is happy to help.
         </p>
