@@ -1,14 +1,17 @@
 import { Link } from 'react-router-dom';
-import { Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import SocialLinks from './SocialLinks';
-import BrandLogo, { BrandWordmark } from './BrandLogo';
+import BrandLogo, { BrandWordmark, renderBrandText } from './BrandLogo';
 import { prefetchRouteForPath } from '../utils/prefetch';
 
 export default function Footer() {
-  const { settings, categories } = useStore();
+  const { settings } = useStore();
   const contact = settings?.contactInfo || {};
   const brandName = settings?.storeName || 'REDVEIN';
+  const email = contact.email || 'redvein.co@gmail.com';
+  const phone = contact.phone || '+91 9677493165';
+  const address = contact.address || 'Pudukkottai, Tamil Nadu, India';
 
   const handleFooterClick = (e) => {
     const anchor = e.target.closest('a[href]');
@@ -37,10 +40,10 @@ export default function Footer() {
       onFocus={handleFooterPrefetch}
       className="bg-[#0E0E0E] text-white border-t border-black mt-20"
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
-        {/* Brand + Social Media */}
-        <div>
-          <div className="flex items-center gap-3 mb-4">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10">
+        {/* Brand Description & Direct Contact */}
+        <div className="lg:col-span-4 space-y-4">
+          <div className="flex items-center gap-3">
             <BrandLogo src={settings?.logoUrl} variant="light" className="w-8 h-8" alt={brandName} />
             <BrandWordmark
               name={brandName}
@@ -48,69 +51,54 @@ export default function Footer() {
               className="text-sm sm:text-base tracking-[0.24em]"
             />
           </div>
-          <p className="text-xs text-white/75 leading-relaxed max-w-xs">
-            {settings?.tagline || 'EVERYDAY STREETWEAR FOR MEN & WOMEN.'} Heavyweight fabrics, clean
-            fits, and fresh drops made in India.
+          <p className="text-xs text-white/75 leading-relaxed max-w-sm">
+            {renderBrandText(
+              settings?.tagline || 'Everyday streetwear for men & women.',
+              { variant: 'light', className: 'text-[0.95em] tracking-[0.1em]' }
+            )}{' '}
+            Heavyweight fabrics, clean fits, and fresh drops made in India.
           </p>
 
-          <div className="mt-5">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-[#E04B56] mb-2.5">
-              Connect With Us
+          <div className="space-y-1.5 text-xs text-white/80 pt-1">
+            <p>
+              <span className="text-white/55">Phone: </span>
+              <a
+                href={`tel:${phone.replace(/\s+/g, '')}`}
+                className="hover:text-white transition-colors"
+              >
+                {phone}
+              </a>
             </p>
-            <SocialLinks />
+            <p>
+              <span className="text-white/55">Email: </span>
+              <a
+                href={`mailto:${email}`}
+                className="hover:text-white transition-colors"
+              >
+                {email}
+              </a>
+            </p>
+            <p>
+              <span className="text-white/55">Studio: </span>
+              <span>{address}</span>
+            </p>
           </div>
         </div>
 
-        {/* Collections */}
-        <div>
-          <h4 className="text-xs font-semibold uppercase tracking-widest text-[#E04B56] mb-4">
-            Collections
+        {/* Our Company */}
+        <div className="lg:col-span-2">
+          <h4 className="text-xs font-semibold uppercase tracking-widest text-white mb-4">
+            Our Company
           </h4>
-          <ul className="space-y-2.5 text-sm text-white/80">
+          <ul className="space-y-2.5 text-sm text-white/75">
             <li>
-              <Link to="/men" className="hover:text-white transition-colors">
-                Men
-              </Link>
-            </li>
-            <li>
-              <Link to="/women" className="hover:text-white transition-colors">
-                Women
+              <Link to="/" className="hover:text-white transition-colors">
+                Home
               </Link>
             </li>
             <li>
               <Link to="/shop" className="hover:text-white transition-colors">
-                Shop All
-              </Link>
-            </li>
-            <li>
-              <Link to="/new-arrivals" className="hover:text-white transition-colors">
-                New Arrivals
-              </Link>
-            </li>
-            <li>
-              <Link to="/best-sellers" className="hover:text-white transition-colors">
-                Best Sellers
-              </Link>
-            </li>
-            {categories.slice(0, 4).map((c) => (
-              <li key={c._id}>
-                <Link to={`/category/${c.slug}`} className="hover:text-white transition-colors">
-                  {c.name}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Customer Care & Policy */}
-        <div>
-          <h4 className="text-xs font-semibold uppercase tracking-widest text-[#E04B56] mb-4">
-            Support &amp; Policy
-          </h4>
-          <ul className="space-y-2.5 text-sm text-white/80">
-            <li>
-              <Link to="/track-order" className="hover:text-white transition-colors">
-                Track Your Order
+                All Products
               </Link>
             </li>
             <li>
@@ -121,6 +109,20 @@ export default function Footer() {
             <li>
               <Link to="/contact" className="hover:text-white transition-colors">
                 Contact Us
+              </Link>
+            </li>
+          </ul>
+        </div>
+
+        {/* Customer Service */}
+        <div className="lg:col-span-3">
+          <h4 className="text-xs font-semibold uppercase tracking-widest text-white mb-4">
+            Customer Service
+          </h4>
+          <ul className="space-y-2.5 text-sm text-white/75">
+            <li>
+              <Link to="/track-order" className="hover:text-white transition-colors">
+                Track Your Order
               </Link>
             </li>
             <li>
@@ -141,35 +143,35 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* Contact Info (No Admin links) */}
-        <div>
-          <h4 className="text-xs font-semibold uppercase tracking-widest text-[#E04B56] mb-4">
-            Get in Touch
+        {/* Connect / Updates */}
+        <div className="lg:col-span-3 space-y-4">
+          <h4 className="text-xs font-semibold uppercase tracking-widest text-white">
+            Connect With{' '}
+            <BrandWordmark
+              name={brandName}
+              variant="light"
+              className="text-[11px] tracking-[0.14em]"
+            />
           </h4>
-          <ul className="space-y-3 text-xs text-white/80 leading-relaxed">
-            <li className="flex items-start gap-2.5">
-              <MapPin className="w-3.5 h-3.5 text-white/55 shrink-0 mt-0.5" strokeWidth={1.75} />
-              <span>{contact.address || 'Pudukkottai, Tamil Nadu, India'}</span>
-            </li>
-            <li>
-              <a
-                href={`mailto:${contact.email || 'redvein.co@gmail.com'}`}
-                className="inline-flex items-center gap-2.5 hover:text-white transition-colors"
-              >
-                <Mail className="w-3.5 h-3.5 text-white/55 shrink-0" strokeWidth={1.75} />
-                <span>{contact.email || 'redvein.co@gmail.com'}</span>
-              </a>
-            </li>
-            <li>
-              <a
-                href={`tel:${(contact.phone || '+919677493165').replace(/\s+/g, '')}`}
-                className="inline-flex items-center gap-2.5 hover:text-white transition-colors"
-              >
-                <Phone className="w-3.5 h-3.5 text-white/55 shrink-0" strokeWidth={1.75} />
-                <span>{contact.phone || '+91 9677493165'}</span>
-              </a>
-            </li>
-          </ul>
+          <p className="text-xs text-white/75 leading-relaxed">
+            Stay in the loop with{' '}
+            <BrandWordmark
+              name={brandName}
+              variant="light"
+              className="text-[0.95em] tracking-[0.1em]"
+            />
+            . Get the latest drops, exclusive updates, and new arrivals.
+          </p>
+          <Link
+            to="/account?mode=register"
+            className="inline-flex items-center gap-2 rounded-full bg-white text-[#0E0E0E] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-[#8B0E18] hover:text-white transition-colors"
+          >
+            <span>Join Now</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+          <div className="pt-1">
+            <SocialLinks />
+          </div>
         </div>
       </div>
 
