@@ -48,18 +48,18 @@ export default function Footer() {
             <BrandWordmark
               name={brandName}
               variant="light"
-              className="text-base sm:text-lg tracking-[0.24em]"
+              className="text-sm sm:text-base tracking-[0.24em]"
             />
           </div>
-          <p className="text-sm text-white/75 leading-relaxed max-w-sm">
+          <p className="text-xs text-white/75 leading-relaxed max-w-sm">
             {renderBrandText(
               settings?.tagline || 'Everyday streetwear for men & women.',
-              { variant: 'light', className: 'text-[0.92em] tracking-[0.1em]' }
+              { variant: 'light', className: 'text-[0.95em] tracking-[0.1em]' }
             )}{' '}
             Heavyweight fabrics, clean fits, and fresh drops made in India.
           </p>
 
-          <div className="space-y-1.5 text-sm text-white/80 pt-1">
+          <div className="space-y-1.5 text-xs text-white/80 pt-1">
             <p>
               <span className="text-white/55">Phone: </span>
               <a
@@ -87,10 +87,10 @@ export default function Footer() {
 
         {/* Our Company */}
         <div>
-          <h4 className="font-brand text-sm font-bold uppercase tracking-[0.1em] text-white mb-4">
+          <h4 className="font-brand text-xs font-bold uppercase tracking-[0.12em] text-[#E04B56] mb-4">
             Our Company
           </h4>
-          <ul className="space-y-2.5 text-base text-white/75">
+          <ul className="space-y-2.5 text-sm text-white/75">
             <li>
               <Link to="/" className="hover:text-[#E04B56] transition-colors">
                 Home
@@ -116,10 +116,10 @@ export default function Footer() {
 
         {/* Customer Service */}
         <div>
-          <h4 className="font-brand text-sm font-bold uppercase tracking-[0.1em] text-white mb-4">
+          <h4 className="font-brand text-xs font-bold uppercase tracking-[0.12em] text-[#E04B56] mb-4">
             Customer Service
           </h4>
-          <ul className="space-y-2.5 text-base text-white/75">
+          <ul className="space-y-2.5 text-sm text-white/75">
             <li>
               <Link to="/track-order" className="hover:text-[#E04B56] transition-colors">
                 Track Your Order
@@ -145,26 +145,26 @@ export default function Footer() {
 
         {/* Connect / Updates */}
         <div className="space-y-4">
-          <h4 className="font-brand text-sm font-bold uppercase tracking-[0.1em] text-white">
+          <h4 className="font-brand text-xs font-bold uppercase tracking-[0.12em] text-[#E04B56]">
             Connect With{' '}
             <BrandWordmark
               name={brandName}
               variant="light"
-              className="text-sm tracking-[0.1em]"
+              className="text-xs tracking-[0.12em]"
             />
           </h4>
-          <p className="text-sm text-white/75 leading-relaxed">
+          <p className="text-xs text-white/75 leading-relaxed">
             Stay in the loop with{' '}
             <BrandWordmark
               name={brandName}
               variant="light"
-              className="text-[0.92em] tracking-[0.1em]"
+              className="text-[0.95em] tracking-[0.1em]"
             />
             . Get the latest drops, exclusive updates, and new arrivals.
           </p>
           <Link
             to="/account?mode=register"
-            className="inline-flex items-center gap-2 rounded-full bg-white text-[#0E0E0E] px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] hover:bg-[#8B0E18] hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 rounded-full bg-white text-[#0E0E0E] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-[#8B0E18] hover:text-white transition-colors"
           >
             <span>Join Now</span>
             <ArrowRight className="w-3.5 h-3.5" />
@@ -175,13 +175,13 @@ export default function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/10 py-4 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/60 text-center sm:text-left">
+      <div className="border-t border-white/10 py-4 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/60 text-center sm:text-left">
         <p>
           © {new Date().getFullYear()}{' '}
           <BrandWordmark
             name={brandName}
             variant="light"
-            className="text-[11px] tracking-[0.14em]"
+            className="text-[10px] tracking-[0.14em]"
           />
           . All Rights Reserved.
         </p>
