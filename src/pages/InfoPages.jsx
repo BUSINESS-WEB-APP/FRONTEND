@@ -262,98 +262,76 @@ export function ContactPage() {
   };
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6 sm:space-y-8">
-      {/* Dark Architectural Header */}
-      <section className="rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.3)]">
-        <div>
-          <div className="inline-flex items-center gap-2.5 mb-2">
-            <span className="w-5 h-[1.5px] bg-[#E04B56]" />
-            <span className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#E04B56] font-bold">
-              Customer Support
-            </span>
-          </div>
-          <h1 className="font-display text-3xl sm:text-5xl font-black uppercase tracking-tight">
-            Contact Us
-          </h1>
-          <p className="text-xs sm:text-sm text-white/70 mt-2 max-w-lg">
-            Questions about orders, sizing, or exchanges? Reach out to our studio team directly.
-          </p>
-        </div>
-        <span className="inline-flex items-center rounded-full border border-white/20 bg-white/5 px-4 py-1.5 text-[10px] font-mono uppercase tracking-widest text-white/85 shrink-0 self-start sm:self-auto">
-          Replies Within 24 Hours
-        </span>
+    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 sm:space-y-10">
+      {/* Open Editorial Header */}
+      <section className="text-center max-w-2xl mx-auto space-y-3 pb-2">
+        <p className="text-[11px] font-mono uppercase tracking-[0.24em] text-[#8B0E18] font-bold">
+          Support
+        </p>
+        <h1 className="font-display text-3xl sm:text-4xl lg:text-5xl font-semibold uppercase tracking-tight text-[#0E0E0E]">
+          Contact Us
+        </h1>
+        <p className="text-sm text-[#52525B] leading-relaxed">
+          Questions about orders, sizing, or exchanges? Reach out below — our team replies within 24 hours.
+        </p>
       </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8">
-        <div className="lg:col-span-5 rounded-2xl bg-[#0E0E0E] text-white border border-black/20 p-6 sm:p-8 space-y-6 font-mono text-xs flex flex-col justify-between">
-          <div className="space-y-5">
-            <div>
-              <p className="text-[10px] uppercase tracking-[0.2em] text-[#E04B56] font-bold">Direct Desk</p>
-              <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase mt-1">
-                Studio Support
-              </h2>
-            </div>
-
-            <div className="space-y-4">
-              <div className="flex items-start gap-3.5">
-                <span className="w-9 h-9 rounded-full bg-white/10 text-[#E04B56] flex items-center justify-center shrink-0">
-                  <MapPin className="w-4 h-4" />
-                </span>
-                <div>
-                  <p className="text-[10px] uppercase tracking-wider text-white/50">Location</p>
-                  <p className="text-white/90 mt-0.5 leading-relaxed">
-                    {contact.address || 'Pudukkottai, Tamil Nadu, India'}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3.5">
-                <span className="w-9 h-9 rounded-full bg-white/10 text-[#E04B56] flex items-center justify-center shrink-0">
-                  <Mail className="w-4 h-4" />
-                </span>
-                <div>
-                  <p className="text-[10px] uppercase tracking-wider text-white/50">Email</p>
-                  <a
-                    href={`mailto:${contact.email || 'redvein.co@gmail.com'}`}
-                    className="text-white/90 hover:text-[#E04B56] transition-colors mt-0.5 inline-block"
-                  >
-                    {contact.email || 'redvein.co@gmail.com'}
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3.5">
-                <span className="w-9 h-9 rounded-full bg-white/10 text-[#E04B56] flex items-center justify-center shrink-0">
-                  <Phone className="w-4 h-4" />
-                </span>
-                <div>
-                  <p className="text-[10px] uppercase tracking-wider text-white/50">Phone</p>
-                  <a
-                    href={`tel:${(contact.phone || '+91 9677493165').replace(/\s+/g, '')}`}
-                    className="text-white/90 hover:text-[#E04B56] transition-colors mt-0.5 inline-block"
-                  >
-                    {contact.phone || '+91 9677493165'}
-                  </a>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-5 border-t border-white/15">
-            <p className="text-[10px] uppercase tracking-widest text-white/55 mb-3">
-              Follow Our Channels
+      {/* 3-Column Quick Contact Strip */}
+      <section className="grid grid-cols-1 md:grid-cols-3 border-y border-black/10 divide-y md:divide-y-0 md:divide-x divide-black/10">
+        <div className="py-5 px-4 sm:px-6 flex items-center gap-3.5 md:justify-center">
+          <span className="w-10 h-10 rounded-full border border-black/15 flex items-center justify-center shrink-0 text-[#0E0E0E]">
+            <MapPin className="w-4 h-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[10px] font-mono uppercase tracking-widest text-[#52525B]">Location</p>
+            <p className="text-xs sm:text-sm font-medium text-[#0E0E0E] mt-0.5">
+              {contact.address || 'Pudukkottai, Tamil Nadu, India'}
             </p>
-            <SocialLinks size="lg" />
           </div>
         </div>
 
+        <div className="py-5 px-4 sm:px-6 flex items-center gap-3.5 md:justify-center">
+          <span className="w-10 h-10 rounded-full border border-black/15 flex items-center justify-center shrink-0 text-[#0E0E0E]">
+            <Mail className="w-4 h-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[10px] font-mono uppercase tracking-widest text-[#52525B]">Email</p>
+            <a
+              href={`mailto:${contact.email || 'redvein.co@gmail.com'}`}
+              className="text-xs sm:text-sm font-medium text-[#0E0E0E] hover:underline mt-0.5 inline-block break-all"
+            >
+              {contact.email || 'redvein.co@gmail.com'}
+            </a>
+          </div>
+        </div>
+
+        <div className="py-5 px-4 sm:px-6 flex items-center gap-3.5 md:justify-center">
+          <span className="w-10 h-10 rounded-full border border-black/15 flex items-center justify-center shrink-0 text-[#0E0E0E]">
+            <Phone className="w-4 h-4" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[10px] font-mono uppercase tracking-widest text-[#52525B]">Phone</p>
+            <a
+              href={`tel:${(contact.phone || '+91 9677493165').replace(/\s+/g, '')}`}
+              className="text-xs sm:text-sm font-medium text-[#0E0E0E] hover:underline mt-0.5 inline-block"
+            >
+              {contact.phone || '+91 9677493165'}
+            </a>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Split: Form + Customer Care Card */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
         <form
           onSubmit={handleSubmit}
-          className="lg:col-span-7 bg-white rounded-2xl border border-black/10 p-6 sm:p-8 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.08)] space-y-5 text-xs font-mono"
+          className="lg:col-span-8 bg-white rounded-2xl border border-black/10 p-6 sm:p-8 lg:p-10 space-y-5 text-xs font-mono"
         >
           <div className="border-b border-black/10 pb-4">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#8B0E18] font-bold">Message Us</p>
-            <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase mt-0.5 text-[#0E0E0E]">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#8B0E18] font-bold">
+              Write to Us
+            </p>
+            <h2 className="font-display text-xl sm:text-2xl font-semibold uppercase mt-0.5 text-[#0E0E0E]">
               Send an Enquiry
             </h2>
           </div>
@@ -434,6 +412,54 @@ export function ContactPage() {
             <Send className="w-3.5 h-3.5" /> {sending ? 'Sending...' : 'Submit Enquiry'}
           </button>
         </form>
+
+        <aside className="lg:col-span-4 rounded-2xl bg-[#0E0E0E] text-white p-7 sm:p-8 space-y-6 font-mono text-xs">
+          <div>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#E04B56] font-bold">
+              Help Desk
+            </p>
+            <h2 className="font-display text-xl sm:text-2xl font-semibold uppercase mt-1">
+              Customer Care
+            </h2>
+            <p className="text-white/70 mt-2.5 leading-relaxed font-sans text-sm">
+              Need help picking a size, checking an order status, or requesting a 7-day size exchange? Our team responds within 24 hours.
+            </p>
+          </div>
+
+          <div className="border-t border-white/15 pt-5 space-y-2.5">
+            <p className="text-[10px] uppercase tracking-widest text-white/50">Quick Links</p>
+            <div className="flex flex-col gap-2">
+              <Link
+                to="/track-order"
+                className="flex items-center justify-between py-2 border-b border-white/10 text-white/90 hover:text-white group"
+              >
+                <span>Track Your Order</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+              <Link
+                to="/return-refund-policy"
+                className="flex items-center justify-between py-2 border-b border-white/10 text-white/90 hover:text-white group"
+              >
+                <span>Size Exchange Policy</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+              <Link
+                to="/about"
+                className="flex items-center justify-between py-2 text-white/90 hover:text-white group"
+              >
+                <span>About REDVEIN</span>
+                <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-white/15">
+            <p className="text-[10px] uppercase tracking-widest text-white/50 mb-3">
+              Connect With Us
+            </p>
+            <SocialLinks size="lg" />
+          </div>
+        </aside>
       </div>
     </div>
   );
