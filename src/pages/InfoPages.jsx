@@ -151,7 +151,7 @@ export function ContactPage() {
           <div className="space-y-5">
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-[#E04B56] font-bold">Direct Desk</p>
-              <h2 className="font-display text-xl font-extrabold uppercase mt-1">
+              <h2 className="font-display text-base sm:text-lg font-bold uppercase tracking-wide mt-1">
                 Studio Support
               </h2>
             </div>

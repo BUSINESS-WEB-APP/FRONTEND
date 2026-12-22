@@ -167,12 +167,14 @@ export default function HomePage() {
           </div>
 
           {/* Top Centered Editorial Headline */}
-          <div className="relative z-10 text-center max-w-[14ch] sm:max-w-3xl mx-auto">
+          <div className="relative z-10 text-center max-w-none sm:max-w-3xl mx-auto px-2">
             <p className="hero-stagger-1 text-[9px] sm:text-[11px] font-mono font-semibold uppercase tracking-[0.24em] sm:tracking-[0.28em] text-white/85 drop-shadow-sm whitespace-nowrap">
               Season 04 Capsule
             </p>
-            <h1 className="hero-stagger-2 font-display text-[1.6rem] sm:text-4xl md:text-[2.75rem] lg:text-[3.35rem] font-extrabold uppercase tracking-[-0.025em] leading-[0.98] sm:leading-[0.96] text-white mt-1.5 sm:mt-2 drop-shadow-[0_4px_20px_rgba(0,0,0,0.45)]">
-              Wear Your Own Style.
+            <h1 className="hero-stagger-2 font-display text-[1.75rem] sm:text-4xl md:text-[2.75rem] lg:text-[3.35rem] font-extrabold uppercase tracking-[-0.025em] leading-[1.02] sm:leading-[0.96] text-white mt-1.5 sm:mt-2 drop-shadow-[0_4px_20px_rgba(0,0,0,0.45)]">
+              <span className="whitespace-nowrap">Wear Your</span>
+              <br className="sm:hidden" />{' '}
+              <span className="whitespace-nowrap">Own Style.</span>
             </h1>
           </div>
 
