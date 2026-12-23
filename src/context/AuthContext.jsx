@@ -1,24 +1,55 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import api from '../api/client';
+import api, { ADMIN_TOKEN_KEY, CUSTOMER_TOKEN_KEY } from '../api/client';
 
 const AuthContext = createContext(null);
+
+const isOnAdminRoute = () =>
+  typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
   const refreshUser = useCallback(async () => {
-    const token = localStorage.getItem('redvein_token');
+    const onAdmin = isOnAdminRoute();
+    const tokenKey = onAdmin ? ADMIN_TOKEN_KEY : CUSTOMER_TOKEN_KEY;
+    let token = localStorage.getItem(tokenKey);
+
+    // One-time migration for existing admin sessions stored before token separation
+    if (!token && onAdmin) {
+      const legacyToken = localStorage.getItem(CUSTOMER_TOKEN_KEY);
+      if (legacyToken) {
+        try {
+          const { data } = await api.get('/auth/me', {
+            headers: { Authorization: `Bearer ${legacyToken}` },
+          });
+          if (data?.user?.role === 'admin') {
+            localStorage.setItem(ADMIN_TOKEN_KEY, legacyToken);
+            setUser(data.user);
+            setLoading(false);
+            return;
+          }
+        } catch {
+          // Ignore legacy check failure and continue signed out for admin
+        }
+      }
+      setUser(null);
+      setLoading(false);
+      return;
+    }
+
     if (!token) {
       setUser(null);
       setLoading(false);
       return;
     }
     try {
-      const { data } = await api.get('/auth/me');
+      const { data } = await api.get('/auth/me', {
+        headers: { Authorization: `Bearer ${token}` },
+      });
       setUser(data.user);
     } catch {
-      localStorage.removeItem('redvein_token');
+      localStorage.removeItem(tokenKey);
       setUser(null);
     } finally {
       setLoading(false);
@@ -32,7 +63,8 @@ export const AuthProvider = ({ children }) => {
   const login = useCallback(async (email, password, isAdmin = false) => {
     const endpoint = isAdmin ? '/auth/admin-login' : '/auth/login';
     const { data } = await api.post(endpoint, { email, password });
-    localStorage.setItem('redvein_token', data.token);
+    const tokenKey = isAdmin ? ADMIN_TOKEN_KEY : CUSTOMER_TOKEN_KEY;
+    localStorage.setItem(tokenKey, data.token);
     setUser(data.user);
     setLoading(false);
     return data.user;
@@ -40,16 +72,20 @@ export const AuthProvider = ({ children }) => {
 
   const register = useCallback(async (payload) => {
     const { data } = await api.post('/auth/register', payload);
-    localStorage.setItem('redvein_token', data.token);
+    localStorage.setItem(CUSTOMER_TOKEN_KEY, data.token);
     setUser(data.user);
     setLoading(false);
     return data.user;
   }, []);
 
   const logout = useCallback(() => {
-    localStorage.removeItem('redvein_token');
-    localStorage.removeItem('redvein_cart');
-    localStorage.removeItem('redvein_guest_wishlist');
+    if (isOnAdminRoute()) {
+      localStorage.removeItem(ADMIN_TOKEN_KEY);
+    } else {
+      localStorage.removeItem(CUSTOMER_TOKEN_KEY);
+      localStorage.removeItem('redvein_cart');
+      localStorage.removeItem('redvein_guest_wishlist');
+    }
     setUser(null);
   }, []);
 

@@ -24,6 +24,7 @@ import { useToast } from '../context/ToastContext';
 import { consumePendingAction, peekPendingAction } from '../utils/pendingAuthAction';
 import ConfirmDialog from '../components/ConfirmDialog';
 import { BrandWordmark } from '../components/BrandLogo';
+import StateCitySelect from '../components/StateCitySelect';
 
 export default function AccountPage({ defaultAuthMode = 'login' }) {
   const { user, loading, login, register, logout, refreshUser, ensureWishlistItem } = useAuth();
@@ -844,27 +845,23 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   onChange={(e) => setAddrForm({ ...addrForm, line1: e.target.value })}
                   className="w-full rounded-xl bg-white border border-black/20 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
                 />
-                <div className="grid grid-cols-3 gap-2">
-                  <input
-                    required
-                    placeholder="City *"
-                    value={addrForm.city}
-                    onChange={(e) => setAddrForm({ ...addrForm, city: e.target.value })}
-                    className="rounded-xl bg-white border border-black/20 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
-                  />
-                  <input
-                    required
-                    placeholder="State *"
-                    value={addrForm.state}
-                    onChange={(e) => setAddrForm({ ...addrForm, state: e.target.value })}
-                    className="rounded-xl bg-white border border-black/20 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
+                <div className="space-y-2.5">
+                  <StateCitySelect
+                    stateValue={addrForm.state}
+                    cityValue={addrForm.city}
+                    showLabels={false}
+                    onChange={({ state, city }) =>
+                      setAddrForm((prev) => ({ ...prev, state, city }))
+                    }
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+                    fieldClassName="w-full rounded-xl bg-white border border-black/15 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
                   />
                   <input
                     required
                     placeholder="Pincode *"
                     value={addrForm.pincode}
                     onChange={(e) => setAddrForm({ ...addrForm, pincode: e.target.value })}
-                    className="rounded-xl bg-white border border-black/20 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
+                    className="w-full rounded-xl bg-white border border-black/15 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
                   />
                 </div>
                 <button

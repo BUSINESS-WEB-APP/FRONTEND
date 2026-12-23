@@ -11,8 +11,19 @@ const api = axios.create({
   },
 });
 
+export const CUSTOMER_TOKEN_KEY = 'redvein_token';
+export const ADMIN_TOKEN_KEY = 'redvein_admin_token';
+
+export function isAdminContext(url = '') {
+  if (typeof window !== 'undefined' && window.location.pathname.startsWith('/admin')) {
+    return true;
+  }
+  return String(url || '').startsWith('/admin') || String(url || '').startsWith('/auth/admin-login');
+}
+
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('redvein_token');
+  const tokenKey = isAdminContext(config.url) ? ADMIN_TOKEN_KEY : CUSTOMER_TOKEN_KEY;
+  const token = localStorage.getItem(tokenKey);
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

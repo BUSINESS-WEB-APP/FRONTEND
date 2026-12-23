@@ -10,6 +10,7 @@ import { savePendingAction } from '../utils/pendingAuthAction';
 import { trackBeginCheckout, trackPurchase } from '../utils/analytics';
 import ExchangePolicyNotice from '../components/ExchangePolicyNotice';
 import { BrandWordmark } from '../components/BrandLogo';
+import StateCitySelect from '../components/StateCitySelect';
 
 function loadRazorpayScript() {
   if (typeof window === 'undefined' || window.Razorpay) return Promise.resolve(true);
@@ -380,26 +381,13 @@ export default function CheckoutPage() {
                   className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block uppercase font-semibold mb-1">City *</label>
-                  <input
-                    required
-                    value={form.city}
-                    onChange={(e) => setForm({ ...form, city: e.target.value })}
-                    className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block uppercase font-semibold mb-1">State *</label>
-                  <input
-                    required
-                    value={form.state}
-                    onChange={(e) => setForm({ ...form, state: e.target.value })}
-                    className="w-full rounded-xl bg-white border border-black/20 px-3.5 py-2.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
-                  />
-                </div>
-              </div>
+              <StateCitySelect
+                stateValue={form.state}
+                cityValue={form.city}
+                onChange={({ state, city }) => setForm((prev) => ({ ...prev, state, city }))}
+                className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+                fieldClassName="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none"
+              />
             </div>
           </div>
 
