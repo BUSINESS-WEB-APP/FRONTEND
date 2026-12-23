@@ -884,21 +884,21 @@ export default function CatalogPage({ mode = 'all' }) {
   };
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 w-full">
-      {/* Header */}
-      <div className="border-b border-black/15 pb-5 sm:pb-6 mb-6 sm:mb-8 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono uppercase tracking-widest text-black/50">
+    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 w-full">
+      {/* Minimal Editorial Collection Header */}
+      <div className="mb-5 sm:mb-7 space-y-3.5">
+        <div className="space-y-1.5">
+          {(routeGender || activeCategoryDoc?.parentCategory) && (
+            <div className="flex flex-wrap items-center gap-1.5 text-[10px] font-mono uppercase tracking-[0.14em] text-[#71717A]">
               <BrandWordmark
                 name="REDVEIN"
                 variant="dark"
-                className="text-[10px] tracking-[0.14em] opacity-70"
+                className="text-[9.5px] tracking-[0.14em] opacity-70"
               />
               {routeGender && (
                 <>
                   <span>/</span>
-                  <Link to={`/${routeGender}`} className="hover:text-black underline">
+                  <Link to={`/${routeGender}`} className="hover:text-[#0E0E0E] transition-colors">
                     {formatSectionLabel(routeGender)}
                   </Link>
                 </>
@@ -912,76 +912,86 @@ export default function CatalogPage({ mode = 'all' }) {
                         ? `/${routeGender}/${activeCategoryDoc.parentCategory.slug}`
                         : `/category/${activeCategoryDoc.parentCategory.slug}`
                     }
-                    className="hover:text-black underline"
+                    className="hover:text-[#0E0E0E] transition-colors"
                   >
                     {activeCategoryDoc.parentCategory.name}
                   </Link>
                 </>
               )}
-              <span>/ {isComingSoonCategory ? 'COMING SOON' : `${total} ITEMS`}</span>
             </div>
+          )}
 
-            <div className="flex flex-wrap items-center gap-3 mt-1.5">
+          <div className="flex items-baseline justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 min-w-0">
               <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold uppercase tracking-tight leading-none text-[#111111]">
                 {pageTitle}
               </h1>
               {isComingSoonCategory && (
-                <span className="bg-[#8B0E18] text-[#FAFAFA] border border-[#8B0E18]/50 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em]">
+                <span className="rounded-full bg-[#8B0E18] text-[#FAFAFA] px-3 py-1 text-[9.5px] font-semibold uppercase tracking-[0.14em] leading-none">
                   Coming Soon
                 </span>
               )}
             </div>
-
-            {debouncedSearch ? (
-              <p className="text-xs font-mono text-black/65 mt-2">
-                Search results for <span className="font-bold text-black">&ldquo;{debouncedSearch}&rdquo;</span>
-              </p>
-            ) : (
-              activeCategoryDoc?.description && (
-                <p className="text-xs sm:text-sm text-black/65 mt-2 max-w-xl">
-                  {activeCategoryDoc.description}
-                </p>
-              )
+            {!isComingSoonCategory && (
+              <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#71717A] shrink-0">
+                {total} {total === 1 ? 'Item' : 'Items'}
+              </span>
             )}
           </div>
 
-          {/* Aligned Toolbar (responsive mobile layout) */}
-          {!isComingSoonCategory && (
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto shrink-0">
-              <div className="bright-field-wrap flex items-center px-3 min-h-[42px] w-full sm:w-auto min-w-0">
-                <Search className="w-4 h-4 text-black/70 mr-2 shrink-0" />
-                <input
-                  type="text"
-                  placeholder={
-                    effectiveGender === 'women'
-                      ? "Search Women's tees, shirts, colour, size..."
-                      : effectiveGender === 'unisex'
-                      ? 'Search Unisex tees, hoodies, colour, size...'
-                      : effectiveGender === 'men'
-                      ? "Search Men's tees, shirts, colour, size..."
-                      : 'Search name, category, colour, size, SKU...'
-                  }
-                  aria-label="Search catalog products"
-                  value={search}
-                  onChange={(e) => {
-                    setSearch(e.target.value);
-                    setPage(1);
-                  }}
-                  className="text-xs font-mono bg-transparent focus:outline-none w-full sm:w-56 min-w-0 py-2"
-                />
-                {search && (
-                  <button
-                    type="button"
-                    onClick={clearSearchQuery}
-                    aria-label="Clear search"
-                    className="ml-1.5 text-black/45 hover:text-black transition-colors shrink-0 cursor-pointer"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
+          {debouncedSearch ? (
+            <p className="text-xs text-[#52525B] pt-0.5">
+              Results for <span className="font-semibold text-[#111111]">&ldquo;{debouncedSearch}&rdquo;</span>
+            </p>
+          ) : (
+            activeCategoryDoc?.description && (
+              <p className="text-xs sm:text-[13px] text-[#71717A] max-w-2xl leading-relaxed line-clamp-2 sm:line-clamp-none">
+                {activeCategoryDoc.description}
+              </p>
+            )
+          )}
+        </div>
 
-              <div className="flex items-center gap-2 w-full sm:w-auto">
+        {/* Sleek Search & Utility Toolbar */}
+        {!isComingSoonCategory && (
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+            {/* Soft Pill Search Input */}
+            <div className="flex items-center rounded-full bg-[#F4F4F5] px-4 h-10 w-full lg:w-80 min-w-0 border border-transparent focus-within:bg-white focus-within:border-[#0E0E0E]/25 transition-colors">
+              <Search className="w-4 h-4 text-[#71717A] mr-2.5 shrink-0" />
+              <input
+                type="text"
+                placeholder={
+                  effectiveGender === 'women'
+                    ? "Search Women's tees, shirts, colour..."
+                    : effectiveGender === 'unisex'
+                    ? 'Search Unisex tees, hoodies, colour...'
+                    : effectiveGender === 'men'
+                    ? "Search Men's tees, shirts, colour..."
+                    : 'Search tees, colour, size...'
+                }
+                aria-label="Search catalog products"
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                className="text-xs bg-transparent text-[#111111] placeholder:text-[#71717A] focus:outline-none w-full min-w-0"
+              />
+              {search && (
+                <button
+                  type="button"
+                  onClick={clearSearchQuery}
+                  aria-label="Clear search"
+                  className="ml-1.5 text-[#71717A] hover:text-[#111111] transition-colors shrink-0 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+            </div>
+
+            {/* Clean Hairline Sort + Filters Row */}
+            <div className="flex items-center justify-between lg:justify-end border-y border-black/10 lg:border-y-0 py-2 lg:py-0 gap-3 shrink-0">
+              <div className="flex items-center flex-1 lg:flex-initial min-w-0">
                 <select
                   value={sort}
                   onChange={(e) => {
@@ -989,7 +999,7 @@ export default function CatalogPage({ mode = 'all' }) {
                     setPage(1);
                   }}
                   aria-label="Sort products"
-                  className="flex-1 sm:flex-initial min-h-[42px] border border-black bg-white px-3 py-2 text-xs font-mono uppercase focus:outline-none"
+                  className="w-full lg:w-auto bg-transparent pr-2 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#111111] focus:outline-none cursor-pointer"
                 >
                   <option value="newest">Sort: Newest</option>
                   <option value="bestselling">Sort: Best Selling</option>
@@ -997,23 +1007,26 @@ export default function CatalogPage({ mode = 'all' }) {
                   <option value="price_desc">Price: High to Low</option>
                   <option value="rating">Top Rated</option>
                 </select>
-
-                <button
-                  type="button"
-                  onClick={() => setMobileFilters(true)}
-                  className="lg:hidden rounded-full min-h-[40px] flex items-center justify-center gap-1.5 bg-[#0E0E0E] text-white px-4 py-2 text-[11px] font-mono uppercase tracking-wider shrink-0 cursor-pointer"
-                >
-                  <SlidersHorizontal className="w-3.5 h-3.5" /> Filters
-                  {activeFilterChips.length > 0 && (
-                    <span className="ml-0.5 bg-[#8B0E18] text-[#FAFAFA] text-[10px] font-bold px-1.5 py-0.2 rounded-full">
-                      {activeFilterChips.length}
-                    </span>
-                  )}
-                </button>
               </div>
+
+              <span aria-hidden="true" className="lg:hidden h-4 w-px bg-black/15 shrink-0" />
+
+              <button
+                type="button"
+                onClick={() => setMobileFilters(true)}
+                className="lg:hidden inline-flex items-center justify-center gap-1.5 px-2 py-1 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#111111] shrink-0 cursor-pointer"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>Filters</span>
+                {activeFilterChips.length > 0 && (
+                  <span className="bg-[#8B0E18] text-white text-[9.5px] font-bold px-1.5 py-0.5 rounded-full leading-none">
+                    {activeFilterChips.length}
+                  </span>
+                )}
+              </button>
             </div>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* Men / Women / Unisex Switcher + Horizontal Sub-Category Navigation Pills */}
         {routeGender ? (

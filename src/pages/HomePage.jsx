@@ -219,18 +219,18 @@ export default function HomePage() {
       {/* 3. NEW ARRIVALS */}
       {sections.showNewArrivals !== false && newArrivals.length > 0 && (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 bg-white">
-          <div className="flex items-end justify-between gap-4 mb-5 sm:mb-7 border-b border-black/10 pb-3.5">
-            <div>
+          <div className="flex items-center justify-between gap-4 mb-5 sm:mb-7 border-b border-black/10 pb-3.5">
+            <div className="min-w-0">
               <p className="text-[11px] sm:text-xs text-[#111111]/70 tracking-[0.04em] mb-1">
                 New silhouettes. Fresh drops.
               </p>
-              <h2 className="font-display text-2xl sm:text-4xl font-medium uppercase tracking-[0.02em] text-[#111111]">
+              <h2 className="font-display text-2xl sm:text-4xl font-medium uppercase tracking-[0.02em] leading-none text-[#111111]">
                 New Arrivals
               </h2>
             </div>
             <Link
               to="/new-arrivals"
-              className="text-[12px] font-medium uppercase tracking-[0.1em] text-[#111111] hover:text-[#8B0E18] transition-colors shrink-0"
+              className="inline-flex items-center text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] leading-none text-[#111111] hover:text-[#8B0E18] transition-colors shrink-0 py-1.5"
             >
               View All
             </Link>
@@ -310,18 +310,18 @@ export default function HomePage() {
       {/* 6. BEST SELLERS */}
       {sections.showBestSellers !== false && bestSellers.length > 0 && (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 bg-white">
-          <div className="flex items-end justify-between gap-4 mb-5 sm:mb-7 border-b border-black/10 pb-3.5">
-            <div>
+          <div className="flex items-center justify-between gap-4 mb-5 sm:mb-7 border-b border-black/10 pb-3.5">
+            <div className="min-w-0">
               <p className="text-[11px] sm:text-xs text-[#111111]/70 tracking-[0.04em] mb-1">
                 Most loved silhouettes.
               </p>
-              <h2 className="font-display text-2xl sm:text-4xl font-medium uppercase tracking-[0.02em] text-[#111111]">
+              <h2 className="font-display text-2xl sm:text-4xl font-medium uppercase tracking-[0.02em] leading-none text-[#111111]">
                 Best Sellers
               </h2>
             </div>
             <Link
               to="/best-sellers"
-              className="text-[12px] font-medium uppercase tracking-[0.1em] text-[#111111] hover:text-[#8B0E18] transition-colors shrink-0"
+              className="inline-flex items-center text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] leading-none text-[#111111] hover:text-[#8B0E18] transition-colors shrink-0 py-1.5"
             >
               View All
             </Link>
