@@ -224,7 +224,7 @@ export default function HomePage() {
               <p className="text-[11px] sm:text-xs text-[#111111]/70 tracking-[0.04em] mb-1">
                 New silhouettes. Fresh drops.
               </p>
-              <h2 className="font-display text-2xl sm:text-4xl font-medium uppercase tracking-[0.02em] leading-none text-[#111111]">
+              <h2 className="font-brand text-base sm:text-xl lg:text-2xl font-bold uppercase tracking-[0.08em] leading-tight text-[#111111]">
                 New Arrivals
               </h2>
             </div>
@@ -316,7 +316,7 @@ export default function HomePage() {
               <p className="text-[11px] sm:text-xs text-[#111111]/70 tracking-[0.04em] mb-1">
                 Most loved silhouettes.
               </p>
-              <h2 className="font-display text-2xl sm:text-4xl font-medium uppercase tracking-[0.02em] leading-none text-[#111111]">
+              <h2 className="font-brand text-base sm:text-xl lg:text-2xl font-bold uppercase tracking-[0.08em] leading-tight text-[#111111]">
                 Best Sellers
               </h2>
             </div>

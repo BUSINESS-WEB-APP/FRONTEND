@@ -666,28 +666,28 @@ export default function ProductDetailPage() {
 
           {/* COD Unavailable & Exchange Policy Notices (clean open white rows) */}
           <div className="mt-6 border-t border-black/10 divide-y divide-black/10">
-            <div className="flex items-start gap-3 py-3.5 text-xs text-[#52525B]">
-              <Ban className="w-4 h-4 text-[#8B0E18] shrink-0 mt-0.5" strokeWidth={1.9} />
+            <div className="flex items-start gap-3 py-4 text-[13px] sm:text-sm text-[#27272A]">
+              <Ban className="w-4 h-4 text-[#8B0E18] shrink-0 mt-0.5" strokeWidth={2} />
               <p className="leading-relaxed">
-                <strong className="font-semibold text-[#111111]">Cash on Delivery Not Available</strong>
+                <strong className="font-semibold text-[#0E0E0E]">Cash on Delivery Not Available</strong>
                 {' — '}Prepaid online payments only.
               </p>
             </div>
-            <div className="py-3.5">
+            <div className="py-4">
               <ExchangePolicyNotice />
             </div>
           </div>
 
           {/* Product Information Accordions */}
-          <div className="border-t border-black/10 divide-y divide-black/10 text-xs">
+          <div className="border-t border-black/10 divide-y divide-black/10">
             {(product.fitType || product.fabricAndCare?.trim()) && (
               <details open className="py-4 group">
-                <summary className="flex items-center justify-between font-semibold uppercase tracking-[0.12em] text-[#111111] cursor-pointer list-none">
-                  Fabric, Fit &amp; Care <ChevronDown className="w-4 h-4 text-black/60 group-open:rotate-180 transition-transform" />
+                <summary className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.1em] text-[#0E0E0E] cursor-pointer list-none">
+                  Fabric, Fit &amp; Care <ChevronDown className="w-4 h-4 text-[#27272A] group-open:rotate-180 transition-transform" />
                 </summary>
-                <div className="mt-2.5 text-[#525252] space-y-1 leading-relaxed text-[13px]">
+                <div className="mt-2.5 text-[#27272A] space-y-1.5 leading-relaxed text-[13px] sm:text-sm">
                   {product.fitType && (
-                    <p><strong className="text-[#111111]">Fit:</strong> {product.fitType}</p>
+                    <p><strong className="font-semibold text-[#0E0E0E]">Fit:</strong> {product.fitType}</p>
                   )}
                   {product.fabricAndCare?.trim() && (
                     <p>{product.fabricAndCare}</p>
@@ -696,19 +696,19 @@ export default function ProductDetailPage() {
               </details>
             )}
             <details open className="py-4 group">
-              <summary className="flex items-center justify-between font-semibold uppercase tracking-[0.12em] text-[#111111] cursor-pointer list-none">
-                Shipping &amp; Payment <ChevronDown className="w-4 h-4 text-black/60 group-open:rotate-180 transition-transform" />
+              <summary className="flex items-center justify-between text-xs font-semibold uppercase tracking-[0.1em] text-[#0E0E0E] cursor-pointer list-none">
+                Shipping &amp; Payment <ChevronDown className="w-4 h-4 text-[#27272A] group-open:rotate-180 transition-transform" />
               </summary>
-              <div className="mt-2.5 text-[#525252] space-y-2 leading-relaxed text-[13px]">
+              <div className="mt-2.5 text-[#27272A] space-y-2.5 leading-relaxed text-[13px] sm:text-sm">
                 <p className="flex items-start gap-2.5">
-                  <Truck className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
+                  <Truck className="w-4 h-4 text-[#0E0E0E] shrink-0 mt-0.5" strokeWidth={1.9} />
                   <span>Free express delivery on orders ₹1,999+ across India.</span>
                 </p>
                 <p className="flex items-start gap-2.5">
-                  <ShieldCheck className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
+                  <ShieldCheck className="w-4 h-4 text-[#0E0E0E] shrink-0 mt-0.5" strokeWidth={1.9} />
                   <span>
                     Pay safely online via Razorpay (UPI, Cards &amp; Netbanking).{' '}
-                    <strong className="text-[#111111]">Prepaid orders only.</strong>
+                    <strong className="font-semibold text-[#0E0E0E]">Prepaid orders only.</strong>
                   </span>
                 </p>
               </div>

@@ -48,9 +48,11 @@ export const AuthProvider = ({ children }) => {
         headers: { Authorization: `Bearer ${token}` },
       });
       setUser(data.user);
-    } catch {
-      localStorage.removeItem(tokenKey);
-      setUser(null);
+    } catch (err) {
+      if (err?.response?.status === 401) {
+        localStorage.removeItem(tokenKey);
+        setUser(null);
+      }
     } finally {
       setLoading(false);
     }
