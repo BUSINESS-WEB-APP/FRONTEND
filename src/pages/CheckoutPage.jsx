@@ -33,6 +33,7 @@ export default function CheckoutPage() {
   const navigate = useNavigate();
   const redirectedRef = useRef(false);
   const trackedCheckoutRef = useRef(false);
+  const finalizingRef = useRef(false);
 
   useEffect(() => {
     if (!authLoading && !user && !redirectedRef.current) {
@@ -161,9 +162,14 @@ export default function CheckoutPage() {
   };
 
   const finalizeVerifiedOrder = async (payload) => {
+    if (finalizingRef.current) return;
+    finalizingRef.current = true;
+    setPlacing(true);
     try {
       const { data } = await api.post('/orders/razorpay/verify', payload);
-      trackPurchase(data.order);
+      if (!data.duplicate) {
+        trackPurchase(data.order);
+      }
       invalidateApiCache('/products');
       clearCart();
       if (user) refreshUser();
@@ -172,6 +178,7 @@ export default function CheckoutPage() {
     } catch (err) {
       showToast(err.response?.data?.message || 'Payment verification failed', 'error');
     } finally {
+      finalizingRef.current = false;
       setPlacing(false);
       setDemoModal(null);
     }
@@ -554,15 +561,19 @@ export default function CheckoutPage() {
               </p>
               <div className="grid grid-cols-2 gap-3 pt-2">
                 <button
+                  type="button"
+                  disabled={placing}
                   onClick={() => {
                     setDemoModal(null);
                     showToast('Payment aborted', 'info');
                   }}
-                  className="rounded-full border border-black/25 py-2.5 text-[11px] font-mono font-semibold uppercase hover:border-[#0E0E0E] hover:bg-black/5 transition-colors"
+                  className="rounded-full border border-black/25 py-2.5 text-[11px] font-mono font-semibold uppercase hover:border-[#0E0E0E] hover:bg-black/5 transition-colors disabled:opacity-40 cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
+                  type="button"
+                  disabled={placing}
                   onClick={() =>
                     finalizeVerifiedOrder({
                       items,
@@ -572,14 +583,15 @@ export default function CheckoutPage() {
                       customerEmail: form.email,
                       customerPhone: form.phone,
                       razorpayOrderId: demoModal.razorpayOrder.id,
-                      razorpayPaymentId: `pay_test_${Date.now()}`,
+                      razorpayPaymentId: `pay_test_${demoModal.razorpayOrder.id}`,
                       razorpaySignature: 'demo_verified_sig',
                       demoMode: true,
                     })
                   }
-                  className="rounded-full bg-[#0E0E0E] text-white py-2.5 text-[11px] font-mono font-semibold uppercase flex items-center justify-center gap-1.5 hover:bg-[#3A3A3A] transition-colors"
+                  className="rounded-full bg-[#0E0E0E] text-white py-2.5 text-[11px] font-mono font-semibold uppercase flex items-center justify-center gap-1.5 hover:bg-[#3A3A3A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
-                  <CheckCircle2 className="w-4 h-4" /> Authorize Pay
+                  <CheckCircle2 className="w-4 h-4" />
+                  {placing ? 'Processing...' : 'Authorize Pay'}
                 </button>
               </div>
             </div>

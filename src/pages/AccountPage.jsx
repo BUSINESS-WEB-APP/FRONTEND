@@ -283,7 +283,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
 
   if (!user) {
     return (
-      <div className="min-h-[calc(100dvh-160px)] flex items-center justify-center px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16 bg-white">
+      <div className="px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16 bg-white">
         <div className="w-full max-w-[430px] lg:max-w-5xl mx-auto">
           {/* Mobile Minimal Editorial Brand Header */}
           <div className="lg:hidden text-center mb-7 space-y-2">
@@ -299,7 +299,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
             )}
           </div>
 
-          <div className="bg-white rounded-2xl border border-black/10 shadow-[0_18px_50px_-30px_rgba(14,14,14,0.16)] lg:grid lg:grid-cols-12 lg:overflow-hidden">
+          <div className="bg-white rounded-2xl border border-black/10 lg:border-black/15 shadow-[0_18px_50px_-30px_rgba(14,14,14,0.16)] lg:shadow-sm lg:grid lg:grid-cols-12 lg:overflow-hidden">
             {/* Desktop Split Editorial Left Column */}
             <div className="hidden lg:flex lg:col-span-5 bg-[#0E0E0E] text-white relative flex-col justify-between p-10">
               <img
@@ -363,15 +363,15 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   </div>
                 )}
 
-                {/* Minimal Underline Tabs */}
-                <div className="grid grid-cols-2 border-b border-black/10 mb-6">
+                {/* Tabs: minimal underline on mobile, original pill segmented bar on desktop */}
+                <div className="grid grid-cols-2 border-b border-black/10 mb-6 lg:rounded-full lg:bg-[#FAFAFA] lg:p-1 lg:border lg:border-black/10 lg:mb-7">
                   <button
                     type="button"
                     onClick={() => setAuthTab('login')}
-                    className={`pb-3 text-xs font-semibold uppercase tracking-[0.12em] border-b-2 -mb-px transition-colors cursor-pointer ${
+                    className={`pb-3 lg:pb-0 lg:py-2 lg:rounded-full text-xs lg:text-[11px] font-semibold uppercase tracking-[0.12em] lg:tracking-wider border-b-2 lg:border-b-0 -mb-px lg:mb-0 transition-all cursor-pointer ${
                       authTab === 'login'
-                        ? 'border-[#0E0E0E] text-[#0E0E0E]'
-                        : 'border-transparent text-[#71717A] hover:text-[#0E0E0E]'
+                        ? 'border-[#0E0E0E] text-[#0E0E0E] lg:bg-[#0E0E0E] lg:text-white lg:shadow-sm'
+                        : 'border-transparent text-[#71717A] lg:text-[#52525B] hover:text-[#0E0E0E]'
                     }`}
                   >
                     Sign In
@@ -379,10 +379,10 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   <button
                     type="button"
                     onClick={() => setAuthTab('register')}
-                    className={`pb-3 text-xs font-semibold uppercase tracking-[0.12em] border-b-2 -mb-px transition-colors cursor-pointer ${
+                    className={`pb-3 lg:pb-0 lg:py-2 lg:rounded-full text-xs lg:text-[11px] font-semibold uppercase tracking-[0.12em] lg:tracking-wider border-b-2 lg:border-b-0 -mb-px lg:mb-0 transition-all cursor-pointer ${
                       authTab === 'register'
-                        ? 'border-[#0E0E0E] text-[#0E0E0E]'
-                        : 'border-transparent text-[#71717A] hover:text-[#0E0E0E]'
+                        ? 'border-[#0E0E0E] text-[#0E0E0E] lg:bg-[#0E0E0E] lg:text-white lg:shadow-sm'
+                        : 'border-transparent text-[#71717A] lg:text-[#52525B] hover:text-[#0E0E0E]'
                     }`}
                   >
                     Create Account
@@ -391,9 +391,9 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
 
                 <form onSubmit={handleAuthSubmit} className="space-y-4 text-sm">
                   {authTab === 'register' && (
-                    <>
+                    <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-2 lg:gap-4">
                       <div>
-                        <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#52525B] mb-1.5">
+                        <label className="block text-[10px] lg:text-xs font-semibold uppercase tracking-[0.12em] lg:tracking-wider text-[#52525B] lg:text-[#3A3A3A] mb-1.5">
                           Full Name *
                         </label>
                         <input
@@ -402,11 +402,11 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                           placeholder="Arjun Mehta"
                           value={authForm.name}
                           onChange={(e) => setAuthForm({ ...authForm, name: e.target.value })}
-                          className="w-full h-11 rounded-lg bg-[#FAFAFA] border border-black/15 px-3.5 text-base sm:text-sm text-[#0E0E0E] placeholder:text-[#A1A1AA] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                          className="w-full h-11 lg:h-auto rounded-lg lg:rounded-xl bg-[#FAFAFA] lg:bg-white border border-black/15 px-3.5 lg:py-2.5 text-base sm:text-sm text-[#0E0E0E] placeholder:text-[#A1A1AA] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#52525B] mb-1.5">
+                        <label className="block text-[10px] lg:text-xs font-semibold uppercase tracking-[0.12em] lg:tracking-wider text-[#52525B] lg:text-[#3A3A3A] mb-1.5">
                           Phone Number
                         </label>
                         <input
@@ -415,14 +415,14 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                           placeholder="+91 98XXXXXXXX"
                           value={authForm.phone}
                           onChange={(e) => setAuthForm({ ...authForm, phone: e.target.value })}
-                          className="w-full h-11 rounded-lg bg-[#FAFAFA] border border-black/15 px-3.5 text-base sm:text-sm text-[#0E0E0E] placeholder:text-[#A1A1AA] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                          className="w-full h-11 lg:h-auto rounded-lg lg:rounded-xl bg-[#FAFAFA] lg:bg-white border border-black/15 px-3.5 lg:py-2.5 text-base sm:text-sm text-[#0E0E0E] placeholder:text-[#A1A1AA] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
                         />
                       </div>
-                    </>
+                    </div>
                   )}
 
                   <div>
-                    <label className="block text-[10px] font-semibold uppercase tracking-[0.12em] text-[#52525B] mb-1.5">
+                    <label className="block text-[10px] lg:text-xs font-semibold uppercase tracking-[0.12em] lg:tracking-wider text-[#52525B] lg:text-[#3A3A3A] mb-1.5">
                       Email Address *
                     </label>
                     <input
@@ -432,13 +432,13 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                       placeholder="you@example.com"
                       value={authForm.email}
                       onChange={(e) => setAuthForm({ ...authForm, email: e.target.value })}
-                      className="w-full h-11 rounded-lg bg-[#FAFAFA] border border-black/15 px-3.5 text-base sm:text-sm text-[#0E0E0E] placeholder:text-[#A1A1AA] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                      className="w-full h-11 lg:h-auto rounded-lg lg:rounded-xl bg-[#FAFAFA] lg:bg-white border border-black/15 px-3.5 lg:py-2.5 text-base sm:text-sm text-[#0E0E0E] placeholder:text-[#A1A1AA] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
                     />
                   </div>
 
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
-                      <label className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#52525B]">
+                      <label className="text-[10px] lg:text-xs font-semibold uppercase tracking-[0.12em] lg:tracking-wider text-[#52525B] lg:text-[#3A3A3A]">
                         Password *
                       </label>
                       {authTab === 'login' && (
@@ -449,7 +449,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                             setForgotEmail(authForm.email);
                             setForgotStep(1);
                           }}
-                          className="text-[11px] font-medium text-[#71717A] hover:text-[#0E0E0E] transition-colors cursor-pointer"
+                          className="text-[11px] lg:text-xs font-medium text-[#71717A] lg:text-[#52525B] hover:text-[#0E0E0E] transition-colors cursor-pointer"
                         >
                           Forgot password?
                         </button>
@@ -464,7 +464,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         placeholder="Minimum 6 characters"
                         value={authForm.password}
                         onChange={(e) => setAuthForm({ ...authForm, password: e.target.value })}
-                        className="w-full h-11 rounded-lg bg-[#FAFAFA] border border-black/15 px-3.5 pr-11 text-base sm:text-sm text-[#0E0E0E] placeholder:text-[#A1A1AA] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                        className="w-full h-11 lg:h-auto rounded-lg lg:rounded-xl bg-[#FAFAFA] lg:bg-white border border-black/15 px-3.5 lg:py-2.5 pr-11 text-base sm:text-sm text-[#0E0E0E] placeholder:text-[#A1A1AA] focus:bg-white focus:border-[#0E0E0E] focus:outline-none transition-colors"
                       />
                       <button
                         type="button"
@@ -480,7 +480,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   <button
                     type="submit"
                     disabled={authSubmitting}
-                    className="w-full h-11 rounded-lg bg-[#0E0E0E] text-white text-xs font-semibold uppercase tracking-[0.16em] hover:bg-[#8B0E18] active:scale-[0.99] disabled:opacity-50 transition-all mt-2 cursor-pointer"
+                    className="w-full h-11 rounded-lg lg:rounded-full bg-[#0E0E0E] text-white text-xs font-semibold uppercase tracking-[0.16em] hover:bg-[#8B0E18] lg:hover:bg-[#3A3A3A] active:scale-[0.99] disabled:opacity-50 transition-all mt-2 cursor-pointer"
                   >
                     {authSubmitting
                       ? 'Please wait...'
