@@ -701,11 +701,18 @@ function ChatWidgetInner({
                 rel="noopener noreferrer"
                 aria-label="Chat on WhatsApp"
                 title="Chat on WhatsApp"
-                className="flex items-center justify-center w-12 h-12 rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.38)] hover:bg-[#1ebe5d] hover:scale-[1.06] active:scale-95 transition-all"
+                className="group flex items-center justify-center gap-2 w-12 h-12 sm:w-auto sm:h-auto sm:px-4 sm:py-2.5 rounded-full bg-[#0E0E0E] text-white border border-[#25D366]/55 shadow-[0_10px_28px_rgba(0,0,0,0.28)] hover:bg-[#1C1C1C] hover:border-[#25D366] hover:scale-[1.03] active:scale-95 transition-all"
               >
-                <svg viewBox="0 0 24 24" className="w-6 h-6 fill-current" aria-hidden="true">
+                <svg
+                  viewBox="0 0 24 24"
+                  className="w-5 h-5 sm:w-4 sm:h-4 fill-[#25D366] shrink-0"
+                  aria-hidden="true"
+                >
                   <path d="M12.04 2C6.51 2 2.02 6.48 2.02 12c0 1.77.46 3.5 1.34 5.02L2 22l5.12-1.34A9.96 9.96 0 0 0 12.04 22c5.52 0 10.01-4.48 10.01-10S17.56 2 12.04 2zm5.82 14.12c-.24.69-1.42 1.32-1.96 1.4-.51.07-1.15.1-1.86-.12-.43-.14-.98-.32-1.69-.63-2.98-1.28-4.92-4.27-5.07-4.47-.15-.2-1.21-1.6-1.21-3.06 0-1.46.76-2.18 1.03-2.47.27-.3.59-.37.79-.37h.57c.18 0 .43-.07.67.51.25.6.84 2.05.91 2.2.08.15.13.33.03.53-.1.2-.15.32-.3.5-.15.17-.32.39-.45.52-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.02 1.12.99 2.07 1.3 2.37 1.45.3.15.47.12.65-.08.18-.2.74-.86.94-1.16.2-.3.39-.25.66-.15.27.1 1.72.81 2.01.96.3.15.49.22.56.34.08.12.08.71-.16 1.4z" />
                 </svg>
+                <span className="hidden sm:inline text-[11px] font-semibold uppercase tracking-[0.12em] text-white/95 whitespace-nowrap">
+                  WhatsApp
+                </span>
               </a>
             );
           })()}
