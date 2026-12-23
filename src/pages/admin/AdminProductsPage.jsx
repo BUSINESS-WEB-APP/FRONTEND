@@ -181,12 +181,27 @@ export default function AdminProductsPage() {
 
   const reloadCategories = async () => {
     invalidateApiCache('/categories');
+    invalidateApiCache('/products');
     invalidateApiCache('/storefront/bootstrap');
     const catData = await cachedGet(DEFAULT_CATEGORIES_URL, { ttlMs: 30000, force: true });
     const nextCats = catData.categories || [];
     setCategories(nextCats);
     refreshStore();
     return nextCats;
+  };
+
+  const handleQuickMakeAvailable = async (cat) => {
+    if (!cat?._id) return;
+    setCatSaving(true);
+    try {
+      await api.put(`/categories/${cat._id}`, { status: 'available', isActive: true });
+      await reloadCategories();
+      showToast(`${cat.name} is now Available for purchase`);
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Could not update category status', 'error');
+    } finally {
+      setCatSaving(false);
+    }
   };
 
   const handleSaveInlineCategory = async () => {
@@ -766,6 +781,25 @@ export default function AdminProductsPage() {
                       </option>
                     ))}
                   </select>
+                  {(() => {
+                    const selectedCat = categories.find((c) => c._id === form.category);
+                    if (selectedCat?.status !== 'coming_soon') return null;
+                    return (
+                      <div className="mt-2 flex items-center justify-between gap-2 rounded-lg border border-[#8B0E18]/30 bg-[#8B0E18]/5 px-2.5 py-1.5 text-[11px] text-[#0E0E0E]">
+                        <span>
+                          <strong>{selectedCat.name}</strong> category is set to Coming Soon, so products inside it show as Coming Soon.
+                        </span>
+                        <button
+                          type="button"
+                          disabled={catSaving}
+                          onClick={() => handleQuickMakeAvailable(selectedCat)}
+                          className="shrink-0 rounded-full bg-[#0E0E0E] text-white px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider hover:bg-[#8B0E18] transition-colors cursor-pointer disabled:opacity-50"
+                        >
+                          {catSaving ? 'Updating...' : 'Make Available'}
+                        </button>
+                      </div>
+                    );
+                  })()}
                 </div>
 
                 {catManagerOpen && (

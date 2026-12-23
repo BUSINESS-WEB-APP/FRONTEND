@@ -148,6 +148,7 @@ export default function AdminCategoriesPage() {
         }
       }
       invalidateApiCache('/categories');
+      invalidateApiCache('/products');
       invalidateApiCache('/storefront/bootstrap');
       setModalOpen(false);
       await load(true);
@@ -165,6 +166,7 @@ export default function AdminCategoriesPage() {
         isActive: true,
       });
       invalidateApiCache('/categories');
+      invalidateApiCache('/products');
       invalidateApiCache('/storefront/bootstrap');
       await load(true);
       refreshStore();
@@ -184,6 +186,7 @@ export default function AdminCategoriesPage() {
     try {
       await api.delete(`/categories/${deleteTarget._id}`);
       invalidateApiCache('/categories');
+      invalidateApiCache('/products');
       invalidateApiCache('/storefront/bootstrap');
       await load(true);
       refreshStore();

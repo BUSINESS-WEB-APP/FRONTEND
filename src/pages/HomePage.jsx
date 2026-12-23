@@ -18,7 +18,7 @@ import { useToast } from '../context/ToastContext';
 
 const NEW_ARRIVALS_URL = '/products?isNewArrival=true&limit=8';
 const BEST_SELLERS_URL = '/products?isBestSeller=true&limit=8';
-const HERO_IMAGE_SRC = '/hero/redvein-brutalist-courtyard.jpg';
+const HERO_IMAGE_SRC = '/hero/redvein-courtyard-backprint.jpg';
 const DEFAULT_DOCK_LINKS = [
   { _id: 'dock-new', label: 'New Arrivals', to: '/new-arrivals' },
   { _id: 'dock-best', label: 'Best Sellers', to: '/best-sellers' },
@@ -142,51 +142,51 @@ export default function HomePage() {
       {sections.showHero !== false ? (
         <section
           aria-label="Featured REDVEIN Campaign"
-          className="relative w-full overflow-hidden bg-[#0E0E0E] text-[#FAFAFA] border-b border-black/15 select-none h-[430px] sm:h-[490px] md:h-[520px] lg:h-[560px] xl:h-[600px] flex flex-col justify-between items-center px-3.5 sm:px-6 lg:px-8 pt-6 sm:pt-9 md:pt-10 pb-4 sm:pb-6 md:pb-8"
+          className="relative w-full overflow-hidden bg-[#0E0E0E] text-[#FAFAFA] border-b border-black/15 select-none h-[430px] sm:h-[500px] md:h-[530px] lg:h-[580px] xl:h-[620px] flex flex-col justify-between items-center px-2 sm:px-6 lg:px-8 pt-6 sm:pt-9 md:pt-10 pb-4 sm:pb-6 md:pb-8"
         >
           {/* Full-Bleed Brutalist Courtyard Campaign Photo */}
           <div className="absolute inset-0 overflow-hidden bg-[#1A1B1E]">
             <img
               src={HERO_IMAGE_SRC}
-              alt="REDVEIN Unisex Streetwear — Brutalist Courtyard Campaign"
+              alt="REDVEIN Unisex Streetwear — Brutalist Courtyard Back Print Campaign"
               fetchPriority="high"
               loading="eager"
               decoding="async"
-              className="w-full h-full object-cover object-center sm:object-[center_24%] sm:animate-hero-kenburns"
+              className="w-full h-full object-cover object-[center_22%] sm:object-[center_28%] sm:animate-hero-kenburns"
             />
 
-            {/* Balanced top & bottom contrast scrims leaving the concrete duo crisp & unobstructed */}
+            {/* Balanced top & bottom contrast scrims leaving the courtyard duo & back prints crisp */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-b from-[#0E0E0E]/74 via-[#0E0E0E]/20 via-34% to-transparent"
+              className="absolute inset-0 bg-gradient-to-b from-[#0E0E0E]/68 via-[#0E0E0E]/18 via-32% to-transparent"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/82 via-[#0E0E0E]/22 via-36% to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/78 via-[#0E0E0E]/18 via-32% to-transparent"
             />
           </div>
 
-          {/* Top Centered Editorial Headline */}
+          {/* Top Centered Editorial Italic Headline */}
           <div className="relative z-10 text-center max-w-none sm:max-w-3xl mx-auto px-2">
             <p className="hero-stagger-1 text-[9px] sm:text-[11px] font-mono font-semibold uppercase tracking-[0.24em] sm:tracking-[0.28em] text-white/85 drop-shadow-sm whitespace-nowrap">
               Season 04 Capsule
             </p>
-            <h1 className="hero-stagger-2 font-display text-[1.75rem] sm:text-4xl md:text-[2.75rem] lg:text-[3.35rem] font-extrabold uppercase tracking-[-0.025em] leading-[1.02] sm:leading-[0.96] text-white mt-1.5 sm:mt-2 drop-shadow-[0_4px_20px_rgba(0,0,0,0.45)]">
+            <h1 className="hero-stagger-2 font-editorial-italic text-[2.35rem] sm:text-5xl md:text-[3.6rem] lg:text-[4.35rem] font-semibold tracking-[0.01em] leading-[0.98] sm:leading-[0.96] text-white mt-1 sm:mt-1.5 drop-shadow-[0_4px_22px_rgba(0,0,0,0.55)]">
               <span className="whitespace-nowrap">Wear Your</span>
               <br className="sm:hidden" />{' '}
               <span className="whitespace-nowrap">Own Style.</span>
             </h1>
           </div>
 
-          {/* Bottom Centered Frosted Floating Category Dock (wrapped cleanly on mobile, no scroll) */}
+          {/* Bottom Centered Frosted Floating Category Dock (single line on mobile, no scroll) */}
           <nav
             aria-label="Quick Category Navigation"
-            className="hero-stagger-3 relative z-10 w-full max-w-[356px] sm:w-auto sm:max-w-none bg-[#0E0E0E]/45 sm:bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl sm:rounded-full p-1.5 sm:p-2 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.5)]"
+            className="hero-stagger-3 relative z-10 w-fit max-w-full sm:w-auto bg-[#0E0E0E]/48 sm:bg-white/15 backdrop-blur-md border border-white/25 rounded-full p-1 sm:p-2 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.5)]"
           >
-            <div className="flex flex-wrap sm:flex-nowrap items-center justify-center gap-1.5 text-[11px] sm:text-xs font-semibold tracking-wide">
+            <div className="flex flex-nowrap items-center justify-center gap-0.5 sm:gap-1.5 text-[9.5px] min-[390px]:text-[10.5px] sm:text-xs font-semibold tracking-tight sm:tracking-wide">
               <Link
                 to="/shop"
-                className="bg-white text-[#0E0E0E] px-4 sm:px-5 py-1.5 sm:py-2 rounded-full hover:bg-[#FAFAFA] transition-colors whitespace-nowrap shrink-0"
+                className="bg-white text-[#0E0E0E] px-2.5 min-[390px]:px-3 sm:px-5 py-1.5 sm:py-2 rounded-full hover:bg-[#FAFAFA] transition-colors whitespace-nowrap shrink-0"
               >
                 All Drops
               </Link>
@@ -194,7 +194,7 @@ export default function HomePage() {
                 <Link
                   key={item._id}
                   to={item.to}
-                  className="bg-white/10 sm:bg-transparent border border-white/15 sm:border-transparent text-white/95 hover:text-white hover:bg-white/20 sm:hover:bg-white/15 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full transition-colors whitespace-nowrap shrink-0"
+                  className="bg-white/10 sm:bg-transparent border border-white/15 sm:border-transparent text-white/95 hover:text-white hover:bg-white/20 sm:hover:bg-white/15 px-2 min-[390px]:px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full transition-colors whitespace-nowrap shrink-0"
                 >
                   {item.label}
                 </Link>

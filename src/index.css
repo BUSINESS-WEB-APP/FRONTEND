@@ -41,6 +41,11 @@
     font-family: var(--font-brand);
   }
 
+  .font-editorial-italic {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+  }
+
   .font-mono {
     font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
