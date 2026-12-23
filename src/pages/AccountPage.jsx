@@ -453,7 +453,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                             setForgotEmail(authForm.email);
                             setForgotStep(1);
                           }}
-                          className="text-xs font-semibold text-[#52525B] hover:text-[#0E0E0E] underline underline-offset-2"
+                          className="text-xs font-semibold text-[#52525B] hover:text-[#0E0E0E]"
                         >
                           Forgot password?
                         </button>
@@ -506,7 +506,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         <button
                           type="button"
                           onClick={() => setAuthTab('register')}
-                          className="font-bold text-[#0E0E0E] underline underline-offset-2 cursor-pointer"
+                          className="font-bold text-[#0E0E0E] hover:text-[#8B0E18] transition-colors cursor-pointer"
                         >
                           Create an account
                         </button>
@@ -517,7 +517,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         <button
                           type="button"
                           onClick={() => setAuthTab('login')}
-                          className="font-bold text-[#0E0E0E] underline underline-offset-2 cursor-pointer"
+                          className="font-bold text-[#0E0E0E] hover:text-[#8B0E18] transition-colors cursor-pointer"
                         >
                           Sign in
                         </button>

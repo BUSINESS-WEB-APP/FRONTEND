@@ -1263,8 +1263,8 @@ export default function CatalogPage({ mode = 'all' }) {
       {mobileFilters && (
         <div className="fixed inset-0 z-[80] lg:hidden flex">
           <div className="fixed inset-0 bg-black/50" onClick={() => setMobileFilters(false)} />
-          <div className="relative z-10 w-80 max-w-[85vw] bg-[#F6F6F4] h-full flex flex-col border-r border-black">
-            <div className="flex items-center justify-between border-b border-black/15 px-5 py-4 bg-white shrink-0">
+          <div className="relative z-10 w-80 max-w-[85vw] bg-white h-full flex flex-col border-r border-black/10 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-black/10 px-5 py-4 bg-white shrink-0">
               <span className="font-mono text-xs font-bold uppercase tracking-widest">
                 Filters {activeFilterChips.length > 0 ? `(${activeFilterChips.length})` : ''}
               </span>
@@ -1272,7 +1272,7 @@ export default function CatalogPage({ mode = 'all' }) {
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="flex-1 overflow-y-auto p-5">
+            <div className="flex-1 overflow-y-auto no-scrollbar p-5 bg-white">
               <FilterPanel {...filterPanelProps} />
             </div>
             <div className="p-4 border-t border-black/15 bg-white shrink-0">
