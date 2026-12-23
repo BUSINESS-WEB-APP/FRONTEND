@@ -496,10 +496,10 @@ export default function ProductDetailPage() {
           {/* Colors */}
           {product.colors?.length > 0 && (
             <div className="mt-6">
-              <p className="text-xs font-mono uppercase font-bold mb-2.5">
-                Color: <span className="font-normal text-black/70">{selectedColor}</span>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#111111] mb-2.5">
+                Color <span className="font-normal text-[#71717A] ml-1">{selectedColor}</span>
               </p>
-              <div className="flex flex-wrap gap-2.5">
+              <div className="flex flex-wrap gap-2">
                 {product.colors.map((c, cIdx) => (
                   <button
                     key={c.name}
@@ -511,14 +511,16 @@ export default function ProductDetailPage() {
                       if (match) setSelectedSize(match.size);
                       if (product.images?.[cIdx]) setActiveImg(cIdx);
                     }}
-                    className={`rounded-full flex items-center gap-2 px-3.5 py-1.5 border text-[11px] font-mono uppercase transition-colors ${
+                    className={`rounded-lg flex items-center gap-2 px-3.5 py-2 border text-[11px] font-medium uppercase tracking-[0.06em] transition-all cursor-pointer ${
                       selectedColor === c.name
                         ? 'border-[#0E0E0E] bg-[#0E0E0E] text-white'
-                        : 'border-black/20 bg-white hover:border-[#0E0E0E]'
+                        : 'border-black/15 bg-white text-[#111111] hover:border-[#0E0E0E]'
                     }`}
                   >
                     <span
-                      className="w-3.5 h-3.5 rounded-full border border-white/40"
+                      className={`w-3.5 h-3.5 rounded-full border ${
+                        selectedColor === c.name ? 'border-white/50' : 'border-black/15'
+                      }`}
                       style={{ backgroundColor: c.hex }}
                     />
                     {c.name}
@@ -531,12 +533,12 @@ export default function ProductDetailPage() {
           {/* Sizes */}
           <div className="mt-6">
             <div className="flex items-center justify-between mb-2.5">
-              <p className="text-xs font-mono uppercase font-bold">
-                Size: <span className="font-normal text-black/70">{selectedSize}</span>
+              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#111111]">
+                Size <span className="font-normal text-[#71717A] ml-1">{selectedSize}</span>
               </p>
               <button
                 onClick={() => setSizeGuideOpen(true)}
-                className="flex items-center gap-1 text-xs font-mono underline hover:text-black/60"
+                className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#52525B] hover:text-[#111111] transition-colors cursor-pointer"
               >
                 <Ruler className="w-3.5 h-3.5" /> Size Guide
               </button>
@@ -554,12 +556,12 @@ export default function ProductDetailPage() {
                       setSelectedSize(v.size);
                       setQty(1);
                     }}
-                    className={`rounded-full py-2 border text-xs font-mono font-semibold uppercase transition-colors ${
+                    className={`rounded-lg h-10 border text-xs font-semibold uppercase transition-all ${
                       out
-                        ? 'bg-neutral-100 text-black/30 border-black/10 line-through cursor-not-allowed'
+                        ? 'bg-[#FAFAFA] text-black/25 border-black/10 line-through cursor-not-allowed'
                         : active
                         ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
-                        : 'bg-white border-black/20 hover:border-[#0E0E0E]'
+                        : 'bg-white border-black/15 text-[#111111] hover:border-[#0E0E0E] cursor-pointer'
                     }`}
                   >
                     {v.size}
@@ -568,42 +570,44 @@ export default function ProductDetailPage() {
               })}
             </div>
 
-            <p className="text-[11px] font-mono mt-2">
+            <p className="text-[11px] mt-2.5">
               {product.category?.status === 'coming_soon' ? (
-                <span className="inline-block bg-[#8B0E18] text-[#FAFAFA] px-2.5 py-1 font-bold uppercase tracking-wider">
-                  COMING SOON — DROP NOT RELEASED FOR PURCHASE YET
+                <span className="inline-block rounded bg-[#8B0E18] text-[#FAFAFA] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.1em]">
+                  Coming Soon — Drop Not Released Yet
                 </span>
               ) : !activeVariant || activeVariant.stock <= 0 ? (
-                <span className="text-[#8B0E18] font-semibold">OUT OF STOCK</span>
+                <span className="text-[#8B0E18] font-semibold uppercase tracking-[0.06em]">
+                  Out of Stock
+                </span>
               ) : activeVariant.stock <= 5 ? (
-                <span className="text-[#8B0E18] font-semibold">
-                  HURRY! ONLY {activeVariant.stock} LEFT IN STOCK
+                <span className="text-[#8B0E18] font-semibold uppercase tracking-[0.06em]">
+                  Only {activeVariant.stock} left in stock
                 </span>
               ) : (
-                <span className="text-emerald-700 font-semibold flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5" /> IN STOCK ({activeVariant.stock} AVAILABLE)
+                <span className="text-emerald-700 font-medium inline-flex items-center gap-1">
+                  <Check className="w-3.5 h-3.5" /> In stock ({activeVariant.stock} available)
                 </span>
               )}
             </p>
           </div>
 
           {/* Qty & CTA */}
-          <div className="mt-6 space-y-3">
-            <div className="flex gap-2.5 sm:gap-3">
-              <div className="h-11 flex items-center rounded-full border border-black/20 bg-white shrink-0 overflow-hidden">
+          <div className="mt-6 space-y-2.5">
+            <div className="flex gap-2">
+              <div className="h-12 flex items-center rounded-lg border border-black/15 bg-white shrink-0 overflow-hidden">
                 <button
                   onClick={() => setQty((q) => Math.max(1, q - 1))}
                   disabled={product.category?.status === 'coming_soon'}
-                  className="h-full px-3.5 hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 transition-colors"
+                  className="h-full px-3.5 hover:bg-[#FAFAFA] disabled:opacity-40 transition-colors cursor-pointer"
                   aria-label="Decrease quantity"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
-                <span className="px-3 text-xs font-mono font-semibold tabular-nums">{qty}</span>
+                <span className="w-8 text-center text-xs font-semibold tabular-nums">{qty}</span>
                 <button
                   onClick={() => setQty((q) => Math.min(activeVariant?.stock || 1, q + 1))}
                   disabled={product.category?.status === 'coming_soon'}
-                  className="h-full px-3.5 hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 transition-colors"
+                  className="h-full px-3.5 hover:bg-[#FAFAFA] disabled:opacity-40 transition-colors cursor-pointer"
                   aria-label="Increase quantity"
                 >
                   <Plus className="w-3.5 h-3.5" />
@@ -617,7 +621,7 @@ export default function ProductDetailPage() {
                   !activeVariant ||
                   activeVariant.stock <= 0
                 }
-                className="flex-1 h-11 rounded-full bg-[#0E0E0E] text-white text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#3A3A3A] disabled:bg-neutral-200 disabled:text-neutral-500 disabled:cursor-not-allowed transition-colors"
+                className="flex-1 h-12 rounded-lg bg-[#0E0E0E] text-white text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-[#8B0E18] disabled:bg-neutral-200 disabled:text-neutral-500 disabled:cursor-not-allowed transition-colors cursor-pointer"
               >
                 {product.category?.status === 'coming_soon'
                   ? 'Coming Soon'
@@ -642,8 +646,8 @@ export default function ProductDetailPage() {
                   const added = await toggleWishlist(product);
                   showToast(added ? 'Saved to wishlist' : 'Removed from wishlist', 'info');
                 }}
-                className={`h-11 w-11 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
-                  wishlisted ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]' : 'bg-white border-black/20 hover:border-[#0E0E0E]'
+                className={`h-12 w-12 rounded-lg border flex items-center justify-center transition-colors shrink-0 cursor-pointer ${
+                  wishlisted ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]' : 'bg-white border-black/15 hover:border-[#0E0E0E]'
                 }`}
                 aria-label="Toggle Wishlist"
               >
@@ -654,9 +658,9 @@ export default function ProductDetailPage() {
             <button
               onClick={() => handleAddToCart(true)}
               disabled={!activeVariant || activeVariant.stock <= 0}
-              className="w-full h-11 rounded-full bg-white text-[#0E0E0E] border border-black/20 text-[11px] font-mono font-semibold uppercase tracking-[0.16em] hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] disabled:opacity-45 disabled:cursor-not-allowed transition-colors"
+              className="w-full h-11 rounded-lg bg-white text-[#0E0E0E] border border-[#0E0E0E] text-[11px] font-semibold uppercase tracking-[0.16em] hover:bg-[#0E0E0E] hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
             >
-              Buy Now — Express Checkout
+              Buy Now
             </button>
           </div>
 
@@ -714,35 +718,50 @@ export default function ProductDetailPage() {
       </div>
 
       {/* REVIEWS SECTION */}
-      <section className="mt-14 sm:mt-16 pt-10 sm:pt-12 border-t border-black/15">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10">
-          <div className="lg:col-span-5">
-            <h2 className="font-display text-xl sm:text-2xl font-semibold uppercase text-[#111111]">Customer Reviews</h2>
-            <p className="text-xs font-mono text-black/60 mt-1">
-              {reviews.length} Verified &amp; Community Reviews
-            </p>
+      <section className="mt-14 sm:mt-16 pt-10 sm:pt-12 border-t border-black/10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
+          <div className="lg:col-span-5 space-y-5">
+            <div>
+              <h2 className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide text-[#111111]">
+                Customer Reviews
+              </h2>
+              <p className="text-xs text-[#71717A] mt-1">
+                {reviews.length} Verified &amp; Community {reviews.length === 1 ? 'Review' : 'Reviews'}
+              </p>
+            </div>
 
-            <form onSubmit={handleReviewSubmit} className="mt-6 bg-white rounded-xl border border-black/10 p-5 sm:p-6 space-y-3.5">
-              <h3 className="text-xs font-mono font-bold uppercase tracking-wider">Write a Review</h3>
-              <div className="flex items-center gap-1.5">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <button
-                    type="button"
-                    key={star}
-                    onClick={() => setRating(star)}
-                    className="p-0.5"
-                    aria-label={`Rate ${star} stars`}
-                  >
-                    <Star className={`w-5 h-5 ${star <= rating ? 'fill-black text-black' : 'text-black/25'}`} />
-                  </button>
-                ))}
+            <form
+              onSubmit={handleReviewSubmit}
+              className="rounded-xl bg-[#FAFAFA] border border-black/[0.06] p-5 sm:p-6 space-y-4"
+            >
+              <div className="flex items-center justify-between">
+                <h3 className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#111111]">
+                  Write a Review
+                </h3>
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((star) => (
+                    <button
+                      type="button"
+                      key={star}
+                      onClick={() => setRating(star)}
+                      className="p-0.5 cursor-pointer"
+                      aria-label={`Rate ${star} stars`}
+                    >
+                      <Star
+                        className={`w-4 h-4 transition-colors ${
+                          star <= rating ? 'fill-[#0E0E0E] text-[#0E0E0E]' : 'text-black/20'
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
               </div>
               <input
                 type="text"
-                placeholder="Headline (e.g. Heavyweight perfection)"
+                placeholder="Headline (e.g. Great heavyweight fit)"
                 value={reviewTitle}
                 onChange={(e) => setReviewTitle(e.target.value)}
-                className="w-full border border-black/25 px-3 py-2 text-xs font-mono focus:border-black focus:outline-none"
+                className="w-full h-10 rounded-lg bg-white border border-black/12 px-3.5 text-xs text-[#111111] placeholder:text-[#A1A1AA] focus:border-[#0E0E0E] focus:outline-none transition-colors"
               />
               <textarea
                 rows={3}
@@ -750,16 +769,16 @@ export default function ProductDetailPage() {
                 placeholder="Share fit, fabric quality, and sizing feedback..."
                 value={reviewComment}
                 onChange={(e) => setReviewComment(e.target.value)}
-                className="w-full border border-black/25 px-3 py-2 text-xs font-mono focus:border-black focus:outline-none"
+                className="w-full rounded-lg bg-white border border-black/12 px-3.5 py-2.5 text-xs text-[#111111] placeholder:text-[#A1A1AA] focus:border-[#0E0E0E] focus:outline-none transition-colors resize-none"
               />
               {/* Optional customer photo upload */}
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-[11px] font-mono text-black/65">
+                  <span className="text-[11px] text-[#71717A]">
                     Add Photos (optional, max 4)
                   </span>
                   <label
-                    className={`inline-flex items-center gap-1.5 rounded-full border border-black/25 bg-white px-3.5 py-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-[#0E0E0E] hover:border-black cursor-pointer transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg border border-black/15 bg-white px-3 py-1.5 text-[10.5px] font-semibold uppercase tracking-wider text-[#111111] hover:border-[#0E0E0E] cursor-pointer transition-colors ${
                       uploadingReviewImages || reviewImages.length >= 4 ? 'opacity-50 pointer-events-none' : ''
                     }`}
                   >
@@ -777,7 +796,7 @@ export default function ProductDetailPage() {
                 {reviewImages.length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     {reviewImages.map((imgUrl, idx) => (
-                      <div key={imgUrl} className="relative w-16 h-16 border border-black/15 bg-white overflow-hidden">
+                      <div key={imgUrl} className="relative w-16 h-16 rounded-lg border border-black/10 bg-white overflow-hidden">
                         <img
                           src={resolveImageUrl(imgUrl)}
                           alt={`Review upload ${idx + 1}`}
@@ -787,7 +806,7 @@ export default function ProductDetailPage() {
                           type="button"
                           onClick={() => setReviewImages((prev) => prev.filter((_, i) => i !== idx))}
                           aria-label="Remove photo"
-                          className="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-black text-white flex items-center justify-center"
+                          className="absolute top-1 right-1 w-4 h-4 rounded-full bg-[#0E0E0E] text-white flex items-center justify-center cursor-pointer"
                         >
                           <X className="w-2.5 h-2.5" />
                         </button>
@@ -799,38 +818,40 @@ export default function ProductDetailPage() {
               <button
                 type="submit"
                 disabled={submittingReview || uploadingReviewImages}
-                className="rounded-full bg-[#0E0E0E] text-white px-6 py-2 text-[11px] font-mono font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] transition-colors disabled:opacity-50"
+                className="w-full sm:w-auto h-10 rounded-lg bg-[#0E0E0E] text-white px-6 text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-[#8B0E18] transition-colors disabled:opacity-50 cursor-pointer"
               >
                 {submittingReview ? 'Submitting...' : 'Post Review'}
               </button>
             </form>
           </div>
 
-          <div className="lg:col-span-7 space-y-4">
+          <div className="lg:col-span-7 divide-y divide-black/10">
             {reviews.length === 0 ? (
-              <div className="bg-white rounded-xl border border-black/10 p-8 text-center text-xs text-black/60">
-                No reviews yet. Be the first to review this drop!
+              <div className="py-10 text-center text-xs text-[#71717A]">
+                No reviews yet. Be the first to review this drop.
               </div>
             ) : (
               reviews.map((rev) => (
-                <div key={rev._id} className="bg-white rounded-xl border border-black/10 p-5 sm:p-6">
+                <div key={rev._id} className="py-5 first:pt-0">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-bold uppercase">{rev.userName}</span>
+                      <span className="text-xs font-semibold uppercase tracking-wide text-[#111111]">
+                        {rev.userName}
+                      </span>
                       {rev.isVerifiedBuyer && (
-                        <span className="bg-[#EFEFF1] text-[#0E0E0E] border border-black/15 text-[10px] font-mono font-bold px-2 py-0.5 uppercase">
+                        <span className="rounded-full bg-[#F4F4F5] text-[#111111] text-[9.5px] font-semibold px-2.5 py-0.5 uppercase tracking-wider">
                           Verified Buyer
                         </span>
                       )}
                     </div>
                     <div className="flex gap-0.5">
                       {[...Array(rev.rating)].map((_, i) => (
-                        <Star key={i} className="w-3.5 h-3.5 fill-black" />
+                        <Star key={i} className="w-3.5 h-3.5 fill-[#0E0E0E] text-[#0E0E0E]" />
                       ))}
                     </div>
                   </div>
-                  {rev.title && <h3 className="text-sm font-bold mt-2">{rev.title}</h3>}
-                  <p className="text-xs sm:text-sm text-black/75 mt-1 leading-relaxed">{rev.comment}</p>
+                  {rev.title && <h3 className="text-sm font-semibold text-[#111111] mt-2">{rev.title}</h3>}
+                  <p className="text-xs sm:text-sm text-[#52525B] mt-1 leading-relaxed">{rev.comment}</p>
                   {rev.images?.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {rev.images.map((imgUrl, idx) => (

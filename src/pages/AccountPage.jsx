@@ -283,10 +283,10 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
 
   if (!user) {
     return (
-      <div className="min-h-[calc(100dvh-160px)] flex items-center justify-center px-4 sm:px-6 py-10 sm:py-16 bg-white">
-        <div className="w-full max-w-[430px] mx-auto">
-          {/* Minimal Editorial Brand Header */}
-          <div className="text-center mb-7 space-y-2">
+      <div className="min-h-[calc(100dvh-160px)] flex items-center justify-center px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16 bg-white">
+        <div className="w-full max-w-[430px] lg:max-w-5xl mx-auto">
+          {/* Mobile Minimal Editorial Brand Header */}
+          <div className="lg:hidden text-center mb-7 space-y-2">
             <div className="flex items-center justify-center">
               <BrandWordmark name="REDVEIN" variant="dark" className="text-base tracking-[0.26em]" />
             </div>
@@ -299,9 +299,53 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
             )}
           </div>
 
-          <div className="bg-white rounded-2xl border border-black/10 shadow-[0_18px_50px_-30px_rgba(14,14,14,0.16)] p-6 sm:p-8">
-            {authTab !== 'forgot' ? (
-              <>
+          <div className="bg-white rounded-2xl border border-black/10 shadow-[0_18px_50px_-30px_rgba(14,14,14,0.16)] lg:grid lg:grid-cols-12 lg:overflow-hidden">
+            {/* Desktop Split Editorial Left Column */}
+            <div className="hidden lg:flex lg:col-span-5 bg-[#0E0E0E] text-white relative flex-col justify-between p-10">
+              <img
+                src={resolveImageUrl('/uploads/catalog/hero-2.jpg')}
+                alt="REDVEIN Member Archive"
+                className="absolute inset-0 w-full h-full object-cover opacity-35"
+              />
+              <div className="relative z-10">
+                <span className="inline-block bg-[#8B0E18] text-[#FAFAFA] text-[10px] font-bold uppercase tracking-widest px-2.5 py-1">
+                  Member Access
+                </span>
+                <h1 className="font-display text-3xl font-extrabold uppercase tracking-tight mt-4 leading-tight">
+                  Welcome To The{' '}
+                  <BrandWordmark
+                    name="REDVEIN"
+                    variant="light"
+                    className="text-[0.86em] tracking-[0.12em]"
+                  />{' '}
+                  Archive
+                </h1>
+                <p className="text-sm text-white/75 mt-3 leading-relaxed">
+                  Track your orders in real time, manage saved delivery addresses, curate your
+                  wishlist, and request effortless size exchanges.
+                </p>
+              </div>
+              <div className="relative z-10 pt-8 border-t border-white/15">
+                <BrandWordmark
+                  name="REDVEIN"
+                  variant="light"
+                  className="text-xs tracking-[0.26em] opacity-80"
+                />
+              </div>
+            </div>
+
+            {/* Auth Form Column (current minimal design on mobile, right panel on desktop) */}
+            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-12">
+              {authTab !== 'forgot' ? (
+                <>
+                  <div className="hidden lg:block mb-6">
+                    <p className="text-[11px] uppercase tracking-widest text-[#71717A] font-semibold">
+                      Customer Portal
+                    </p>
+                    <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#0E0E0E] mt-1">
+                      {authTab === 'login' ? 'Sign In to Your Account' : 'Create Your Account'}
+                    </h2>
+                  </div>
                 {(pendingPreview || authReason) && (
                   <div className="mb-5 rounded-xl bg-[#FAFAFA] border border-black/10 px-4 py-3 text-xs text-[#3A3A3A]">
                     <p className="font-semibold text-[#0E0E0E]">
@@ -588,6 +632,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 )}
               </div>
             )}
+            </div>
           </div>
         </div>
       </div>
