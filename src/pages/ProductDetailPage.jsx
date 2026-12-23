@@ -896,9 +896,9 @@ export default function ProductDetailPage() {
 
       {/* RELATED PRODUCTS */}
       {related.length > 0 && (
-        <section className="mt-14 sm:mt-16 pt-10 sm:pt-12 border-t border-black/15">
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold uppercase mb-7">
-            Complete The Fit
+        <section className="mt-14 sm:mt-16 pt-10 sm:pt-12 border-t border-black/10">
+          <h2 className="font-display text-lg sm:text-xl font-semibold uppercase tracking-wide text-[#111111] mb-5">
+            You May Also Like
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
             {related.map((p) => (

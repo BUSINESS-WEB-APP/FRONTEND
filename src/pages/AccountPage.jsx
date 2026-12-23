@@ -284,7 +284,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
   if (!user) {
     return (
       <div className="px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16 bg-white">
-        <div className="w-full max-w-[430px] lg:max-w-5xl mx-auto">
+        <div className="w-full max-w-[430px] lg:max-w-[920px] mx-auto">
           {/* Mobile Minimal Editorial Brand Header */}
           <div className="lg:hidden text-center mb-7 space-y-2">
             <div className="flex items-center justify-center">
@@ -301,7 +301,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
 
           <div className="bg-white rounded-2xl border border-black/10 lg:border-black/15 shadow-[0_18px_50px_-30px_rgba(14,14,14,0.16)] lg:shadow-sm lg:grid lg:grid-cols-12 lg:overflow-hidden">
             {/* Desktop Split Editorial Left Column */}
-            <div className="hidden lg:flex lg:col-span-5 bg-[#0E0E0E] text-white relative flex-col justify-between p-10">
+            <div className="hidden lg:flex lg:col-span-6 bg-[#0E0E0E] text-white relative flex-col justify-between p-10">
               <img
                 src={resolveImageUrl('/uploads/catalog/hero-2.jpg')}
                 alt="REDVEIN Member Archive"
@@ -335,7 +335,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
             </div>
 
             {/* Auth Form Column (current minimal design on mobile, right panel on desktop) */}
-            <div className="lg:col-span-7 p-6 sm:p-8 lg:p-12">
+            <div className="lg:col-span-6 p-6 sm:p-8 lg:p-10">
               {authTab !== 'forgot' ? (
                 <>
                   <div className="hidden lg:block mb-6">
@@ -364,11 +364,11 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 )}
 
                 {/* Tabs: minimal underline on mobile, original pill segmented bar on desktop */}
-                <div className="grid grid-cols-2 border-b border-black/10 mb-6 lg:rounded-full lg:bg-[#FAFAFA] lg:p-1 lg:border lg:border-black/10 lg:mb-7">
+                <div className="grid grid-cols-2 border-b border-black/10 mb-6 lg:rounded-full lg:bg-[#FAFAFA] lg:p-1.5 lg:border lg:border-black/15 lg:mb-7">
                   <button
                     type="button"
                     onClick={() => setAuthTab('login')}
-                    className={`pb-3 lg:pb-0 lg:py-2 lg:rounded-full text-xs lg:text-[11px] font-semibold uppercase tracking-[0.12em] lg:tracking-wider border-b-2 lg:border-b-0 -mb-px lg:mb-0 transition-all cursor-pointer ${
+                    className={`pb-3 lg:pb-0 lg:py-3 lg:rounded-full text-xs font-semibold uppercase tracking-[0.12em] lg:tracking-wider border-b-2 lg:border-b-0 -mb-px lg:mb-0 transition-all cursor-pointer ${
                       authTab === 'login'
                         ? 'border-[#0E0E0E] text-[#0E0E0E] lg:bg-[#0E0E0E] lg:text-white lg:shadow-sm'
                         : 'border-transparent text-[#71717A] lg:text-[#52525B] hover:text-[#0E0E0E]'
@@ -379,7 +379,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   <button
                     type="button"
                     onClick={() => setAuthTab('register')}
-                    className={`pb-3 lg:pb-0 lg:py-2 lg:rounded-full text-xs lg:text-[11px] font-semibold uppercase tracking-[0.12em] lg:tracking-wider border-b-2 lg:border-b-0 -mb-px lg:mb-0 transition-all cursor-pointer ${
+                    className={`pb-3 lg:pb-0 lg:py-3 lg:rounded-full text-xs font-semibold uppercase tracking-[0.12em] lg:tracking-wider border-b-2 lg:border-b-0 -mb-px lg:mb-0 transition-all cursor-pointer ${
                       authTab === 'register'
                         ? 'border-[#0E0E0E] text-[#0E0E0E] lg:bg-[#0E0E0E] lg:text-white lg:shadow-sm'
                         : 'border-transparent text-[#71717A] lg:text-[#52525B] hover:text-[#0E0E0E]'
