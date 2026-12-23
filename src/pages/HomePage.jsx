@@ -18,7 +18,7 @@ import { useToast } from '../context/ToastContext';
 
 const NEW_ARRIVALS_URL = '/products?isNewArrival=true&limit=8';
 const BEST_SELLERS_URL = '/products?isBestSeller=true&limit=8';
-const HERO_IMAGE_SRC = '/hero/redvein-courtyard-backprint.jpg';
+const HERO_IMAGE_SRC = '/hero/redvein-brutalist-courtyard.jpg';
 const DEFAULT_DOCK_LINKS = [
   { _id: 'dock-new', label: 'New Arrivals', to: '/new-arrivals' },
   { _id: 'dock-best', label: 'Best Sellers', to: '/best-sellers' },
@@ -148,14 +148,14 @@ export default function HomePage() {
           <div className="absolute inset-0 overflow-hidden bg-[#1A1B1E]">
             <img
               src={HERO_IMAGE_SRC}
-              alt="REDVEIN Unisex Streetwear — Brutalist Courtyard Back Print Campaign"
+              alt="REDVEIN Unisex Streetwear — Brutalist Courtyard Campaign"
               fetchPriority="high"
               loading="eager"
               decoding="async"
-              className="w-full h-full object-cover object-[center_22%] sm:object-[center_28%] sm:animate-hero-kenburns"
+              className="w-full h-full object-cover object-center sm:object-[center_24%] sm:animate-hero-kenburns"
             />
 
-            {/* Balanced top & bottom contrast scrims leaving the courtyard duo & back prints crisp */}
+            {/* Balanced top & bottom contrast scrims leaving the courtyard duo crisp & unobstructed */}
             <div
               aria-hidden="true"
               className="absolute inset-0 bg-gradient-to-b from-[#0E0E0E]/68 via-[#0E0E0E]/18 via-32% to-transparent"
@@ -169,12 +169,10 @@ export default function HomePage() {
           {/* Top Centered Editorial Italic Headline */}
           <div className="relative z-10 text-center max-w-none sm:max-w-3xl mx-auto px-2">
             <p className="hero-stagger-1 text-[9px] sm:text-[11px] font-mono font-semibold uppercase tracking-[0.24em] sm:tracking-[0.28em] text-white/85 drop-shadow-sm whitespace-nowrap">
-              Season 04 Capsule
+              Everyday Essentials
             </p>
-            <h1 className="hero-stagger-2 font-editorial-italic text-[2.35rem] sm:text-5xl md:text-[3.6rem] lg:text-[4.35rem] font-semibold tracking-[0.01em] leading-[0.98] sm:leading-[0.96] text-white mt-1 sm:mt-1.5 drop-shadow-[0_4px_22px_rgba(0,0,0,0.55)]">
-              <span className="whitespace-nowrap">Wear Your</span>
-              <br className="sm:hidden" />{' '}
-              <span className="whitespace-nowrap">Own Style.</span>
+            <h1 className="hero-stagger-2 font-editorial-italic text-[1.95rem] min-[390px]:text-[2.2rem] sm:text-5xl md:text-[3.6rem] lg:text-[4.35rem] font-semibold tracking-[0.01em] leading-[1.02] sm:leading-[0.96] text-white mt-1 sm:mt-1.5 drop-shadow-[0_4px_22px_rgba(0,0,0,0.55)] whitespace-nowrap">
+              Wear Your Own Style.
             </h1>
           </div>
 
