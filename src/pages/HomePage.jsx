@@ -230,7 +230,7 @@ export default function HomePage() {
             </div>
             <Link
               to="/new-arrivals"
-              className="border-b border-[#111111] pb-0.5 text-[12px] uppercase tracking-[0.1em] text-[#111111] hover:opacity-70 transition-opacity shrink-0"
+              className="text-[12px] font-medium uppercase tracking-[0.1em] text-[#111111] hover:text-[#8B0E18] transition-colors shrink-0"
             >
               View All
             </Link>
@@ -321,7 +321,7 @@ export default function HomePage() {
             </div>
             <Link
               to="/best-sellers"
-              className="border-b border-[#111111] pb-0.5 text-[12px] uppercase tracking-[0.1em] text-[#111111] hover:opacity-70 transition-opacity shrink-0"
+              className="text-[12px] font-medium uppercase tracking-[0.1em] text-[#111111] hover:text-[#8B0E18] transition-colors shrink-0"
             >
               View All
             </Link>
