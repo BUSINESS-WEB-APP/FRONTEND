@@ -660,19 +660,22 @@ export default function ProductDetailPage() {
             </button>
           </div>
 
-          {/* COD Unavailable & Exchange Policy Notices */}
-          <div className="mt-6 space-y-2.5">
-            <div className="flex items-center gap-2.5 rounded-lg border border-black/10 bg-[#FAFAFA] px-4 py-2.5 text-xs text-[#3A3A3A]">
-              <Ban className="w-4 h-4 text-[#8B0E18] shrink-0" />
-              <span>
-                <strong className="text-[#111111]">Cash on Delivery Not Available</strong> — Prepaid Online Payments Only
-              </span>
+          {/* COD Unavailable & Exchange Policy Notices (clean open white rows) */}
+          <div className="mt-6 border-t border-black/10 divide-y divide-black/10">
+            <div className="flex items-start gap-3 py-3.5 text-xs text-[#52525B]">
+              <Ban className="w-4 h-4 text-[#8B0E18] shrink-0 mt-0.5" strokeWidth={1.9} />
+              <p className="leading-relaxed">
+                <strong className="font-semibold text-[#111111]">Cash on Delivery Not Available</strong>
+                {' — '}Prepaid online payments only.
+              </p>
             </div>
-            <ExchangePolicyNotice />
+            <div className="py-3.5">
+              <ExchangePolicyNotice />
+            </div>
           </div>
 
           {/* Product Information Accordions */}
-          <div className="mt-6 border-t border-black/10 divide-y divide-black/10 text-xs">
+          <div className="border-t border-black/10 divide-y divide-black/10 text-xs">
             {(product.fitType || product.fabricAndCare?.trim()) && (
               <details open className="py-4 group">
                 <summary className="flex items-center justify-between font-semibold uppercase tracking-[0.12em] text-[#111111] cursor-pointer list-none">

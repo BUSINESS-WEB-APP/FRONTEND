@@ -230,9 +230,10 @@ export default function HomePage() {
             </div>
             <Link
               to="/new-arrivals"
-              className="inline-flex items-center text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] leading-none text-[#111111] hover:text-[#8B0E18] transition-colors shrink-0 py-1.5"
+              className="group inline-flex items-center gap-1.5 rounded-full border border-black/20 bg-white px-4 py-1.5 text-[11px] font-medium tracking-[0.04em] text-[#111111] hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-all shrink-0"
             >
-              View All
+              <span>View All</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
 
@@ -321,9 +322,10 @@ export default function HomePage() {
             </div>
             <Link
               to="/best-sellers"
-              className="inline-flex items-center text-[11px] sm:text-xs font-semibold uppercase tracking-[0.12em] leading-none text-[#111111] hover:text-[#8B0E18] transition-colors shrink-0 py-1.5"
+              className="group inline-flex items-center gap-1.5 rounded-full border border-black/20 bg-white px-4 py-1.5 text-[11px] font-medium tracking-[0.04em] text-[#111111] hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-all shrink-0"
             >
-              View All
+              <span>View All</span>
+              <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
             </Link>
           </div>
 

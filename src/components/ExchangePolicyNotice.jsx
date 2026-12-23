@@ -43,20 +43,21 @@ export default function ExchangePolicyNotice({ variant = 'compact', showLink = t
   }
 
   return (
-    <div className={`rounded-xl bg-[#F4F4F5] border border-black/10 p-3.5 text-xs ${className}`}>
-      <div className="flex items-start gap-2.5">
-        <RefreshCw className="w-4 h-4 text-[#8B0E18] shrink-0 mt-0.5" />
+    <div className={`text-xs ${className}`}>
+      <div className="flex items-start gap-3">
+        <RefreshCw className="w-4 h-4 text-[#8B0E18] shrink-0 mt-0.5" strokeWidth={1.9} />
         <div className="space-y-1">
-          <p className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#0E0E0E]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#111111]">
             {headline}
           </p>
-          <p className="text-[#3F3F46] leading-relaxed">{shortNotice}</p>
+          <p className="text-[#52525B] leading-relaxed">{shortNotice}</p>
           {showLink && (
             <Link
               to="/return-refund-policy"
-              className="inline-block font-mono text-[11px] font-semibold underline underline-offset-2 text-[#0E0E0E] hover:text-[#8B0E18] pt-0.5"
+              className="group inline-flex items-center gap-1 text-[11px] font-semibold text-[#111111] hover:text-[#8B0E18] transition-colors pt-0.5"
             >
-              View Exchange Terms
+              <span>View Exchange Terms</span>
+              <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
             </Link>
           )}
         </div>

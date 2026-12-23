@@ -38,9 +38,9 @@ export default function Footer() {
       onClick={handleFooterClick}
       onMouseOver={handleFooterPrefetch}
       onFocus={handleFooterPrefetch}
-      className="bg-[#0E0E0E] text-white border-t border-black mt-20"
+      className="bg-[#0E0E0E] text-white border-t-2 border-[#8B0E18] mt-20"
     >
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1.1fr_1.15fr] gap-10">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 pt-14 pb-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[1.35fr_0.9fr_1.05fr_1.1fr] gap-x-10 gap-y-10">
         {/* Brand Description & Direct Contact */}
         <div className="space-y-4">
           <div className="flex items-center gap-3">
@@ -51,7 +51,7 @@ export default function Footer() {
               className="text-sm sm:text-base tracking-[0.24em]"
             />
           </div>
-          <p className="text-xs text-white/75 leading-relaxed max-w-sm">
+          <p className="text-xs text-white/65 leading-relaxed max-w-xs">
             {renderBrandText(
               settings?.tagline || 'Everyday streetwear for men & women.',
               { variant: 'light', className: 'text-[0.95em] tracking-[0.1em]' }
@@ -59,38 +59,44 @@ export default function Footer() {
             Heavyweight fabrics, clean fits, and fresh drops made in India.
           </p>
 
-          <ul className="space-y-2.5 text-xs text-white/80 pt-1">
+          <ul className="space-y-2.5 text-xs text-white/75 pt-1">
             <li>
               <a
                 href={`tel:${phone.replace(/\s+/g, '')}`}
-                className="inline-flex items-center gap-2.5 hover:text-[#E04B56] transition-colors"
+                className="group inline-flex items-center gap-2.5 hover:text-[#E04B56] transition-colors"
               >
-                <Phone className="w-3.5 h-3.5 text-white/55 shrink-0" strokeWidth={1.75} />
+                <span className="w-7 h-7 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 group-hover:border-[#E04B56]/40 transition-colors">
+                  <Phone className="w-3.5 h-3.5 text-white/70 group-hover:text-[#E04B56] transition-colors" strokeWidth={1.75} />
+                </span>
                 <span>{phone}</span>
               </a>
             </li>
             <li>
               <a
                 href={`mailto:${email}`}
-                className="inline-flex items-center gap-2.5 hover:text-[#E04B56] transition-colors"
+                className="group inline-flex items-center gap-2.5 hover:text-[#E04B56] transition-colors"
               >
-                <Mail className="w-3.5 h-3.5 text-white/55 shrink-0" strokeWidth={1.75} />
+                <span className="w-7 h-7 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0 group-hover:border-[#E04B56]/40 transition-colors">
+                  <Mail className="w-3.5 h-3.5 text-white/70 group-hover:text-[#E04B56] transition-colors" strokeWidth={1.75} />
+                </span>
                 <span>{email}</span>
               </a>
             </li>
-            <li className="flex items-start gap-2.5">
-              <MapPin className="w-3.5 h-3.5 text-white/55 shrink-0 mt-0.5" strokeWidth={1.75} />
-              <span>{address}</span>
+            <li className="flex items-center gap-2.5">
+              <span className="w-7 h-7 rounded-full bg-white/[0.06] border border-white/10 flex items-center justify-center shrink-0">
+                <MapPin className="w-3.5 h-3.5 text-white/70" strokeWidth={1.75} />
+              </span>
+              <span className="leading-snug">{address}</span>
             </li>
           </ul>
         </div>
 
         {/* Our Company */}
         <div>
-          <h4 className="font-brand text-xs font-bold uppercase tracking-[0.12em] text-[#E04B56] mb-4">
+          <h4 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#E04B56] pb-3 border-b border-white/10 mb-4">
             Our Company
           </h4>
-          <ul className="space-y-2.5 text-sm text-white/75">
+          <ul className="space-y-2.5 text-sm text-white/70">
             <li>
               <Link to="/" className="hover:text-[#E04B56] transition-colors">
                 Home
@@ -116,10 +122,10 @@ export default function Footer() {
 
         {/* Customer Service */}
         <div>
-          <h4 className="font-brand text-xs font-bold uppercase tracking-[0.12em] text-[#E04B56] mb-4">
+          <h4 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#E04B56] pb-3 border-b border-white/10 mb-4">
             Customer Service
           </h4>
-          <ul className="space-y-2.5 text-sm text-white/75">
+          <ul className="space-y-2.5 text-sm text-white/70">
             <li>
               <Link to="/track-order" className="hover:text-[#E04B56] transition-colors">
                 Track Your Order
@@ -145,15 +151,15 @@ export default function Footer() {
 
         {/* Connect / Updates */}
         <div className="space-y-4">
-          <h4 className="font-brand text-xs font-bold uppercase tracking-[0.12em] text-[#E04B56]">
+          <h4 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#E04B56] pb-3 border-b border-white/10">
             Connect With{' '}
             <BrandWordmark
               name={brandName}
               variant="light"
-              className="text-xs tracking-[0.12em]"
+              className="text-xs tracking-[0.1em]"
             />
           </h4>
-          <p className="text-xs text-white/75 leading-relaxed">
+          <p className="text-xs text-white/65 leading-relaxed">
             Stay in the loop with{' '}
             <BrandWordmark
               name={brandName}
@@ -164,28 +170,40 @@ export default function Footer() {
           </p>
           <Link
             to="/account?mode=register"
-            className="inline-flex items-center gap-2 rounded-full bg-white text-[#0E0E0E] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-[#8B0E18] hover:text-white transition-colors"
+            className="group inline-flex items-center gap-2 rounded-full bg-white text-[#0E0E0E] border border-white px-5 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] hover:bg-[#8B0E18] hover:border-[#8B0E18] hover:text-white transition-all"
           >
             <span>Join Now</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
-          <div className="pt-1">
+          <div className="pt-2">
             <SocialLinks />
           </div>
         </div>
       </div>
 
-      <div className="border-t border-white/10 py-4 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-white/60 text-center sm:text-left">
-        <p>
-          © {new Date().getFullYear()}{' '}
-          <BrandWordmark
-            name={brandName}
-            variant="light"
-            className="text-[10px] tracking-[0.14em]"
-          />
-          . All Rights Reserved.
-        </p>
-        <p>Safe Online Payments via Razorpay</p>
+      {/* Bottom Legal & Payment Bar */}
+      <div className="border-t border-white/10 bg-black/25">
+        <div className="py-5 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-white/55 text-center sm:text-left">
+          <p>
+            © {new Date().getFullYear()}{' '}
+            <BrandWordmark
+              name={brandName}
+              variant="light"
+              className="text-[10px] tracking-[0.14em]"
+            />
+            . All Rights Reserved.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-1.5">
+            {['UPI', 'Cards', 'Netbanking', 'Razorpay'].map((method) => (
+              <span
+                key={method}
+                className="rounded border border-white/15 bg-white/[0.04] px-2.5 py-0.5 text-[10px] font-medium tracking-wider text-white/75 uppercase"
+              >
+                {method}
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
     </footer>
   );
