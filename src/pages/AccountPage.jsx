@@ -643,45 +643,54 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
   const unreadNotifs = (user.notifications || []).filter((n) => !n.isRead).length;
 
   return (
-    <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-5 mb-8">
-        <div>
-          <p className="text-[11px] uppercase tracking-widest text-[#52525B] font-semibold">
-            MEMBER ARCHIVE • {user.email}
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
+      {/* Compact Account Header */}
+      <div className="flex items-center justify-between gap-4 border-b border-black/10 pb-4">
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#71717A] truncate">
+            Member Account • {user.email}
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase mt-1 text-[#0E0E0E]">
+          <h1 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide mt-0.5 text-[#0E0E0E] truncate">
             Hello, {user.name}
           </h1>
         </div>
         <button
           onClick={logout}
-          className="rounded-full flex items-center gap-2 border border-black/20 bg-white px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors cursor-pointer"
+          className="rounded-full flex items-center gap-1.5 border border-black/15 bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors cursor-pointer shrink-0"
         >
-          <LogOut className="w-3.5 h-3.5" /> Sign Out
+          <LogOut className="w-3.5 h-3.5" />
+          <span>Sign Out</span>
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* Sidebar Tabs */}
-        <aside className="lg:col-span-3 space-y-2 text-xs">
-          {[
-            { id: 'orders', label: 'Order History', icon: Package },
-            { id: 'addresses', label: 'Saved Addresses', icon: MapPin },
-            { id: 'profile', label: 'Profile & Security', icon: UserIcon },
-            { id: 'notifications', label: `Notifications (${unreadNotifs})`, icon: Bell },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id)}
-              className={`w-full rounded-full flex items-center gap-3 px-4 py-2.5 border uppercase font-semibold text-left transition-colors cursor-pointer ${
-                activeTab === tab.id
-                  ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
-                  : 'bg-white text-[#3A3A3A] border-black/15 hover:border-[#0E0E0E]'
-              }`}
-            >
-              <tab.icon className="w-4 h-4" /> {tab.label}
-            </button>
-          ))}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
+        {/* Tabs: compact horizontal underline bar on mobile, sleek sidebar on desktop */}
+        <aside className="lg:col-span-3">
+          <div className="flex lg:flex-col gap-1 lg:gap-1.5 overflow-x-auto no-scrollbar border-b border-black/10 lg:border-b-0 -mx-4 px-4 lg:mx-0 lg:px-0">
+            {[
+              { id: 'orders', label: 'Orders', fullLabel: 'Order History', icon: Package },
+              { id: 'addresses', label: 'Addresses', fullLabel: 'Saved Addresses', icon: MapPin },
+              { id: 'profile', label: 'Profile', fullLabel: 'Profile & Security', icon: UserIcon },
+              { id: 'notifications', label: `Alerts (${unreadNotifs})`, fullLabel: `Notifications (${unreadNotifs})`, icon: Bell },
+            ].map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex items-center gap-2 lg:gap-3 px-3 lg:px-4 py-2.5 text-[11px] lg:text-xs font-semibold uppercase tracking-wider whitespace-nowrap shrink-0 border-b-2 lg:border-b-0 -mb-px lg:mb-0 lg:rounded-xl lg:border transition-colors cursor-pointer ${
+                    active
+                      ? 'border-[#0E0E0E] text-[#0E0E0E] lg:bg-[#0E0E0E] lg:text-white lg:border-[#0E0E0E]'
+                      : 'border-transparent text-[#71717A] hover:text-[#0E0E0E] lg:bg-white lg:text-[#3A3A3A] lg:border-black/10 lg:hover:border-[#0E0E0E]'
+                  }`}
+                >
+                  <tab.icon className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0" />
+                  <span className="lg:hidden">{tab.label}</span>
+                  <span className="hidden lg:inline">{tab.fullLabel}</span>
+                </button>
+              );
+            })}
+          </div>
         </aside>
 
         {/* Main Panel */}
@@ -689,92 +698,114 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
           {activeTab === 'orders' && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-xl font-extrabold uppercase text-[#0E0E0E]">
-                  Your Orders ({orders.length})
+                <h2 className="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-[#0E0E0E]">
+                  Your Orders <span className="text-[#71717A] font-semibold">({orders.length})</span>
                 </h2>
-                <span className="text-[11px] font-semibold bg-[#FAFAFA] border border-[#8B0E18]/40 px-3 py-1 text-[#3A3A3A]">
-                  7-DAY SIZE EXCHANGE POLICY
+                <span className="rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#FAFAFA] border border-black/10 px-3 py-1 text-[#52525B]">
+                  7-Day Size Exchange
                 </span>
               </div>
               {orders.length === 0 ? (
-                <div className="bg-white border border-black/10 p-10 text-center text-xs text-[#52525B]">
+                <div className="bg-white rounded-2xl border border-black/10 p-10 text-center text-xs text-[#71717A]">
                   No orders yet.{' '}
-                  <Link to="/shop" className="underline font-semibold text-[#0E0E0E]">
+                  <Link to="/shop" className="font-semibold text-[#0E0E0E] hover:text-[#8B0E18] transition-colors">
                     Start Shopping
                   </Link>
                 </div>
               ) : (
-                orders.map((ord) => (
-                  <div key={ord._id} className="bg-white border border-black/10 p-5 space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/10 pb-3">
-                      <div className="text-xs">
-                        <span className="font-bold text-[#0E0E0E]">#{ord.orderNumber}</span>
-                        <span className="text-[#52525B] ml-3">
-                          {new Date(ord.createdAt).toLocaleDateString('en-IN')}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2 text-[11px] uppercase">
-                        <span className="bg-[#0E0E0E] text-white px-2.5 py-0.5 font-bold">
-                          {ord.orderStatus.replace(/_/g, ' ')}
-                        </span>
-                        <span className="border border-black/15 px-2.5 py-0.5 text-[#3A3A3A]">
-                          {ord.paymentMethod} • {ord.paymentStatus}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="space-y-2.5">
-                      {ord.items.map((it, idx) => (
-                        <div key={idx} className="flex items-center gap-3">
-                          <img
-                            src={resolveImageUrl(it.image)}
-                            alt={it.name}
-                            className="w-12 h-14 object-contain object-center p-0.5 bg-[#FAFAFA]"
-                          />
-                          <div className="flex-1 text-xs">
-                            <p className="font-bold uppercase text-[#0E0E0E]">{it.name}</p>
-                            <p className="text-[11px] text-[#52525B]">
-                              {it.size} / {it.color} × {it.quantity}
-                            </p>
-                          </div>
-                          <span className="text-xs font-bold text-[#0E0E0E]">
-                            {formatINR(it.price * it.quantity)}
+                orders.map((ord) => {
+                  const isCancelled = ['cancelled', 'returned'].includes(ord.orderStatus);
+                  const isDelivered = ord.orderStatus === 'delivered';
+                  return (
+                    <div
+                      key={ord._id}
+                      className="bg-white rounded-2xl border border-black/10 shadow-[0_6px_24px_-18px_rgba(14,14,14,0.12)] p-4 sm:p-5 space-y-4"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-black/[0.07] pb-3">
+                        <div className="flex items-center gap-2.5 text-xs">
+                          <span className="font-bold text-[#0E0E0E] tracking-tight">#{ord.orderNumber}</span>
+                          <span className="text-[#71717A] text-[11px]">
+                            {new Date(ord.createdAt).toLocaleDateString('en-IN')}
                           </span>
                         </div>
-                      ))}
-                    </div>
+                        <div className="flex flex-wrap items-center gap-1.5 text-[10px] uppercase tracking-wider">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 font-semibold ${
+                              isCancelled
+                                ? 'bg-red-50 text-[#8B0E18]'
+                                : isDelivered
+                                ? 'bg-emerald-50 text-emerald-700'
+                                : 'bg-[#0E0E0E] text-white'
+                            }`}
+                          >
+                            {ord.orderStatus.replace(/_/g, ' ')}
+                          </span>
+                          <span className="rounded-full bg-[#F4F4F5] px-2.5 py-0.5 font-medium text-[#52525B]">
+                            {ord.paymentMethod} • {ord.paymentStatus}
+                          </span>
+                        </div>
+                      </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 pt-3 text-xs">
-                      <span className="font-bold text-sm text-[#0E0E0E]">
-                        TOTAL: {formatINR(ord.totalAmount)}
-                      </span>
-                      <div className="flex flex-wrap gap-2">
-                        <Link
-                          to={`/track-order?orderNumber=${ord.orderNumber}&email=${encodeURIComponent(ord.customerEmail)}`}
-                          className="rounded-full border border-black/20 px-3.5 py-1.5 text-[11px] uppercase font-semibold hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors"
-                        >
-                          Track Order
-                        </Link>
-                        {['placed', 'confirmed', 'packed'].includes(ord.orderStatus) && (
-                          <button
-                            onClick={() => handleCancelOrder(ord._id)}
-                            className="rounded-full border border-red-700/70 text-red-700 px-3.5 py-1.5 text-[11px] uppercase font-semibold flex items-center gap-1 hover:bg-red-700 hover:text-white transition-colors"
+                      <div className="space-y-3">
+                        {ord.items.map((it, idx) => (
+                          <div key={idx} className="flex items-center gap-3.5">
+                            <img
+                              src={resolveImageUrl(it.image)}
+                              alt={it.name}
+                              className="w-14 h-16 rounded-lg object-contain object-center p-1 bg-[#FAFAFA] border border-black/[0.06] shrink-0"
+                            />
+                            <div className="flex-1 min-w-0 text-xs">
+                              <p className="font-semibold uppercase text-[#0E0E0E] leading-snug line-clamp-2">
+                                {it.name}
+                              </p>
+                              <p className="text-[11px] text-[#71717A] mt-0.5">
+                                {it.size} • {it.color} • Qty {it.quantity}
+                              </p>
+                            </div>
+                            <span className="text-xs font-semibold text-[#0E0E0E] tabular-nums shrink-0">
+                              {formatINR(it.price * it.quantity)}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.07] pt-3.5">
+                        <div>
+                          <p className="text-[10px] font-medium uppercase tracking-wider text-[#71717A] leading-none">
+                            Order Total
+                          </p>
+                          <p className="text-sm font-bold text-[#0E0E0E] tabular-nums mt-0.5">
+                            {formatINR(ord.totalAmount)}
+                          </p>
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link
+                            to={`/track-order?orderNumber=${ord.orderNumber}&email=${encodeURIComponent(ord.customerEmail)}`}
+                            className="rounded-full bg-[#0E0E0E] text-white px-4 py-1.5 text-[10.5px] uppercase tracking-wider font-semibold hover:bg-[#3A3A3A] transition-colors"
                           >
-                            <XCircle className="w-3.5 h-3.5" /> Cancel
-                          </button>
-                        )}
-                        {ord.orderStatus === 'delivered' && (
-                          <button
-                            onClick={() => handleRequestExchange(ord._id)}
-                            className="rounded-full border border-black/20 px-3.5 py-1.5 text-[11px] uppercase font-semibold flex items-center gap-1 hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors"
-                          >
-                            <RotateCcw className="w-3.5 h-3.5" /> Request Exchange
-                          </button>
-                        )}
+                            Track Order
+                          </Link>
+                          {['placed', 'confirmed', 'packed'].includes(ord.orderStatus) && (
+                            <button
+                              onClick={() => handleCancelOrder(ord._id)}
+                              className="rounded-full border border-red-200 bg-red-50/70 text-[#8B0E18] px-3.5 py-1.5 text-[10.5px] uppercase tracking-wider font-semibold inline-flex items-center gap-1 hover:bg-[#8B0E18] hover:text-white hover:border-[#8B0E18] transition-colors cursor-pointer"
+                            >
+                              <XCircle className="w-3.5 h-3.5" /> Cancel
+                            </button>
+                          )}
+                          {ord.orderStatus === 'delivered' && (
+                            <button
+                              onClick={() => handleRequestExchange(ord._id)}
+                              className="rounded-full border border-black/15 bg-white text-[#0E0E0E] px-3.5 py-1.5 text-[10.5px] uppercase tracking-wider font-semibold inline-flex items-center gap-1 hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors cursor-pointer"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5" /> Exchange
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           )}
@@ -782,11 +813,11 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
           {activeTab === 'addresses' && (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-3">
-                <h2 className="font-display text-xl font-extrabold uppercase text-[#0E0E0E]">
+                <h2 className="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-[#0E0E0E]">
                   Saved Addresses
                 </h2>
                 {(user.addresses || []).map((a) => (
-                  <div key={a._id} className="bg-white border border-black/10 p-4 text-xs relative">
+                  <div key={a._id} className="bg-white rounded-xl border border-black/10 p-4 text-xs relative">
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-bold uppercase text-[#0E0E0E]">
                         {a.label}{' '}
