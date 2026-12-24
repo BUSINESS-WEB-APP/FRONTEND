@@ -66,7 +66,7 @@ export default function TrackOrderPage() {
               Shipment Tracker
             </span>
           </div>
-          <h1 className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide leading-tight text-white">
+          <h1 className="font-brand text-xs font-bold uppercase tracking-[0.1em] leading-snug text-white">
             Track Your Order
           </h1>
           <p className="text-xs sm:text-sm text-white/75 max-w-lg leading-relaxed">
@@ -125,7 +125,7 @@ export default function TrackOrderPage() {
               <p className="text-[11px] font-mono uppercase tracking-wider text-[#52525B]">
                 Order #{order.orderNumber}
               </p>
-              <h2 className="font-display text-2xl font-extrabold uppercase mt-0.5 text-[#0E0E0E]">
+              <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] mt-1 text-[#0E0E0E]">
                 Status: {order.orderStatus.replace(/_/g, ' ')}
               </h2>
             </div>

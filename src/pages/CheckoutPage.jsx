@@ -271,7 +271,7 @@ export default function CheckoutPage() {
   if (items.length === 0) {
     return (
       <div className="max-w-xl mx-auto py-24 text-center px-4">
-        <h1 className="font-display text-3xl font-extrabold uppercase">Your Bag Is Empty</h1>
+        <h1 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E]">Your Bag Is Empty</h1>
         <Link to="/shop" className="mt-6 inline-block rounded-full bg-[#0E0E0E] text-white px-7 py-2.5 text-[11px] font-mono font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] transition-colors">
           Shop Drops
         </Link>
@@ -286,7 +286,7 @@ export default function CheckoutPage() {
           <p className="text-[11px] font-mono uppercase tracking-widest text-black/50">
             VERIFIED ACCOUNT • {user.email}
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-extrabold uppercase">Secure Checkout</h1>
+          <h1 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E] mt-1">Secure Checkout</h1>
         </div>
       </div>
 
@@ -318,7 +318,7 @@ export default function CheckoutPage() {
 
           {/* Shipping Form */}
           <div className="bg-white rounded-2xl border border-black/15 p-6 space-y-4">
-            <h2 className="font-display text-lg font-extrabold uppercase">Contact &amp; Delivery Details</h2>
+            <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E]">Contact &amp; Delivery Details</h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
               <div>
@@ -393,7 +393,7 @@ export default function CheckoutPage() {
 
           {/* Payment Method: Online Prepaid Only (COD Removed) */}
           <div className="bg-white rounded-2xl border border-black/15 p-6 space-y-3">
-            <h2 className="font-display text-lg font-extrabold uppercase mb-2">Payment Method</h2>
+            <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E] mb-2">Payment Method</h2>
 
             <div className="flex items-start gap-3 p-4 rounded-xl border border-[#0E0E0E] bg-[#FAFAFA]">
               <CreditCard className="w-5 h-5 mt-0.5 text-[#0E0E0E] shrink-0" />
@@ -433,7 +433,7 @@ export default function CheckoutPage() {
         {/* Right: Order Summary */}
         <div className="lg:col-span-5">
           <div className="bg-white rounded-2xl border border-black/15 p-6 sticky top-28 space-y-5">
-            <h2 className="font-display text-xl font-extrabold uppercase">Order Review ({items.length})</h2>
+            <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E]">Order Review ({items.length})</h2>
 
             <div className="max-h-64 overflow-y-auto divide-y divide-black/10 pr-1">
               {items.map((item) => (

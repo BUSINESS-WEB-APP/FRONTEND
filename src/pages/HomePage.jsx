@@ -224,7 +224,7 @@ export default function HomePage() {
               <p className="text-[11px] sm:text-xs text-[#111111]/70 tracking-[0.04em] mb-1">
                 New silhouettes. Fresh drops.
               </p>
-              <h2 className="font-brand text-base sm:text-xl lg:text-2xl font-bold uppercase tracking-[0.08em] leading-tight text-[#111111]">
+              <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] leading-tight text-[#111111]">
                 New Arrivals
               </h2>
             </div>
@@ -274,7 +274,7 @@ export default function HomePage() {
                       </span>
                     )}
                   </div>
-                  <h3 className="font-display text-2xl sm:text-3xl font-extrabold uppercase">
+                  <h3 className="font-brand text-xs font-bold uppercase tracking-[0.1em] leading-snug">
                     {off.title}
                   </h3>
                   <p className="text-xs sm:text-sm text-white/85 mt-2 max-w-md leading-relaxed">
@@ -316,7 +316,7 @@ export default function HomePage() {
               <p className="text-[11px] sm:text-xs text-[#111111]/70 tracking-[0.04em] mb-1">
                 Most loved silhouettes.
               </p>
-              <h2 className="font-brand text-base sm:text-xl lg:text-2xl font-bold uppercase tracking-[0.08em] leading-tight text-[#111111]">
+              <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] leading-tight text-[#111111]">
                 Best Sellers
               </h2>
             </div>
@@ -356,7 +356,7 @@ export default function HomePage() {
                   {midBanners[0].badgeText}
                 </span>
               )}
-              <h2 className="font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold uppercase mt-3 leading-none">
+              <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] mt-3 leading-snug">
                 {midBanners[0].title}
               </h2>
               <p className="text-xs sm:text-sm text-white/85 mt-3 leading-relaxed">

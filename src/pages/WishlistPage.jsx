@@ -31,7 +31,7 @@ export default function WishlistPage() {
               Saved Drops
             </span>
           </div>
-          <h1 className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide leading-tight text-white">
+          <h1 className="font-brand text-xs font-bold uppercase tracking-[0.1em] leading-snug text-white">
             Your Wishlist
           </h1>
         </div>
@@ -45,7 +45,7 @@ export default function WishlistPage() {
           <div className="w-12 h-12 rounded-full bg-[#0E0E0E] text-[#E04B56] flex items-center justify-center mx-auto mb-4">
             <Lock className="w-5 h-5" />
           </div>
-          <p className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide text-[#0E0E0E]">
+          <p className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E]">
             Sign In to View Your Wishlist
           </p>
           <p className="text-xs sm:text-sm text-[#71717A] mt-1.5 mb-6 leading-relaxed max-w-md mx-auto">
@@ -79,7 +79,7 @@ export default function WishlistPage() {
           <div className="w-12 h-12 rounded-full bg-[#0E0E0E] text-[#E04B56] flex items-center justify-center mx-auto mb-4">
             <Heart className="w-5 h-5" />
           </div>
-          <p className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide text-[#0E0E0E]">
+          <p className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E]">
             Nothing saved yet
           </p>
           <p className="text-xs sm:text-sm text-[#71717A] mt-1.5 mb-6">

@@ -923,7 +923,7 @@ export default function CatalogPage({ mode = 'all' }) {
 
           <div className="flex items-baseline justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 min-w-0">
-              <h1 className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold uppercase tracking-tight leading-none text-[#111111]">
+              <h1 className="font-brand text-xs font-bold uppercase tracking-[0.1em] leading-snug text-[#111111]">
                 {pageTitle}
               </h1>
               {isComingSoonCategory && (
@@ -1155,7 +1155,7 @@ export default function CatalogPage({ mode = 'all' }) {
             <div className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-widest text-[#525252]">
               <Lock className="w-3.5 h-3.5 text-[#111111]" /> Upcoming Drop — Purchases Locked
             </div>
-            <h2 className="font-display text-xl sm:text-3xl font-semibold uppercase text-[#111111] tracking-tight leading-tight">
+            <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#111111] leading-snug">
               {activeCategoryDoc.name} Collection Dropping Soon.
             </h2>
             {!activeCategoryDoc.description && (
@@ -1226,7 +1226,7 @@ export default function CatalogPage({ mode = 'all' }) {
             </div>
           ) : products.length === 0 ? (
             <div className="border border-black/15 bg-white p-12 text-center">
-              <p className="font-display text-xl font-bold uppercase">No products found</p>
+              <p className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E]">No products found</p>
               <p className="text-xs font-mono text-black/60 mt-2 mb-6">
                 {debouncedSearch
                   ? `No products matched "${debouncedSearch}". Try adjusting your search term, colour, size, or price filters.`

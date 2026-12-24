@@ -21,7 +21,7 @@ export default function OrderConfirmationPage() {
         <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#8B0E18] font-bold">
           Order Confirmed
         </p>
-        <h1 className="font-display text-3xl sm:text-4xl font-black uppercase tracking-tight mt-1 text-[#0E0E0E]">
+        <h1 className="font-brand text-xs font-bold uppercase tracking-[0.1em] mt-2 text-[#0E0E0E]">
           Thank You For Your Order
         </h1>
         <p className="font-mono text-xs sm:text-sm mt-4 rounded-full bg-[#F4F4F5] border border-black/10 py-2 px-5 inline-block text-[#0E0E0E]">

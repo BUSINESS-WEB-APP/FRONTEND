@@ -70,7 +70,7 @@ export default function CartPage() {
               Your Order Review
             </span>
           </div>
-          <h1 className="font-display text-3xl sm:text-5xl font-black uppercase tracking-tight">
+          <h1 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-white">
             Shopping Bag
           </h1>
         </div>
@@ -85,7 +85,7 @@ export default function CartPage() {
           <div className="w-14 h-14 rounded-full bg-[#0E0E0E] text-[#E04B56] flex items-center justify-center mx-auto mb-5">
             <ShoppingBag className="w-6 h-6" />
           </div>
-          <p className="font-display text-xl sm:text-2xl font-bold uppercase text-[#0E0E0E]">
+          <p className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E]">
             Your bag is empty
           </p>
           <p className="text-xs font-mono text-[#52525B] mt-2 mb-6">
@@ -172,7 +172,7 @@ export default function CartPage() {
           {/* Summary */}
           <div className="lg:col-span-4">
             <div className="bg-white rounded-2xl border border-black/15 p-6 sticky top-28 space-y-5">
-              <h2 className="font-display text-xl font-extrabold uppercase">Order Summary</h2>
+              <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E]">Order Summary</h2>
 
               <form onSubmit={applyCoupon} className="flex gap-2">
                 <div className="bright-field-wrap flex-1 flex items-center px-3">

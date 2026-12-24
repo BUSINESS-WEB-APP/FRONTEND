@@ -245,7 +245,7 @@ export default function ProductDetailPage() {
   if (!product) {
     return (
       <div className="max-w-xl mx-auto py-24 text-center px-4">
-        <h1 className="font-display text-3xl font-extrabold uppercase">Product Not Found</h1>
+        <h1 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E]">Product Not Found</h1>
         <Link to="/shop" className="mt-6 inline-block bg-[#0E0E0E] text-white px-6 py-3 text-xs font-mono uppercase">
           Return to Shop
         </Link>
@@ -722,7 +722,7 @@ export default function ProductDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           <div className="lg:col-span-5 space-y-5">
             <div>
-              <h2 className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide text-[#111111]">
+              <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#111111]">
                 Customer Reviews
               </h2>
               <p className="text-xs text-[#71717A] mt-1">
@@ -897,7 +897,7 @@ export default function ProductDetailPage() {
       {/* RELATED PRODUCTS */}
       {related.length > 0 && (
         <section className="mt-14 sm:mt-16 pt-6 sm:pt-8">
-          <h2 className="font-display text-lg sm:text-xl font-semibold uppercase tracking-wide text-[#111111] mb-5">
+          <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#111111] mb-5">
             You May Also Like
           </h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
@@ -940,7 +940,7 @@ export default function ProductDetailPage() {
         <div className="fixed inset-0 z-[90] bg-black/60 flex items-center justify-center p-4">
           <div className="bg-white border border-black max-w-lg w-full p-6">
             <div className="flex items-center justify-between border-b border-black/15 pb-3 mb-4">
-              <h3 className="font-display font-bold text-lg uppercase">
+              <h3 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E]">
                 Size Guide ({guideLabel})
               </h3>
               <button onClick={() => setSizeGuideOpen(false)} aria-label="Close size guide">

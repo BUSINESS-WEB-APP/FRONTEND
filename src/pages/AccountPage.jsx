@@ -600,7 +600,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                   <div className="w-10 h-10 rounded-lg bg-[#FAFAFA] border border-black/10 flex items-center justify-center mb-3">
                     <KeyRound className="w-4 h-4 text-[#0E0E0E]" />
                   </div>
-                  <h2 className="font-display text-lg font-bold uppercase tracking-wide text-[#0E0E0E]">
+                  <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E]">
                     Reset Password
                   </h2>
                   <p className="text-xs text-[#71717A] leading-relaxed">
@@ -714,7 +714,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
             <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#E04B56] font-bold">
               Member Account
             </p>
-            <h1 className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide text-white truncate mt-0.5">
+            <h1 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-white truncate mt-1">
               {user.name}
             </h1>
             <p className="text-[11px] text-white/65 truncate">{user.email}</p>
@@ -776,7 +776,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
           {activeTab === 'orders' && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-[#0E0E0E]">
+                <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E]">
                   Your Orders <span className="text-[#71717A] font-semibold">({orders.length})</span>
                 </h2>
                 <span className="rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#FAFAFA] border border-black/10 px-3 py-1 text-[#52525B]">
@@ -901,7 +901,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
               >
                 <div className="space-y-3">
                   <h2
-                    className={`font-display text-base sm:text-lg font-bold uppercase tracking-wide text-[#0E0E0E] ${
+                    className={`font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E] ${
                       hasSaved ? '' : 'text-center'
                     }`}
                   >
@@ -1015,7 +1015,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
 
           {activeTab === 'profile' && (
             <div className="space-y-4 max-w-lg mx-auto">
-              <h2 className="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-[#0E0E0E] text-center">
+              <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E] text-center">
                 Profile &amp; Password
               </h2>
               <form
@@ -1112,7 +1112,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
           {activeTab === 'notifications' && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2.5">
-                <h2 className="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-[#0E0E0E]">
+                <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E]">
                   Notifications{' '}
                   <span className="text-[#71717A] font-semibold">
                     ({(user.notifications || []).length})

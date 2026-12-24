@@ -38,12 +38,12 @@ export function AboutPage() {
               The Brand
             </span>
           </div>
-          <h1 className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide leading-tight text-white">
+          <h1 className="font-brand text-xs font-bold uppercase tracking-[0.1em] leading-snug text-white">
             About{' '}
             <BrandWordmark
               name={storeName}
               variant="light"
-              className="text-[0.9em] tracking-[0.14em]"
+              className="text-xs tracking-[0.1em]"
             />
           </h1>
           <p className="text-xs sm:text-sm text-white/75 max-w-lg leading-relaxed">
@@ -75,7 +75,7 @@ export function AboutPage() {
             <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#8B0E18] font-bold">
               Our Story
             </p>
-            <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase tracking-tight text-[#0E0E0E] leading-tight">
+            <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E] leading-snug">
               Two Brothers. One Vision.
             </h2>
             <div className="w-10 h-[2px] bg-[#0E0E0E]" />
@@ -134,7 +134,7 @@ export function ContactPage() {
               Customer Support
             </span>
           </div>
-          <h1 className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide leading-tight text-white">
+          <h1 className="font-brand text-xs font-bold uppercase tracking-[0.1em] leading-snug text-white">
             Contact Us
           </h1>
           <p className="text-xs sm:text-sm text-white/75 max-w-lg leading-relaxed">
@@ -151,7 +151,7 @@ export function ContactPage() {
           <div className="space-y-5">
             <div>
               <p className="text-[10px] uppercase tracking-[0.2em] text-[#E04B56] font-bold">Direct Desk</p>
-              <h2 className="font-display text-base sm:text-lg font-bold uppercase tracking-wide mt-1">
+              <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] mt-1">
                 Studio Support
               </h2>
             </div>
@@ -215,7 +215,7 @@ export function ContactPage() {
         >
           <div className="pb-1">
             <p className="text-[10px] uppercase tracking-[0.2em] text-[#8B0E18] font-bold">Message Us</p>
-            <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase mt-0.5 text-[#0E0E0E]">
+            <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] mt-1 text-[#0E0E0E]">
               Send an Enquiry
             </h2>
           </div>
@@ -340,7 +340,7 @@ export function PolicyPage({ type }) {
               })}
             </span>
           </div>
-          <h1 className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide leading-tight text-white">
+          <h1 className="font-brand text-xs font-bold uppercase tracking-[0.1em] leading-snug text-white">
             {config.title}
           </h1>
         </div>
@@ -374,7 +374,7 @@ export function PolicyPage({ type }) {
                 <RefreshCw className="w-4 h-4" />
               </span>
               <div className="space-y-1">
-                <h2 className="font-display text-base sm:text-lg font-extrabold uppercase text-[#0E0E0E]">
+                <h2 className="font-brand text-xs font-bold uppercase tracking-[0.1em] text-[#0E0E0E]">
                   {exchange.headline || '7-DAY SIZE EXCHANGE POLICY'}
                 </h2>
                 <p className="text-sm text-[#3F3F46] leading-relaxed">
