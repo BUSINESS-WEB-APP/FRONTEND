@@ -18,7 +18,7 @@ import { useToast } from '../context/ToastContext';
 
 const NEW_ARRIVALS_URL = '/products?isNewArrival=true&limit=8';
 const BEST_SELLERS_URL = '/products?isBestSeller=true&limit=8';
-const HERO_IMAGE_SRC = '/hero/redvein-brutalist-courtyard.jpg';
+const HERO_IMAGE_SRC = '/hero/redvein-concrete-shadows-duo.jpg';
 const DEFAULT_DOCK_LINKS = [
   { _id: 'dock-new', label: 'New Arrivals', to: '/new-arrivals' },
   { _id: 'dock-best', label: 'Best Sellers', to: '/best-sellers' },
@@ -148,11 +148,11 @@ export default function HomePage() {
           <div className="absolute inset-0 overflow-hidden bg-[#1A1B1E]">
             <img
               src={HERO_IMAGE_SRC}
-              alt="REDVEIN Unisex Streetwear — Brutalist Courtyard Campaign"
+              alt="REDVEIN Unisex Streetwear — Black and White Oversized Tees"
               fetchPriority="high"
               loading="eager"
               decoding="async"
-              className="w-full h-full object-cover object-center sm:object-[center_24%] sm:animate-hero-kenburns"
+              className="w-full h-full object-cover object-center sm:object-[center_32%] sm:animate-hero-kenburns"
             />
 
             {/* Balanced top & bottom contrast scrims leaving the courtyard duo crisp & unobstructed */}
