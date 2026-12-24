@@ -144,7 +144,7 @@ export default function HomePage() {
           aria-label="Featured REDVEIN Campaign"
           className="relative w-full overflow-hidden bg-[#0E0E0E] text-[#FAFAFA] select-none h-[430px] sm:h-[500px] md:h-[530px] lg:h-[580px] xl:h-[620px] flex flex-col justify-between items-center px-2 sm:px-6 lg:px-8 pt-6 sm:pt-9 md:pt-10 pb-4 sm:pb-6 md:pb-8"
         >
-          {/* Full-Bleed Brutalist Courtyard Campaign Photo */}
+          {/* Full-Bleed Campaign Photo */}
           <div className="absolute inset-0 overflow-hidden bg-[#1A1B1E]">
             <img
               src={HERO_IMAGE_SRC}
@@ -155,50 +155,55 @@ export default function HomePage() {
               className="w-full h-full object-cover object-center sm:object-[center_32%] sm:animate-hero-kenburns"
             />
 
-            {/* Balanced top & bottom contrast scrims leaving the courtyard duo crisp & unobstructed */}
+            {/* Subtle soft scrim so centered headline pops cleanly over black & white tees */}
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-b from-[#0E0E0E]/68 via-[#0E0E0E]/18 via-32% to-transparent"
+              className="absolute inset-0 bg-[#0E0E0E]/22"
             />
             <div
               aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/78 via-[#0E0E0E]/18 via-32% to-transparent"
+              className="absolute inset-0 bg-gradient-to-t from-[#0E0E0E]/72 via-transparent via-40% to-[#0E0E0E]/35"
             />
           </div>
 
-          {/* Top Centered Editorial Italic Headline */}
+          {/* Top spacer to keep headline dead-center vertically */}
+          <div aria-hidden="true" className="relative z-10 flex-1" />
+
+          {/* Centered Editorial Italic Headline */}
           <div className="relative z-10 text-center max-w-none sm:max-w-3xl mx-auto px-2">
-            <p className="hero-stagger-1 text-[9px] sm:text-[11px] font-mono font-semibold uppercase tracking-[0.24em] sm:tracking-[0.28em] text-white/85 drop-shadow-sm whitespace-nowrap">
+            <p className="hero-stagger-1 text-[9px] sm:text-[11px] font-mono font-semibold uppercase tracking-[0.24em] sm:tracking-[0.28em] text-white/95 drop-shadow-[0_2px_10px_rgba(0,0,0,0.55)] whitespace-nowrap">
               Everyday Essentials
             </p>
-            <h1 className="hero-stagger-2 font-editorial-italic text-[1.95rem] min-[390px]:text-[2.2rem] sm:text-5xl md:text-[3.6rem] lg:text-[4.35rem] font-semibold tracking-[0.01em] leading-[1.02] sm:leading-[0.96] text-white mt-1 sm:mt-1.5 drop-shadow-[0_4px_22px_rgba(0,0,0,0.55)] whitespace-nowrap">
+            <h1 className="hero-stagger-2 font-editorial-italic text-[1.95rem] min-[390px]:text-[2.2rem] sm:text-5xl md:text-[3.6rem] lg:text-[4.35rem] font-semibold tracking-[0.01em] leading-[1.02] sm:leading-[0.96] text-white mt-1 sm:mt-1.5 drop-shadow-[0_4px_24px_rgba(0,0,0,0.65)] whitespace-nowrap">
               Wear Your Own Style.
             </h1>
           </div>
 
           {/* Bottom Centered Frosted Floating Category Dock (single line on mobile, no scroll) */}
-          <nav
-            aria-label="Quick Category Navigation"
-            className="hero-stagger-3 relative z-10 w-fit max-w-full sm:w-auto bg-[#0E0E0E]/48 sm:bg-white/15 backdrop-blur-md border border-white/25 rounded-full p-1 sm:p-2 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.5)]"
-          >
-            <div className="flex flex-nowrap items-center justify-center gap-0.5 sm:gap-1.5 text-[9.5px] min-[390px]:text-[10.5px] sm:text-xs font-semibold tracking-tight sm:tracking-wide">
-              <Link
-                to="/shop"
-                className="bg-white text-[#0E0E0E] px-2.5 min-[390px]:px-3 sm:px-5 py-1.5 sm:py-2 rounded-full hover:bg-[#FAFAFA] transition-colors whitespace-nowrap shrink-0"
-              >
-                All Drops
-              </Link>
-              {dockLinks.map((item) => (
+          <div className="relative z-10 flex-1 w-full flex items-end justify-center pt-4">
+            <nav
+              aria-label="Quick Category Navigation"
+              className="hero-stagger-3 w-fit max-w-full sm:w-auto bg-[#0E0E0E]/48 sm:bg-white/15 backdrop-blur-md border border-white/25 rounded-full p-1 sm:p-2 shadow-[0_14px_40px_-10px_rgba(0,0,0,0.5)]"
+            >
+              <div className="flex flex-nowrap items-center justify-center gap-0.5 sm:gap-1.5 text-[9.5px] min-[390px]:text-[10.5px] sm:text-xs font-semibold tracking-tight sm:tracking-wide">
                 <Link
-                  key={item._id}
-                  to={item.to}
-                  className="bg-white/10 sm:bg-transparent border border-white/15 sm:border-transparent text-white/95 hover:text-white hover:bg-white/20 sm:hover:bg-white/15 px-2 min-[390px]:px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full transition-colors whitespace-nowrap shrink-0"
+                  to="/shop"
+                  className="bg-white text-[#0E0E0E] px-2.5 min-[390px]:px-3 sm:px-5 py-1.5 sm:py-2 rounded-full hover:bg-[#FAFAFA] transition-colors whitespace-nowrap shrink-0"
                 >
-                  {item.label}
+                  All Drops
                 </Link>
-              ))}
-            </div>
-          </nav>
+                {dockLinks.map((item) => (
+                  <Link
+                    key={item._id}
+                    to={item.to}
+                    className="bg-white/10 sm:bg-transparent border border-white/15 sm:border-transparent text-white/95 hover:text-white hover:bg-white/20 sm:hover:bg-white/15 px-2 min-[390px]:px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full transition-colors whitespace-nowrap shrink-0"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            </nav>
+          </div>
         </section>
       ) : (
         <h1 className="sr-only">REDVEIN Streetwear for Men &amp; Women</h1>
