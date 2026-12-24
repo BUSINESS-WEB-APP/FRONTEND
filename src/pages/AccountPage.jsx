@@ -13,6 +13,8 @@ import {
   Eye,
   EyeOff,
   ArrowLeft,
+  ArrowRight,
+  Clock,
   ShieldCheck,
   Sparkles,
   KeyRound,
@@ -23,7 +25,7 @@ import { mergeCartLists, useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { consumePendingAction, peekPendingAction } from '../utils/pendingAuthAction';
 import ConfirmDialog from '../components/ConfirmDialog';
-import { BrandWordmark } from '../components/BrandLogo';
+import { BrandWordmark, renderBrandText } from '../components/BrandLogo';
 import StateCitySelect from '../components/StateCitySelect';
 
 export default function AccountPage({ defaultAuthMode = 'login' }) {
@@ -55,7 +57,16 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
   const [orders, setOrders] = useState([]);
   const [orderActionDialog, setOrderActionDialog] = useState(null); // { type: 'cancel' | 'exchange', orderId }
   const [orderActionBusy, setOrderActionBusy] = useState(false);
-  const [profileForm, setProfileForm] = useState({ name: '', phone: '', currentPassword: '', newPassword: '' });
+  const [profileForm, setProfileForm] = useState({
+    name: '',
+    phone: '',
+    currentPassword: '',
+    newPassword: '',
+    confirmNewPassword: '',
+  });
+  const [profileSaving, setProfileSaving] = useState(false);
+  const [showCurrentPwd, setShowCurrentPwd] = useState(false);
+  const [showNewPwd, setShowNewPwd] = useState(false);
   const [addrForm, setAddrForm] = useState({
     label: 'Home',
     fullName: '',
@@ -189,13 +200,48 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
 
   const handleProfileUpdate = async (e) => {
     e.preventDefault();
+    const { name, phone, currentPassword, newPassword, confirmNewPassword } = profileForm;
+
+    if (currentPassword && !newPassword) {
+      showToast('Please enter a new password', 'error');
+      return;
+    }
+    if (newPassword) {
+      if (!currentPassword) {
+        showToast('Enter your current password to change it', 'error');
+        return;
+      }
+      if (newPassword.length < 6) {
+        showToast('New password must be at least 6 characters', 'error');
+        return;
+      }
+      if (confirmNewPassword !== newPassword) {
+        showToast('New passwords do not match', 'error');
+        return;
+      }
+    }
+
+    setProfileSaving(true);
     try {
-      await api.put('/auth/profile', profileForm);
+      const { data } = await api.put('/auth/profile', {
+        name,
+        phone,
+        ...(newPassword ? { currentPassword, newPassword } : {}),
+      });
       await refreshUser();
-      setProfileForm((p) => ({ ...p, currentPassword: '', newPassword: '' }));
-      showToast('Profile updated');
+      setProfileForm((p) => ({
+        ...p,
+        currentPassword: '',
+        newPassword: '',
+        confirmNewPassword: '',
+      }));
+      setShowCurrentPwd(false);
+      setShowNewPwd(false);
+      showToast(data?.message || 'Profile updated');
     } catch (err) {
       showToast(err.response?.data?.message || 'Update failed', 'error');
+    } finally {
+      setProfileSaving(false);
     }
   };
 
@@ -926,96 +972,217 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
           )}
 
           {activeTab === 'profile' && (
-            <form onSubmit={handleProfileUpdate} className="bg-white rounded-2xl border border-black/15 p-6 max-w-lg space-y-4 text-xs">
-              <h2 className="font-display text-xl font-extrabold uppercase text-[#0E0E0E]">
-                Profile &amp; Password
-              </h2>
-              <div>
-                <label className="block uppercase font-bold mb-1">Name</label>
-                <input
-                  value={profileForm.name}
-                  onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
-                  className="w-full rounded-xl bg-white border border-black/20 px-3 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
-                />
+            <div className="space-y-4 max-w-lg">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-[#0E0E0E]">
+                  Profile &amp; Password
+                </h2>
               </div>
-              <div>
-                <label className="block uppercase font-bold mb-1">Phone</label>
-                <input
-                  value={profileForm.phone}
-                  onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
-                  className="w-full rounded-xl bg-white border border-black/20 px-3 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
-                />
-              </div>
-              <div className="pt-2 border-t border-black/10">
-                <p className="font-bold uppercase mb-2">Change Password (Optional)</p>
-                <input
-                  type="password"
-                  placeholder="Current Password"
-                  value={profileForm.currentPassword}
-                  onChange={(e) => setProfileForm({ ...profileForm, currentPassword: e.target.value })}
-                  className="w-full rounded-xl bg-white border border-black/20 px-3 py-2.5 mb-2.5 focus:border-[#0E0E0E] focus:outline-none"
-                />
-                <input
-                  type="password"
-                  placeholder="New Password (min 6 chars)"
-                  value={profileForm.newPassword}
-                  onChange={(e) => setProfileForm({ ...profileForm, newPassword: e.target.value })}
-                  className="w-full rounded-xl bg-white border border-black/20 px-3 py-2.5 focus:border-[#0E0E0E] focus:outline-none"
-                />
-              </div>
-              <button
-                type="submit"
-                className="rounded-full bg-[#0E0E0E] text-white px-6 py-2.5 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] transition-colors cursor-pointer"
+              <form
+                onSubmit={handleProfileUpdate}
+                className="bg-white rounded-2xl border border-black/10 shadow-[0_6px_24px_-18px_rgba(14,14,14,0.12)] p-5 sm:p-6 space-y-4 text-xs"
               >
-                Update Profile
-              </button>
-            </form>
+                <div className="space-y-3">
+                  <div>
+                    <label className="block text-[10.5px] uppercase tracking-wider font-semibold text-[#52525B] mb-1.5">
+                      Full Name
+                    </label>
+                    <input
+                      value={profileForm.name}
+                      onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
+                      className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 text-xs text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[10.5px] uppercase tracking-wider font-semibold text-[#52525B] mb-1.5">
+                      Phone Number
+                    </label>
+                    <input
+                      value={profileForm.phone}
+                      onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
+                      className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 text-xs text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-4 border-t border-black/[0.08] space-y-2.5">
+                  <div className="flex items-center justify-between gap-2 mb-1">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[#0E0E0E] flex items-center gap-1.5">
+                      <KeyRound className="w-3.5 h-3.5 text-[#8B0E18]" /> Change Password
+                    </p>
+                    <span className="text-[10px] text-[#71717A]">Optional</span>
+                  </div>
+                  <div className="relative">
+                    <input
+                      type={showCurrentPwd ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      placeholder="Current Password"
+                      value={profileForm.currentPassword}
+                      onChange={(e) => setProfileForm({ ...profileForm, currentPassword: e.target.value })}
+                      className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 pr-10 text-xs text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowCurrentPwd((v) => !v)}
+                      aria-label={showCurrentPwd ? 'Hide current password' : 'Show current password'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-[#0E0E0E] cursor-pointer"
+                    >
+                      {showCurrentPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  <div className="relative">
+                    <input
+                      type={showNewPwd ? 'text' : 'password'}
+                      autoComplete="new-password"
+                      placeholder="New Password (min 6 chars)"
+                      value={profileForm.newPassword}
+                      onChange={(e) => setProfileForm({ ...profileForm, newPassword: e.target.value })}
+                      className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 pr-10 text-xs text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewPwd((v) => !v)}
+                      aria-label={showNewPwd ? 'Hide new password' : 'Show new password'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-[#71717A] hover:text-[#0E0E0E] cursor-pointer"
+                    >
+                      {showNewPwd ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  <input
+                    type={showNewPwd ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    placeholder="Confirm New Password"
+                    value={profileForm.confirmNewPassword}
+                    onChange={(e) => setProfileForm({ ...profileForm, confirmNewPassword: e.target.value })}
+                    className="w-full rounded-xl bg-white border border-black/15 px-3.5 py-2.5 text-xs text-[#0E0E0E] focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={profileSaving}
+                  className="rounded-full bg-[#0E0E0E] text-white px-6 py-2.5 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] transition-colors disabled:opacity-60 cursor-pointer"
+                >
+                  {profileSaving ? 'Saving...' : 'Update Profile'}
+                </button>
+              </form>
+            </div>
           )}
 
           {activeTab === 'notifications' && (
-            <div className="space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="font-display text-xl font-extrabold uppercase text-[#0E0E0E]">
-                  Notifications
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2.5">
+                <h2 className="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-[#0E0E0E]">
+                  Notifications{' '}
+                  <span className="text-[#71717A] font-semibold">
+                    ({(user.notifications || []).length})
+                  </span>
                 </h2>
                 {unreadNotifs > 0 && (
                   <button
                     type="button"
                     onClick={handleMarkNotificationsRead}
-                    className="rounded-full border border-[#0E0E0E] bg-[#0E0E0E] text-white px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#8B0E18] hover:border-[#8B0E18] transition-colors cursor-pointer"
+                    className="rounded-full border border-[#0E0E0E] bg-[#0E0E0E] text-white px-4 py-1.5 text-[10.5px] font-semibold uppercase tracking-wider hover:bg-[#8B0E18] hover:border-[#8B0E18] transition-colors cursor-pointer"
                   >
-                    Mark All as Read ({unreadNotifs})
+                    Mark All Read ({unreadNotifs})
                   </button>
                 )}
               </div>
               {(user.notifications || []).length === 0 ? (
-                <div className="bg-white border border-black/10 p-8 text-xs text-[#52525B]">
-                  No notifications yet.
+                <div className="bg-white rounded-2xl border border-black/10 p-10 text-center space-y-2">
+                  <div className="w-10 h-10 rounded-full bg-[#F4F4F5] text-[#71717A] flex items-center justify-center mx-auto">
+                    <Bell className="w-4 h-4" />
+                  </div>
+                  <p className="text-xs font-semibold text-[#0E0E0E]">You&apos;re all caught up</p>
+                  <p className="text-[11px] text-[#71717A]">
+                    Order updates and drop alerts will appear here.
+                  </p>
                 </div>
               ) : (
-                user.notifications.map((n, idx) => (
-                  <div
-                    key={idx}
-                    className={`bg-white border p-4 text-xs ${
-                      n.isRead ? 'border-black/10 opacity-75' : 'border-[#8B0E18]/40'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="font-bold uppercase text-[#0E0E0E]">{n.title}</p>
-                      <span
-                        className={`text-[10px] font-semibold uppercase tracking-wider ${
-                          n.isRead ? 'text-[#52525B]' : 'text-[#8B0E18]'
+                <div className="space-y-3">
+                  {user.notifications.map((n, idx) => {
+                    const isOrder = n.type === 'order';
+                    const isPromo = n.type === 'promo';
+                    const NotifIcon = isOrder ? Package : isPromo ? Sparkles : Bell;
+                    return (
+                      <div
+                        key={n._id || idx}
+                        className={`relative bg-white rounded-2xl border shadow-[0_6px_24px_-18px_rgba(14,14,14,0.12)] p-4 sm:p-5 transition-colors overflow-hidden ${
+                          n.isRead
+                            ? 'border-black/10 hover:border-black/20'
+                            : 'border-[#8B0E18]/30'
                         }`}
                       >
-                        {n.isRead ? 'Read' : 'Unread'}
-                      </span>
-                    </div>
-                    <p className="text-[#3A3A3A] mt-1">{n.message}</p>
-                    <p className="text-[10px] text-[#52525B] mt-1.5">
-                      {new Date(n.createdAt).toLocaleString('en-IN')}
-                    </p>
-                  </div>
-                ))
+                        {!n.isRead && (
+                          <span
+                            aria-hidden="true"
+                            className="absolute left-0 top-0 bottom-0 w-1 bg-[#8B0E18]"
+                          />
+                        )}
+                        <div className="flex items-start gap-3.5">
+                          <div
+                            className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
+                              n.isRead
+                                ? 'bg-[#F4F4F5] text-[#52525B]'
+                                : 'bg-[#8B0E18]/10 text-[#8B0E18]'
+                            }`}
+                          >
+                            <NotifIcon className="w-4 h-4" />
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-start justify-between gap-2.5">
+                              <p className="text-xs sm:text-[13px] font-bold text-[#0E0E0E] leading-snug">
+                                {renderBrandText(n.title, {
+                                  variant: 'dark',
+                                  className: 'text-[0.9em] tracking-[0.06em]',
+                                })}
+                              </p>
+                              <span
+                                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider shrink-0 ${
+                                  n.isRead
+                                    ? 'bg-[#F4F4F5] text-[#71717A]'
+                                    : 'bg-red-50 text-[#8B0E18]'
+                                }`}
+                              >
+                                {!n.isRead && (
+                                  <span className="w-1.5 h-1.5 rounded-full bg-[#8B0E18]" />
+                                )}
+                                {n.isRead ? 'Read' : 'New'}
+                              </span>
+                            </div>
+                            <p className="text-xs text-[#52525B] mt-1 leading-relaxed">
+                              {renderBrandText(n.message, {
+                                variant: 'dark',
+                                className: 'text-[0.88em] tracking-[0.06em]',
+                              })}
+                            </p>
+                            <div className="flex flex-wrap items-center justify-between gap-2 mt-2.5">
+                              <span className="inline-flex items-center gap-1 text-[10.5px] text-[#71717A]">
+                                <Clock className="w-3 h-3" />
+                                {new Date(n.createdAt).toLocaleString('en-IN', {
+                                  day: '2-digit',
+                                  month: 'short',
+                                  year: 'numeric',
+                                  hour: 'numeric',
+                                  minute: '2-digit',
+                                })}
+                              </span>
+                              {n.link && (
+                                <Link
+                                  to={n.link}
+                                  className="inline-flex items-center gap-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#0E0E0E] hover:text-[#8B0E18] transition-colors"
+                                >
+                                  {isOrder ? 'Track Order' : 'View'}
+                                  <ArrowRight className="w-3 h-3" />
+                                </Link>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               )}
             </div>
           )}
