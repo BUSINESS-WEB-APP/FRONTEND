@@ -547,7 +547,7 @@ export default function CheckoutPage() {
                 Running in local Razorpay Test Sandbox mode. Authorize instant UPI / Card payment
                 to verify signature and place your prepaid order.
               </p>
-              <div className="grid grid-cols-2 gap-3 pt-2">
+              <div className="flex items-center gap-3 pt-2">
                 <button
                   type="button"
                   disabled={placing}
@@ -555,7 +555,7 @@ export default function CheckoutPage() {
                     setDemoModal(null);
                     showToast('Payment aborted', 'info');
                   }}
-                  className="rounded-full border border-black/25 py-2.5 text-[11px] font-mono font-semibold uppercase hover:border-[#0E0E0E] hover:bg-black/5 transition-colors disabled:opacity-40 cursor-pointer"
+                  className="h-11 px-5 sm:px-6 shrink-0 rounded-full border border-black/20 text-[11px] font-mono font-semibold uppercase tracking-wider whitespace-nowrap inline-flex items-center justify-center hover:border-[#0E0E0E] hover:bg-black/5 transition-colors disabled:opacity-40 cursor-pointer"
                 >
                   Cancel
                 </button>
@@ -576,10 +576,10 @@ export default function CheckoutPage() {
                       demoMode: true,
                     })
                   }
-                  className="rounded-full bg-[#0E0E0E] text-white py-2.5 text-[11px] font-mono font-semibold uppercase flex items-center justify-center gap-1.5 hover:bg-[#3A3A3A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
+                  className="flex-1 h-11 px-4 rounded-full bg-[#0E0E0E] text-white text-[11px] font-mono font-semibold uppercase tracking-wider whitespace-nowrap inline-flex items-center justify-center gap-1.5 hover:bg-[#3A3A3A] transition-colors disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
-                  <CheckCircle2 className="w-4 h-4" />
-                  {placing ? 'Processing...' : 'Authorize Pay'}
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                  <span>{placing ? 'Processing...' : 'Authorize Pay'}</span>
                 </button>
               </div>
             </div>

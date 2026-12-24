@@ -332,21 +332,33 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
     return (
       <div className="px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-16 bg-white">
         <div className="w-full max-w-[430px] lg:max-w-[920px] mx-auto">
-          {/* Mobile Minimal Editorial Brand Header */}
-          <div className="lg:hidden text-center mb-7 space-y-2">
-            <div className="flex items-center justify-center">
-              <BrandWordmark name="REDVEIN" variant="dark" className="text-base tracking-[0.26em]" />
-            </div>
-            {authTab !== 'forgot' && (
-              <p className="text-xs text-[#71717A]">
+          <div className="bg-white rounded-2xl overflow-hidden border border-black/15 shadow-[0_18px_50px_-30px_rgba(14,14,14,0.2)] lg:shadow-sm lg:grid lg:grid-cols-12">
+            {/* Mobile Dark Brand Header Band (matches Razorpay modal theme; mobile only) */}
+            <div className="lg:hidden bg-[#0E0E0E] text-white px-6 py-5">
+              <span className="block text-[10px] font-mono text-white/60 uppercase tracking-[0.2em]">
                 {authTab === 'login'
-                  ? 'Sign in to manage orders, addresses, and wishlist.'
-                  : 'Create your account for faster checkout and order tracking.'}
-              </p>
-            )}
-          </div>
+                  ? 'Member Sign In'
+                  : authTab === 'register'
+                  ? 'New Member Account'
+                  : 'Account Recovery'}
+              </span>
+              <div className="mt-1.5 flex items-center justify-between gap-3">
+                <BrandWordmark
+                  name="REDVEIN"
+                  variant="light"
+                  className="text-sm tracking-[0.18em]"
+                />
+                <span className="w-2 h-2 rounded-full bg-[#8B0E18] shrink-0" aria-hidden="true" />
+              </div>
+              {authTab !== 'forgot' && (
+                <p className="text-[11px] text-white/65 mt-2 leading-relaxed">
+                  {authTab === 'login'
+                    ? 'Sign in to manage orders, addresses, and wishlist.'
+                    : 'Create your account for faster checkout and tracking.'}
+                </p>
+              )}
+            </div>
 
-          <div className="bg-white rounded-2xl border border-black/10 lg:border-black/15 shadow-[0_18px_50px_-30px_rgba(14,14,14,0.16)] lg:shadow-sm lg:grid lg:grid-cols-12 lg:overflow-hidden">
             {/* Desktop Split Editorial Left Column */}
             <div className="hidden lg:flex lg:col-span-6 bg-[#0E0E0E] text-white relative flex-col justify-between p-10">
               <img
@@ -876,108 +888,136 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
             </div>
           )}
 
-          {activeTab === 'addresses' && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-3">
-                <h2 className="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-[#0E0E0E]">
-                  Saved Addresses
-                </h2>
-                {(user.addresses || []).map((a) => (
-                  <div key={a._id} className="bg-white rounded-xl border border-black/10 p-4 text-xs relative">
-                    <div className="flex items-center justify-between mb-1">
-                      <span className="font-bold uppercase text-[#0E0E0E]">
-                        {a.label}{' '}
-                        {a.isDefault && (
-                          <span className="bg-[#FAFAFA] border border-[#8B0E18]/40 px-1.5 py-0.5 ml-1 text-[10px]">
-                            DEFAULT
-                          </span>
-                        )}
-                      </span>
-                      <button
-                        onClick={() => handleDeleteAddress(a._id)}
-                        className="text-[#52525B] hover:text-red-700"
-                        aria-label="Delete address"
+          {activeTab === 'addresses' && (() => {
+            const savedList = user.addresses || [];
+            const hasSaved = savedList.length > 0;
+            return (
+              <div
+                className={
+                  hasSaved
+                    ? 'max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-6 items-start'
+                    : 'max-w-lg mx-auto space-y-4'
+                }
+              >
+                <div className="space-y-3">
+                  <h2
+                    className={`font-display text-base sm:text-lg font-bold uppercase tracking-wide text-[#0E0E0E] ${
+                      hasSaved ? '' : 'text-center'
+                    }`}
+                  >
+                    Saved Addresses{' '}
+                    <span className="text-[#71717A] font-semibold">({savedList.length})</span>
+                  </h2>
+                  {hasSaved ? (
+                    savedList.map((a) => (
+                      <div
+                        key={a._id}
+                        className="bg-white rounded-2xl border border-black/10 shadow-[0_6px_24px_-18px_rgba(14,14,14,0.12)] p-4 text-xs relative"
                       >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                    <p className="font-semibold text-[#3A3A3A]">{a.fullName} • {a.phone}</p>
-                    <p className="text-[#52525B] mt-1">
-                      {a.line1}{a.line2 ? `, ${a.line2}` : ''}, {a.city}, {a.state} - {a.pincode}
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="font-bold uppercase text-[#0E0E0E]">
+                            {a.label}{' '}
+                            {a.isDefault && (
+                              <span className="rounded-full bg-[#FAFAFA] border border-[#8B0E18]/40 px-2 py-0.5 ml-1 text-[10px] text-[#8B0E18]">
+                                DEFAULT
+                              </span>
+                            )}
+                          </span>
+                          <button
+                            onClick={() => handleDeleteAddress(a._id)}
+                            className="text-[#52525B] hover:text-red-700 cursor-pointer"
+                            aria-label="Delete address"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                        <p className="font-semibold text-[#3A3A3A]">
+                          {a.fullName} • {a.phone}
+                        </p>
+                        <p className="text-[#52525B] mt-1">
+                          {a.line1}
+                          {a.line2 ? `, ${a.line2}` : ''}, {a.city}, {a.state} - {a.pincode}
+                        </p>
+                      </div>
+                    ))
+                  ) : (
+                    <p className="text-center text-xs text-[#71717A]">
+                      No saved addresses yet. Addresses used at checkout are saved automatically.
                     </p>
-                  </div>
-                ))}
-              </div>
+                  )}
+                </div>
 
-              <form onSubmit={handleAddAddress} className="bg-white rounded-2xl border border-black/15 p-5 space-y-3 text-xs">
-                <h3 className="font-bold uppercase tracking-wider flex items-center gap-1.5 text-[#0E0E0E]">
-                  <Plus className="w-4 h-4" /> Add New Address
-                </h3>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <input
-                    placeholder="Label (Home/Work)"
-                    value={addrForm.label}
-                    onChange={(e) => setAddrForm({ ...addrForm, label: e.target.value })}
-                    className="rounded-xl bg-white border border-black/20 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
-                  />
-                  <input
-                    required
-                    placeholder="Full Name *"
-                    value={addrForm.fullName}
-                    onChange={(e) => setAddrForm({ ...addrForm, fullName: e.target.value })}
-                    className="rounded-xl bg-white border border-black/20 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
-                  />
-                </div>
-                <input
-                  required
-                  placeholder="Phone *"
-                  value={addrForm.phone}
-                  onChange={(e) => setAddrForm({ ...addrForm, phone: e.target.value })}
-                  className="w-full rounded-xl bg-white border border-black/20 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
-                />
-                <input
-                  required
-                  placeholder="Address Line 1 *"
-                  value={addrForm.line1}
-                  onChange={(e) => setAddrForm({ ...addrForm, line1: e.target.value })}
-                  className="w-full rounded-xl bg-white border border-black/20 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
-                />
-                <div className="space-y-2.5">
-                  <StateCitySelect
-                    stateValue={addrForm.state}
-                    cityValue={addrForm.city}
-                    showLabels={false}
-                    onChange={({ state, city }) =>
-                      setAddrForm((prev) => ({ ...prev, state, city }))
-                    }
-                    className="grid grid-cols-1 sm:grid-cols-2 gap-2"
-                    fieldClassName="w-full rounded-xl bg-white border border-black/15 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
-                  />
-                  <input
-                    required
-                    placeholder="Pincode *"
-                    value={addrForm.pincode}
-                    onChange={(e) => setAddrForm({ ...addrForm, pincode: e.target.value })}
-                    className="w-full rounded-xl bg-white border border-black/15 px-3 py-2 focus:border-[#0E0E0E] focus:outline-none"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="w-full rounded-full bg-[#0E0E0E] text-white py-2.5 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] transition-colors cursor-pointer"
+                <form
+                  onSubmit={handleAddAddress}
+                  className="bg-white rounded-2xl border border-black/10 shadow-[0_6px_24px_-18px_rgba(14,14,14,0.12)] p-5 sm:p-6 space-y-3 text-xs"
                 >
-                  Save Address
-                </button>
-              </form>
-            </div>
-          )}
+                  <h3 className="font-bold uppercase tracking-wider flex items-center gap-1.5 text-[#0E0E0E]">
+                    <Plus className="w-4 h-4 text-[#8B0E18]" /> Add New Address
+                  </h3>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <input
+                      placeholder="Label (Home/Work)"
+                      value={addrForm.label}
+                      onChange={(e) => setAddrForm({ ...addrForm, label: e.target.value })}
+                      className="rounded-xl bg-white border border-black/15 px-3 py-2.5 focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                    />
+                    <input
+                      required
+                      placeholder="Full Name *"
+                      value={addrForm.fullName}
+                      onChange={(e) => setAddrForm({ ...addrForm, fullName: e.target.value })}
+                      className="rounded-xl bg-white border border-black/15 px-3 py-2.5 focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                    />
+                  </div>
+                  <input
+                    required
+                    placeholder="Phone *"
+                    value={addrForm.phone}
+                    onChange={(e) => setAddrForm({ ...addrForm, phone: e.target.value })}
+                    className="w-full rounded-xl bg-white border border-black/15 px-3 py-2.5 focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                  />
+                  <input
+                    required
+                    placeholder="Address Line 1 *"
+                    value={addrForm.line1}
+                    onChange={(e) => setAddrForm({ ...addrForm, line1: e.target.value })}
+                    className="w-full rounded-xl bg-white border border-black/15 px-3 py-2.5 focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                  />
+                  <div className="space-y-2.5">
+                    <StateCitySelect
+                      stateValue={addrForm.state}
+                      cityValue={addrForm.city}
+                      showLabels={false}
+                      onChange={({ state, city }) =>
+                        setAddrForm((prev) => ({ ...prev, state, city }))
+                      }
+                      className="grid grid-cols-1 sm:grid-cols-2 gap-2"
+                      fieldClassName="w-full rounded-xl bg-white border border-black/15 px-3 py-2.5 focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                    />
+                    <input
+                      required
+                      placeholder="Pincode *"
+                      value={addrForm.pincode}
+                      onChange={(e) => setAddrForm({ ...addrForm, pincode: e.target.value })}
+                      className="w-full rounded-xl bg-white border border-black/15 px-3 py-2.5 focus:border-[#0E0E0E] focus:outline-none transition-colors"
+                    />
+                  </div>
+                  <button
+                    type="submit"
+                    className="w-full rounded-full bg-[#0E0E0E] text-white py-2.5 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] transition-colors cursor-pointer"
+                  >
+                    Save Address
+                  </button>
+                </form>
+              </div>
+            );
+          })()}
 
           {activeTab === 'profile' && (
-            <div className="space-y-4 max-w-lg">
-              <div className="flex items-center justify-between gap-2">
-                <h2 className="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-[#0E0E0E]">
-                  Profile &amp; Password
-                </h2>
-              </div>
+            <div className="space-y-4 max-w-lg mx-auto">
+              <h2 className="font-display text-base sm:text-lg font-bold uppercase tracking-wide text-[#0E0E0E] text-center">
+                Profile &amp; Password
+              </h2>
               <form
                 onSubmit={handleProfileUpdate}
                 className="bg-white rounded-2xl border border-black/10 shadow-[0_6px_24px_-18px_rgba(14,14,14,0.12)] p-5 sm:p-6 space-y-4 text-xs"
@@ -1061,7 +1101,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 <button
                   type="submit"
                   disabled={profileSaving}
-                  className="rounded-full bg-[#0E0E0E] text-white px-6 py-2.5 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] transition-colors disabled:opacity-60 cursor-pointer"
+                  className="w-full rounded-full bg-[#0E0E0E] text-white px-6 py-2.5 text-[11px] font-semibold uppercase tracking-wider hover:bg-[#3A3A3A] transition-colors disabled:opacity-60 cursor-pointer"
                 >
                   {profileSaving ? 'Saving...' : 'Update Profile'}
                 </button>
