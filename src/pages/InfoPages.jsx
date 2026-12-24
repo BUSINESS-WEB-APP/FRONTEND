@@ -213,7 +213,7 @@ export function ContactPage() {
           onSubmit={handleSubmit}
           className="lg:col-span-7 bg-white rounded-2xl border border-black/10 p-6 sm:p-7 shadow-[0_16px_40px_-24px_rgba(14,14,14,0.08)] space-y-5 text-xs font-mono"
         >
-          <div className="border-b border-black/10 pb-4">
+          <div className="pb-1">
             <p className="text-[10px] uppercase tracking-[0.2em] text-[#8B0E18] font-bold">Message Us</p>
             <h2 className="font-display text-xl sm:text-2xl font-extrabold uppercase mt-0.5 text-[#0E0E0E]">
               Send an Enquiry
@@ -369,7 +369,7 @@ export function PolicyPage({ type }) {
       <div className="bg-white rounded-2xl border border-black/10 p-6 sm:p-8 lg:p-10 shadow-[0_16px_40px_-24px_rgba(14,14,14,0.08)] space-y-6">
         {type === 'returns' && (
           <div className="space-y-5">
-            <div className="flex items-start gap-3 border-b border-black/10 pb-4">
+            <div className="flex items-start gap-3 pb-1">
               <span className="w-9 h-9 rounded-full bg-[#0E0E0E] text-[#E04B56] flex items-center justify-center shrink-0">
                 <RefreshCw className="w-4 h-4" />
               </span>
@@ -435,7 +435,7 @@ export function PolicyPage({ type }) {
         {richHtml && (
           <div
             className={`redvein-richtext text-sm sm:text-[15px] text-[#27272A] leading-relaxed ${
-              type === 'returns' ? 'border-t border-black/10 pt-5' : ''
+              type === 'returns' ? 'pt-3' : ''
             }`}
             dangerouslySetInnerHTML={{ __html: richHtml }}
           />

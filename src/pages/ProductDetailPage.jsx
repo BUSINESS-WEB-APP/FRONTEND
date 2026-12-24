@@ -718,7 +718,7 @@ export default function ProductDetailPage() {
       </div>
 
       {/* REVIEWS SECTION */}
-      <section className="mt-14 sm:mt-16 pt-10 sm:pt-12 border-t border-black/10">
+      <section className="mt-14 sm:mt-16 pt-6 sm:pt-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           <div className="lg:col-span-5 space-y-5">
             <div>
@@ -896,7 +896,7 @@ export default function ProductDetailPage() {
 
       {/* RELATED PRODUCTS */}
       {related.length > 0 && (
-        <section className="mt-14 sm:mt-16 pt-10 sm:pt-12 border-t border-black/10">
+        <section className="mt-14 sm:mt-16 pt-6 sm:pt-8">
           <h2 className="font-display text-lg sm:text-xl font-semibold uppercase tracking-wide text-[#111111] mb-5">
             You May Also Like
           </h2>

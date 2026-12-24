@@ -142,7 +142,7 @@ export default function HomePage() {
       {sections.showHero !== false ? (
         <section
           aria-label="Featured REDVEIN Campaign"
-          className="relative w-full overflow-hidden bg-[#0E0E0E] text-[#FAFAFA] border-b border-black/15 select-none h-[430px] sm:h-[500px] md:h-[530px] lg:h-[580px] xl:h-[620px] flex flex-col justify-between items-center px-2 sm:px-6 lg:px-8 pt-6 sm:pt-9 md:pt-10 pb-4 sm:pb-6 md:pb-8"
+          className="relative w-full overflow-hidden bg-[#0E0E0E] text-[#FAFAFA] select-none h-[430px] sm:h-[500px] md:h-[530px] lg:h-[580px] xl:h-[620px] flex flex-col justify-between items-center px-2 sm:px-6 lg:px-8 pt-6 sm:pt-9 md:pt-10 pb-4 sm:pb-6 md:pb-8"
         >
           {/* Full-Bleed Brutalist Courtyard Campaign Photo */}
           <div className="absolute inset-0 overflow-hidden bg-[#1A1B1E]">
@@ -205,7 +205,7 @@ export default function HomePage() {
       )}
 
       {/* 2. MINIMAL MARQUEE TICKER */}
-      <div className="w-full bg-white text-[#111111] border-b border-black/10 py-2.5 overflow-hidden">
+      <div className="w-full bg-white text-[#111111] py-3 overflow-hidden">
         <div className="animate-marquee flex items-center gap-10 text-[12px] font-medium uppercase tracking-[0.14em]">
           {[...marqueeList, ...marqueeList, ...marqueeList, ...marqueeList].map((item, idx) => (
             <span key={idx} className="flex items-center gap-3 whitespace-nowrap">
@@ -219,7 +219,7 @@ export default function HomePage() {
       {/* 3. NEW ARRIVALS */}
       {sections.showNewArrivals !== false && newArrivals.length > 0 && (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 bg-white">
-          <div className="flex items-center justify-between gap-4 mb-5 sm:mb-7 border-b border-black/10 pb-3.5">
+          <div className="flex items-center justify-between gap-4 mb-5 sm:mb-7">
             <div className="min-w-0">
               <p className="text-[11px] sm:text-xs text-[#111111]/70 tracking-[0.04em] mb-1">
                 New silhouettes. Fresh drops.
@@ -311,7 +311,7 @@ export default function HomePage() {
       {/* 6. BEST SELLERS */}
       {sections.showBestSellers !== false && bestSellers.length > 0 && (
         <section className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 bg-white">
-          <div className="flex items-center justify-between gap-4 mb-5 sm:mb-7 border-b border-black/10 pb-3.5">
+          <div className="flex items-center justify-between gap-4 mb-5 sm:mb-7">
             <div className="min-w-0">
               <p className="text-[11px] sm:text-xs text-[#111111]/70 tracking-[0.04em] mb-1">
                 Most loved silhouettes.

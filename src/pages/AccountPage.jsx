@@ -642,59 +642,79 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
 
   const unreadNotifs = (user.notifications || []).filter((n) => !n.isRead).length;
 
+  const userInitial = String(user.name || user.email || 'M').trim().charAt(0).toUpperCase();
+
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-6">
-      {/* Compact Account Header */}
-      <div className="flex items-center justify-between gap-4 border-b border-black/10 pb-4">
-        <div className="min-w-0">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#71717A] truncate">
-            Member Account • {user.email}
-          </p>
-          <h1 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide mt-0.5 text-[#0E0E0E] truncate">
-            Hello, {user.name}
-          </h1>
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10 space-y-5 sm:space-y-6">
+      {/* Compact Dark Member Header Card */}
+      <section className="rounded-2xl bg-[#0E0E0E] text-white px-5 py-5 sm:px-7 sm:py-6 flex items-center justify-between gap-4 shadow-[0_16px_40px_-24px_rgba(14,14,14,0.3)]">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-[#8B0E18] text-white font-display font-bold text-base sm:text-lg flex items-center justify-center shrink-0">
+            {userInitial}
+          </div>
+          <div className="min-w-0">
+            <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#E04B56] font-bold">
+              Member Account
+            </p>
+            <h1 className="font-display text-lg sm:text-xl font-bold uppercase tracking-wide text-white truncate mt-0.5">
+              {user.name}
+            </h1>
+            <p className="text-[11px] text-white/65 truncate">{user.email}</p>
+          </div>
         </div>
         <button
           onClick={logout}
-          className="rounded-full flex items-center gap-1.5 border border-black/15 bg-white px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#0E0E0E] hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors cursor-pointer shrink-0"
+          className="rounded-full flex items-center gap-1.5 border border-white/25 bg-white/10 text-white px-4 py-2 text-[10.5px] font-semibold uppercase tracking-wider hover:bg-white hover:text-[#0E0E0E] transition-colors cursor-pointer shrink-0"
         >
           <LogOut className="w-3.5 h-3.5" />
-          <span>Sign Out</span>
+          <span className="hidden sm:inline">Sign Out</span>
         </button>
-      </div>
+      </section>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8">
-        {/* Tabs: compact horizontal underline bar on mobile, sleek sidebar on desktop */}
-        <aside className="lg:col-span-3">
-          <div className="flex lg:flex-col gap-1 lg:gap-1.5 overflow-x-auto no-scrollbar border-b border-black/10 lg:border-b-0 -mx-4 px-4 lg:mx-0 lg:px-0">
-            {[
-              { id: 'orders', label: 'Orders', fullLabel: 'Order History', icon: Package },
-              { id: 'addresses', label: 'Addresses', fullLabel: 'Saved Addresses', icon: MapPin },
-              { id: 'profile', label: 'Profile', fullLabel: 'Profile & Security', icon: UserIcon },
-              { id: 'notifications', label: `Alerts (${unreadNotifs})`, fullLabel: `Notifications (${unreadNotifs})`, icon: Bell },
-            ].map((tab) => {
-              const active = activeTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  className={`flex items-center gap-2 lg:gap-3 px-3 lg:px-4 py-2.5 text-[11px] lg:text-xs font-semibold uppercase tracking-wider whitespace-nowrap shrink-0 border-b-2 lg:border-b-0 -mb-px lg:mb-0 lg:rounded-xl lg:border transition-colors cursor-pointer ${
-                    active
-                      ? 'border-[#0E0E0E] text-[#0E0E0E] lg:bg-[#0E0E0E] lg:text-white lg:border-[#0E0E0E]'
-                      : 'border-transparent text-[#71717A] hover:text-[#0E0E0E] lg:bg-white lg:text-[#3A3A3A] lg:border-black/10 lg:hover:border-[#0E0E0E]'
+      {/* 4-Tile Bento Quick Navigation */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {[
+          { id: 'orders', label: 'Orders', meta: `${orders.length} total`, icon: Package },
+          { id: 'addresses', label: 'Addresses', meta: `${(user.addresses || []).length} saved`, icon: MapPin },
+          { id: 'profile', label: 'Profile', meta: 'Password & Info', icon: UserIcon },
+          { id: 'notifications', label: 'Alerts', meta: `${unreadNotifs} unread`, icon: Bell },
+        ].map((tile) => {
+          const active = activeTab === tile.id;
+          return (
+            <button
+              key={tile.id}
+              type="button"
+              onClick={() => setActiveTab(tile.id)}
+              className={`rounded-2xl p-4 text-left border transition-all cursor-pointer ${
+                active
+                  ? 'bg-[#0E0E0E] text-white border-[#0E0E0E] shadow-[0_12px_28px_-14px_rgba(14,14,14,0.45)]'
+                  : 'bg-white text-[#0E0E0E] border-black/10 hover:border-[#0E0E0E]/40'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <span
+                  className={`w-8 h-8 rounded-xl flex items-center justify-center ${
+                    active ? 'bg-white/15 text-[#E04B56]' : 'bg-[#F4F4F5] text-[#0E0E0E]'
                   }`}
                 >
-                  <tab.icon className="w-3.5 h-3.5 lg:w-4 lg:h-4 shrink-0" />
-                  <span className="lg:hidden">{tab.label}</span>
-                  <span className="hidden lg:inline">{tab.fullLabel}</span>
-                </button>
-              );
-            })}
-          </div>
-        </aside>
+                  <tile.icon className="w-4 h-4" />
+                </span>
+                {tile.id === 'notifications' && unreadNotifs > 0 && !active && (
+                  <span className="w-2 h-2 rounded-full bg-[#8B0E18]" />
+                )}
+              </div>
+              <p className="text-xs font-bold uppercase tracking-wider">{tile.label}</p>
+              <p className={`text-[11px] mt-0.5 ${active ? 'text-white/70' : 'text-[#71717A]'}`}>
+                {tile.meta}
+              </p>
+            </button>
+          );
+        })}
+      </div>
 
-        {/* Main Panel */}
-        <div className="lg:col-span-9">
+      {/* Active Section Panel */}
+      <div>
+        <div>
           {activeTab === 'orders' && (
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -721,7 +741,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                       key={ord._id}
                       className="bg-white rounded-2xl border border-black/10 shadow-[0_6px_24px_-18px_rgba(14,14,14,0.12)] p-4 sm:p-5 space-y-4"
                     >
-                      <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-black/[0.07] pb-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-1">
                         <div className="flex items-center gap-2.5 text-xs">
                           <span className="font-bold text-[#0E0E0E] tracking-tight">#{ord.orderNumber}</span>
                           <span className="text-[#71717A] text-[11px]">
@@ -769,7 +789,7 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                         ))}
                       </div>
 
-                      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.07] pt-3.5">
+                      <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                         <div>
                           <p className="text-[10px] font-medium uppercase tracking-wider text-[#71717A] leading-none">
                             Order Total

@@ -281,7 +281,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/15 pb-5 mb-8">
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-2 mb-6">
         <div>
           <p className="text-[11px] font-mono uppercase tracking-widest text-black/50">
             VERIFIED ACCOUNT • {user.email}

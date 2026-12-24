@@ -989,8 +989,8 @@ export default function CatalogPage({ mode = 'all' }) {
               )}
             </div>
 
-            {/* Clean Hairline Sort + Filters Row */}
-            <div className="flex items-center justify-between lg:justify-end border-y border-black/10 lg:border-y-0 py-2 lg:py-0 gap-3 shrink-0">
+            {/* Clean Sort + Filters Row */}
+            <div className="flex items-center justify-between lg:justify-end py-1 lg:py-0 gap-3 shrink-0">
               <div className="flex items-center flex-1 lg:flex-initial min-w-0">
                 <select
                   value={sort}
@@ -1191,7 +1191,7 @@ export default function CatalogPage({ mode = 'all' }) {
         {/* Product Grid */}
         <div className="flex-1 min-w-0">
           {activeFilterChips.length > 0 && (
-            <div className="mb-4 pb-3 border-b border-black/10 flex flex-wrap items-center justify-between gap-2">
+            <div className="mb-4 pb-1 flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 {activeFilterChips.map((chip) => (
                   <button

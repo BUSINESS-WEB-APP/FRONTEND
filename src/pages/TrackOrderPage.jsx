@@ -120,7 +120,7 @@ export default function TrackOrderPage() {
 
       {order && (
         <div className="bg-white rounded-2xl border border-black/10 p-6 sm:p-8 shadow-[0_20px_50px_-28px_rgba(14,14,14,0.08)] space-y-8">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-black/10 pb-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 pb-2">
             <div>
               <p className="text-[11px] font-mono uppercase tracking-wider text-[#52525B]">
                 Order #{order.orderNumber}
@@ -191,7 +191,7 @@ export default function TrackOrderPage() {
           </div>
 
           {/* Items */}
-          <div className="border-t border-black/10 pt-5">
+          <div className="pt-2">
             <h3 className="text-xs font-mono font-bold uppercase tracking-widest mb-3 text-[#0E0E0E]">
               Items in Shipment
             </h3>
