@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Eye, X, Search, RefreshCw, ChevronLeft, ChevronRight, Download, RotateCcw } from 'lucide-react';
+import { Eye, X, Search, RefreshCw, ChevronLeft, ChevronRight, Download, RotateCcw, FileText, Printer } from 'lucide-react';
 import api, { cachedGet, formatINR, getCachedSnapshot, invalidateApiCache, resolveImageUrl, setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import { exportToExcel } from '../../utils/excelExport';
 import { ADMIN_ALERTS_REFRESH_EVENT } from '../../utils/adminAlerts';
+import InvoiceModal, { downloadInvoicePdf } from '../../components/InvoiceModal';
 
 const DEFAULT_ORDERS_URL = '/orders?status=all&search=&page=1&limit=25';
 
@@ -42,6 +43,8 @@ export default function AdminOrdersPage({ mode = 'orders' }) {
   const [exporting, setExporting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [invoiceModal, setInvoiceModal] = useState({ open: false, orderId: '', autoPrint: false });
+  const [invoiceActionBusy, setInvoiceActionBusy] = useState(false);
   const handledOrderParamRef = useRef('');
   const prevModeRef = useRef(mode);
 
@@ -151,6 +154,43 @@ export default function AdminOrdersPage({ mode = 'orders' }) {
       statusNote: '',
       adminNote: ord.adminNote || '',
     });
+  };
+
+  const handleRetryOrGenerateInvoice = async (orderId) => {
+    setInvoiceActionBusy(true);
+    try {
+      const { data } = await api.post(`/invoices/admin/generate/${orderId}`);
+      const inv = data.invoice;
+      if (inv) {
+        const patch = {
+          invoice: inv._id,
+          invoiceNumber: inv.invoiceNumber,
+          invoiceStatus: inv.status,
+          invoiceIssuedAt: inv.issuedAt,
+          invoiceGenerationError: '',
+        };
+        setSelectedOrder((prev) => (prev && prev._id === orderId ? { ...prev, ...patch } : prev));
+        setOrders((prev) => prev.map((o) => (o._id === orderId ? { ...o, ...patch } : o)));
+        invalidateApiCache('/orders');
+      }
+      showToast(data.message || 'Invoice ready');
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Invoice generation failed', 'error');
+    } finally {
+      setInvoiceActionBusy(false);
+    }
+  };
+
+  const handleAdminDownloadPdf = async (ord) => {
+    setInvoiceActionBusy(true);
+    try {
+      await downloadInvoicePdf(ord._id, ord.invoiceNumber || ord.orderNumber);
+      showToast(`Downloaded ${ord.invoiceNumber || ord.orderNumber}.pdf`);
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Failed to download invoice PDF', 'error');
+    } finally {
+      setInvoiceActionBusy(false);
+    }
   };
 
   const handleUpdateOrder = async (e) => {
@@ -359,6 +399,9 @@ export default function AdminOrdersPage({ mode = 'orders' }) {
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-bold text-sm text-[#0E0E0E]">{ord.orderNumber}</p>
+                  {ord.invoiceNumber && (
+                    <p className="text-[10px] font-mono font-semibold text-[#8B0E18]">INV: {ord.invoiceNumber}</p>
+                  )}
                   <p className="text-[11px] text-[#52525B]">
                     {new Date(ord.createdAt).toLocaleDateString('en-IN')}
                   </p>
@@ -424,7 +467,14 @@ export default function AdminOrdersPage({ mode = 'orders' }) {
             ) : (
               orders.map((ord) => (
                 <tr key={ord._id} className="hover:bg-[#FAFAFA]/50 transition-colors">
-                  <td className="p-3.5 font-bold text-[#0E0E0E] whitespace-nowrap">{ord.orderNumber}</td>
+                  <td className="p-3.5 font-bold text-[#0E0E0E] whitespace-nowrap">
+                    <div>{ord.orderNumber}</div>
+                    {ord.invoiceNumber && (
+                      <div className="text-[10px] font-mono font-semibold text-[#8B0E18]">
+                        {ord.invoiceNumber}
+                      </div>
+                    )}
+                  </td>
                   <td className="p-3.5 text-[#52525B] whitespace-nowrap">
                     {new Date(ord.createdAt).toLocaleDateString('en-IN')}
                   </td>
@@ -611,6 +661,106 @@ export default function AdminOrdersPage({ mode = 'orders' }) {
                     <span className="tabular-nums shrink-0">{formatINR(selectedOrder.totalAmount)}</span>
                   </div>
                 </div>
+
+                {/* Invoice Management Card */}
+                {(() => {
+                  const hasInv = Boolean(selectedOrder.invoiceNumber);
+                  const isEligible =
+                    selectedOrder.paymentStatus === 'paid' &&
+                    !['cancelled', 'returned'].includes(selectedOrder.orderStatus);
+                  const invStatus = (
+                    selectedOrder.invoiceStatus ||
+                    (hasInv ? 'issued' : selectedOrder.invoiceGenerationError ? 'failed' : 'not_generated')
+                  ).toUpperCase();
+                  return (
+                    <div className="border border-black/15 rounded-xl p-4 bg-white space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/10 pb-2">
+                        <span className="font-bold uppercase text-[#0E0E0E] inline-flex items-center gap-1.5">
+                          <FileText className="w-3.5 h-3.5 text-[#8B0E18]" /> Invoice Management
+                        </span>
+                        <span
+                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
+                            invStatus === 'ISSUED'
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : ['CANCELLED', 'REFUNDED', 'FAILED'].includes(invStatus)
+                              ? 'bg-red-50 text-[#8B0E18] border border-red-200'
+                              : 'bg-[#F4F4F5] text-[#52525B] border border-black/10'
+                          }`}
+                        >
+                          {invStatus.replace(/_/g, ' ')}
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                        <div>
+                          <span className="text-[#71717A] uppercase">Invoice Number</span>
+                          <p className="font-mono font-bold text-[#0E0E0E] mt-0.5">
+                            {selectedOrder.invoiceNumber || 'Not generated'}
+                          </p>
+                        </div>
+                        <div>
+                          <span className="text-[#71717A] uppercase">Generated Date</span>
+                          <p className="font-semibold text-[#0E0E0E] mt-0.5">
+                            {selectedOrder.invoiceIssuedAt
+                              ? new Date(selectedOrder.invoiceIssuedAt).toLocaleString('en-IN')
+                              : '-'}
+                          </p>
+                        </div>
+                      </div>
+
+                      {selectedOrder.invoiceGenerationError && (
+                        <div className="bg-red-50 border border-red-200 rounded-lg p-2.5 text-[11px] text-[#8B0E18] flex flex-wrap items-center justify-between gap-2">
+                          <span>Error: {selectedOrder.invoiceGenerationError}</span>
+                          <button
+                            type="button"
+                            disabled={invoiceActionBusy}
+                            onClick={() => handleRetryOrGenerateInvoice(selectedOrder._id)}
+                            className="rounded-full bg-[#8B0E18] text-white px-3 py-1 text-[10px] font-bold uppercase tracking-wider inline-flex items-center gap-1 cursor-pointer disabled:opacity-50"
+                          >
+                            <RefreshCw className="w-3 h-3" /> Retry
+                          </button>
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap gap-2 pt-1">
+                        {hasInv || isEligible ? (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setInvoiceModal({ open: true, orderId: selectedOrder._id, autoPrint: false })
+                              }
+                              className="rounded-full bg-[#0E0E0E] text-white px-3.5 py-1.5 text-[10.5px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 hover:bg-[#3A3A3A] transition-colors cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5" /> View Invoice
+                            </button>
+                            <button
+                              type="button"
+                              disabled={invoiceActionBusy}
+                              onClick={() => handleAdminDownloadPdf(selectedOrder)}
+                              className="rounded-full bg-[#8B0E18] text-white px-3.5 py-1.5 text-[10.5px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 hover:bg-[#a61420] transition-colors cursor-pointer disabled:opacity-50"
+                            >
+                              <Download className="w-3.5 h-3.5" /> Download PDF
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setInvoiceModal({ open: true, orderId: selectedOrder._id, autoPrint: true })
+                              }
+                              className="rounded-full border border-black/20 bg-white text-[#0E0E0E] px-3.5 py-1.5 text-[10.5px] font-bold uppercase tracking-wider inline-flex items-center gap-1.5 hover:bg-[#0E0E0E] hover:text-white transition-colors cursor-pointer"
+                            >
+                              <Printer className="w-3.5 h-3.5" /> Print Invoice
+                            </button>
+                          </>
+                        ) : (
+                          <p className="text-[11px] text-[#71717A]">
+                            Invoices are generated once payment is completed for active orders.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Right update form */}
@@ -681,6 +831,28 @@ export default function AdminOrdersPage({ mode = 'orders' }) {
           </div>
         </div>
       )}
+      <InvoiceModal
+        open={invoiceModal.open}
+        orderId={invoiceModal.orderId}
+        initialAutoPrint={invoiceModal.autoPrint}
+        onClose={() => setInvoiceModal({ open: false, orderId: '', autoPrint: false })}
+        onToast={showToast}
+        onLoaded={(inv) => {
+          const patch = {
+            invoice: inv._id,
+            invoiceNumber: inv.invoiceNumber,
+            invoiceStatus: inv.status,
+            invoiceIssuedAt: inv.issuedAt,
+            invoiceGenerationError: '',
+          };
+          setSelectedOrder((prev) =>
+            prev && prev._id === invoiceModal.orderId ? { ...prev, ...patch } : prev
+          );
+          setOrders((prev) =>
+            prev.map((o) => (o._id === invoiceModal.orderId ? { ...o, ...patch } : o))
+          );
+        }}
+      />
     </div>
   );
 }

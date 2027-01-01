@@ -18,6 +18,8 @@ import {
   ShieldCheck,
   Sparkles,
   KeyRound,
+  FileText,
+  Download,
 } from 'lucide-react';
 import api, { formatINR, resolveImageUrl, setPageSEO } from '../api/client';
 import { useAuth } from '../context/AuthContext';
@@ -25,6 +27,7 @@ import { mergeCartLists, useCart } from '../context/CartContext';
 import { useToast } from '../context/ToastContext';
 import { consumePendingAction, peekPendingAction } from '../utils/pendingAuthAction';
 import ConfirmDialog from '../components/ConfirmDialog';
+import InvoiceModal, { downloadInvoicePdf } from '../components/InvoiceModal';
 import { BrandWordmark, renderBrandText } from '../components/BrandLogo';
 import StateCitySelect from '../components/StateCitySelect';
 
@@ -57,6 +60,8 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
   const [orders, setOrders] = useState([]);
   const [orderActionDialog, setOrderActionDialog] = useState(null); // { type: 'cancel' | 'exchange', orderId }
   const [orderActionBusy, setOrderActionBusy] = useState(false);
+  const [invoiceOrderId, setInvoiceOrderId] = useState('');
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState('');
   const [profileForm, setProfileForm] = useState({
     name: '',
     phone: '',
@@ -318,6 +323,18 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
   const handleMarkNotificationsRead = async () => {
     await api.put('/auth/notifications/read');
     await refreshUser();
+  };
+
+  const handleCustomerDownloadInvoice = async (ord) => {
+    setDownloadingInvoiceId(ord._id);
+    try {
+      await downloadInvoicePdf(ord._id, ord.invoiceNumber || ord.orderNumber);
+      showToast(`Downloaded invoice for #${ord.orderNumber}`);
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Unable to download invoice PDF', 'error');
+    } finally {
+      setDownloadingInvoiceId('');
+    }
   };
 
   if (loading) {
@@ -794,14 +811,22 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                 orders.map((ord) => {
                   const isCancelled = ['cancelled', 'returned'].includes(ord.orderStatus);
                   const isDelivered = ord.orderStatus === 'delivered';
+                  const hasInvoiceAccess = Boolean(
+                    ord.invoiceNumber || (ord.paymentStatus === 'paid' && !isCancelled)
+                  );
                   return (
                     <div
                       key={ord._id}
                       className="bg-white rounded-2xl border border-black/10 shadow-[0_6px_24px_-18px_rgba(14,14,14,0.12)] p-4 sm:p-5 space-y-4"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2.5 pb-1">
-                        <div className="flex items-center gap-2.5 text-xs">
+                        <div className="flex flex-wrap items-center gap-2.5 text-xs">
                           <span className="font-bold text-[#0E0E0E] tracking-tight">#{ord.orderNumber}</span>
+                          {ord.invoiceNumber && (
+                            <span className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#FAFAFA] border border-black/10 text-[#3A3A3A]">
+                              {ord.invoiceNumber}
+                            </span>
+                          )}
                           <span className="text-[#71717A] text-[11px]">
                             {new Date(ord.createdAt).toLocaleDateString('en-IN')}
                           </span>
@@ -863,6 +888,26 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
                           >
                             Track Order
                           </Link>
+                          {hasInvoiceAccess && (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => setInvoiceOrderId(ord._id)}
+                                className="rounded-full border border-black/15 bg-white text-[#0E0E0E] px-3.5 py-1.5 text-[10.5px] uppercase tracking-wider font-semibold inline-flex items-center gap-1 hover:bg-[#0E0E0E] hover:text-white hover:border-[#0E0E0E] transition-colors cursor-pointer"
+                              >
+                                <FileText className="w-3.5 h-3.5" /> View Invoice
+                              </button>
+                              <button
+                                type="button"
+                                disabled={downloadingInvoiceId === ord._id}
+                                onClick={() => handleCustomerDownloadInvoice(ord)}
+                                className="rounded-full bg-[#8B0E18] text-white px-3.5 py-1.5 text-[10.5px] uppercase tracking-wider font-semibold inline-flex items-center gap-1 hover:bg-[#a61420] transition-colors cursor-pointer disabled:opacity-50"
+                              >
+                                <Download className="w-3.5 h-3.5" />
+                                {downloadingInvoiceId === ord._id ? 'Downloading...' : 'Download Invoice'}
+                              </button>
+                            </>
+                          )}
                           {['placed', 'confirmed', 'packed'].includes(ord.orderStatus) && (
                             <button
                               onClick={() => handleCancelOrder(ord._id)}
@@ -1258,6 +1303,28 @@ export default function AccountPage({ defaultAuthMode = 'login' }) {
         loading={orderActionBusy}
         onCancel={() => setOrderActionDialog(null)}
         onConfirm={confirmOrderAction}
+      />
+
+      <InvoiceModal
+        open={Boolean(invoiceOrderId)}
+        orderId={invoiceOrderId}
+        onClose={() => setInvoiceOrderId('')}
+        onToast={showToast}
+        onLoaded={(inv) => {
+          setOrders((prev) =>
+            prev.map((o) =>
+              o._id === invoiceOrderId
+                ? {
+                    ...o,
+                    invoice: inv._id,
+                    invoiceNumber: inv.invoiceNumber,
+                    invoiceStatus: inv.status,
+                    invoiceIssuedAt: inv.issuedAt,
+                  }
+                : o
+            )
+          );
+        }}
       />
     </div>
   );
