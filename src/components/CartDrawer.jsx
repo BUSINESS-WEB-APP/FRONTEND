@@ -11,7 +11,7 @@ import { savePendingAction } from '../utils/pendingAuthAction';
 export default function CartDrawer() {
   const { items, subtotal, drawerOpen, setDrawerOpen, updateQuantity, removeItem } = useCart();
   const { user } = useAuth();
-  const { settings } = useStore();
+  const { categories } = useStore();
   const { showToast } = useToast();
   const navigate = useNavigate();
 
@@ -38,9 +38,20 @@ export default function CartDrawer() {
 
   if (!drawerOpen) return null;
 
-  const freeThreshold = settings?.shippingConfig?.freeShippingThreshold ?? 1999;
-  const remaining = Math.max(0, freeThreshold - subtotal);
-  const progress = Math.min(100, Math.round((subtotal / freeThreshold) * 100));
+  const availableCats = (categories || [])
+    .filter((c) => c && c.status === 'available' && c.name)
+    .map((c) => c.name);
+  const visibleCats =
+    availableCats.length > 0
+      ? availableCats
+      : (categories || []).filter((c) => c && c.status !== 'hidden' && c.name).map((c) => c.name);
+  const topCats = visibleCats.slice(0, 3);
+  const emptyBagSubtitle =
+    topCats.length >= 2
+      ? `Explore ${topCats.slice(0, -1).join(', ')} & ${topCats[topCats.length - 1]}.`
+      : topCats.length === 1
+      ? `Explore ${topCats[0]} in the store.`
+      : 'Browse the store and add items to your bag.';
 
   return (
     <div className="fixed inset-0 z-[90] flex justify-end">
@@ -64,36 +75,19 @@ export default function CartDrawer() {
           </button>
         </div>
 
-        {/* Free shipping progress */}
-        <div className="px-5 py-3 bg-white border-b border-black/10">
-          <p className="text-[11px] font-mono uppercase tracking-wider mb-1.5">
-            {remaining === 0
-              ? 'UNLOCKED: FREE EXPRESS SHIPPING ACROSS INDIA'
-              : `ADD ${formatINR(remaining)} MORE FOR FREE EXPRESS SHIPPING`}
-          </p>
-          <div className="w-full h-1.5 bg-neutral-200 overflow-hidden">
-            <div
-              className="h-full bg-[#0E0E0E] transition-all duration-300"
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        </div>
-
         {/* Items */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center py-16">
               <ShoppingBag className="w-12 h-12 text-black/20 mb-3" />
               <p className="font-display font-bold text-lg uppercase mb-1">Your bag is empty</p>
-              <p className="text-xs font-mono text-black/60 mb-6">
-                Explore Drop 04 heavyweight tees, hoodies &amp; cargos.
-              </p>
+              <p className="text-xs font-mono text-black/60 mb-6">{emptyBagSubtitle}</p>
               <Link
                 to="/shop"
                 onClick={() => setDrawerOpen(false)}
                 className="rounded-full bg-[#0E0E0E] text-white px-6 py-2.5 text-[11px] font-mono uppercase tracking-widest hover:bg-[#3A3A3A] transition-colors"
               >
-                Shop All Drops
+                Shop All
               </Link>
             </div>
           ) : (

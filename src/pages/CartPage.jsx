@@ -89,7 +89,7 @@ export default function CartPage() {
             Your bag is empty
           </p>
           <p className="text-xs font-mono text-[#52525B] mt-2 mb-6">
-            Add heavyweight streetwear essentials to your bag to get started.
+            Browse the store and add items to your bag to get started.
           </p>
           <Link
             to="/shop"
