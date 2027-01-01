@@ -158,8 +158,8 @@ function InlineSupportForm({ user, onSubmitted }) {
 
   if (submitted) {
     return (
-      <div className="mt-2.5 rounded-xl bg-emerald-50 border border-emerald-200 p-3 flex items-center gap-2 text-[11px] text-emerald-900">
-        <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
+      <div className="mt-2.5 rounded-xl bg-[#0E0E0E] border border-white/15 p-3 flex items-center gap-2 text-[11px] text-white">
+        <CheckCircle2 className="w-4 h-4 shrink-0 text-[#E04B56]" />
         <span>Ticket received! Our team will respond via email shortly.</span>
       </div>
     );

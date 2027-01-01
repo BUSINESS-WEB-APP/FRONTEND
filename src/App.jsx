@@ -1,5 +1,5 @@
 import { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, Outlet } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Outlet, Navigate } from 'react-router-dom';
 import { ToastProvider } from './context/ToastContext';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -118,7 +118,7 @@ export default function App() {
                     <Route index element={<AdminDashboardPage />} />
                     <Route path="products" element={<AdminProductsPage />} />
                     <Route path="orders" element={<AdminOrdersPage />} />
-                    <Route path="exchanges" element={<AdminOrdersPage mode="exchanges" />} />
+                    <Route path="exchanges" element={<Navigate to="/admin/orders?status=exchange_requested" replace />} />
                     <Route path="customers" element={<AdminCustomersPage />} />
                     <Route path="categories" element={<AdminCategoriesPage />} />
                     <Route path="inventory" element={<AdminInventoryPage />} />

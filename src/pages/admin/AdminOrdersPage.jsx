@@ -287,12 +287,15 @@ export default function AdminOrdersPage({ mode = 'orders' }) {
             ]
           : [
               { id: 'all', label: 'All Orders' },
-              { id: 'exchange_requested', label: 'Exchange Requests', count: exchangeCount, highlight: true },
-              { id: 'exchanged', label: 'Exchanged' },
               { id: 'placed', label: 'Placed' },
               { id: 'confirmed', label: 'Confirmed' },
+              { id: 'packed', label: 'Packed' },
               { id: 'shipped', label: 'Shipped' },
+              { id: 'out_for_delivery', label: 'Out for Delivery' },
               { id: 'delivered', label: 'Delivered' },
+              { id: 'exchange_requested', label: 'Exchange Requests', count: exchangeCount, highlight: true },
+              { id: 'exchanged', label: 'Exchanged' },
+              { id: 'cancelled', label: 'Cancelled' },
             ]
         ).map((tab) => {
           const active = statusFilter === tab.id;
