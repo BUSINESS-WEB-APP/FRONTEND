@@ -28,6 +28,9 @@ import {
   Eye,
   Check,
   CheckCheck,
+  Megaphone,
+  Store,
+  ChevronDown,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import WebsitePreviewModal from '../../components/WebsitePreviewModal';
@@ -35,6 +38,7 @@ import BackNavigation from '../../components/BackNavigation';
 import { prefetchAdminRouteForPath, prefetchAdminRoutes } from '../../utils/prefetch';
 import {
   ADMIN_ALERTS_EVENT,
+  ADMIN_ALERTS_REFRESH_EVENT,
   getReadAlertMap,
   isAlertRead,
   markAlertAsRead,
@@ -48,10 +52,24 @@ const NAV_ITEMS = [
   { to: '/admin/customers', label: 'Customers', icon: Users },
   { to: '/admin/categories', label: 'Categories', icon: FolderTree },
   { to: '/admin/inventory', label: 'Inventory', icon: Boxes },
-  { to: '/admin/banners', label: 'Banners', icon: ImageIcon },
-  { to: '/admin/coupons', label: 'Coupons', icon: Ticket },
-  { to: '/admin/offers', label: 'Offers', icon: Percent },
-  { to: '/admin/homepage', label: 'Homepage CMS', icon: LayoutTemplate },
+  {
+    id: 'marketing',
+    label: 'Marketing',
+    icon: Megaphone,
+    children: [
+      { to: '/admin/coupons', label: 'Coupons', icon: Ticket },
+      { to: '/admin/offers', label: 'Offers', icon: Percent },
+    ],
+  },
+  {
+    id: 'storefront',
+    label: 'Storefront',
+    icon: Store,
+    children: [
+      { to: '/admin/homepage', label: 'Homepage CMS', icon: LayoutTemplate },
+      { to: '/admin/banners', label: 'Banners', icon: ImageIcon },
+    ],
+  },
   { to: '/admin/reviews', label: 'Reviews', icon: MessageSquareQuote },
   { to: '/admin/enquiries', label: 'Enquiries', icon: Mail },
   { to: '/admin/chatbot', label: 'Chatbot', icon: Bot },
@@ -59,11 +77,36 @@ const NAV_ITEMS = [
   { to: '/admin/settings', label: 'Settings & Profile', icon: Settings },
 ];
 
+function isChildPathActive(pathname, targetPath) {
+  return pathname === targetPath || pathname.startsWith(`${targetPath}/`);
+}
+
 function SidebarBrandLogo() {
   return <BrandLogo variant="light" className="w-7 h-7" alt="REDVEIN" />;
 }
 
 function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onCloseMobile }) {
+  const { pathname } = useLocation();
+  const [prevPathname, setPrevPathname] = useState(pathname);
+  const [openGroups, setOpenGroups] = useState(() => ({
+    marketing: ['/admin/coupons', '/admin/offers'].some((p) => isChildPathActive(pathname, p)),
+    storefront: ['/admin/homepage', '/admin/banners'].some((p) => isChildPathActive(pathname, p)),
+  }));
+
+  if (pathname !== prevPathname) {
+    setPrevPathname(pathname);
+    const activeGroup = NAV_ITEMS.find((item) =>
+      item.children?.some((child) => isChildPathActive(pathname, child.to))
+    );
+    if (activeGroup && !openGroups[activeGroup.id]) {
+      setOpenGroups((prev) => ({ ...prev, [activeGroup.id]: true }));
+    }
+  }
+
+  const toggleGroup = (groupId) => {
+    setOpenGroups((prev) => ({ ...prev, [groupId]: !prev[groupId] }));
+  };
+
   return (
     <div className="flex flex-col h-full overflow-hidden bg-[#0E0E0E] text-white/80 border-r border-white/10">
       {/* Aligned Brand Header matching Topbar h-14 */}
@@ -114,39 +157,135 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
           compact ? 'px-1.5 py-2' : 'px-3 py-2'
         }`}
       >
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col md:justify-evenly gap-0.5 pr-0.5">
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              title={compact ? item.label : undefined}
-              onMouseEnter={() => prefetchAdminRouteForPath(item.to)}
-              onFocus={() => prefetchAdminRouteForPath(item.to)}
-              onTouchStart={() => prefetchAdminRouteForPath(item.to)}
-              onClick={() => isMobileDrawer && onCloseMobile?.()}
-              className={({ isActive }) =>
-                `group shrink-0 py-2.5 md:py-0 md:flex-1 md:min-h-[32px] max-h-11 flex items-center rounded-none transition-colors ${
-                  compact ? 'justify-center px-0' : 'gap-3 px-3.5'
-                } text-[13px] font-medium ${
-                  isActive
-                    ? 'bg-[#8B0E18] text-white font-semibold'
-                    : 'text-white/75 hover:bg-white/10 hover:text-white'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <item.icon
-                    className={`w-4 h-4 shrink-0 ${
-                      isActive ? 'text-white' : 'text-white/55 group-hover:text-white'
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col gap-0.5 pr-0.5">
+          {NAV_ITEMS.map((item) => {
+            if (item.children) {
+              const isOpen = Boolean(openGroups[item.id]);
+              const hasActiveChild = item.children.some((child) =>
+                isChildPathActive(pathname, child.to)
+              );
+
+              return (
+                <div key={item.id} className="shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => toggleGroup(item.id)}
+                    onMouseEnter={() =>
+                      item.children.forEach((child) => prefetchAdminRouteForPath(child.to))
+                    }
+                    title={compact ? item.label : undefined}
+                    aria-expanded={isOpen}
+                    aria-controls={`admin-nav-group-${item.id}`}
+                    className={`group w-full py-2 md:py-1.5 min-h-[32px] flex items-center rounded-none transition-colors cursor-pointer ${
+                      compact ? 'justify-center px-0' : 'justify-between gap-2 px-3.5'
+                    } text-[13px] font-medium ${
+                      hasActiveChild
+                        ? 'text-white bg-white/[0.06] font-semibold'
+                        : isOpen
+                        ? 'text-white bg-white/[0.04]'
+                        : 'text-white/75 hover:bg-white/10 hover:text-white'
                     }`}
-                  />
-                  {!compact && <span className="truncate">{item.label}</span>}
-                </>
-              )}
-            </NavLink>
-          ))}
+                  >
+                    <span className={`flex items-center min-w-0 ${compact ? 'justify-center' : 'gap-3'}`}>
+                      <item.icon
+                        className={`w-4 h-4 shrink-0 ${
+                          hasActiveChild
+                            ? 'text-[#E04B56]'
+                            : isOpen
+                            ? 'text-white'
+                            : 'text-white/55 group-hover:text-white'
+                        }`}
+                      />
+                      {!compact && <span className="truncate">{item.label}</span>}
+                    </span>
+                    {!compact && (
+                      <ChevronDown
+                        className={`w-3.5 h-3.5 shrink-0 text-white/55 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180 text-white' : 'group-hover:text-white'
+                        }`}
+                      />
+                    )}
+                  </button>
+
+                  {isOpen && (
+                    <div
+                      id={`admin-nav-group-${item.id}`}
+                      className={
+                        compact
+                          ? 'mt-0.5 space-y-0.5'
+                          : 'mt-0.5 ml-5 pl-2.5 border-l border-white/15 space-y-0.5'
+                      }
+                    >
+                      {item.children.map((child) => (
+                        <NavLink
+                          key={child.to}
+                          to={child.to}
+                          title={compact ? child.label : undefined}
+                          onMouseEnter={() => prefetchAdminRouteForPath(child.to)}
+                          onFocus={() => prefetchAdminRouteForPath(child.to)}
+                          onTouchStart={() => prefetchAdminRouteForPath(child.to)}
+                          onClick={() => isMobileDrawer && onCloseMobile?.()}
+                          className={({ isActive }) =>
+                            `group py-1.5 md:py-1 min-h-[30px] flex items-center rounded-none transition-colors ${
+                              compact ? 'justify-center px-0' : 'gap-2.5 px-3'
+                            } text-[12.5px] font-medium ${
+                              isActive
+                                ? 'bg-[#8B0E18] text-white font-semibold'
+                                : 'text-white/70 hover:bg-white/10 hover:text-white'
+                            }`
+                          }
+                        >
+                          {({ isActive }) => (
+                            <>
+                              <child.icon
+                                className={`w-3.5 h-3.5 shrink-0 ${
+                                  isActive ? 'text-white' : 'text-white/50 group-hover:text-white'
+                                }`}
+                              />
+                              {!compact && <span className="truncate">{child.label}</span>}
+                            </>
+                          )}
+                        </NavLink>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            }
+
+            return (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.end}
+                title={compact ? item.label : undefined}
+                onMouseEnter={() => prefetchAdminRouteForPath(item.to)}
+                onFocus={() => prefetchAdminRouteForPath(item.to)}
+                onTouchStart={() => prefetchAdminRouteForPath(item.to)}
+                onClick={() => isMobileDrawer && onCloseMobile?.()}
+                className={({ isActive }) =>
+                  `group shrink-0 py-2 md:py-1.5 min-h-[32px] flex items-center rounded-none transition-colors ${
+                    compact ? 'justify-center px-0' : 'gap-3 px-3.5'
+                  } text-[13px] font-medium ${
+                    isActive
+                      ? 'bg-[#8B0E18] text-white font-semibold'
+                      : 'text-white/75 hover:bg-white/10 hover:text-white'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <item.icon
+                      className={`w-4 h-4 shrink-0 ${
+                        isActive ? 'text-white' : 'text-white/55 group-hover:text-white'
+                      }`}
+                    />
+                    {!compact && <span className="truncate">{item.label}</span>}
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
         </div>
 
         {/* Bottom Storefront & Session Footer */}
@@ -238,17 +377,23 @@ export default function AdminLayout() {
     prefetchAdminRoutes();
     let active = true;
     const fetchAlerts = (force = false) => {
-      cachedGet('/admin/dashboard', { ttlMs: 30000, force })
+      cachedGet('/admin/dashboard', { ttlMs: 15000, force })
         .then((res) => {
           if (active) setNotifications(res.notifications || []);
         })
         .catch(() => {});
     };
+    const onRefresh = () => fetchAlerts(true);
+    const onFocus = () => fetchAlerts(true);
     fetchAlerts(true);
-    const interval = setInterval(() => fetchAlerts(true), 45000);
+    const interval = setInterval(() => fetchAlerts(true), 15000);
+    window.addEventListener(ADMIN_ALERTS_REFRESH_EVENT, onRefresh);
+    window.addEventListener('focus', onFocus);
     return () => {
       active = false;
       clearInterval(interval);
+      window.removeEventListener(ADMIN_ALERTS_REFRESH_EVENT, onRefresh);
+      window.removeEventListener('focus', onFocus);
     };
   }, [user, location.pathname]);
 
@@ -394,7 +539,13 @@ export default function AdminLayout() {
             <div className="relative" ref={notifRef}>
               <button
                 type="button"
-                onClick={() => setNotifOpen((o) => !o)}
+                onClick={() => {
+                  const nextOpen = !notifOpen;
+                  setNotifOpen(nextOpen);
+                  if (nextOpen) {
+                    window.dispatchEvent(new Event(ADMIN_ALERTS_REFRESH_EVENT));
+                  }
+                }}
                 className="relative min-w-[40px] min-h-[40px] flex items-center justify-center border border-black/10 hover:bg-[#FAFAFA] transition-colors cursor-pointer"
                 aria-label="Admin Notifications"
                 aria-expanded={notifOpen}
@@ -460,7 +611,13 @@ export default function AdminLayout() {
                                   <span className="w-1.5 h-1.5 rounded-full bg-[#8B0E18] shrink-0" />
                                 )}
                                 {n.type && (
-                                  <span className="rounded bg-black/5 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#3A3A3A] shrink-0">
+                                  <span
+                                    className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider shrink-0 ${
+                                      n.type === 'exchange'
+                                        ? 'bg-[#8B0E18] text-white'
+                                        : 'bg-black/5 text-[#3A3A3A]'
+                                    }`}
+                                  >
                                     {n.type}
                                   </span>
                                 )}

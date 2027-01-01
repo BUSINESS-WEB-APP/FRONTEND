@@ -28,6 +28,7 @@ import {
 } from '../../api/client';
 import {
   ADMIN_ALERTS_EVENT,
+  ADMIN_ALERTS_REFRESH_EVENT,
   getReadAlertMap,
   isAlertRead,
   markAlertAsRead,
@@ -76,6 +77,9 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     setPageSEO('Admin Dashboard | REDVEIN');
     loadDashboard(false);
+    const onRefresh = () => loadDashboard(true);
+    window.addEventListener(ADMIN_ALERTS_REFRESH_EVENT, onRefresh);
+    return () => window.removeEventListener(ADMIN_ALERTS_REFRESH_EVENT, onRefresh);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -462,9 +466,20 @@ export default function AdminDashboardPage() {
                       className="block"
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-1.5 min-w-0">
+                        <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                           {!isRead && (
                             <span className="w-1.5 h-1.5 rounded-full bg-[#8B0E18] shrink-0" />
+                          )}
+                          {n.type && (
+                            <span
+                              className={`rounded px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wider shrink-0 ${
+                                n.type === 'exchange'
+                                  ? 'bg-[#8B0E18] text-white'
+                                  : 'bg-black/5 text-[#3A3A3A]'
+                              }`}
+                            >
+                              {n.type}
+                            </span>
                           )}
                           <p className="text-xs font-bold text-[#0E0E0E]">{n.title}</p>
                         </div>

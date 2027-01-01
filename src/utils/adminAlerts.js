@@ -1,5 +1,6 @@
 const READ_ALERTS_KEY = 'redvein_admin_read_alerts_v1';
 export const ADMIN_ALERTS_EVENT = 'redvein-admin-alerts-updated';
+export const ADMIN_ALERTS_REFRESH_EVENT = 'redvein-admin-alerts-refresh';
 
 export function getAlertSignature(alert) {
   return `${alert?.id || 'alert'}::${alert?.title || ''}`;

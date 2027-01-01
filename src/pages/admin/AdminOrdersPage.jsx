@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react';
-import { Eye, X, Search, RefreshCw, ChevronLeft, ChevronRight, Download } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Eye, X, Search, RefreshCw, ChevronLeft, ChevronRight, Download, RotateCcw } from 'lucide-react';
 import api, { cachedGet, formatINR, getCachedSnapshot, invalidateApiCache, resolveImageUrl, setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import { exportToExcel } from '../../utils/excelExport';
+import { ADMIN_ALERTS_REFRESH_EVENT } from '../../utils/adminAlerts';
 
 const DEFAULT_ORDERS_URL = '/orders?status=all&search=&page=1&limit=25';
 
@@ -22,17 +24,24 @@ const ORDER_STATUSES = [
 
 export default function AdminOrdersPage() {
   const { showToast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const paramStatus = searchParams.get('status') || '';
+  const paramOrder = searchParams.get('order') || '';
+  const initialStatus = ORDER_STATUSES.includes(paramStatus) ? paramStatus : 'all';
+
   const initialSnap = getCachedSnapshot(DEFAULT_ORDERS_URL);
-  const [orders, setOrders] = useState(() => initialSnap?.orders || []);
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [orders, setOrders] = useState(() => (initialStatus === 'all' ? initialSnap?.orders || [] : []));
+  const [statusFilter, setStatusFilter] = useState(initialStatus);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(() => Math.max(1, initialSnap?.pages || 1));
   const [totalCount, setTotalCount] = useState(() => initialSnap?.total ?? (initialSnap?.orders || []).length);
-  const [loading, setLoading] = useState(() => !initialSnap);
+  const [exchangeCount, setExchangeCount] = useState(() => initialSnap?.exchangeCount ?? 0);
+  const [loading, setLoading] = useState(() => (initialStatus === 'all' ? !initialSnap : true));
   const [exporting, setExporting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const handledOrderParamRef = useRef('');
 
   const [updateForm, setUpdateForm] = useState({
     orderStatus: '',
@@ -54,6 +63,9 @@ export default function AdminOrdersPage() {
       setOrders(data.orders || []);
       setTotalPages(Math.max(1, data.pages || 1));
       setTotalCount(data.total ?? (data.orders || []).length);
+      if (typeof data.exchangeCount === 'number') {
+        setExchangeCount(data.exchangeCount);
+      }
     } catch (err) {
       const msg = err.response?.data?.message || 'Failed to load orders';
       setErrorMsg(msg);
@@ -64,13 +76,24 @@ export default function AdminOrdersPage() {
   };
 
   useEffect(() => {
+    if (paramStatus && ORDER_STATUSES.includes(paramStatus) && paramStatus !== statusFilter) {
+      setStatusFilter(paramStatus);
+      setPage(1);
+    }
+    if (!paramOrder) {
+      handledOrderParamRef.current = '';
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paramStatus, paramOrder]);
+
+  useEffect(() => {
     setPage(1);
   }, [statusFilter, search]);
 
   useEffect(() => {
     setPageSEO('Order Management | REDVEIN Admin');
     if (!search.trim()) {
-      loadOrders(page, false);
+      loadOrders(page, Boolean(paramOrder));
       return;
     }
     const t = setTimeout(() => {
@@ -79,6 +102,29 @@ export default function AdminOrdersPage() {
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [statusFilter, search, page]);
+
+  useEffect(() => {
+    if (!paramOrder || handledOrderParamRef.current === paramOrder) return;
+    const match = orders.find(
+      (o) => String(o.orderNumber || '').toUpperCase() === paramOrder.trim().toUpperCase()
+    );
+    if (match) {
+      handledOrderParamRef.current = paramOrder;
+      openOrder(match);
+    }
+  }, [orders, paramOrder]);
+
+  const applyStatusFilter = (nextStatus) => {
+    setStatusFilter(nextStatus);
+    const nextParams = new URLSearchParams(searchParams);
+    if (nextStatus === 'all') {
+      nextParams.delete('status');
+    } else {
+      nextParams.set('status', nextStatus);
+    }
+    nextParams.delete('order');
+    setSearchParams(nextParams, { replace: true });
+  };
 
   const openOrder = (ord) => {
     setSelectedOrder(ord);
@@ -112,6 +158,8 @@ export default function AdminOrdersPage() {
       invalidateApiCache('/orders');
       invalidateApiCache('/admin/dashboard');
       invalidateApiCache('/admin/reports');
+      window.dispatchEvent(new Event(ADMIN_ALERTS_REFRESH_EVENT));
+      loadOrders(page, true);
       showToast('Order updated & customer notified');
     } catch (err) {
       showToast(err.response?.data?.message || 'Update failed', 'error');
@@ -195,8 +243,8 @@ export default function AdminOrdersPage() {
           </div>
           <select
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="border border-black/15 bg-white px-3 min-h-[40px] text-xs uppercase text-[#0E0E0E] focus:outline-none w-full sm:w-44"
+            onChange={(e) => applyStatusFilter(e.target.value)}
+            className="border border-black/15 bg-white px-3 min-h-[40px] text-xs uppercase text-[#0E0E0E] focus:outline-none w-full sm:w-52"
           >
             <option value="all">All Statuses</option>
             {ORDER_STATUSES.map((s) => (
@@ -212,6 +260,49 @@ export default function AdminOrdersPage() {
             <Download className="w-4 h-4" /> {exporting ? 'Exporting...' : 'Export Excel'}
           </button>
         </div>
+      </div>
+
+      {/* Quick View Tabs including Dedicated Exchange Requests View */}
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { id: 'all', label: 'All Orders' },
+          { id: 'exchange_requested', label: 'Exchange Requests', count: exchangeCount, highlight: true },
+          { id: 'exchanged', label: 'Exchanged' },
+          { id: 'placed', label: 'Placed' },
+          { id: 'confirmed', label: 'Confirmed' },
+          { id: 'shipped', label: 'Shipped' },
+          { id: 'delivered', label: 'Delivered' },
+        ].map((tab) => {
+          const active = statusFilter === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => applyStatusFilter(tab.id)}
+              className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-wider border transition-colors cursor-pointer ${
+                active
+                  ? tab.highlight
+                    ? 'bg-[#8B0E18] text-white border-[#8B0E18]'
+                    : 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+                  : tab.highlight && tab.count > 0
+                  ? 'bg-red-50 text-[#8B0E18] border-[#8B0E18]/40 hover:bg-[#8B0E18] hover:text-white'
+                  : 'bg-white text-[#3A3A3A] border-black/15 hover:border-[#0E0E0E] hover:text-[#0E0E0E]'
+              }`}
+            >
+              {tab.highlight && <RotateCcw className="w-3 h-3 shrink-0" />}
+              <span>{tab.label}</span>
+              {typeof tab.count === 'number' && tab.count > 0 && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none font-extrabold ${
+                    active ? 'bg-white text-[#8B0E18]' : 'bg-[#8B0E18] text-white'
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {errorMsg && (
@@ -255,6 +346,11 @@ export default function AdminOrdersPage() {
               <div className="border-t border-black/10 pt-2.5 space-y-1">
                 <p className="font-semibold text-[#0E0E0E] truncate">{ord.customerName}</p>
                 <p className="text-[11px] text-[#52525B] truncate">{ord.customerEmail}</p>
+                {(ord.exchangeReason || ord.returnReason) && (
+                  <p className="text-[11px] font-semibold text-[#8B0E18] pt-0.5">
+                    Exchange Reason: {ord.exchangeReason || ord.returnReason}
+                  </p>
+                )}
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -318,9 +414,20 @@ export default function AdminOrdersPage() {
                     </span>
                   </td>
                   <td className="p-3.5 uppercase whitespace-nowrap">
-                    <span className="bg-[#FAFAFA] border border-[#8B0E18]/40 text-[#0E0E0E] px-2.5 py-0.5 text-[10px] font-semibold">
+                    <span
+                      className={`px-2.5 py-0.5 text-[10px] font-semibold border ${
+                        ['exchange_requested', 'return_requested'].includes(ord.orderStatus)
+                          ? 'bg-[#8B0E18] text-white border-[#8B0E18]'
+                          : 'bg-[#FAFAFA] border-[#8B0E18]/40 text-[#0E0E0E]'
+                      }`}
+                    >
                       {(ord.orderStatus || 'placed').replace(/_/g, ' ')}
                     </span>
+                    {(ord.exchangeReason || ord.returnReason) && (
+                      <p className="text-[10px] font-semibold text-[#8B0E18] normal-case mt-1 max-w-[180px] truncate">
+                        {ord.exchangeReason || ord.returnReason}
+                      </p>
+                    )}
                   </td>
                   <td className="p-3.5 text-right font-bold text-[#0E0E0E] tabular-nums whitespace-nowrap">
                     {formatINR(ord.totalAmount)}
