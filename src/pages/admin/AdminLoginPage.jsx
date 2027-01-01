@@ -148,7 +148,7 @@ export default function AdminLoginPage() {
                 <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#52525B] mb-1.5">
                   Authorized Personnel Only
                 </p>
-                <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0E0E0E]">
+                <h1 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-[#0E0E0E]">
                   Admin Sign In
                 </h1>
                 <p className="text-sm text-[#52525B] mt-1.5">

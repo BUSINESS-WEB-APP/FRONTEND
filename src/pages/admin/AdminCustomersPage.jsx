@@ -6,6 +6,16 @@ import { exportToExcel } from '../../utils/excelExport';
 
 const DEFAULT_CUSTOMERS_URL = '/admin/customers?search=';
 
+function formatCustomerAddress(c) {
+  if (c?.formattedAddress) return c.formattedAddress;
+  const addr = c?.primaryAddress || c?.addresses?.find((a) => a.isDefault) || c?.addresses?.[0];
+  if (!addr) return '';
+  const street = [addr.line1, addr.line2].filter(Boolean).join(', ');
+  const region = [addr.city, addr.state].filter(Boolean).join(', ');
+  const pin = addr.pincode ? ` - ${addr.pincode}` : '';
+  return `${street}${street && region ? ', ' : ''}${region}${pin}`.trim();
+}
+
 export default function AdminCustomersPage() {
   const { showToast } = useToast();
   const [customers, setCustomers] = useState(
@@ -73,7 +83,8 @@ export default function AdminCustomersPage() {
     setExporting(true);
     try {
       const rows = customers.map((c) => {
-        const defAddr = c.addresses?.find((a) => a.isDefault) || c.addresses?.[0];
+        const defAddr = c.primaryAddress || c.addresses?.find((a) => a.isDefault) || c.addresses?.[0];
+        void defAddr;
         return {
           Name: c.name || '',
           Email: c.email || '',
@@ -81,9 +92,7 @@ export default function AdminCustomersPage() {
           Orders: c.orderCount || 0,
           'Total Spent (INR)': Number(c.totalSpent || 0),
           Status: c.isActive ? 'Active' : 'Blocked',
-          'Default Address': defAddr
-            ? `${defAddr.line1}${defAddr.line2 ? `, ${defAddr.line2}` : ''}, ${defAddr.city}, ${defAddr.state} - ${defAddr.pincode}`
-            : '',
+          'Default Address': formatCustomerAddress(c),
           'Joined Date': c.createdAt ? new Date(c.createdAt).toLocaleDateString('en-IN') : '',
         };
       });
@@ -105,7 +114,7 @@ export default function AdminCustomersPage() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">CRM</p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
+          <h1 className="font-display text-lg sm:text-xl font-bold uppercase text-[#0E0E0E]">
             Customer Management
           </h1>
         </div>
@@ -113,7 +122,7 @@ export default function AdminCustomersPage() {
           <div className="bright-field-wrap flex items-center px-3 min-h-[40px] w-full sm:w-64">
             <Search className="w-4 h-4 text-[#52525B] mr-2 shrink-0" />
             <input
-              placeholder="Search name, email, phone..."
+              placeholder="Search name, email, phone, address..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="text-xs focus:outline-none w-full min-w-0 py-2 text-[#0E0E0E]"
@@ -148,6 +157,9 @@ export default function AdminCustomersPage() {
                   <p className="font-bold uppercase text-[#0E0E0E] truncate">{c.name}</p>
                   <p className="text-[11px] text-[#52525B] truncate">{c.email}</p>
                   <p className="text-[11px] text-[#3A3A3A] mt-0.5">{c.phone || 'No phone'}</p>
+                  <p className="text-[11px] text-[#52525B] mt-1 leading-snug">
+                    {formatCustomerAddress(c) || 'No address saved'}
+                  </p>
                 </div>
                 <span
                   className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase shrink-0 ${
@@ -202,6 +214,7 @@ export default function AdminCustomersPage() {
             <tr>
               <th className="p-3.5 text-left font-semibold">Customer</th>
               <th className="p-3.5 text-left font-semibold">Phone</th>
+              <th className="p-3.5 text-left font-semibold">Address</th>
               <th className="p-3.5 text-center font-semibold">Orders</th>
               <th className="p-3.5 text-right font-semibold">Total Spent</th>
               <th className="p-3.5 text-center font-semibold">Status</th>
@@ -211,24 +224,35 @@ export default function AdminCustomersPage() {
           <tbody className="divide-y divide-black/10">
             {loading && customers.length === 0 ? (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-[#52525B]">
+                <td colSpan={7} className="p-8 text-center text-[#52525B]">
                   Loading customers...
                 </td>
               </tr>
             ) : customers.length === 0 ? (
               <tr>
-                <td colSpan={6} className="p-8 text-center text-[#52525B]">
+                <td colSpan={7} className="p-8 text-center text-[#52525B]">
                   No customers matching search.
                 </td>
               </tr>
             ) : (
-              customers.map((c) => (
+              customers.map((c) => {
+                const addressText = formatCustomerAddress(c);
+                return (
               <tr key={c._id} className="hover:bg-[#FAFAFA]/50 transition-colors">
                 <td className="p-3.5">
                   <p className="font-bold uppercase text-[#0E0E0E]">{c.name}</p>
                   <p className="text-[11px] text-[#52525B]">{c.email}</p>
                 </td>
                 <td className="p-3.5 whitespace-nowrap">{c.phone || '-'}</td>
+                <td className="p-3.5 max-w-[240px]">
+                  {addressText ? (
+                    <p className="text-[11px] text-[#3A3A3A] leading-snug line-clamp-2" title={addressText}>
+                      {addressText}
+                    </p>
+                  ) : (
+                    <span className="text-[#71717A]">-</span>
+                  )}
+                </td>
                 <td className="p-3.5 text-center font-bold tabular-nums">{c.orderCount}</td>
                 <td className="p-3.5 text-right font-bold tabular-nums whitespace-nowrap">
                   {formatINR(c.totalSpent)}
@@ -268,7 +292,8 @@ export default function AdminCustomersPage() {
                   </div>
                 </td>
               </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>
@@ -291,6 +316,18 @@ export default function AdminCustomersPage() {
               </button>
             </div>
             <div className="p-4 sm:p-5 overflow-y-auto space-y-3 text-xs">
+              {(formatCustomerAddress(detail.customer) ||
+                detail.orders?.[0]?.shippingAddress) && (
+                <div className="bg-[#FAFAFA] border border-black/10 rounded-xl p-3 text-[11px] text-[#3A3A3A]">
+                  <span className="font-bold uppercase text-[#0E0E0E] block mb-0.5">
+                    Primary / Latest Delivery Address
+                  </span>
+                  {formatCustomerAddress(detail.customer) ||
+                    formatCustomerAddress({
+                      primaryAddress: detail.orders?.[0]?.shippingAddress,
+                    })}
+                </div>
+              )}
               {detail.orders.length === 0 ? (
                 <p className="text-[#52525B]">No orders placed by this customer yet.</p>
               ) : (

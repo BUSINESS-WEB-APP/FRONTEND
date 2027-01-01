@@ -177,7 +177,7 @@ export default function AdminDashboardPage() {
           <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">
             E-Commerce Overview
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[#0E0E0E] mt-0.5">
+          <h1 className="font-display text-lg sm:text-xl font-bold text-[#0E0E0E] mt-0.5">
             Dashboard &amp; Analytics
           </h1>
         </div>

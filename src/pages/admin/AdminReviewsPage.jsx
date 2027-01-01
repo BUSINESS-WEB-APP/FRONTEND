@@ -3,6 +3,7 @@ import { Star, Trash2, MessageSquare, Eye } from 'lucide-react';
 import api, { cachedGet, getCachedSnapshot, invalidateApiCache, resolveImageUrl, setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import { ADMIN_ALERTS_REFRESH_EVENT } from '../../utils/adminAlerts';
 import WebsitePreviewModal from '../../components/WebsitePreviewModal';
 
 const REVIEWS_URL = '/reviews';
@@ -39,6 +40,8 @@ export default function AdminReviewsPage() {
   const toggleApprove = async (rev) => {
     await api.put(`/reviews/${rev._id}`, { isApproved: !rev.isApproved });
     invalidateApiCache('/reviews');
+    invalidateApiCache('/admin/dashboard');
+    window.dispatchEvent(new Event(ADMIN_ALERTS_REFRESH_EVENT));
     await load(true);
     showToast('Review visibility updated');
   };
@@ -53,6 +56,8 @@ export default function AdminReviewsPage() {
     await api.put(`/reviews/${revId}`, { adminReply: replyDraft });
     setReplyingId(null);
     invalidateApiCache('/reviews');
+    invalidateApiCache('/admin/dashboard');
+    window.dispatchEvent(new Event(ADMIN_ALERTS_REFRESH_EVENT));
     await load(true);
     showToast('Reply saved');
   };
@@ -63,6 +68,8 @@ export default function AdminReviewsPage() {
     try {
       await api.delete(`/reviews/${deleteTarget._id}`);
       invalidateApiCache('/reviews');
+      invalidateApiCache('/admin/dashboard');
+      window.dispatchEvent(new Event(ADMIN_ALERTS_REFRESH_EVENT));
       await load(true);
       setDeleteTarget(null);
       showToast('Review deleted', 'info');
@@ -77,7 +84,7 @@ export default function AdminReviewsPage() {
     <div className="space-y-5 sm:space-y-6">
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">Moderation</p>
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
+        <h1 className="font-display text-lg sm:text-xl font-bold uppercase text-[#0E0E0E]">
           Customer Reviews
         </h1>
       </div>

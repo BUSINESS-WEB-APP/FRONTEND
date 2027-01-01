@@ -22,26 +22,30 @@ const ORDER_STATUSES = [
   'returned',
 ];
 
-export default function AdminOrdersPage() {
+export default function AdminOrdersPage({ mode = 'orders' }) {
+  const isExchangesMode = mode === 'exchanges';
   const { showToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const paramStatus = searchParams.get('status') || '';
   const paramOrder = searchParams.get('order') || '';
-  const initialStatus = ORDER_STATUSES.includes(paramStatus) ? paramStatus : 'all';
+  const defaultFilterForMode = isExchangesMode ? 'exchange_requested' : 'all';
+  const initialStatus = ORDER_STATUSES.includes(paramStatus) ? paramStatus : defaultFilterForMode;
 
-  const initialSnap = getCachedSnapshot(DEFAULT_ORDERS_URL);
-  const [orders, setOrders] = useState(() => (initialStatus === 'all' ? initialSnap?.orders || [] : []));
+  const snapUrl = `/orders?status=${initialStatus}&search=&page=1&limit=25`;
+  const initialSnap = getCachedSnapshot(snapUrl) || (!isExchangesMode ? getCachedSnapshot(DEFAULT_ORDERS_URL) : null);
+  const [orders, setOrders] = useState(() => initialSnap?.orders || []);
   const [statusFilter, setStatusFilter] = useState(initialStatus);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(() => Math.max(1, initialSnap?.pages || 1));
   const [totalCount, setTotalCount] = useState(() => initialSnap?.total ?? (initialSnap?.orders || []).length);
   const [exchangeCount, setExchangeCount] = useState(() => initialSnap?.exchangeCount ?? 0);
-  const [loading, setLoading] = useState(() => (initialStatus === 'all' ? !initialSnap : true));
+  const [loading, setLoading] = useState(() => !initialSnap);
   const [exporting, setExporting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [selectedOrder, setSelectedOrder] = useState(null);
   const handledOrderParamRef = useRef('');
+  const prevModeRef = useRef(mode);
 
   const [updateForm, setUpdateForm] = useState({
     orderStatus: '',
@@ -76,7 +80,17 @@ export default function AdminOrdersPage() {
   };
 
   useEffect(() => {
-    if (paramStatus && ORDER_STATUSES.includes(paramStatus) && paramStatus !== statusFilter) {
+    if (prevModeRef.current !== mode) {
+      prevModeRef.current = mode;
+      const nextDefault = ORDER_STATUSES.includes(paramStatus)
+        ? paramStatus
+        : mode === 'exchanges'
+        ? 'exchange_requested'
+        : 'all';
+      setStatusFilter(nextDefault);
+      setPage(1);
+      setSelectedOrder(null);
+    } else if (paramStatus && ORDER_STATUSES.includes(paramStatus) && paramStatus !== statusFilter) {
       setStatusFilter(paramStatus);
       setPage(1);
     }
@@ -84,14 +98,16 @@ export default function AdminOrdersPage() {
       handledOrderParamRef.current = '';
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [paramStatus, paramOrder]);
+  }, [mode, paramStatus, paramOrder]);
 
   useEffect(() => {
     setPage(1);
   }, [statusFilter, search]);
 
   useEffect(() => {
-    setPageSEO('Order Management | REDVEIN Admin');
+    setPageSEO(
+      isExchangesMode ? 'Exchange Requests | REDVEIN Admin' : 'Order Management | REDVEIN Admin'
+    );
     if (!search.trim()) {
       loadOrders(page, Boolean(paramOrder));
       return;
@@ -101,7 +117,7 @@ export default function AdminOrdersPage() {
     }, 150);
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [statusFilter, search, page]);
+  }, [statusFilter, search, page, isExchangesMode]);
 
   useEffect(() => {
     if (!paramOrder || handledOrderParamRef.current === paramOrder) return;
@@ -225,10 +241,10 @@ export default function AdminOrdersPage() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">
-            Fulfillment
+            {isExchangesMode ? 'Size Exchanges' : 'Fulfillment'}
           </p>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
-            Order Management
+          <h1 className="font-display text-lg sm:text-xl font-bold uppercase text-[#0E0E0E]">
+            {isExchangesMode ? 'Exchange Requests' : 'Order Management'}
           </h1>
         </div>
         <div className="flex flex-col sm:flex-row flex-wrap gap-2.5 w-full lg:w-auto">
@@ -241,16 +257,18 @@ export default function AdminOrdersPage() {
               className="text-xs focus:outline-none w-full min-w-0 text-[#0E0E0E] py-2"
             />
           </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => applyStatusFilter(e.target.value)}
-            className="border border-black/15 bg-white px-3 min-h-[40px] text-xs uppercase text-[#0E0E0E] focus:outline-none w-full sm:w-52"
-          >
-            <option value="all">All Statuses</option>
-            {ORDER_STATUSES.map((s) => (
-              <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>
-            ))}
-          </select>
+          {!isExchangesMode && (
+            <select
+              value={statusFilter}
+              onChange={(e) => applyStatusFilter(e.target.value)}
+              className="border border-black/15 bg-white px-3 min-h-[40px] text-xs uppercase text-[#0E0E0E] focus:outline-none w-full sm:w-52"
+            >
+              <option value="all">All Statuses</option>
+              {ORDER_STATUSES.map((s) => (
+                <option key={s} value={s}>{s.replace(/_/g, ' ')}</option>
+              ))}
+            </select>
+          )}
           <button
             type="button"
             onClick={handleExportExcel}
@@ -264,15 +282,23 @@ export default function AdminOrdersPage() {
 
       {/* Quick View Tabs including Dedicated Exchange Requests View */}
       <div className="flex flex-wrap items-center gap-2">
-        {[
-          { id: 'all', label: 'All Orders' },
-          { id: 'exchange_requested', label: 'Exchange Requests', count: exchangeCount, highlight: true },
-          { id: 'exchanged', label: 'Exchanged' },
-          { id: 'placed', label: 'Placed' },
-          { id: 'confirmed', label: 'Confirmed' },
-          { id: 'shipped', label: 'Shipped' },
-          { id: 'delivered', label: 'Delivered' },
-        ].map((tab) => {
+        {(isExchangesMode
+          ? [
+              { id: 'exchange_requested', label: 'Pending Exchanges', count: exchangeCount, highlight: true },
+              { id: 'exchanged', label: 'Exchanged' },
+              { id: 'return_requested', label: 'Return Requested' },
+              { id: 'returned', label: 'Returned' },
+            ]
+          : [
+              { id: 'all', label: 'All Orders' },
+              { id: 'exchange_requested', label: 'Exchange Requests', count: exchangeCount, highlight: true },
+              { id: 'exchanged', label: 'Exchanged' },
+              { id: 'placed', label: 'Placed' },
+              { id: 'confirmed', label: 'Confirmed' },
+              { id: 'shipped', label: 'Shipped' },
+              { id: 'delivered', label: 'Delivered' },
+            ]
+        ).map((tab) => {
           const active = statusFilter === tab.id;
           return (
             <button

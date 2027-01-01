@@ -3,6 +3,7 @@ import { Trash2 } from 'lucide-react';
 import api, { cachedGet, getCachedSnapshot, invalidateApiCache, setPageSEO } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import ConfirmDialog from '../../components/ConfirmDialog';
+import { ADMIN_ALERTS_REFRESH_EVENT } from '../../utils/adminAlerts';
 
 const ENQUIRIES_URL = '/enquiries';
 
@@ -49,6 +50,7 @@ export default function AdminEnquiriesPage() {
     await api.put(`/enquiries/${id}`, patch);
     invalidateApiCache('/enquiries');
     invalidateApiCache('/admin/dashboard');
+    window.dispatchEvent(new Event(ADMIN_ALERTS_REFRESH_EVENT));
     await load(true);
     showToast('Enquiry updated');
   };
@@ -60,6 +62,7 @@ export default function AdminEnquiriesPage() {
       await api.delete(`/enquiries/${deleteTarget._id}`);
       invalidateApiCache('/enquiries');
       invalidateApiCache('/admin/dashboard');
+      window.dispatchEvent(new Event(ADMIN_ALERTS_REFRESH_EVENT));
       await load(true);
       setDeleteTarget(null);
       showToast('Enquiry deleted', 'info');
@@ -74,7 +77,7 @@ export default function AdminEnquiriesPage() {
     <div className="space-y-5 sm:space-y-6">
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">Inbox</p>
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold uppercase text-[#0E0E0E]">
+        <h1 className="font-display text-lg sm:text-xl font-bold uppercase text-[#0E0E0E]">
           Contact Enquiries
         </h1>
       </div>

@@ -31,6 +31,7 @@ import {
   Megaphone,
   Store,
   ChevronDown,
+  RotateCcw,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import WebsitePreviewModal from '../../components/WebsitePreviewModal';
@@ -49,6 +50,7 @@ const NAV_ITEMS = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/admin/products', label: 'Products', icon: Package },
   { to: '/admin/orders', label: 'Orders', icon: ShoppingCart },
+  { to: '/admin/exchanges', label: 'Exchange Requests', icon: RotateCcw, showExchangeBadge: true },
   { to: '/admin/customers', label: 'Customers', icon: Users },
   { to: '/admin/categories', label: 'Categories', icon: FolderTree },
   { to: '/admin/inventory', label: 'Inventory', icon: Boxes },
@@ -85,7 +87,7 @@ function SidebarBrandLogo() {
   return <BrandLogo variant="light" className="w-7 h-7" alt="REDVEIN" />;
 }
 
-function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onCloseMobile }) {
+function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onCloseMobile, exchangeCount = 0 }) {
   const { pathname } = useLocation();
   const [prevPathname, setPrevPathname] = useState(pathname);
   const [openGroups, setOpenGroups] = useState(() => ({
@@ -265,7 +267,7 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
                 onClick={() => isMobileDrawer && onCloseMobile?.()}
                 className={({ isActive }) =>
                   `group shrink-0 py-2 md:py-1.5 min-h-[32px] flex items-center rounded-none transition-colors ${
-                    compact ? 'justify-center px-0' : 'gap-3 px-3.5'
+                    compact ? 'justify-center px-0' : 'justify-between gap-2 px-3.5'
                   } text-[13px] font-medium ${
                     isActive
                       ? 'bg-[#8B0E18] text-white font-semibold'
@@ -275,12 +277,27 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
               >
                 {({ isActive }) => (
                   <>
-                    <item.icon
-                      className={`w-4 h-4 shrink-0 ${
-                        isActive ? 'text-white' : 'text-white/55 group-hover:text-white'
-                      }`}
-                    />
-                    {!compact && <span className="truncate">{item.label}</span>}
+                    <span className={`flex items-center min-w-0 ${compact ? 'justify-center relative' : 'gap-3'}`}>
+                      <item.icon
+                        className={`w-4 h-4 shrink-0 ${
+                          isActive
+                            ? 'text-white'
+                            : item.showExchangeBadge && exchangeCount > 0
+                            ? 'text-[#E04B56]'
+                            : 'text-white/55 group-hover:text-white'
+                        }`}
+                      />
+                      {!compact && <span className="truncate">{item.label}</span>}
+                    </span>
+                    {!compact && item.showExchangeBadge && exchangeCount > 0 && (
+                      <span
+                        className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none font-bold tabular-nums shrink-0 ${
+                          isActive ? 'bg-white text-[#8B0E18]' : 'bg-[#8B0E18] text-white'
+                        }`}
+                      >
+                        {exchangeCount}
+                      </span>
+                    )}
                   </>
                 )}
               </NavLink>
@@ -350,6 +367,7 @@ export default function AdminLayout() {
   const [notifOpen, setNotifOpen] = useState(false);
   const [sitePreviewOpen, setSitePreviewOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
+  const [exchangeCount, setExchangeCount] = useState(0);
   const [readMap, setReadMap] = useState(() => getReadAlertMap());
   const notifRef = useRef(null);
 
@@ -379,7 +397,10 @@ export default function AdminLayout() {
     const fetchAlerts = (force = false) => {
       cachedGet('/admin/dashboard', { ttlMs: 15000, force })
         .then((res) => {
-          if (active) setNotifications(res.notifications || []);
+          if (active) {
+            setNotifications(res.notifications || []);
+            setExchangeCount(Number(res.kpis?.exchangeRequestsCount || 0));
+          }
         })
         .catch(() => {});
     };
@@ -467,7 +488,7 @@ export default function AdminLayout() {
           sidebarCollapsed ? 'w-16' : 'w-64'
         }`}
       >
-        <SidebarNav compact={sidebarCollapsed} user={user} logout={logout} />
+        <SidebarNav compact={sidebarCollapsed} user={user} logout={logout} exchangeCount={exchangeCount} />
       </aside>
 
       {/* Mobile Hamburger Slide-Out Drawer (< 768px) */}
@@ -487,6 +508,7 @@ export default function AdminLayout() {
               isMobileDrawer
               user={user}
               logout={logout}
+              exchangeCount={exchangeCount}
               onCloseMobile={() => setSidebarOpen(false)}
             />
           </aside>
