@@ -31,6 +31,7 @@ import {
   Megaphone,
   Store,
   ChevronDown,
+  FileSpreadsheet,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import WebsitePreviewModal from '../../components/WebsitePreviewModal';
@@ -44,6 +45,9 @@ import {
   markAlertAsRead,
   markAllAlertsAsRead,
 } from '../../utils/adminAlerts';
+
+const GOOGLE_SHEET_URL =
+  'https://docs.google.com/spreadsheets/d/1Qdkm6oUBogbfyH2eaXWGmtcIr0TFTKdWIi3kCCwXHQ0/edit?gid=1106791542';
 
 const NAV_ITEMS = [
   { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -74,6 +78,7 @@ const NAV_ITEMS = [
   { to: '/admin/enquiries', label: 'Enquiries', icon: Mail },
   { to: '/admin/chatbot', label: 'Chatbot', icon: Bot },
   { to: '/admin/reports', label: 'Reports', icon: BarChart3 },
+  { href: GOOGLE_SHEET_URL, label: 'Google Sheets', icon: FileSpreadsheet },
   { to: '/admin/settings', label: 'Settings & Profile', icon: Settings },
 ];
 
@@ -150,15 +155,39 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
         )}
       </div>
 
-      {/* Viewport-Adaptive Navigation (Scrolls cleanly inside middle area on mobile/short screens) */}
+      {/* Viewport-Adaptive Navigation (fits all items cleanly without desktop scrollbar) */}
       <nav
         aria-label="Admin Navigation"
         className={`flex-1 flex flex-col min-h-0 ${
           compact ? 'px-1.5 py-2' : 'px-3 py-2'
         }`}
       >
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col gap-1.5 py-2 pr-0.5">
+        <div className="flex-1 min-h-0 overflow-y-auto md:overflow-visible overscroll-contain flex flex-col md:justify-evenly gap-0.5 pr-0.5">
           {NAV_ITEMS.map((item) => {
+            if (item.href) {
+              return (
+                <a
+                  key={item.label}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={compact ? `${item.label} (Opens in new tab)` : undefined}
+                  onClick={() => isMobileDrawer && onCloseMobile?.()}
+                  className={`group shrink-0 py-2 md:py-0 md:flex-1 md:min-h-[28px] md:max-h-9 flex items-center rounded-none transition-colors ${
+                    compact ? 'justify-center px-0' : 'justify-between gap-2 px-3.5'
+                  } text-[13px] font-medium text-white/75 hover:bg-white/10 hover:text-white`}
+                >
+                  <span className={`flex items-center min-w-0 ${compact ? 'justify-center' : 'gap-3'}`}>
+                    <item.icon className="w-4 h-4 shrink-0 text-white/55 group-hover:text-white" />
+                    {!compact && <span className="truncate">{item.label}</span>}
+                  </span>
+                  {!compact && (
+                    <ExternalLink className="w-3 h-3 shrink-0 text-white/40 group-hover:text-[#E04B56]" />
+                  )}
+                </a>
+              );
+            }
+
             if (item.children) {
               const isOpen = Boolean(openGroups[item.id]);
               const hasActiveChild = item.children.some((child) =>
@@ -176,7 +205,7 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
                     title={compact ? item.label : undefined}
                     aria-expanded={isOpen}
                     aria-controls={`admin-nav-group-${item.id}`}
-                    className={`group w-full py-2.5 md:py-2.5 min-h-[40px] flex items-center rounded-none transition-colors cursor-pointer ${
+                    className={`group w-full py-2 md:py-1.5 md:min-h-[30px] flex items-center rounded-none transition-colors cursor-pointer ${
                       compact ? 'justify-center px-0' : 'justify-between gap-2 px-3.5'
                     } text-[13px] font-medium ${
                       hasActiveChild
@@ -212,8 +241,8 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
                       id={`admin-nav-group-${item.id}`}
                       className={
                         compact
-                          ? 'mt-1 space-y-1'
-                          : 'mt-1 ml-5 pl-3 border-l border-white/15 space-y-1'
+                          ? 'mt-0.5 space-y-0.5'
+                          : 'mt-0.5 ml-5 pl-2.5 border-l border-white/15 space-y-0.5'
                       }
                     >
                       {item.children.map((child) => (
@@ -226,7 +255,7 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
                           onTouchStart={() => prefetchAdminRouteForPath(child.to)}
                           onClick={() => isMobileDrawer && onCloseMobile?.()}
                           className={({ isActive }) =>
-                            `group py-2 md:py-2 min-h-[36px] flex items-center rounded-none transition-colors ${
+                            `group py-1.5 min-h-[28px] flex items-center rounded-none transition-colors ${
                               compact ? 'justify-center px-0' : 'gap-2.5 px-3'
                             } text-[12.5px] font-medium ${
                               isActive
@@ -264,7 +293,7 @@ function SidebarNav({ compact = false, isMobileDrawer = false, user, logout, onC
                 onTouchStart={() => prefetchAdminRouteForPath(item.to)}
                 onClick={() => isMobileDrawer && onCloseMobile?.()}
                 className={({ isActive }) =>
-                  `group shrink-0 py-2.5 md:py-2.5 min-h-[40px] flex items-center rounded-none transition-colors ${
+                  `group shrink-0 py-2 md:py-0 md:flex-1 md:min-h-[28px] md:max-h-9 flex items-center rounded-none transition-colors ${
                     compact ? 'justify-center px-0' : 'gap-3 px-3.5'
                   } text-[13px] font-medium ${
                     isActive

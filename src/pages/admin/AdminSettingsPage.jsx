@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Save, Eye, Mail, MapPin, ShieldCheck, X } from 'lucide-react';
+import { Save, Eye, Mail, MapPin, ShieldCheck, X, FileSpreadsheet, RefreshCw, ExternalLink, AlertCircle, CheckCircle2 } from 'lucide-react';
 import api, { invalidateApiCache, setPageSEO, validateExternalUrl } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
@@ -21,9 +21,51 @@ export default function AdminSettingsPage() {
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingStore, setSavingStore] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
+  const [sheetsStatus, setSheetsStatus] = useState(null);
+  const [sheetsLoading, setSheetsLoading] = useState(true);
+  const [sheetsBusy, setSheetsBusy] = useState(false);
+
+  const loadSheetsStatus = async (verify = false) => {
+    setSheetsLoading(true);
+    try {
+      const { data } = await api.get(`/admin/google-sheets/status${verify ? '?verify=true' : ''}`);
+      setSheetsStatus(data);
+      if (verify) {
+        if (data.status === 'connected') {
+          showToast('Google Sheets connection verified');
+        } else {
+          showToast(data.lastError || 'Google Sheets needs configuration', 'error');
+        }
+      }
+    } catch {
+      setSheetsStatus(null);
+    } finally {
+      setSheetsLoading(false);
+    }
+  };
+
+  const handleSyncSheetsNow = async () => {
+    if (sheetsBusy) return;
+    setSheetsBusy(true);
+    try {
+      const { data } = await api.post('/admin/google-sheets/sync');
+      setSheetsStatus(data);
+      if (data.syncResult?.synced) {
+        showToast('All REDVEIN sections synced to Google Sheets');
+      } else {
+        showToast(data.lastError || 'Google Sheets sync failed', 'error');
+      }
+    } catch (err) {
+      showToast(err.response?.data?.message || 'Google Sheets sync failed', 'error');
+    } finally {
+      setSheetsBusy(false);
+    }
+  };
 
   useEffect(() => {
     setPageSEO('Admin Settings | REDVEIN Admin');
+    loadSheetsStatus(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -325,6 +367,146 @@ export default function AdminSettingsPage() {
             </button>
           </form>
         )}
+      </div>
+
+      {/* Google Sheets Synchronization Panel */}
+      <div className="bg-white border border-black/10 p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-black/10 pb-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <span className="w-8 h-8 rounded-full bg-[#0E0E0E] text-[#E04B56] flex items-center justify-center shrink-0">
+              <FileSpreadsheet className="w-4 h-4" />
+            </span>
+            <div className="min-w-0">
+              <h2 className="font-display font-bold text-base uppercase text-[#0E0E0E]">
+                Google Sheets Live Synchronization
+              </h2>
+              <p className="text-[11px] text-[#52525B]">
+                Background mirroring from MongoDB to your existing REDVEIN Google Spreadsheet
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider border ${
+                sheetsStatus?.status === 'connected'
+                  ? 'bg-[#0E0E0E] text-white border-[#0E0E0E]'
+                  : sheetsStatus?.status === 'error'
+                  ? 'bg-red-50 text-[#8B0E18] border-[#8B0E18]/40'
+                  : 'bg-[#FAFAFA] text-[#52525B] border-black/15'
+              }`}
+            >
+              {sheetsStatus?.status === 'connected' ? (
+                <CheckCircle2 className="w-3 h-3 text-[#E04B56]" />
+              ) : (
+                <AlertCircle className="w-3 h-3 text-[#8B0E18]" />
+              )}
+              {sheetsLoading && !sheetsStatus
+                ? 'Checking...'
+                : sheetsStatus?.status === 'connected'
+                ? 'Connected'
+                : sheetsStatus?.status === 'error'
+                ? 'Sync Error'
+                : 'Credentials Needed'}
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div className="bg-[#FAFAFA] border border-black/10 rounded-xl p-3.5">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#52525B]">
+              Target Spreadsheet ID
+            </p>
+            <p className="font-mono text-[11px] font-semibold text-[#0E0E0E] mt-1 break-all">
+              {sheetsStatus?.spreadsheetId || '1Qdkm6oUBogbfyH2eaXWGmtcIr0TFTKdWIi3kCCwXHQ0'}
+            </p>
+          </div>
+          <div className="bg-[#FAFAFA] border border-black/10 rounded-xl p-3.5">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#52525B]">
+              Last Successful Sync
+            </p>
+            <p className="font-semibold text-[#0E0E0E] mt-1">
+              {sheetsStatus?.lastSyncAt
+                ? new Date(sheetsStatus.lastSyncAt).toLocaleString('en-IN')
+                : 'Not synced yet'}
+            </p>
+          </div>
+          <div className="bg-[#FAFAFA] border border-black/10 rounded-xl p-3.5">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#52525B]">
+              Server Auth Account
+            </p>
+            <p className="text-[11px] font-semibold text-[#0E0E0E] mt-1 break-all">
+              {sheetsStatus?.serviceAccountEmail || 'Not configured in server env'}
+            </p>
+          </div>
+        </div>
+
+        {sheetsStatus?.lastError && (
+          <div className="bg-red-50 border border-[#8B0E18]/30 rounded-xl p-3.5 text-xs text-[#8B0E18]">
+            <p className="font-bold uppercase text-[10px] tracking-wider">Latest Sync Notice / Error</p>
+            <p className="mt-1">{sheetsStatus.lastError}</p>
+            {!sheetsStatus.configured && (
+              <p className="mt-1.5 text-[11px] text-[#3A3A3A]">
+                Set <code className="font-mono bg-white px-1 py-0.5 border border-black/10">GOOGLE_SERVICE_ACCOUNT_JSON</code>{' '}
+                (or <code className="font-mono bg-white px-1 py-0.5 border border-black/10">GOOGLE_SERVICE_ACCOUNT_EMAIL</code> +{' '}
+                <code className="font-mono bg-white px-1 py-0.5 border border-black/10">GOOGLE_PRIVATE_KEY</code>) in your backend
+                environment variables, and share the Google Sheet as <strong>Editor</strong> with that service account email.
+              </p>
+            )}
+          </div>
+        )}
+
+        {sheetsStatus?.tabCounts && Object.keys(sheetsStatus.tabCounts).length > 0 && (
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-wider text-[#52525B] mb-2">
+              Synchronized Tabs &amp; Row Counts
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(sheetsStatus.tabCounts).map(([tab, count]) => (
+                <span
+                  key={tab}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-[#FAFAFA] border border-black/10 px-3 py-1 text-[11px] font-semibold text-[#0E0E0E]"
+                >
+                  <span>{tab}</span>
+                  <span className="rounded-full bg-[#0E0E0E] text-white px-1.5 py-0.5 text-[10px] leading-none">
+                    {count}
+                  </span>
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <button
+            type="button"
+            onClick={handleSyncSheetsNow}
+            disabled={sheetsBusy}
+            className="min-h-[38px] rounded-full bg-[#0E0E0E] text-white px-5 py-2 text-[11px] font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 hover:bg-[#8B0E18] disabled:opacity-60 transition-colors cursor-pointer"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${sheetsBusy ? 'animate-spin' : ''}`} />
+            {sheetsBusy ? 'Syncing All Tabs...' : 'Sync All Data Now'}
+          </button>
+          <button
+            type="button"
+            onClick={() => loadSheetsStatus(true)}
+            disabled={sheetsLoading}
+            className="min-h-[38px] rounded-full border border-black/20 bg-white text-[#0E0E0E] px-5 py-2 text-[11px] font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 hover:border-[#0E0E0E] transition-colors cursor-pointer"
+          >
+            Test Connection
+          </button>
+          <a
+            href={
+              sheetsStatus?.spreadsheetUrl ||
+              'https://docs.google.com/spreadsheets/d/1Qdkm6oUBogbfyH2eaXWGmtcIr0TFTKdWIi3kCCwXHQ0/edit?gid=1106791542'
+            }
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[38px] rounded-full border border-black/20 bg-white text-[#0E0E0E] px-5 py-2 text-[11px] font-semibold uppercase tracking-wider inline-flex items-center gap-1.5 hover:bg-[#FAFAFA] transition-colors"
+          >
+            <ExternalLink className="w-3.5 h-3.5" /> Open Spreadsheet
+          </a>
+        </div>
       </div>
 
       {previewOpen && storeForm && (
