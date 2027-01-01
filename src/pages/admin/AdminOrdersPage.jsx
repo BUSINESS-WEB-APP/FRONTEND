@@ -18,8 +18,6 @@ const ORDER_STATUSES = [
   'cancelled',
   'exchange_requested',
   'exchanged',
-  'return_requested',
-  'returned',
 ];
 
 export default function AdminOrdersPage({ mode = 'orders' }) {
@@ -243,7 +241,7 @@ export default function AdminOrdersPage({ mode = 'orders' }) {
           <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">
             {isExchangesMode ? 'Size Exchanges' : 'Fulfillment'}
           </p>
-          <h1 className="font-display text-lg sm:text-xl font-bold uppercase text-[#0E0E0E]">
+          <h1 className="font-display text-lg sm:text-xl font-bold text-[#0E0E0E] mt-0.5">
             {isExchangesMode ? 'Exchange Requests' : 'Order Management'}
           </h1>
         </div>
@@ -286,8 +284,6 @@ export default function AdminOrdersPage({ mode = 'orders' }) {
           ? [
               { id: 'exchange_requested', label: 'Pending Exchanges', count: exchangeCount, highlight: true },
               { id: 'exchanged', label: 'Exchanged' },
-              { id: 'return_requested', label: 'Return Requested' },
-              { id: 'returned', label: 'Returned' },
             ]
           : [
               { id: 'all', label: 'All Orders' },
@@ -442,7 +438,7 @@ export default function AdminOrdersPage({ mode = 'orders' }) {
                   <td className="p-3.5 uppercase whitespace-nowrap">
                     <span
                       className={`px-2.5 py-0.5 text-[10px] font-semibold border ${
-                        ['exchange_requested', 'return_requested'].includes(ord.orderStatus)
+                        ord.orderStatus === 'exchange_requested'
                           ? 'bg-[#8B0E18] text-white border-[#8B0E18]'
                           : 'bg-[#FAFAFA] border-[#8B0E18]/40 text-[#0E0E0E]'
                       }`}
@@ -565,7 +561,7 @@ export default function AdminOrdersPage({ mode = 'orders' }) {
                   )}
                   {(selectedOrder.exchangeReason || selectedOrder.returnReason) && (
                     <p className="text-[#8B0E18] pt-1 font-bold">
-                      Exchange / Return Reason: {selectedOrder.exchangeReason || selectedOrder.returnReason}
+                      Exchange Reason: {selectedOrder.exchangeReason || selectedOrder.returnReason}
                     </p>
                   )}
                 </div>

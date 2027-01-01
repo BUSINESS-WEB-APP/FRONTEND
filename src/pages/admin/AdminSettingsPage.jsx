@@ -145,7 +145,7 @@ export default function AdminSettingsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">Configuration</p>
-          <h1 className="font-display text-lg sm:text-xl font-bold uppercase text-[#0E0E0E]">
+          <h1 className="font-display text-lg sm:text-xl font-bold text-[#0E0E0E] mt-0.5">
             Admin Profile &amp; Store Settings
           </h1>
         </div>

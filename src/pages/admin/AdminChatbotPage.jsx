@@ -214,7 +214,7 @@ export default function AdminChatbotPage() {
           <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">
             Storefront Concierge
           </p>
-          <h1 className="font-display text-lg sm:text-xl font-bold uppercase text-[#0E0E0E]">
+          <h1 className="font-display text-lg sm:text-xl font-bold text-[#0E0E0E] mt-0.5">
             Chatbot Manager
           </h1>
         </div>

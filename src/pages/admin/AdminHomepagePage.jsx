@@ -486,7 +486,7 @@ export default function AdminHomepagePage() {
                 {isDirty ? 'Unsaved changes' : 'Synced with live site'}
               </span>
             </div>
-            <h1 className="font-display text-lg sm:text-xl font-bold tracking-tight text-[#0E0E0E]">
+            <h1 className="font-display text-lg sm:text-xl font-bold text-[#0E0E0E] mt-0.5">
               Homepage &amp; Policy CMS
             </h1>
             <p className="text-xs sm:text-sm text-neutral-500 mt-1">

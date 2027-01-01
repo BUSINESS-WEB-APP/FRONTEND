@@ -91,7 +91,7 @@ export default function AdminCouponsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="min-w-0">
           <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">Promotions</p>
-          <h1 className="font-display text-lg sm:text-xl font-bold uppercase text-[#0E0E0E]">
+          <h1 className="font-display text-lg sm:text-xl font-bold text-[#0E0E0E] mt-0.5">
             Coupon Management
           </h1>
         </div>

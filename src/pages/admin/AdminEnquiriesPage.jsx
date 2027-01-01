@@ -77,7 +77,7 @@ export default function AdminEnquiriesPage() {
     <div className="space-y-5 sm:space-y-6">
       <div>
         <p className="text-[11px] font-semibold uppercase tracking-widest text-[#52525B]">Inbox</p>
-        <h1 className="font-display text-lg sm:text-xl font-bold uppercase text-[#0E0E0E]">
+        <h1 className="font-display text-lg sm:text-xl font-bold text-[#0E0E0E] mt-0.5">
           Contact Enquiries
         </h1>
       </div>
